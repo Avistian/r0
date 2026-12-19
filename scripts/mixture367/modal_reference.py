@@ -13,7 +13,15 @@ from decimal import Decimal
 from functools import partial
 from pathlib import Path
 
-from . import modal_probe, probe_provider, reference_resume, typed_remote
+from . import (
+    context_probe,
+    context_training,
+    modal_probe,
+    probe_provider,
+    reference_resume,
+    typed_remote,
+)
+from .reference_staging import stage as stage
 
 ROOT = modal_probe.ROOT
 WORKER_SECONDS = 1800
@@ -47,6 +55,7 @@ CONDITIONS = (
     *TREATMENTS,
     *WINDOWS,
     *(typed_remote.BASES if typed_remote.PINS else ()),
+    *(key for key, base in context_training.PARENTS.items() if base in typed_remote.BASES),
 )
 
 
@@ -55,6 +64,9 @@ def spec(condition="nominal-v1"):
 
     if condition not in CONDITIONS:
         raise ValueError("unexpected transformer probe condition")
+    if condition in context_training.PARENTS:
+        parent = spec(context_training.PARENTS[condition])
+        return context_training.recipe(parent, condition.split("-")[2])
     if condition in typed_remote.BASES:
         return typed_remote.recipe(spec(typed_remote.BASES[condition]), condition)
     if condition in WINDOWS:
@@ -127,6 +139,8 @@ def spec(condition="nominal-v1"):
 def checked_settings(audit):
     requested = json.dumps(audit["spec"], sort_keys=True)
     for condition in CONDITIONS:
+        if (condition in context_training.PARENTS) != ("context_policy" in audit["spec"]):
+            continue
         settings = spec(condition)
         if requested == json.dumps(settings, sort_keys=True):
             return settings
@@ -139,7 +153,7 @@ def exposure(settings):
     return dict(steps=steps, tables=tables, query_targets=tables * settings["queries"])
 
 
-def preflight(pool, condition="nominal-v1"):
+def preflight(pool, condition="nominal-v1", *, start_from=None, ledger=None):
     from collections import Counter
 
     from . import mixture_schedule as schedules
@@ -149,6 +163,10 @@ def preflight(pool, condition="nominal-v1"):
     from .tabicl_train import sample
 
     settings = spec(condition)
+    if "context_policy" in settings:
+        if not start_from or not ledger:
+            raise ValueError("the context preflight requires --start-from and --ledger")
+        return context_probe.preflight(pool, settings, start_from, ledger)
     plan = schedules.manifest(pool, settings, progress=True)
     graph = condition in typed_remote.BASES
     windows = condition in WINDOWS or graph
@@ -185,7 +203,11 @@ def plan_run(audit, revision, execute):
     settings = checked_settings(audit)
     start = audit.get("continuation", {}).get("step", 0)
     span = reference_resume.segment(settings, start) if "segment_steps" in settings else None
-    if span and "continuation" in audit and audit["continuation"].get("revision") != revision:
+    if (
+        (span or "context_policy" in settings)
+        and "continuation" in audit
+        and audit["continuation"].get("revision") != revision
+    ):
         raise ValueError("use the parent revision for every segment of this training run")
     timeout = 2100
     billed = timeout + modal_probe.STARTUP + modal_probe.COOLDOWN
@@ -208,7 +230,7 @@ def plan_run(audit, revision, execute):
         environment="r0-367",
         probe=True,
         diagnostic_only=True,
-        updates=span["end_step"] - start if span else settings["steps"],
+        updates=(span["end_step"] if span else settings["steps"]) - start,
         **({"segment": span} if span else {}),
         **(
             {"distinct_training_tables": audit["distinct_training_tables"]}
@@ -256,68 +278,6 @@ def personal_account(workspace):
 
     if result.returncode or not matches("Workspace") or not matches("User"):
         raise ValueError("expected the explicitly selected personal workspace and user")
-
-
-def stage(source, root, plan, *, skip_tables=0):
-    """Copy the exact synthetic subset to ephemeral disk. Check bytes before training."""
-    import shutil
-    from concurrent.futures import ThreadPoolExecutor
-
-    for arm in modal_probe.ARMS:
-        base = Path(arm) / "pool"
-        (root / base / "ready").mkdir(parents=True)
-        for file in ("published.json", "selection.jsonl", "ready/schedule.json"):
-            shutil.copyfile(source / base / file, root / base / file)
-    if skip_tables:
-        if not 0 < skip_tables < len(plan["training"]):
-            raise ValueError("invalid number of completed tables")
-        # The parent checkpoint and audit already commit to the entire selection.
-        records = (
-            plan["training"][skip_tables:]
-            + plan["validation"]
-            + plan.get("balanced_validation", [])
-        )
-    else:
-        records = plan["training"] + plan["validation"] + plan["rejected"]
-    if "balanced_validation" in plan and not skip_tables:
-        from . import mixture_schedule as schedules
-
-        # Replaying selection reads the rejected candidates up to the last
-        # selected task. Do not stage the transfer and test files.
-        pools, _ = schedules.read_pools(root)
-        for row in schedules.monitor_candidates(pools, plan):
-            records.append(row)
-            if row["identity"] == plan["balanced_validation"][-1]["identity"]:
-                break
-        else:
-            raise ValueError("missing final balanced validation task")
-    # A deferred spare can be trained at a later slot. Copy it once, keeping
-    # the training hash, so two threads never write the same path.
-    inputs = {}
-    for row in records:
-        key = row["arm"], row["identity"]
-        if key in inputs:
-            previous = inputs[key].get("sha256")
-            if previous is not None and row.get("sha256", previous) != previous:
-                raise ValueError("synthetic payload mismatch")
-            if previous is not None:
-                continue
-        inputs[key] = row
-    rows = list(inputs.values())
-
-    def fetch(row):
-        if row["arm"] not in modal_probe.ARMS or not re.fullmatch("[0-9a-f]{64}", row["identity"]):
-            raise ValueError("invalid input record")
-        path = Path(row["arm"]) / "pool/ready" / (row["identity"] + ".npz")
-        raw = (source / path).read_bytes()
-        if "sha256" in row and hashlib.sha256(raw).hexdigest() != row["sha256"]:
-            raise ValueError("synthetic payload mismatch")
-        (root / path).write_bytes(raw)
-
-    with ThreadPoolExecutor(max_workers=16 if len(rows) >= 10000 else 8) as workers:
-        for i, _ in enumerate(workers.map(fetch, rows), 1):
-            if i % 100 == 0 or i == len(rows):
-                print(f"stage=staging files={i}/{len(rows)}", flush=True)
 
 
 def worker(expected):
@@ -368,6 +328,8 @@ def worker(expected):
     # A fresh run reconstructs the plan from staged data. A continuation verifies
     # the parent plan and loads its model, optimizer and history together.
     guard = {}
+    if "context_policy" in settings:
+        guard["initial"] = context_probe.initial(Path("/evidence"), audit)
     if "graph_index" in settings:
         guard["before_interval"] = typed_remote.interval_guard(
             deadline, time.monotonic, export_start=end - settings["interval"]
@@ -431,6 +393,9 @@ def main(argv=None):
         help="Interrupted probe directory with verified local evidence",
     )
     parser.add_argument("--ledger", type=Path, help="Existing shared #367 reservation ledger")
+    parser.add_argument(
+        "--start-from", type=Path, help="completed 10,000-update draw for the paired context study"
+    )
     parser.add_argument("--out", type=Path)
     parser.add_argument("--spent-usd")
     parser.add_argument(
@@ -452,16 +417,19 @@ def main(argv=None):
         return
     if bool(args.pool) == bool(args.continue_from):
         parser.error("supply exactly one of --pool and --continue-from")
+    base = context_training.PARENTS.get(args.condition)
+    if bool(args.start_from) != bool(base and args.pool) or (args.start_from and not args.ledger):
+        raise ValueError("--start-from and --ledger are required only to start a context study")
     if args.continue_from and not args.ledger:
         parser.error("--continue-from requires the shared --ledger")
     if args.link_readonly_archive:
         typed_remote.check_readonly(args.typed_archive)
-    typed_remote.check(args.condition, args.typed_archive)
+    typed_remote.check(base or args.condition, args.typed_archive)
     revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
     audit = (
         reference_resume.prepare(args.continue_from, args.ledger, spec(args.condition))
         if args.continue_from
-        else preflight(args.pool, args.condition)
+        else preflight(args.pool, args.condition, start_from=args.start_from, ledger=args.ledger)
     )
     plan, raw = plan_run(audit, revision, args.execute_paid_run)
     if args.link_readonly_archive:

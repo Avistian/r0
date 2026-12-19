@@ -223,6 +223,14 @@ def summary(plan, settings):
 
 
 def plan_inputs(audit):
+    if "context_policy" in audit["spec"]:
+        from .context_probe import check as check_pass
+
+        source = check_pass(audit)
+        fixed = publication(audit["schedule"], audit["spec"])
+        if fixed not in REPEATS.values():
+            raise ValueError("the context study requires the corrected synthetic bank")
+        return dict(read_only={}, typed_archive_sha256=fixed["archive"], context_parent=source)
     fixed = publication(audit["schedule"], audit["spec"])
     if audit.get("distinct_training_tables") != 10000:
         raise ValueError("incomplete synthetic draw")

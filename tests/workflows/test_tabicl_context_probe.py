@@ -1,0 +1,215 @@
+"""Bound the paired length trial to the two completed synthetic runs and the common ledger."""
+
+import json
+import sys
+from decimal import Decimal
+from importlib import import_module
+from pathlib import Path
+from types import ModuleType
+
+import pytest
+
+
+@pytest.fixture
+def launch(monkeypatch: pytest.MonkeyPatch) -> ModuleType:
+    scripts = Path(__file__).parents[2] / "scripts"
+    monkeypatch.setattr(sys, "path", [str(scripts), *sys.path])
+    return import_module("mixture367.modal_reference")
+
+
+def test_extra_pass_requires_a_matching_start_before_a_dry_run(
+    launch: ModuleType, tmp_path: Path
+) -> None:
+    for name in ("v2-context-fixed-a", "v2-context-varied-b"):
+        args = ["--condition", name, "--pool", str(tmp_path)]
+        with pytest.raises(ValueError, match="start-from"):
+            launch.main(args)
+        with pytest.raises(ValueError, match="start-from"):
+            launch.main([*args, "--start-from", str(tmp_path)])
+    with pytest.raises(ValueError, match="start-from"):
+        launch.main(["--pool", str(tmp_path), "--start-from", str(tmp_path)])
+    with pytest.raises(ValueError, match="start-from"):
+        launch.main(
+            [
+                "--condition",
+                "v2-context-fixed-a",
+                "--continue-from",
+                str(tmp_path),
+                "--start-from",
+                str(tmp_path),
+                "--ledger",
+                str(tmp_path / "ledger"),
+            ]
+        )
+
+
+def test_a_context_probe_checks_the_selected_bank_and_start_before_planning(
+    launch: ModuleType, tmp_path: Path
+) -> None:
+    spec = launch.spec("v2-context-varied-b")
+    with pytest.raises(ValueError, match="context"):
+        launch.plan_run(dict(spec=spec, schedule={}, schedule_sha256="b" * 64), "a" * 40, False)
+    with pytest.raises(ValueError, match="parent revision"):
+        launch.plan_run(
+            dict(
+                spec=spec,
+                schedule={},
+                schedule_sha256="a" * 64,
+                continuation=dict(step=250, revision="d" * 40),
+            ),
+            "e" * 40,
+            True,
+        )
+    with pytest.raises(ValueError, match="start-from"):
+        launch.preflight(tmp_path, "v2-context-varied-b")
+
+
+def test_locked_ledger_requires_both_pairs_and_rejects_repeated_starts(
+    launch: ModuleType, tmp_path: Path
+) -> None:
+    from argparse import Namespace
+
+    ledger = tmp_path / "ledger"
+    guard = launch.modal_probe
+    audit = "c" * 64
+    key = "a" * 32
+    study = launch.context_training.PINS[36701]
+    origin: dict[str, object] = dict(
+        app="r0-367-tabicl-probe",
+        environment="r0-367",
+        evidence_volume="r0-367-evidence",
+        mode="EXECUTE_REQUESTED",
+        probe=True,
+        diagnostic_only=True,
+        seed=36701,
+        revision="03efa5b8d96b114ea18b10220142b0e210c959dd",
+        context_repeat=True,
+        spec=launch.spec("v2-search-repeat-a"),
+        segment=dict(start_step=8000, end_step=10000, total_steps=10000),
+        schedule_sha256=study["schedule"],
+        audit_sha256=audit,
+        evidence_key=key,
+        modeled_usd="1.98519224",
+        cumulative_limit_usd=250,
+        spent_usd="224.56881552",
+        reserved_total_usd="226.55400776",
+    )
+    source = {k: origin[k] for k in ("evidence_key", "revision", "audit_sha256", "schedule_sha256")}
+    trial = dict(origin)
+    for k in ("segment", "context_repeat", "spent_usd", "reserved_total_usd"):
+        del trial[k]
+    trial.update(
+        spec=launch.spec("v2-context-varied-a"),
+        context_parent=source,
+        revision="d" * 40,
+        schedule_sha256=study["varied"],
+        audit_sha256="b" * 64,
+        evidence_key="b" * 32,
+    )
+    args = Namespace(out=tmp_path / "first", spent_usd="227")
+    ledger.write_text(json.dumps(origin) + "\n")
+    before = ledger.read_bytes()
+    with pytest.raises(ValueError, match="context"):
+        guard.reserve(
+            args, dict(trial, context_parent=dict(source, evidence_key="f" * 32)), ledger=ledger
+        )
+    args.spent_usd = "231"
+    with pytest.raises(ValueError, match="room"):
+        guard.reserve(args, trial, ledger=ledger)
+    assert ledger.read_bytes() == before
+    assert not args.out.exists()
+    args.spent_usd = "94"
+    guard.reserve(args, trial, ledger=ledger)
+    args.out = tmp_path / "duplicate"
+    with pytest.raises(ValueError, match="already"):
+        guard.reserve(args, dict(trial, evidence_key="d" * 32), ledger=ledger)
+    assert not args.out.exists()
+    total = json.loads(ledger.read_text().splitlines()[-1])["reserved_total_usd"]
+    assert Decimal(total) == Decimal("228.53920000")
+    second = dict(
+        trial,
+        spec=launch.spec("v2-context-fixed-a"),
+        schedule_sha256=study["fixed"],
+        evidence_key="f" * 32,
+        audit_sha256="a" * 64,
+    )
+    with pytest.raises(ValueError, match="revision"):
+        guard.reserve(args, dict(second, revision="e" * 40), ledger=ledger)
+    guard.reserve(args, second, ledger=ledger)
+    args.out = tmp_path / "resume"
+    with pytest.raises(ValueError, match="continuation"):
+        guard.reserve(
+            args,
+            dict(trial, continuation=dict(evidence_key="f" * 32), evidence_key="1" * 32),
+            ledger=ledger,
+        )
+    child = dict(trial, continuation=dict(evidence_key="b" * 32), evidence_key="2" * 32)
+    guard.reserve(args, child, ledger=ledger)
+    args.out = tmp_path / "another"
+    with pytest.raises(ValueError, match="continuation"):
+        guard.reserve(args, dict(child, evidence_key="3" * 32), ledger=ledger)
+    assert len(ledger.read_text().splitlines()) == 4
+
+
+def test_extra_pass_collection_is_bound_to_step_zero_and_the_pinned_draw(
+    launch: ModuleType, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from hashlib import sha256
+
+    collector = import_module("mixture367.collect_reference")
+    inputs = import_module("mixture367.typed_schedule")
+    split = import_module("mixture367.mixture_schedule")
+    spec = launch.spec("v2-context-varied-b")
+    pin = launch.context_training.PINS[36702]
+    schedule = dict(publications=dict(typed=spec["graph_index"], **inputs.MONITORS))
+    digest = split.digest(schedule)
+    monkeypatch.setitem(pin, "varied", digest)
+    start = dict(
+        evidence_key="a" * 32,
+        revision="03efa5b8d96b114ea18b10220142b0e210c959dd",
+        audit_sha256=sha256(b"checked").hexdigest(),
+        schedule_sha256=pin["schedule"],
+    )
+    audit = dict(
+        spec=spec,
+        context_parent=start,
+        distinct_training_tables=10000,
+        schedule=schedule,
+        schedule_sha256=digest,
+        training_views=dict(tables=10000, queries=2560000, context_rows=15360000),
+    )
+    plan, raw = launch.plan_run(audit, "c" * 40, True)
+    assert json.loads(raw) == audit
+    assert plan["context_parent"] == start
+    assert "context_repeat" not in plan
+    assert plan["read_only"] == {}
+    assert (
+        plan["typed_archive_sha256"]
+        == "b176e3ea3f21ab7c30f01a472d6d8628981dd844ed52e4cece8265766e7d81ef"
+    )
+    assert Decimal("0") < Decimal(plan["modeled_usd"]) < Decimal("2")
+    path = tmp_path / start["evidence_key"]
+    path.mkdir()
+    (path / "audit.json").write_bytes(b"checked")
+    assert launch.context_probe.initial(tmp_path, audit) == path
+    (path / "audit.json").write_bytes(b"tamper")
+    with pytest.raises(ValueError, match="context parent"):
+        launch.context_probe.initial(tmp_path, audit)
+    assert launch.context_probe.initial(tmp_path, dict(audit, continuation=dict(step=250))) is None
+    with pytest.raises(ValueError, match="context"):
+        launch.plan_run(
+            dict(audit, context_parent=dict(start, evidence_key="../outside")), "c" * 40, False
+        )
+    with pytest.raises(ValueError, match="context"):
+        launch.plan_run(dict(audit, schedule=dict(schedule, training=[])), "c" * 40, False)
+    ledger = tmp_path / "ledger"
+    run = tmp_path / "local"
+    run.mkdir()
+    record = dict(plan, evidence_key="2" * 32, cumulative_limit_usd=250)
+    ledger.write_text(json.dumps(record) + "\n")
+    (run / "submission.json").write_text(json.dumps(record))
+    (run / "app.json").write_text(json.dumps(dict(revision="c" * 40, app_id="ap-test")))
+    (run / "call.json").write_text(json.dumps(dict(call_id="fc-test")))
+    assert collector.reservation(run, ledger) == (record, "fc-test")
+    continued = dict(audit, continuation=dict(step=250, revision="c" * 40))
+    assert launch.plan_run(continued, "c" * 40, False)[0]["updates"] == 2250

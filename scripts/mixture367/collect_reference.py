@@ -1,4 +1,4 @@
-"""Collect an existing segmented #367 call. Never create an app, a volume or a new input."""
+"""Collect a detached #367 call. Never create an app, a volume or a new input."""
 
 import argparse
 import importlib
@@ -38,7 +38,9 @@ def reservation(run, ledger):
         or not (record["probe"] and record["diagnostic_only"])
         or not 0 < Decimal(record["modeled_usd"]) < 2
         or record["timeout"] != 2100
-        or "segment_steps" not in modal_reference.checked_settings(record)
+        or not {"segment_steps", "context_policy"}.intersection(
+            modal_reference.checked_settings(record)
+        )
     ):
         raise ValueError("unmatched segmented transformer reservation")
     return record, call_id

@@ -105,6 +105,9 @@ def check(out, plan, entries, before, limit):
                 failed_spawn(p, record) for p in out.parent.glob("no-call-*")
             ):
                 raise ValueError("this parent already has a paid continuation")
+    if "context_parent" in plan or "context_policy" in plan.get("spec", {}):
+        context_study(out, plan, entries, before, limit, parent)
+        return
     if not plan.get("context_repeat"):
         return
     same = [r for r in entries if r.get("context_repeat")]
@@ -121,12 +124,50 @@ def check(out, plan, entries, before, limit):
         raise ValueError("different repeat policy or revision")
     if not parent:
         earlier = [r for r in same if r["seed"] == plan["seed"]]
-        for record in reversed(earlier):
-            if record.get("audit_sha256") != plan["audit_sha256"]:
-                raise ValueError("already started this repeat seed")
-            if any(failed_spawn(p, record) for p in out.parent.glob("no-call-*")):
-                # The refusal is charged. It did not create a checkpoint or a parent.
-                continue
-            if not initial_restart(out.parent, record):
-                raise ValueError("already started this repeat seed")
-            out = out.parent
+        check_start(out, plan, earlier)
+
+
+def context_study(out, plan, entries, before, limit, parent):
+    """Match the completed draw without treating these new schedules as repeat retries."""
+    from . import context_probe, context_training
+
+    spec = plan["spec"]
+    source = plan.get("context_parent", {})
+    original = [r for r in entries if r.get("evidence_key") == source.get("evidence_key")]
+    if (
+        len(original) != 1
+        or source != context_probe.parent_reference(spec, original[0])
+        or plan["seed"] != spec["seed"]
+        or plan["schedule_sha256"] != context_training.PINS[spec["seed"]][spec["context_policy"]]
+        or plan.get("context_repeat")
+    ):
+        raise ValueError("unmatched context parent or schedule")
+    prior = [r for r in entries if r.get("context_parent")]
+    if not prior and before + 10 * Decimal(plan["modeled_usd"]) > limit:
+        raise ValueError("insufficient reservation room for both context pairs")
+    if any(r["revision"] != plan["revision"] for r in prior):
+        raise ValueError("different revision within the context study")
+    same = [
+        r
+        for r in prior
+        if r["seed"] == plan["seed"] and r["spec"]["context_policy"] == spec["context_policy"]
+    ]
+    if any(r["context_parent"] != source or r["spec"] != spec for r in same):
+        raise ValueError("changed context parent or training configuration")
+    if parent:
+        if sum(r.get("evidence_key") == parent for r in same) != 1:
+            raise ValueError("different context continuation")
+        return
+    check_start(out, plan, same)
+
+
+def check_start(out, plan, earlier):
+    """A refused spawn or an interrupted initial checkpoint still consumes its reservation."""
+    for record in reversed(earlier):
+        if record.get("audit_sha256") != plan["audit_sha256"]:
+            raise ValueError("already started this repeat seed")
+        if any(failed_spawn(p, record) for p in out.parent.glob("no-call-*")):
+            continue
+        if not initial_restart(out.parent, record):
+            raise ValueError("already started this repeat seed")
+        out = out.parent

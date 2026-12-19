@@ -205,6 +205,11 @@ def run(
     if initial is not None and spec.get("init", "default") != "default":
         raise ValueError("initialization cannot be combined with a warm start")
     net = build(spec, device)
+    if "context_policy" in spec or "initial_fingerprint" in spec:
+        from .context_training import initialize as initialize_context
+
+        initialize_context(net, spec, initial, resume=resume)
+        initial = None
     manifest = None
     if "mixture" in spec:
         if initial is not None:
@@ -309,6 +314,12 @@ def run(
             event["learning_rates"] = optimizer.rates(step)
         if "precision" in spec:
             event["training_precision"] = precision
+        if "context_policy" in spec:
+            event["context_rows"] = spec["context"] * sum(
+                row["context_windows"] for row in train[: event["tables"]]
+            )
+            if not step:
+                event["initial_fingerprint"] = model.weight_fingerprint(net)
         if manifest and "balanced_validation" in manifest:
             print(f"stage=validation step={step} panel=balanced-v1", flush=True)
             event["balanced_validation"] = balanced_scores(
@@ -347,6 +358,8 @@ def run(
         if before_interval is not None and (step - 1) % spec["interval"] == 0:
             before_interval(step - 1)
         context = mixture_schedule.training_context(spec, step)
+        if "context_policy" in spec:
+            context *= train[(step - 1) * spec["batch"]]["context_windows"]
         if "context_stage" in spec and step == spec["context_stage"][0] + 1:
             print(f"stage=training step={step} context={context}", flush=True)
         net.train()
@@ -368,7 +381,8 @@ def run(
             by_task = " ".join(f"{key}={value:.6f}" for key, value in breakdown().items())
             print(
                 f"stage=training step={step}/{spec['steps']} loss={total / count:.6f} {by_task} "
-                f"grad_norm={float(norm):.4f} elapsed={time.monotonic() - tick:.2f}{memory}",
+                f"grad_norm={float(norm):.4f} elapsed={time.monotonic() - tick:.2f}{memory}"
+                + (f" context={context}" if "context_policy" in spec else ""),
                 flush=True,
             )
         if step % spec["interval"] == 0 or step in (stop, snapshot, spec["steps"]):
@@ -440,7 +454,11 @@ def main():
     parser.add_argument("--interval", type=int, default=64)
     parser.add_argument("--validation", type=int, default=128)
     parser.add_argument("--validation-mix", choices=["balanced-v1"])
-    parser.add_argument("--initial", type=Path, help="start a new stage from a previous NPZ")
+    parser.add_argument("--context-policy", choices=["fixed", "varied"])
+    parser.add_argument("--initial-fingerprint")
+    parser.add_argument(
+        "--initial", type=Path, help="prior NPZ or selected export directory for a context study"
+    )
     parser.add_argument("--resume", action="store_true")
     parser.add_argument(
         "--extend-from",

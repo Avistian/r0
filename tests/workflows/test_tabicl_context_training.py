@@ -39,3 +39,67 @@ def test_a_second_pass_reuses_every_table_and_pairs_every_query(study: ModuleTyp
         study.draw(inputs, 36701, "guess")
     with pytest.raises(ValueError, match="complete"):
         study.draw(inputs[:15], 36701, "fixed")
+
+
+@pytest.mark.parametrize("letter", ["a", "b"])
+def test_extra_pass_binds_the_original_seed_and_checked_parameters(
+    study: ModuleType, letter: str
+) -> None:
+    launch = import_module("mixture367.modal_reference")
+    parent = launch.spec("v2-search-repeat-" + letter)
+    base = {key: value for key, value in parent.items() if key != "segment_steps"}
+    expected = {
+        "a": "fc8b2557710faefad0c16648baee8ec2d3a52dbe912d1636c663cc00d0b3acdd",
+        "b": "42973ea14da5aa79916658f7503d2aa376aa9e7cd6cb657cbf5252f2a4aa00d9",
+    }[letter]
+    for policy in ("fixed", "varied"):
+        name = f"v2-context-{policy}-{letter}"
+        spec = launch.spec(name)
+        assert spec == dict(
+            base,
+            lr=0.0001,
+            steps=2500,
+            interval=250,
+            context_policy=policy,
+            initial_fingerprint=expected,
+        )
+        assert study.parent_spec(spec) == parent
+        for change in (
+            dict(lr=0.0002),
+            dict(batch=8),
+            dict(initial_fingerprint="e" * 64),
+            dict(steps=4999),
+            dict(graph_index="d" * 64),
+            dict(context_policy="other"),
+            dict(seed=36703),
+            dict(queries=128),
+            dict(steps=2500.0),
+        ):
+            with pytest.raises(ValueError, match="context"):
+                study.parent_spec(dict(spec, **change))
+
+
+def test_extra_pass_never_starts_from_random_or_unverified_weights(
+    study: ModuleType, tmp_path: Path
+) -> None:
+    launch = import_module("mixture367.modal_reference")
+    train = import_module("mixture367.tabicl_train")
+    spec = launch.spec("v2-context-varied-a")
+    with pytest.raises(ValueError, match="requires the selected"):
+        train.run(tmp_path, tmp_path / "run", spec)
+    with pytest.raises(ValueError, match="requires the selected"):
+        train.run(tmp_path, tmp_path / "run", spec, initial=tmp_path, resume=True)
+    with pytest.raises(ValueError, match="parent"):
+        train.run(tmp_path, tmp_path / "run", spec, initial=tmp_path)
+    changed = dict(spec, initial_fingerprint="9" * 64)
+    with pytest.raises(ValueError, match="context training"):
+        train.run(tmp_path, tmp_path / "run", changed, initial=tmp_path)
+    with pytest.raises(ValueError, match="context training"):
+        train.run(
+            tmp_path,
+            tmp_path / "run",
+            dict(
+                launch.spec("v2-search-repeat-a"), initial_fingerprint=spec["initial_fingerprint"]
+            ),
+        )
+    assert not (tmp_path / "run").exists()

@@ -1,0 +1,134 @@
+"""Validate the selected synthetic parent and the two schedules before a context trial."""
+
+import re
+import sys
+from collections import Counter
+
+from . import context_training, reference_resume
+
+REVISION = "03efa5b8d96b114ea18b10220142b0e210c959dd"
+
+
+def parent_reference(spec, source):
+    base = context_training.parent_spec(spec)
+    pin = context_training.PINS[spec["seed"]]
+    if (
+        source.get("spec") != base
+        or source.get("context_repeat") is not True
+        or source.get("revision") != REVISION
+        or source.get("schedule_sha256") != pin["schedule"]
+        or source.get("segment", {}).get("end_step") != base["steps"]
+        or not re.fullmatch(r"[a-f0-9]{32}", source.get("evidence_key", ""))
+        or not re.fullmatch(r"[a-f0-9]{64}", source.get("audit_sha256", ""))
+    ):
+        raise ValueError("unmatched context parent reservation")
+    return {k: source[k] for k in ("evidence_key", "revision", "schedule_sha256", "audit_sha256")}
+
+
+def parent(folder, ledger, spec):
+    from . import collect_reference
+
+    record, _ = collect_reference.reservation(folder, ledger)
+    source = parent_reference(spec, record)
+    files = collect_reference.read(folder / "manifest.json")
+    if not collect_reference.validate(files, record) or any(
+        reference_resume.digest(folder / name) != checksum for name, checksum in files.items()
+    ):
+        raise ValueError("incomplete or changed context parent")
+    measurement = collect_reference.read(folder / "measurement.json")
+    pin = context_training.PINS[spec["seed"]]
+    if (
+        measurement["status"] != "MEASURED"
+        or measurement["diagnostic_only"] is not True
+        or measurement["spec"] != record["spec"]
+        or measurement["steps"] != 10000
+        or measurement["tables"] != 40000
+        or measurement["query_targets"] != 10240000
+        or measurement["fingerprint"] != pin["weights"]
+        or measurement["schedule_sha256"] != pin["schedule"]
+        or any(files[k + ".npz"] != pin[k] for k in ("classification", "regression"))
+    ):
+        raise ValueError("wrong context parent measurement")
+    return source
+
+
+def check(audit):
+    from .mixture_schedule import digest
+
+    spec = audit["spec"]
+    context_training.parent_spec(spec)
+    seed = spec["seed"]
+    source = audit.get("context_parent", {})
+    pin = context_training.PINS[seed]
+    counts = audit.get("training_views", {})
+    if (
+        set(source) != {"revision", "schedule_sha256", "evidence_key", "audit_sha256"}
+        or source["revision"] != REVISION
+        or source["schedule_sha256"] != pin["schedule"]
+        or not re.fullmatch(r"[a-f0-9]{32}", source["evidence_key"])
+        or not re.fullmatch(r"[a-f0-9]{64}", source["audit_sha256"])
+        or audit.get("distinct_training_tables") != 10000
+        or counts.get("tables") != 10000
+        or counts.get("queries") != 2560000
+        or counts.get("context_rows")
+        != (7680000 if spec["context_policy"] == "fixed" else 15360000)
+        or audit["schedule_sha256"] != digest(audit["schedule"])
+        or audit["schedule_sha256"] != pin[spec["context_policy"]]
+    ):
+        raise ValueError("invalid context pass or starting point")
+    return source
+
+
+def preflight(pool, spec, folder, ledger):
+    """Check all the actual payloads before reserving a worker."""
+    from . import mixture_schedule, tabicl_train
+    from .tabicl_reference import coverage
+
+    source = parent(folder, ledger, spec)
+    plan = mixture_schedule.manifest(pool, spec)
+    counts = Counter()
+    for i, record in enumerate(plan["training"], 1):
+        size = spec["context"] * record["context_windows"]
+        view, labels = tabicl_train.sample(pool, record, size, spec["queries"])
+        if (
+            view.context_count != size
+            or view.task_type != record["task_type"]
+            or len(labels) != spec["queries"]
+            or (
+                view.classes
+                and (
+                    set(view.context_targets) != set(view.classes)
+                    or set(labels) - set(view.classes)
+                )
+            )
+        ):
+            raise ValueError("different context training view or vocabulary")
+        coverage(counts, view)
+        if i % 1000 == 0:
+            print(f"stage=preflight verified={i}/10000", file=sys.stderr, flush=True)
+    for r in plan["validation"] + plan["balanced_validation"]:
+        tabicl_train.sample(pool, r, spec["context"], spec["queries"])
+    data = dict(
+        schedule=plan,
+        schedule_sha256=mixture_schedule.digest(plan),
+        spec=spec,
+        context_parent=source,
+        training_views=dict(counts),
+        distinct_training_tables=len({r["identity"] for r in plan["training"]}),
+    )
+    check(data)
+    return data
+
+
+def initial(root, audit):
+    """Read the two original weight files only on the first attempt."""
+    key = check(audit)["evidence_key"]
+    if "continuation" in audit:
+        return None
+    path = root / key
+    if (
+        path.is_symlink()
+        or reference_resume.digest(path / "audit.json") != audit["context_parent"]["audit_sha256"]
+    ):
+        raise ValueError("different context parent audit")
+    return path

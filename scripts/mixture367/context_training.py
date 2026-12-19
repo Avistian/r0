@@ -21,3 +21,103 @@ def draw(physical, seed, policy):
         dict(physical[j], window=int(windows[i]), context_windows=int(counts[i // 4]))
         for i, j in enumerate(order)
     ]
+
+
+PARENTS = {
+    f"v2-context-{policy}-{letter}": f"v2-search-repeat-{letter}"
+    for letter in "ab"
+    for policy in ("fixed", "varied")
+}
+# The two completed synthetic runs are the only allowed starting points.
+PINS = {
+    36701: dict(
+        settings="3daadca952bbfc32f13162f046cf875c439fd0713937149632345d5361a4dc0f",
+        schedule="571b5e466967da6105689186d2e1c39073e9853a69da45b2a0f6c7476bd8361f",
+        weights="fc8b2557710faefad0c16648baee8ec2d3a52dbe912d1636c663cc00d0b3acdd",
+        classification="84ebba0b00735f5c4396ca4b072404a02b23d54d7dbbe5ceedf3403cb6707309",
+        regression="0a880a6b66159326cc91bcd8b1b232b9c1775e55cf26e04b3d20ef24a617a6c9",
+        fixed="726ef0351aaafcf747235d36a970d8caede53ef414434e905d40c9f237625f8b",
+        varied="bce1e08c91a267ce2d45e6ef14a3f26c0a203ab78df6777a4a8980473192f88c",
+    ),
+    36702: dict(
+        settings="20adf2f7a0d7b86e8ffe2a70fcc99b2111a7908a940812118587a296a59a5726",
+        schedule="a234f6328dabc848bc14a3d4674d37049aceccfefd4e8b5835ded1189a6f853e",
+        weights="42973ea14da5aa79916658f7503d2aa376aa9e7cd6cb657cbf5252f2a4aa00d9",
+        classification="96244014cd2903f629fb7c627bf710092f1196577d6f9b22500306213f5895bb",
+        regression="570335134bbfdc646abd265500272b8aefdf378be6212091312248707575c21c",
+        fixed="277068144ecfc018538eb9ec06843e9c0572b17f563c23f9640f2913e99e6f62",
+        varied="d57bf32983b482ba246502b6992188978e4190ae261750d486ae31787d25eabb",
+    ),
+}
+
+
+def recipe(parent, policy):
+    from .mixture_schedule import digest
+
+    pin = PINS.get(parent.get("seed"))
+    if not pin or digest(parent) != pin["settings"] or policy not in ("fixed", "varied"):
+        raise ValueError("unexpected context training parent or policy")
+    spec = dict(
+        parent,
+        lr=0.0001,
+        steps=2500,
+        interval=250,
+        context_policy=policy,
+        initial_fingerprint=pin["weights"],
+    )
+    del spec["segment_steps"]
+    return spec
+
+
+def parent_spec(spec):
+    """Rebuild the previous recipe and verify every setting of the new one."""
+    from .mixture_schedule import digest
+
+    base = dict(spec, lr=0.0008, steps=10000, interval=500, segment_steps=5000)
+    policy = base.pop("context_policy", None)
+    base.pop("initial_fingerprint", None)
+    if digest(recipe(base, policy)) != digest(spec):
+        raise ValueError("unexpected context training spec")
+    return base
+
+
+def manifest(root, spec, validation_extension):
+    from . import training_windows, typed_schedule
+    from .mixture_schedule import digest
+
+    base = parent_spec(spec)
+    original = typed_schedule.manifest(root, base, validation_extension)
+    seed = spec["seed"]
+    if digest(original) != PINS[seed]["schedule"]:
+        raise ValueError("different context training schedule")
+    rows = training_windows.sources(original["training"], base)
+    policy = spec["context_policy"]
+    plan = dict(original, training=draw(rows, seed, policy))
+    if digest(plan) != PINS[seed][policy]:
+        raise ValueError("different context training order or window sizes")
+    return plan
+
+
+def initialize(net, spec, initial, *, resume):
+    """Load only the selected per-seed weights. Make a new optimizer after this check."""
+    from r0.modules import model
+
+    from . import reference_resume, tabicl_specialists
+
+    parent = parent_spec(spec)
+    if resume != (initial is None):
+        raise ValueError("the extra pass requires the selected parent only on a fresh start")
+    if resume:
+        return
+    pin = PINS[spec["seed"]]
+    if initial.is_symlink() or any(
+        not (initial / f"{task}.npz").is_file()
+        or reference_resume.digest(initial / f"{task}.npz") != pin[task]
+        for task in ("classification", "regression")
+    ):
+        raise ValueError("unexpected context training parent export")
+    previous = tabicl_specialists.load(initial, parent)
+    if previous.config != net.config or model.weight_fingerprint(previous) != pin["weights"]:
+        raise ValueError("different context training parent weights")
+    net.load_state_dict(previous.state_dict())
+    print(f"stage=training initial_fingerprint={pin['weights']} optimizer=fresh", flush=True)

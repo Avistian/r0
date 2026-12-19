@@ -140,6 +140,10 @@ def training(rows, index, seed, *, exclude=(), version=VERSION):
 
 
 def manifest(root, spec, validation_extension):
+    if "context_policy" in spec:
+        from . import context_training
+
+        return context_training.manifest(root, spec, validation_extension)
     version = spec.get("mixture")
     required = dict(
         schedule_version=4,

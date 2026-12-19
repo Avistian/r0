@@ -346,8 +346,8 @@ def _submit(plan, audit, out, *, scratch, typed_archive, finish_upload=None):
         single_use_containers=True,
         block_network=True,
     )(worker)
-    # A transformer segment has its own hard deadline and can be collected by call ID.
-    detached = transformer_probe and "segment" in plan
+    # These probes have a hard deadline and can be collected by call ID after a disconnect.
+    detached = transformer_probe and ("segment" in plan or "context_parent" in plan)
     with modal.enable_output(), app.run(environment_name=environment, detach=detached):
         (out / "app.json").write_text(json.dumps(dict(app_id=app.app_id, revision=revision)))
         # At this point the mount is uploaded. Reject a broken lease before starting a GPU.

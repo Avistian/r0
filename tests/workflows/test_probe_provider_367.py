@@ -16,7 +16,7 @@ def digest(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
-@pytest.mark.parametrize("kind", ["pilot", "short", "segmented"])
+@pytest.mark.parametrize("kind", ["pilot", "short", "segmented", "context"])
 def test_deadline_recovers_same_call_and_restores_evidence(tmp_path: Path, kind: str) -> None:
     from unittest.mock import MagicMock, patch
 
@@ -30,6 +30,8 @@ def test_deadline_recovers_same_call_and_restores_evidence(tmp_path: Path, kind:
         plan["app"] = "r0-367-tabicl-probe"
     if kind == "segmented":
         plan["segment"] = dict(start_step=0, end_step=2500, total_steps=10000)
+    if kind == "context":
+        plan["context_parent"] = dict(evidence_key="a" * 32)
     modal = MagicMock()
     modal.exception.ConnectionError = Disconnected
     app = modal.App.return_value
@@ -59,7 +61,9 @@ def test_deadline_recovers_same_call_and_restores_evidence(tmp_path: Path, kind:
     ):
         provider.submit(plan, b"audit", tmp_path)
     run.remote.assert_not_called()
-    app.run.assert_called_once_with(environment_name="r0-367", detach=kind == "segmented")
+    app.run.assert_called_once_with(
+        environment_name="r0-367", detach=kind in ("segmented", "context")
+    )
     run.spawn.assert_called_once()
     assert call.get.call_count == 3
     assert app.function.call_args.kwargs["retries"] == 0

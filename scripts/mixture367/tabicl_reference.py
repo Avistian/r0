@@ -49,7 +49,13 @@ def command(spec):
         args.append("--" + k.replace("_", "-"))
         if v is not True:
             args.extend(map(str, v) if isinstance(v, list) else [str(v)])
-    return 'python -m mixture367.tabicl_train --pool "$S1" --out "$RUN" ' + shlex.join(args)
+    start = ' --initial "$PARENT"' if "context_policy" in spec and not spec.get("resume") else ""
+    return (
+        'python -m mixture367.tabicl_train --pool "$S1" --out "$RUN"'
+        + start
+        + " "
+        + shlex.join(args)
+    )
 
 
 def coverage(counts, view):
