@@ -51,6 +51,8 @@ def summarize(rows, start):
 
 def _device(pipe, emit):
     kind, notes = pipe.recv()
+    if kind == "failure":
+        raise RuntimeError(f"CUDA learner: {notes}")
     if kind != "ready":
         raise RuntimeError("missing device confirmation")
     for note in notes:
@@ -111,6 +113,8 @@ def serve(case, fd, pipe, deadline, emit, *, make=variable.make, wait_for_device
                 sent += 1
             if farm.poll(deadline, pipe):
                 stage, item = pipe.recv()
+                if stage == "failure":
+                    raise RuntimeError(f"CUDA learner: {item}")
                 if stage == "copied":
                     farm.release(item)
                     continue
@@ -162,7 +166,7 @@ def _overlap(case, groups, pages, pipe, device, windows):
         if key != batch.classification:
             raise ValueError("unexpected task in staging page")
         remaining[key] -= 1
-        plan = case.schedule(group)
+        plan = case.schedule(group).balanced()
         result = windows[key].add(batch, last=not remaining[key], **plan.options())
         if device.type == "cuda":
             torch.cuda.current_stream(device).synchronize()
@@ -346,4 +350,11 @@ def run(phase, emit):
 
 if __name__ == "__main__":
     with Connection(int(sys.argv[3])) as pipe:
-        accelerator(sys.argv[1], int(sys.argv[2]), pipe)
+        try:
+            accelerator(sys.argv[1], int(sys.argv[2]), pipe)
+        except Exception as exc:
+            from contextlib import suppress
+
+            with suppress(ConnectionError):
+                pipe.send(("failure", f"{type(exc).__name__} {exc}"[:480]))
+            raise

@@ -40,6 +40,16 @@ class Plan:
             return _long_gib(self.rows, self.width, self.batch, self.columns, self.row_tile)
         return resident_gib(self.rows, self.width, self.batch)
 
+    def balanced(self):
+        """Keep the peak tile bound and split count without a tiny tail.
+
+        Only the row-stage attention is independent over rows. The context
+        key set, number of features and every example stay unchanged.
+        """
+        total = self.rows * self.batch
+        parts = (total + self.row_tile - 1) // self.row_tile
+        return replace(self, row_tile=(total + parts - 1) // parts)
+
     def options(self):
         from r0.modules.model import TableSchedule
 

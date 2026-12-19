@@ -74,3 +74,73 @@ def test_tall_storage_fits_a_full_pair_and_addresses_are_still_graph_only(pool: 
     assert task.address >= 10**9
     with pytest.raises(ValueError, match="long stage"):
         replace(case, cap=4096)
+
+
+def test_balance_the_actual_60k_guard_failure_without_changing_token_counts(
+    pool: Any,
+) -> None:
+    case = pool.configuration("long60")
+    groups = case.series()
+    g = groups[124]
+    assert (g.rows, g.width, len(g.slots)) == (33225, 26, 2)
+    old = case.schedule(g)
+    assert old.row_tile == 65535
+    assert old.balanced().row_tile == 33225
+    for group in groups:
+        chosen = case.schedule(group)
+        plan = chosen.balanced()
+        n = group.rows * len(group.slots)
+        count = 1 + (n - 1) // plan.row_tile
+        tail = n - plan.row_tile * (count - 1)
+        assert count == 1 + (n - 1) // chosen.row_tile
+        assert plan.row_tile <= chosen.row_tile
+        assert 0 <= plan.row_tile - tail < count
+        assert tail * (plan.width + 4) >= 40960
+        assert replace(plan, row_tile=chosen.row_tile) == chosen
+
+
+@pytest.mark.parametrize("classification", [False, True])
+@pytest.mark.parametrize("recompute", [True, False])
+def test_balancing_preserves_every_prediction_and_gradient(
+    pool: Any, classification: bool, recompute: bool
+) -> None:
+    import torch
+
+    from r0.modules.model import TabICLv2, TabICLv2Config, TableSchedule
+
+    rng = torch.Generator().manual_seed(1514)
+    cfg = TabICLv2Config(
+        profile="cpu", task="classification" if classification else "regression", v2_layout=True
+    )
+    net = TabICLv2(cfg, rng=rng)
+    x = torch.randn(2, 33, 26, generator=rng, requires_grad=True)
+    support = (
+        torch.randint(0, 5, (2, 24), generator=rng)
+        if classification
+        else torch.randn(2, 24, generator=rng)
+    )
+    schedule = pool.step_schedule.Plan(33, 26, 2, 26, 65, recompute)
+    assert schedule.balanced().row_tile == 33
+
+    def forward(spec: Any) -> Any:
+        return net.forward_prepared_tables(
+            x,
+            support,
+            schedule=TableSchedule(
+                columns=spec.columns,
+                rows=spec.row_tile,
+                recompute=recompute,
+                pooled=True,
+                packed=True,
+            ),
+        )
+
+    reference = forward(schedule)
+    actual = forward(schedule.balanced())
+    probe = torch.randn(reference.shape, generator=rng)
+    params = [x, *net.parameters()]
+    before = torch.autograd.grad((reference * probe).sum(), params)
+    after = torch.autograd.grad((actual * probe).sum(), params)
+    torch.testing.assert_close(actual, reference, atol=2e-6, rtol=3e-5)
+    for a, b in zip(after, before, strict=True):
+        torch.testing.assert_close(a, b, atol=2e-4, rtol=2e-4)
