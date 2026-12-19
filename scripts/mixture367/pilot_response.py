@@ -1,5 +1,7 @@
 """FP32 versions of the seven #367 responses. #366 retains its original random streams."""
 
+from functools import partial
+
 import numpy as np
 from response import FAMILIES, SETTINGS
 
@@ -44,12 +46,46 @@ def shaped(x, i, mode, context):
     return x
 
 
-def response(x, y, i, family, context, *, classes=None, setting=None):
+def _terms(x, context, rng):
+    """Choose the four signal columns with bounded context statistics on long tables."""
+    long = len(x) > 4096
+    if long and not 1 <= context <= 4096:
+        raise ValueError("long responses must calibrate on at most 4096 rows")
+    fit = x[:context] if long else x
+    z = np.tanh(mixture_numeric(fit, context) * 0.8)
+    spread = z[:context].std(0)
+    pool = np.flatnonzero(spread >= np.median(spread))
+    idx = rng.choice(pool, 4, replace=len(pool) < 4)
+    signs = rng.choice([-1, 1], 4).astype(F)
+    if not long:
+        return (z[:, idx] * signs).T
+
+    # Keep the full fitting width for NumPy's FP32 reduction order. Only
+    # four columns need to be normalized in each subsequent row block.
+    scale = np.maximum(1, np.nanmax(np.abs(fit), axis=0))
+    scaled = np.clip(fit / scale, -1e8, 1e8)
+    mu = np.nanmean(scaled, axis=0)[idx]
+    sigma = np.maximum(np.nanstd(scaled, axis=0), 1e-12)[idx]
+    out = np.empty((len(x), 4), dtype=F)
+    out[:context] = z[:, idx] * signs
+    for start in range(context, len(x), 4096):
+        part = slice(start, start + 4096)
+        raw = np.clip(x[part, idx] / scale[idx], -1e8, 1e8)
+        values = np.clip((np.where(np.isnan(raw), mu, raw) - mu) / sigma, -1e4, 1e4)
+        out[part] = np.tanh(values * 0.8) * signs
+    return out.T
+
+
+def response(x, y, i, family, context, *, classes=None, setting=None, assigned=None):
     """History also uses the original unmasked law for five non-graph, non-factor responses."""
     if family not in FAMILIES:
         raise ValueError("unsupported pilot response")
     if classes is not None and (not i % 3 or classes not in (2, 3)):
         raise ValueError("invalid supplemental classes")
+    if assigned is not None and (
+        not i % 3 or classes is not None or type(assigned) is not int or not 2 <= assigned <= 10
+    ):
+        raise ValueError("invalid live classification slot")
     if family == GRAPH and not i % 3:
         return y
     curved = setting is None
@@ -57,11 +93,7 @@ def response(x, y, i, family, context, *, classes=None, setting=None):
         raise ValueError("factor requires the curved pilot response")
     address = [36711, i] if curved else [36602, i, FAMILIES.index(family)]
     rng = np.random.default_rng(address)
-    z = np.tanh(mixture_numeric(x, context) * 0.8)
-    spread = z[:context].std(0)
-    pool = np.flatnonzero(spread >= np.median(spread))
-    idx = rng.choice(pool, 4, replace=len(pool) < 4)
-    a, b, c, d = (z[:, idx] * rng.choice([-1, 1], 4).astype(F)).T
+    a, b, c, d = _terms(x, context, rng)
     if curved:
         if family == GRAPH:
             effect = uniform(rng, -1, 1, 10)[y]
@@ -95,6 +127,8 @@ def response(x, y, i, family, context, *, classes=None, setting=None):
     if not i % 3:
         return signal
     k = int(rng.integers(2, 11)) if classes is None else classes
+    if assigned is not None:
+        k = assigned
     if curved:
         mass = rng.standard_gamma(1.5, k, dtype=F)
         if not np.isfinite(mass.sum()) or mass.sum() <= 0:
@@ -106,13 +140,14 @@ def response(x, y, i, family, context, *, classes=None, setting=None):
     return rng.permutation(k)[np.searchsorted(edges, signal)]
 
 
-def history(x, y, row, context):
+def history(x, y, row, context, *, assigned=None):
     """Apply History's pinned breadth settings (10/5/0 classification and 200/5/25 regression)."""
     family, i, setting = row["family"], row["address"], row["setting"]
+    target_for = partial(response, assigned=assigned)
     if family == GRAPH and (not i % 3 or row["signal"] >= 0.10):
         return x, y, "native"
     if family in (GRAPH, "factor"):
-        return x, response(x, y, i, family, context), "curved"
+        return x, target_for(x, y, i, family, context), "curved"
 
     # The historical pair law uses the curved response for additive and periodic.
     paired = None if family in ("additive", "periodic") else setting
@@ -133,25 +168,36 @@ def history(x, y, row, context):
             counts = [len(np.unique(x[:context, j])) for j in order]
             cols = order[np.argsort(-np.array(counts), kind="stable")[:4]]
             altered = x[:, cols]
-            return altered, response(altered, y, i, family, context, setting=paired), "narrow"
+            return altered, target_for(altered, y, i, family, context, setting=paired), "narrow"
         altered = x[:, cols]
     elif op < 0.22:
-        altered = x.copy()
-        altered[rng.random(x.shape, dtype=F) < uniform(rng, 0.002, 0.09)] = np.nan
+        # Reuse the output buffer for draws. The rate is drawn after all
+        # uniforms, in the same order as the 4k pilot.
+        altered = np.empty(x.shape, dtype=F)
+        for start in range(0, len(x), 4096):
+            part = altered[start : start + 4096]
+            rng.random(part.shape, dtype=F, out=part)
+        rate = uniform(rng, 0.002, 0.09)
+        for start in range(0, len(x), 4096):
+            span = slice(start, start + 4096)
+            altered[span] = np.where(altered[span] < rate, np.nan, x[span])
     elif op < 0.32:
         altered = x.copy()
         for j in rng.choice(x.shape[1], max(1, x.shape[1] // 6), replace=False):
             cuts = quantiles(x[:context, j], rng.random(int(rng.integers(1, 10)), dtype=F))
-            altered[:, j] = np.searchsorted(np.sort(cuts), x[:, j])
+            ordered = np.sort(cuts)
+            for start in range(0, len(x), 4096):
+                part = slice(start, start + 4096)
+                altered[part, j] = np.searchsorted(ordered, x[part, j])
     else:
         altered = x
     if altered is not x and not np.array_equal(altered[:context], x[:context], equal_nan=True):
         operation = "masked" if np.isnan(altered[:context]).any() else "quantized"
-        return altered, response(x, y, i, family, context, setting=paired), operation
+        return altered, target_for(x, y, i, family, context, setting=paired), operation
     if not i % 3 and np.random.default_rng([36832, i]).random(dtype=F) < 0.25:
-        target = response(x, y, i, family, context, setting=paired)
+        target = target_for(x, y, i, family, context, setting=paired)
         rng = np.random.default_rng([36751, i])
         fraction = uniform(rng, 0.02, 0.28)
         noise = rng.standard_normal(len(y), dtype=F) * np.std(target[:context]) * fraction * 2
         return x, target + noise, "noisy"
-    return x, response(x, y, i, family, context, setting=setting), "unmasked"
+    return x, target_for(x, y, i, family, context, setting=setting), "unmasked"

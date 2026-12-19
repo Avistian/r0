@@ -101,17 +101,25 @@ def screen(x, y, levels, classes, context, *, route, stats):
     stats.update(pvalue=p, oob=decision, filter_s=time.monotonic() - start)
     if decision != "accepted":
         raise Refused(decision)
-    # Only admissible examples can take a routing slot.
     if route:
-        stats["routing_engine"] = "sklearn-classifier" if classes else stats["filter_engine"]
-        start = time.monotonic()
-        stats["routing_rows"] = min(2048, 2 * n // 3)
-        score = _signal(
-            (int(bool(classes)), (x, y)), train=stats["routing_rows"], context=n, fp32=True
-        )[1]
-        if not np.isfinite(score):
-            raise Refused("nonfinite routing score")
-        stats.update(signal=score, routing_s=time.monotonic() - start)
+        routing_score(x, y, classes, n, stats)
+
+
+def routing_score(x, y, classes, context, stats):
+    n = min(context, SLAB)
+    if not 3 <= n <= min(len(x), len(y)):
+        raise ValueError("incomplete routing support")
+    x, y = x[:n], y[:n]
+    stats["routing_engine"] = "sklearn-classifier" if classes else backend(y, False)
+    start = time.monotonic()
+    stats["routing_rows"] = min(2048, 2 * n // 3)
+    score = _signal(
+        (int(bool(classes)), (x, y)), train=stats["routing_rows"], context=n, fp32=True
+    )[1]
+    if not np.isfinite(score):
+        raise Refused("nonfinite routing score")
+    stats.update(signal=score, routing_s=time.monotonic() - start)
+    return score
 
 
 @dataclass

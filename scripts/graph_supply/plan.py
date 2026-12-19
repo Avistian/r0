@@ -6,7 +6,7 @@ from functools import lru_cache
 
 import numpy as np
 
-from . import equal, graph, source
+from . import equal, graph, routing, source
 from .demand import ROWS, context_size
 
 
@@ -25,16 +25,23 @@ def _block(block, tall):
     # binary share of typed graphs. This is a fixed-width throughput workload,
     # separate from the offline ranking and quality audit of a training bank.
     work = []
-    for group, n, reg in (
-        ("typed", 70, 6),
-        ("native", 39, 18),
-        ("routed", 78, 37),
-        ("native" if tall else "equal", 13, 6),
-    ):
+    counts = (
+        (("typed", 75, 6), ("native", 42, 20), ("history", 42, 20), ("nine-wide", 41, 19))
+        if tall
+        else (
+            ("typed", 70, 6),
+            ("native", 39, 18),
+            ("history", 39, 18),
+            ("nine-wide", 39, 19),
+            ("equal", 13, 6),
+        )
+    )
+    for group, n, reg in counts:
         work.extend([(group, 0)] * reg)
         if group == "typed":
-            work.extend([(group, 2)] * 59)
-            work.extend((group, 3 + (j + block * 5) % 8) for j in range(5))
+            binary = 63 if tall else 59
+            work.extend([(group, 2)] * binary)
+            work.extend((group, 3 + (j + block * 5) % 8) for j in range(n - reg - binary))
         else:
             work.extend((group, 2 + (j + block * (n - reg)) % 9) for j in range(n - reg))
     np.random.default_rng([36785, block, int(tall)]).shuffle(work)
@@ -101,6 +108,9 @@ def _make(job, stats):
     else:
         codes = levels(job)
         stats["family"] = "graph_scm"
+        routed = job.group in ("history", "nine-wide")
+        if not routed and job.group not in ("typed", "native"):
+            raise ValueError("unrecognized graph slot")
         request = graph.Request(
             job.address,
             job.rows,
@@ -110,7 +120,7 @@ def _make(job, stats):
         )
 
         def check(x, y):
-            source.screen(x, y, codes, job.classes, n, route=job.group == "routed", stats=stats)
+            source.screen(x, y, codes, job.classes, n, route=False, stats=stats)
 
         def inspect(y):
             try:
@@ -119,9 +129,23 @@ def _make(job, stats):
                 stats["early_target"] = True
                 raise
 
-        table = graph.draw(request, screen=check, inspect_target=inspect, stats=stats)
+        # A routed task's target is decided by its response function. Testing
+        # the unmodified label here would select on the wrong response.
+        table = graph.draw(
+            request,
+            screen=None if routed else check,
+            inspect_target=None if routed else inspect,
+            stats=stats,
+        )
         x, y = table.x, table.y
         stats.update(nodes=table.nodes, disjoint=table.disjoint_graphs)
+        if routed:
+            x, y = routing.render(job, x, y, stats)
+            if stats["operation"] == "quantized":
+                # The pilot draws up to nine cuts, preserving the original
+                # kind and never using the query to infer the vocabulary.
+                codes = tuple(max(10, k) if k else 0 for k in codes)
+            check(x, y)
     if x.shape != (job.rows, 512):
         raise ValueError("producer shape mismatch")
     stats["categories"] = sum(k > 0 for k in codes)

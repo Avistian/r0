@@ -83,7 +83,8 @@ def test_delivery_plan_locks_accepted_share_and_unique_attempts(source: Any) -> 
     assert Counter(q.group for q in requests) == {
         "typed": 210,
         "native": 117,
-        "routed": 234,
+        "history": 117,
+        "nine-wide": 117,
         "equal": 39,
     }
     assert sum(not q.classes for q in requests) == 201
@@ -388,7 +389,7 @@ def test_full_window_cannot_change_mix_or_reuse_example_after_slow_worker(
         live.prime(1, timeout=8)
         row = m.clock(live, batch_size=1, count=200, mfu=0.5, timeout=30, exact=True)
     assert row["status"] == "complete"
-    assert row["groups"] == {"typed": 70, "native": 39, "routed": 78, "equal": 13}
+    assert row["groups"] == {"typed": 70, "native": 39, "history": 39, "nine-wide": 39, "equal": 13}
     assert row["tasks"] == {"regression": 67, "classification": 133}
     slots = [r["slots"][0] for r in receipts if r["section"] == "batch"]
     assert len(set(slots)) == 200
