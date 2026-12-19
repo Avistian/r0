@@ -73,9 +73,29 @@ size_t choose(int64_t *restrict result, const float *restrict x, const float *re
                 for (size_t r=0;r<m;++r) {
                     const float *row=x+(base+r)*width;
                     float sum=0;
-                    #pragma omp simd reduction(+:sum)
-                    for (size_t j=0;j<width;++j)
-                        sum+=term(row[j]-center[j],scale,c);
+                    if (width>=96) {
+                        /* All powers are non-negative. A losing partial sum
+                         * above the whole tie band cannot be competitive. */
+                        float stop=best[r]*(1+slack)+1.e-14f*width;
+                        size_t j=0;
+                        for (;j+64<=width;j+=64) {
+                            float partial=0;
+                            #pragma omp simd reduction(+:partial)
+                            for (size_t k=0;k<64;++k)
+                                partial+=term(row[j+k]-center[j+k],scale,c);
+                            sum+=partial;
+                            if (sum>stop) break;
+                        }
+                        if (j+64>width) {
+                            #pragma omp simd reduction(+:sum)
+                            for (size_t k=j;k<width;++k)
+                                sum+=term(row[k]-center[k],scale,c);
+                        }
+                    } else {
+                        #pragma omp simd reduction(+:sum)
+                        for (size_t j=0;j<width;++j)
+                            sum+=term(row[j]-center[j],scale,c);
+                    }
                     dist[r]=sum;
                 }
             }

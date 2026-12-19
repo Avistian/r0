@@ -25,7 +25,7 @@ def ks(x, z):
     return int(np.abs(delta).max()) / len(x)
 
 
-def compare(x, y, z, t, classes, before, after):
+def compare(x, y, z, t, classes, before, after, *, masked=False):
     if (
         x.ndim != 2
         or x.shape != z.shape
@@ -33,11 +33,22 @@ def compare(x, y, z, t, classes, before, after):
         or y.shape != (len(x),)
         or not len(x)
         or not x.shape[1]
-        or not all(np.isfinite(a).all() for a in (x, y, z, t))
+        or not all(np.isfinite(a).all() for a in (y, t))
+        or any(np.isinf(a).any() if masked else not np.isfinite(a).all() for a in (x, z))
     ):
         raise ValueError("parity requires matching finite arrays")
-    identical = np.array_equal(x, z)
-    diffs = [] if identical else [ks(u, v) for u, v in zip(x.T, z.T, strict=True)]
+    if masked:
+        missing = np.isnan(x)
+        if missing.all(axis=0).any() or not np.array_equal(missing, np.isnan(z)):
+            raise ValueError("unmatched or entirely missing predictor column")
+    identical = np.array_equal(x, z, equal_nan=masked)
+    diffs = []
+    if not identical:
+        for u, v in zip(x.T, z.T, strict=True):
+            if masked:
+                keep = ~np.isnan(u)
+                u, v = u[keep], v[keep]
+            diffs.append(ks(u, v))
     maximum = max(diffs, default=0.0)
     gap = 0.0
     if classes:

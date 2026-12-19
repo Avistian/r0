@@ -111,10 +111,19 @@ def _margin(width):
     return 32 * (width + 16) * torch.finfo(torch.float32).eps
 
 
+def _dense(x, centers, p):
+    """Reuse exact distances, without changing screening or the low-mass tail."""
+    repeated = _repeated(x)
+    if repeated is None:
+        return torch.cdist(x, centers, p)
+    rows, inverse = repeated
+    return torch.cdist(rows, centers, p).index_select(0, inverse)
+
+
 def _refine(x, centers, p, keep, *, dist=None):
     """Evaluate the exact distance only for candidate pairs, preserving tie order."""
     if keep.sum() * 4 > keep.numel():
-        return torch.cdist(x, centers, p)
+        return _dense(x, centers, p)
     if dist is None:
         dist = x.new_full(keep.shape, torch.inf)
     # Frequent winners are cheaper as contiguous submatrices than as a
@@ -148,10 +157,32 @@ def _nonfinite_nearest(x, centers, p):
     return indices
 
 
+def _repeated(x):
+    """Factor exactly repeated FP32 rows, only when a small sample predicts reuse."""
+    import numpy as np
+
+    if len(x) < 128:
+        return None
+    # Compare byte strings so subnormals, signed zeros and NaNs never coalesce.
+    first = x[:64].detach().contiguous().numpy().view(np.dtype((np.void, 4 * x.size(1))))
+    if np.unique(first).size > 56:
+        return None
+    keys = x.detach().contiguous().numpy().view(first.dtype).reshape(-1)
+    _, ids, inverse = np.unique(keys, return_index=True, return_inverse=True)
+    if 2 * len(ids) > len(x):
+        return None
+    return x.index_select(0, torch.from_numpy(ids)), torch.from_numpy(inverse)
+
+
 def nearest(x, centers, p):
     _validate(x, centers, p)
     if p in (1, 2) or len(centers) < 2 or len(x) * centers.numel() < 12_000:
         return torch.cdist(x, centers, p).argmin(-1)
+    if len(x) * centers.numel() >= 500_000:
+        repeated = _repeated(x)
+        if repeated is not None:
+            rows, inverse = repeated
+            return nearest(rows, centers, p).index_select(0, inverse)
     if not torch.isfinite(x).all() or not torch.isfinite(centers).all():
         return _nonfinite_nearest(x, centers, p)
     m, width = x.shape
@@ -160,27 +191,42 @@ def nearest(x, centers, p):
             return torch.zeros(m, dtype=torch.int64)
         if torch.equal(x, x[:1].expand_as(x)):
             return torch.cdist(x[:1], centers, p).argmin(-1).expand(m)
-    a = (x.T if width <= 16 else x).contiguous()
-    b = centers.contiguous()
+    if width >= 96 and m * centers.numel() >= 4_000_000:
+        # Large spreads contribute first, so uncompetitive centers can stop
+        # after a small prefix. Exact tie handling retains the original axes.
+        lo, hi = torch.aminmax(centers, dim=0)
+        order = (hi - lo).argsort(descending=True)
+        a = x.index_select(1, order)
+        screen = centers.index_select(1, order)
+    else:
+        a = (x.T if width <= 16 else x).contiguous()
+        screen = centers.contiguous()
     indices = torch.empty(m, dtype=torch.int64)
     uncertain = _CHOOSE(
-        indices.data_ptr(), a.data_ptr(), b.data_ptr(), m, len(b), width, p, _margin(width)
+        indices.data_ptr(),
+        a.data_ptr(),
+        screen.data_ptr(),
+        m,
+        len(centers),
+        width,
+        p,
+        _margin(width),
     )
     if uncertain:
         rows = indices < 0
         points = x[rows]
-        if uncertain * centers.numel() >= 1_000_000 and len(b) >= 16:
-            boxed = _box_distances(points, b, p)
+        if uncertain * centers.numel() >= 1_000_000 and len(centers) >= 16:
+            boxed = _box_distances(points, centers, p)
             if boxed is not None:
                 indices[rows] = boxed.argmin(-1)
                 return indices
         if uncertain * centers.numel() < 8_000_000:
-            indices[rows] = torch.cdist(points, b, p).argmin(-1)
+            indices[rows] = torch.cdist(points, centers, p).argmin(-1)
         else:
-            d = _distance(points, b, p)
+            d = _distance(points, centers, p)
             radius = d.amin(1, keepdim=True) * (1 + _margin(width))
             keep = (d <= radius.clamp_min(1.0e-10)) | ~torch.isfinite(radius)
-            indices[rows] = _refine(points, b, p, keep).argmin(-1)
+            indices[rows] = _refine(points, centers, p, keep).argmin(-1)
     return indices
 
 
@@ -244,7 +290,7 @@ def _em_distances(fn, x):
         boxed = _box_distances(x, centers, p)
         if boxed is not None:
             return boxed
-        return torch.cdist(x, centers, p)
+        return _dense(x, centers, p)
     # Also bound the temporary matrices for particularly large internal layers.
     tile = max(1, (1 << 20) // len(centers))
     out = x.new_empty((len(x), len(centers)))

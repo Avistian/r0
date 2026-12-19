@@ -17,7 +17,7 @@ from . import forest
 from .graph import Refused
 from .measure import isolate
 
-VERSION = "equal-weight-512-fp32-v3"
+VERSION = "equal-weight-512-fp32-v4"
 CONTROL = TrainingMixture("control-fp32", rows=4096, context=3072)
 
 

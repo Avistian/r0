@@ -1,6 +1,7 @@
 """No cloud, external archive or GPU is needed for the supply contract tests."""
 
 import sys
+from collections.abc import Callable
 from importlib import import_module
 from pathlib import Path
 from typing import Any
@@ -162,11 +163,61 @@ def test_parity_checks_each_column_ties_classes_and_oob(supply: Any) -> None:
         parity.compare(x, y, z, labels, 2, True, True)
 
 
-def test_em_saturated_rows_skip_dense_refinement_without_changing_assignments(
-    supply: Any, monkeypatch: pytest.MonkeyPatch
+CounterFixture = tuple[Callable[[torch.Tensor, torch.Tensor, float], torch.Tensor], list[int]]
+
+
+@pytest.fixture
+def distance_work(monkeypatch: pytest.MonkeyPatch) -> CounterFixture:
+    """Expose the exact oracle and count candidate pairs sent to it."""
+    original = torch.cdist
+    pairs: list[int] = []
+
+    def count(a: torch.Tensor, b: torch.Tensor, p: float) -> torch.Tensor:
+        result = original(a, b, p)
+        pairs.append(result.numel())
+        return result
+
+    monkeypatch.setattr(torch, "cdist", count)
+    return original, pairs
+
+
+def test_repeated_discrete_vectors_do_not_expand_dense_distance_work(
+    supply: Any, distance_work: CounterFixture
 ) -> None:
     from types import SimpleNamespace
 
+    kernel = import_module("graph_supply.kernels")
+    kernel.enable_simd()
+    rng = torch.Generator().manual_seed(971)
+    centers = torch.randn((84, 150), generator=rng)
+    centers[1::2] = centers[::2]
+    base = torch.randn((7, 150), generator=rng)
+    x = base[torch.randint(len(base), (938,), generator=rng)]
+    original, pairs = distance_work
+    dist = original(x, centers, 1.53)
+    expected = dist.argmin(-1)
+    assert torch.equal(kernel.nearest(x, centers, 1.53), expected)
+    assert sum(pairs) <= len(base) * len(centers)
+    state = SimpleNamespace(
+        x_ind_=centers,
+        p_=1.53,
+        q_=1.92,
+        stds_=torch.full((1, len(centers)), 50.0),
+        consts=torch.zeros(1, len(centers)),
+        out_func_=torch.nn.Identity(),
+    )
+    pairs.clear()
+    expected = torch.softmax(-((dist / state.stds_) ** state.q_), -1)
+    assert torch.equal(kernel.evaluate_em(state, x), expected)
+    assert sum(pairs) <= len(base) * len(centers)
+
+
+def test_em_saturated_rows_skip_dense_refinement_without_changing_assignments(
+    supply: Any, distance_work: CounterFixture
+) -> None:
+    from types import SimpleNamespace
+
+    original, pairs = distance_work
     kernel = import_module("graph_supply.kernels")
     kernel.enable_simd()
     rng = torch.Generator().manual_seed(971)
@@ -182,36 +233,19 @@ def test_em_saturated_rows_skip_dense_refinement_without_changing_assignments(
         consts=torch.zeros(1, len(centers)),
         out_func_=torch.nn.Identity(),
     )
-    oracle = torch.cdist(x, centers, state.p_)
+    oracle = original(x, centers, state.p_)
     expected = torch.softmax(-((oracle / state.stds_) ** state.q_), -1)
-    original = torch.cdist
-    pairs: list[int] = []
-
-    def count(a: torch.Tensor, b: torch.Tensor, p: float) -> torch.Tensor:
-        result = original(a, b, p)
-        pairs.append(result.numel())
-        return result
-
-    monkeypatch.setattr(torch, "cdist", count)
     assert torch.equal(kernel.evaluate_em(state, x), expected)
     assert sum(pairs) < len(x) * len(centers) // 4
 
 
 def test_categorical_shortlist_bounds_small_width_and_preserves_duplicate_order(
-    supply: Any, monkeypatch: pytest.MonkeyPatch
+    supply: Any, distance_work: CounterFixture
 ) -> None:
+    original, pairs = distance_work
     kernel = import_module("graph_supply.kernels")
     kernel.enable_simd()
     rng = torch.Generator().manual_seed(420)
-    original = torch.cdist
-    pairs: list[int] = []
-
-    def count(a: torch.Tensor, b: torch.Tensor, p: float) -> torch.Tensor:
-        result = original(a, b, p)
-        pairs.append(result.numel())
-        return result
-
-    monkeypatch.setattr(torch, "cdist", count)
     for width in (1, 3, 6, 9, 119):
         x = torch.randn((1200, width), generator=rng)
         centers = torch.randn((29, width), generator=rng)
@@ -229,22 +263,14 @@ def test_categorical_shortlist_bounds_small_width_and_preserves_duplicate_order(
 
 
 def test_wide_ambiguous_distances_use_exact_bounds_and_missing_rules(
-    supply: Any, monkeypatch: pytest.MonkeyPatch
+    supply: Any, distance_work: CounterFixture
 ) -> None:
+    original, pairs = distance_work
     kernel = import_module("graph_supply.kernels")
     kernel.enable_simd()
     rng = torch.Generator().manual_seed(511)
     x = torch.randn((800, 128), generator=rng)
     centers = torch.randn((98, 128), generator=rng)
-    original = torch.cdist
-    pairs: list[int] = []
-
-    def count(a: torch.Tensor, b: torch.Tensor, p: float) -> torch.Tensor:
-        result = original(a, b, p)
-        pairs.append(result.numel())
-        return result
-
-    monkeypatch.setattr(torch, "cdist", count)
     for i in range(5):
         a, b = x.clone(), centers.clone()
         if i == 0:
@@ -268,10 +294,11 @@ def test_wide_ambiguous_distances_use_exact_bounds_and_missing_rules(
 
 
 def test_large_em_refines_all_material_logits_and_keeps_low_mass_tail(
-    supply: Any, monkeypatch: pytest.MonkeyPatch
+    supply: Any, distance_work: CounterFixture
 ) -> None:
     from types import SimpleNamespace
 
+    original, pairs = distance_work
     kernel = import_module("graph_supply.kernels")
     kernel.enable_simd()
     rng = torch.Generator().manual_seed(765)
@@ -287,17 +314,8 @@ def test_large_em_refines_all_material_logits_and_keeps_low_mass_tail(
         consts=-torch.log(scale)[None],
         out_func_=torch.nn.Identity(),
     )
-    dist = torch.cdist(x, centers, state.p_)
+    dist = original(x, centers, state.p_)
     expected = (state.consts - (dist / scale) ** state.q_).softmax(-1)
-    original = torch.cdist
-    pairs: list[int] = []
-
-    def count(a: torch.Tensor, b: torch.Tensor, p: float) -> torch.Tensor:
-        result = original(a, b, p)
-        pairs.append(result.numel())
-        return result
-
-    monkeypatch.setattr(torch, "cdist", count)
     z = kernel.evaluate_em(state, x)
     assert sum(pairs) < len(x) * len(centers) // 4
     assert torch.allclose(z, expected, atol=5e-13, rtol=0.0)
@@ -353,3 +371,42 @@ def test_prior_randomness_is_local_to_sampler_modules(supply: Any) -> None:
         assert module.torch is torch
         assert module.np is np
     assert torch.equal(global_torch, torch.get_rng_state())
+
+
+def test_masked_parity_matches_missing_cells_then_counts_only_observations(
+    supply: Any,
+) -> None:
+    parity = import_module("graph_supply.parity")
+    x = np.zeros((100, 4), dtype=np.float32)
+    y = np.arange(100, dtype=np.int64) % 2
+    x[:50, 0] = np.nan
+    assert parity.compare(x, y, x, y, 2, True, True, masked=True)["identical"]
+    z = x.copy()
+    z[-1, 0] = 1.0
+    pair = parity.compare(x, y, z, y, 2, True, True, masked=True)
+    assert pair["max_ks"] == 0.02
+    assert not pair["passed"]
+    z[23, 0] = 0.0
+    with pytest.raises(ValueError, match="missing"):
+        parity.compare(x, y, z, y, 2, True, True, masked=True)
+
+
+@pytest.mark.parametrize("width", [96, 127, 128, 190, 256, 513])
+def test_screening_reorders_axes_only_for_nonnegative_partial_bounds(
+    supply: Any,
+    width: int,
+) -> None:
+    kernel = import_module("graph_supply.kernels")
+    kernel.enable_simd()
+    rng = torch.Generator().manual_seed(width)
+    centers = torch.randn((57, width), generator=rng)
+    x = torch.randn((820, width), generator=rng)
+    # Dominant directions at the end must be screened first. Include ties,
+    # copies and rows whose winner only appears at the end of the center list.
+    centers[:, -3:] *= 10000
+    centers[51] = centers[4]
+    x[:57] = centers.flip(0)
+    x[58:] = x[58:] + centers[-1]
+    for p in (0.50001, 1.273, 3.86):
+        expected = torch.cdist(x, centers, p).argmin(-1)
+        assert torch.equal(kernel.nearest(x, centers, p), expected)
