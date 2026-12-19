@@ -169,3 +169,41 @@ def test_storage_audit_demands_all_probes_and_measured_native_dtype(
     groups["precision"].clear()
     with pytest.raises(ValueError, match="precision"):
         audit.pairs(groups)
+
+
+def test_native_bf16_normalization_never_receives_mixed_operands(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # CUDA rejects a mixed affine dtype which can pass on a CPU.
+    f = import_module("torch.nn.functional")
+    normal = f.layer_norm
+    seen: list[torch.Size] = []
+
+    def strict(
+        x: torch.Tensor,
+        shape: Any,
+        weight: torch.Tensor | None,
+        bias: torch.Tensor | None,
+        eps: float,
+    ) -> torch.Tensor:
+        if x.dtype == torch.bfloat16 and not torch.is_autocast_enabled(x.device.type):
+            seen.append(x.shape)
+            assert weight is not None
+            assert weight.dtype == x.dtype
+            assert bias is None or bias.dtype == x.dtype
+        return normal(x, shape, weight, bias, eps)
+
+    monkeypatch.setattr(f, "layer_norm", strict)
+    rng = torch.Generator().manual_seed(765)
+    net = model.TabICLv2(
+        model.TabICLv2Config(profile="cpu", task="classification", v2_layout=True), rng=rng
+    )
+    x = torch.randn(1, 21, 11, generator=rng)
+    y = torch.randint(0, 2, (1, 16), generator=rng)
+    schedule = model.TableSchedule(11, 21, False, packed=True, pooled=True, bf16_grid=True)
+    with torch.autocast("cpu", dtype=torch.bfloat16):
+        out = net.forward_prepared_tables(x, y, schedule=schedule)
+    assert seen
+    gradients = torch.autograd.grad(out.square().mean(), tuple(net.parameters()))
+    assert all(p.dtype == torch.float32 for p in net.parameters())
+    assert all(g.dtype == torch.float32 for g in gradients)

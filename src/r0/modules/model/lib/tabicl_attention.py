@@ -1,7 +1,6 @@
 """Attention for the clean-room TabICLv2 implementation (Qu et al., §3 and Appendix A)."""
 
 import math
-from contextlib import nullcontext
 
 import torch
 from torch import nn
@@ -46,6 +45,22 @@ def rotate(x: torch.Tensor, *, v2_layout: bool = False) -> torch.Tensor:
         return torch.cat((left * cosine - right * sine, left * sine + right * cosine), -1)
     real, imag = x[..., ::2], x[..., 1::2]
     return torch.stack((real * cosine - imag * sine, real * sine + imag * cosine), -1).flatten(-2)
+
+
+def _grid_norm(layer: nn.Module, x: torch.Tensor) -> torch.Tensor:
+    """Keep the live grid in BF16 while leaving the optimizer's parameters in FP32."""
+    if not isinstance(layer, nn.LayerNorm) or x.dtype != torch.bfloat16:
+        raise ValueError("the low precision schedule requires BF16 LayerNorm operands")
+
+    # Native CUDA LayerNorm requires matching input and affine dtypes. The
+    # optimizer retains its original parameters through the differentiable casts.
+    def affine(value: torch.Tensor | None) -> torch.Tensor | None:
+        return None if value is None else value.to(x.dtype)
+
+    with torch.autocast(x.device.type, enabled=False):
+        return F.layer_norm(
+            x, layer.normalized_shape, affine(layer.weight), affine(layer.bias), layer.eps
+        )
 
 
 class Block(nn.Module):
@@ -99,9 +114,10 @@ class Block(nn.Module):
         packed: bool = False,
         bf16_grid: bool = False,
     ) -> torch.Tensor:
-        with torch.autocast(x.device.type, enabled=False) if bf16_grid else nullcontext():
-            normalized = self.norm(x)
-            keys = normalized if source is None else self.norm(source)
+        normalized = _grid_norm(self.norm, x) if bf16_grid else self.norm(x)
+        keys = normalized
+        if source is not None:
+            keys = _grid_norm(self.norm, source) if bf16_grid else self.norm(source)
         if context is not None:
             keys = keys[..., :context, :]
         if pooled:
@@ -124,9 +140,7 @@ class Block(nn.Module):
         value = F.scaled_dot_product_attention(q, k, v)
         x = x + self.out(value.transpose(-3, -2).flatten(-2))
         if bf16_grid:
-            # Native mixed LayerNorm accumulates in float32 and returns the grid dtype.
-            with torch.autocast(x.device.type, enabled=False):
-                z = self.ff[0](x)
+            z = _grid_norm(self.ff[0], x)
             return x + self.ff[3](self.ff[2](self.ff[1](z)))
         return x + self.ff(x)
 

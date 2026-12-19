@@ -98,3 +98,25 @@ def test_one_batch_of_four_matches_mean_of_four_independent_gradients(batches: A
         derivatives.append(torch.autograd.grad(torch.stack(losses).mean(), list(net.parameters())))
     for a, b in zip(derivatives[0], derivatives[1], strict=True):
         torch.testing.assert_close(a, b, rtol=3e-5, atol=2e-6)
+
+
+def test_audit_admits_old_batch_records_without_the_optional_grid_flag(batches: Any) -> None:
+    audit = import_module("graph_supply_audit.accelerator")
+    phase = "batch4"
+    jobs = batches.requests(phase)
+    proposals = [dict(status="accepted", **vars(j)) for j in jobs]
+    events: list[dict[str, Any]] = []
+    for case in batches.cases(phase):
+        info: dict[str, Any] = {**vars(case)}
+        info["classification_head"] = info.pop("classification")
+        del info["bf16_grid"]
+        events.append(dict(**info, status="oom", reason="deliberate", peak_gib=79.0))
+    groups = {"proposal": proposals, "batch_size": events, "warmup": []}
+    assert len(list(audit.batches(phase, groups))) == len(events)
+    events[0]["bf16_grid"] = True
+    with pytest.raises(ValueError, match="batch settings"):
+        list(audit.batches(phase, groups))
+    del events[0]["bf16_grid"]
+    del events[0]["packed"]
+    with pytest.raises(ValueError, match="batch settings"):
+        list(audit.batches(phase, groups))

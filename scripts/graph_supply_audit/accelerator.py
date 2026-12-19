@@ -377,11 +377,10 @@ def batches(phase, groups):
     cases = batching.cases(phase)
     check(len(groups["batch_size"]) == len(cases), "missing batch size")
     for c, r in zip(cases, groups["batch_size"], strict=True):
+        # Archived batch sweeps predate the optional BF16 activation grid.
+        actual = {"bf16_grid": False, **r, "classification": r.get("classification_head")}
         check(
-            all(
-                r["classification_head" if k == "classification" else k] == v
-                for k, v in vars(c).items()
-            ),
+            all(k in actual and actual[k] == v for k, v in vars(c).items()),
             "batch settings",
         )
         yield batch_record(phase, c, r, [w for w in groups["warmup"] if w["name"] == c.name])
