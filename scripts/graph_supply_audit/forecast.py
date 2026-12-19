@@ -35,6 +35,7 @@ def bins(probabilities, edges, centers):
         if low >= len(probabilities):
             break
         points = np.arange(low, min(high + 1, len(probabilities)))
+        points = points[probabilities[points] > 0]
         weights = probabilities[points]
         if weights.sum() > 0:
             yield center, points, weights
@@ -137,10 +138,36 @@ def read(path):
     return table
 
 
+def exposure(recipe, counts):
+    """Table-weighted expectations, keeping track of long and wide tails."""
+    width = size_law.widths(recipe)
+    total = rows = above_4096 = above_25k = classification = 0.0
+    for cap in demand.STAGES:
+        count = counts[f"tables_{cap}"]
+        height = size_law.heights(recipe, cap)
+        total += count
+        rows += count * float(np.arange(len(height)) @ height)
+        above_4096 += count * float(height[4097:].sum())
+        above_25k += count * float(height[25001:].sum())
+        classification += count * (0.6667 if cap == 4096 else 0.675)
+    return dict(
+        rows=round(rows),
+        predictor_cells=round(rows * float(np.arange(513) @ width)),
+        above_4096=round(above_4096),
+        above_25k=round(above_25k),
+        width_ge_128=round(total * float(width[128:].sum())),
+        width_ge_256=round(total * float(width[256:].sum())),
+        width_512=round(total * float(width[512])),
+        classification=round(classification),
+        regression=round(total) - round(classification),
+    )
+
+
 def build(path, out):
     table = read(path)
     costs = []
     speeds = []
+    seen = []
     for recipe in ("M", "L"):
         stages = [calibrate(recipe, n, table) for n in demand.STAGES]
         for s in stages:
@@ -156,12 +183,15 @@ def build(path, out):
             )
         for cores in (8, 16, 24, 32, 40, 64):
             for dollars in (900, 1250):
-                costs.append(
-                    dict(recipe=recipe, **estimate(stages, dollars, cores=cores, ram=cores * 2))
+                counts = estimate(stages, dollars, cores=cores, ram=cores * 2)
+                costs.append(dict(recipe=recipe, **counts))
+                seen.append(
+                    dict(recipe=recipe, cores=cores, budget=dollars, **exposure(recipe, counts))
                 )
     out.mkdir(parents=True, exist_ok=False)
     report._write(out, "costs", costs)
     report._write(out, "sizes", speeds)
+    report._write(out, "exposure", seen)
 
 
 if __name__ == "__main__":

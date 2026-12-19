@@ -89,3 +89,30 @@ def test_law_rejects_a_gap_or_oom_instead_of_renormalizing(law: Any) -> None:
     table = {(92, 4, True): dict(status="oom")}
     with pytest.raises(ValueError, match="oom"):
         price.calibrate("M", 4096, table)
+
+
+def test_forecast_does_not_charge_phantom_rows_below_the_floor(law: Any) -> None:
+    price = import_module("graph_supply_audit.forecast")
+    sizes = import_module("graph_supply.sizes")
+    table = {
+        (r.rows, r.width, r.classification): dict(status="complete", mfu=0.08)
+        for r in sizes.cases("sizes")
+    }
+    result = price.calibrate("L", 4096, table)
+    assert result.mfu == pytest.approx(0.08)
+    assert result.forward / 1e9 == pytest.approx(104.632, abs=0.01)
+
+
+def test_expected_exposure_counts_all_cells_and_rare_sizes(law: Any) -> None:
+    price = import_module("graph_supply_audit.forecast")
+    budgets = dict(tables_4096=10000, tables_25000=500, tables_60000=250)
+    result = price.exposure("L", budgets)
+    expected = 0.0
+    for cap, count in zip((4096, 25000, 60000), (10000, 500, 250), strict=True):
+        expected += count * float(np.arange(cap + 1) @ law.heights("L", cap))
+    width = law.widths("L")
+    assert result["rows"] == round(expected)
+    assert result["predictor_cells"] == round(expected * float(np.arange(513) @ width))
+    assert result["width_512"] == round(10750 * width[512])
+    assert result["classification"] + result["regression"] == 10750
+    assert 0 < result["above_25k"] < 250
