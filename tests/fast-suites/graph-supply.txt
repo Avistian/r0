@@ -29,3 +29,4 @@ tests/generation/test_graph_supply_safety.py
 tests/generation/test_graph_supply_feeder.py
 tests/generation/test_graph_supply_law_sweep.py
 tests/generation/test_graph_supply_cues.py
+tests/generation/test_graph_supply_regional.py

@@ -28,6 +28,8 @@ def resources(phase):
         "batch60",
     ):
         cpu, memory, seconds = 8, 32768, 720
+    elif phase == "regional":
+        cpu, memory, seconds = 8, 32768, 1020
     elif phase == "law":
         cpu, memory, seconds = 8, 32768, 640
     elif phase == "sweep":

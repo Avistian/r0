@@ -196,11 +196,11 @@ def memory():
     )
 
 
-def profile_update(trainer, batch, options):
+def profile_update(trainer, batch, options, *, step=1):
     from torch.profiler import ProfilerActivity, profile
 
     with profile(activities=[ProfilerActivity.CPU, ProfilerActivity.CUDA]) as trace:
-        trainer.update(batch, step=1, **options)
+        trainer.update(batch, step=step, **options)
         torch.cuda.synchronize()
     stats = trace.key_averages()
 
@@ -347,6 +347,10 @@ def main(phase, out):
                 from . import attention
 
                 attention.profile(device, emit)
+        elif phase == "regional":
+            from . import regional
+
+            regional.run(emit)
         elif phase == "law":
             from . import law_sweep
 

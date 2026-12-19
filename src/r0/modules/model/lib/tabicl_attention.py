@@ -27,7 +27,13 @@ class QueryScale(nn.Module):
             gate_out.bias.zero_()
 
     def forward(self, query: torch.Tensor, length: int) -> torch.Tensor:
-        length_feature = query.new_full((1,), math.log(length))
+        if torch.compiler.is_compiling():
+            # Keep the actual key length symbolic. Python math.log would guard
+            # on its value and force a new graph for every context length.
+            n = torch.scalar_tensor(length, dtype=torch.float64, device=query.device)
+            length_feature = n.log().to(query.dtype).view(1)
+        else:
+            length_feature = query.new_full((1,), math.log(length))
         base = self.base(length_feature).reshape(query.size(-3), 1, query.size(-1))
         return query * base * (1 + self.gate(query).tanh())
 

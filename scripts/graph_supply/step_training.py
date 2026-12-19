@@ -65,14 +65,14 @@ def verify(keys):
         raise ValueError(f"missing Flash, compiler or fused optimizer proof {evidence}")
 
 
-def proof(trainer, batch, options, emit):
+def proof(trainer, batch, options, emit, *, compile_fn=compile_rows, trace_device=False):
     from torch.profiler import ProfilerActivity, profile
 
     from . import a100
 
     print("stage=training compiling", flush=True)
     started = time.monotonic()
-    count = compile_rows(trainer.net)
+    count = compile_fn(trainer.net)
     with flash():
         update = a100.warm(trainer, batch, options, 1)
         torch.cuda.synchronize()
@@ -88,7 +88,10 @@ def proof(trainer, batch, options, emit):
                 **a100.memory(),
             )
         )
-        with profile(activities=[ProfilerActivity.CPU]) as trace:
+        activities = [ProfilerActivity.CPU]
+        if trace_device:
+            activities.append(ProfilerActivity.CUDA)
+        with profile(activities=activities) as trace:
             result = trainer.update(batch, step=2, **options)
             torch.cuda.synchronize()
     records = {

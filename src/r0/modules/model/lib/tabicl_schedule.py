@@ -21,6 +21,7 @@ class TableSchedule:
     packed: bool = False
     pooled: bool = False
     bf16_grid: bool = False
+    checkpoint_first: bool = False
 
     def __post_init__(self) -> None:
         if (
@@ -28,6 +29,8 @@ class TableSchedule:
             or type(self.rows) is not int
             or self.columns < 1
             or self.rows < 1
+            or type(self.checkpoint_first) is not bool
+            or (self.recompute and self.checkpoint_first)
             or any(
                 type(flag) is not bool
                 for flag in (self.recompute, self.packed, self.pooled, self.bf16_grid)
@@ -36,9 +39,14 @@ class TableSchedule:
             raise ValueError("invalid row or column tile")
 
     def apply(
-        self, function: Callable[[torch.Tensor], torch.Tensor], x: torch.Tensor
+        self,
+        function: Callable[[torch.Tensor], torch.Tensor],
+        x: torch.Tensor,
+        *,
+        first: bool = False,
     ) -> torch.Tensor:
-        if not self.recompute or not torch.is_grad_enabled():
+        enabled = self.checkpoint_first if first else self.recompute
+        if not enabled or not torch.is_grad_enabled():
             return function(x)
         # No stochastic operation in these stacks. Include the input projection
         # and final row pooling in the regions to avoid saving another full grid.
@@ -66,8 +74,17 @@ def _columns(
         cells = net.group(x.transpose(1, 2).contiguous())
         column = torch.cat((cells[:, :, :c] + labels[:, None], cells[:, :, c:]), dim=2)
         state = column.flatten(0, 1)
-        for block in net.column:
-            state = block(state, c, packed=schedule.packed, bf16_grid=schedule.bf16_grid)
+
+        def first(z: torch.Tensor) -> torch.Tensor:
+            return net.column[0](z, c, packed=schedule.packed, bf16_grid=schedule.bf16_grid)
+
+        for i, block in enumerate(net.column):
+            if i == 0 and schedule.checkpoint_first:
+                # The two-table 4k case is just over the retention limit.
+                # Recompute one block without checkpointing either full stack.
+                state = schedule.apply(first, state, first=True)
+            else:
+                state = block(state, c, packed=schedule.packed, bf16_grid=schedule.bf16_grid)
         return state.reshape(b, width, n, -1).transpose(1, 2)
 
     # Column attention has seen the entire support before restoring the table
