@@ -53,13 +53,18 @@ def training_episode(pool, record, queries):
 def sample(pool, record, context, queries):
     if "arm" in record:
         pool = pool / record["arm"] / "pool"
-    if "window" in record:
+    if "window" in record or "context_windows" in record:
         from . import training_windows as windows
 
-        if (context, queries) != (windows.CONTEXT, windows.QUERIES):
+        count = record.get("context_windows", 1)
+        if (
+            "window" not in record
+            or type(count) is not int
+            or (context, queries) != (count * windows.CONTEXT, windows.QUERIES)
+        ):
             raise ValueError("unexpected training window size")
         view, targets = training_episode(pool, record, queries * windows.COUNT)
-        return next(windows.views(view, targets, [record["window"]]))
+        return next(windows.views(view, targets, [record["window"]], context_windows=count))
     view, targets = training_episode(pool, record, queries)
     if context == view.context_count:
         return view, targets

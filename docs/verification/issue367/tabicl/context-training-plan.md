@@ -1,0 +1,82 @@
+# Does training at several context sizes improve the selected learner?
+
+The [corrected draw](context-replay.md) reached .32838 at 5,000 updates
+and .34911 at 10,000. The released single predictor scored .43225.
+The model saw exactly 768 labeled rows in every training table. Of the
+48 development datasets, 29 provide 3,072 labels. The remaining 19
+provide between 448 and 1,536. We designed this follow-up after
+examining the earlier results. It cannot change the mixture decision,
+establish a held-out result or settle the original operator gate.
+
+## One additional pass over the selected bank
+
+Use both final pairs of task-specific weights from the context-only
+repeat of `g35-native-b1-h0-m6`. Each seed has its own classifier and
+regressor. Use exactly one for any given table. Start a **new** cosine
+schedule with fresh Muon state for both conditions. Use the same
+training code, loss, batch of four tables, BF16 computation and clipping
+limit of 10. Set the peak rate to 0.0001 and run 2,500 updates. Retain
+step zero and check the same two fixed synthetic validation sets every
+250 updates at the original 768 labels and 256 queries.
+
+Use all 10,000 physical training tables **once more**, including every
+wide table. No new table or row enters training. For each seed, shuffle
+the physical table order from the original first pass with an independent
+NumPy stream seeded by `[36791, seed]`. Draw one of the four original
+windows per table from that stream after shuffling. Keep that window's
+256 query rows and labels, original order of features and original class
+mapping in both conditions. Neither development nor monitoring tables
+enter this pass. The two conditions for a given seed start with identical
+weights and see identical query targets in identical batches.
+
+| Training condition | Updates at 768 labels | At 1,536 | At 3,072 | Labeled positions | Query targets |
+|---|---:|---:|---:|---:|---:|
+| Fixed | 2,500 | 0 | 0 | 7,680,000 | 2,560,000 |
+| Varied | 1,250 | 625 | 625 | 15,360,000 | 2,560,000 |
+
+In the varied condition use a separate stream seeded by `[36792, seed]`
+to permute the four lengths (768, 768, 1,536, 3,072) independently in
+every four consecutive updates. One length applies to all four tables
+of an update. For the middle length add the next labeled partition,
+wrapping from partition three to zero. At the longest length use the
+entire original labeled partition set. Sort by original position.
+Never promote a query to the labeled set. Match target exposure and
+optimizer updates. Measure the extra time and memory separately.
+The contrast includes the cost and benefit of additional labeled rows.
+
+## Decide from four complete runs
+
+1. Verify parent fingerprints, table IDs, partitions, class mappings
+   and every query target before the first paid run. Withheld query
+   outcomes cannot determine the table order, window or context size.
+2. Run the fixed pair and varied pair under the same reservation ledger.
+   Keep the existing per-call ceiling below USD 2, including startup,
+   shutdown and artifacts. Keep the cumulative gross ceiling at USD 250
+   including earlier work and interrupted calls. Require room for ten
+   calls before starting. Never retry automatically. An incomplete
+   comparison remains inconclusive.
+3. On the original 48 development datasets run the unmodified inference
+   path. Use the same labeled rows, query order and vocabulary as the
+   repeat. Keep preprocessing, temperature and one predictor per task
+   fixed. Never train on real data. Compare scores after prediction.
+4. The primary contrast is varied minus fixed after 2,500 updates.
+   Average symmetric skill within each task and then over the three
+   tasks and two seeds. Pair by seed and dataset. Resample datasets
+   within task 10,000 times with seed 36709 and keep both seeds together.
+   Report the 95% interval, both seed differences and the task means.
+   Call the varied schedule useful for further development if the mean
+   gain reaches .005, both seeds improve, no task loses more than .02
+   and the paired interval excludes zero.
+5. For each condition compare the new predictor with its own starting
+   point. Apply the same guard, widening the two secondary intervals
+   to 97.5% each. Also give the gap to the released reference, the long
+   and shorter context results, minority recall and specificity on the
+   16 imbalanced binary datasets, and regression interval coverage.
+   If a schedule cannot improve the starting model reliably, keep the
+   10,000-update checkpoint as the working reference.
+
+The .005 criterion is for this exploratory training question only.
+The [original #367 gate](../decision.md) and its spending rules stay
+unchanged. This comparison cannot separate reuse of previously
+supervised targets from training on new data. It measures the extra
+pass under the specified conditions.

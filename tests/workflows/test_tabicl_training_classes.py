@@ -126,3 +126,33 @@ def test_presentation_is_only_for_assigned_classification_slots(train: ModuleTyp
         else:
             order = schedule.class_order(slot)
             assert sorted(order) == list(range(schedule.class_count(slot)))
+
+
+@pytest.mark.parametrize("number", range(4))
+def test_larger_support_keeps_the_same_queries_class_mapping_and_order(
+    train: ModuleType, number: int, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    view, truth = physical(3)
+    monkeypatch.setattr(train, "episode", Mock(return_value=(view, truth)))
+    row = dict(slot=769, task_type=view.task_type, vocabulary="declared", class_order=[1, 2, 0])
+    short = [train.sample(Path(), dict(row, window=j), 768, 256)[0] for j in range(4)]
+    for count in (1, 2, 4):
+        record = dict(row, window=number, context_windows=count)
+        actual, labels = train.sample(Path(), record, count * 768, 256)
+        assert actual.classes == ("1", "2", "0")
+        assert actual.query_ids == view.query_ids[number::4]
+        assert labels == truth[number::4]
+        expected = sorted(
+            int(row_id) for i in range(count) for row_id in short[(number + i) % 4].row_ids[:768]
+        )
+        assert actual.row_ids[: count * 768] == tuple(map(str, expected))
+        assert actual.context_targets == tuple(view.context_targets[j] for j in expected)
+        assert not set(actual.row_ids[: count * 768]).intersection(view.query_ids)
+        indexed = list(map(int, actual.row_ids))
+        np.testing.assert_array_equal(actual.values, view.values[indexed])
+        np.testing.assert_array_equal(actual.tags, view.tags[indexed])
+        with pytest.raises(ValueError, match="window"):
+            train.sample(Path(), record, count * 768 + 1, 256)
+    for invalid in (False, True, 0, 3, 5, 1.0, "4", None):
+        with pytest.raises(ValueError, match="window"):
+            train.sample(Path(), dict(row, window=number, context_windows=invalid), 768, 256)

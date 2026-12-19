@@ -55,7 +55,10 @@ def inspect(values, tags, strings, labels, classes, screen):
     return None
 
 
-def views(view, targets, windows):
+def views(view, targets, windows, *, context_windows=1):
+    """Keep the original query stride when joining adjacent labeled partitions."""
+    if type(context_windows) is not int or context_windows not in (1, 2, COUNT):
+        raise ValueError("unexpected context window count")
     if len(targets) != QUERIES * COUNT or len(view.query_ids) != len(targets):
         raise ValueError("wrong query count for training windows")
     groups = partition(view.context_targets, view.classes)
@@ -63,6 +66,9 @@ def views(view, targets, windows):
         if type(window) is not int or not 0 <= window < COUNT:
             raise ValueError("invalid training window")
         support = groups[window]
+        if context_windows > 1:
+            ids = [(window + j) % COUNT for j in range(context_windows)]
+            support = np.sort(groups[ids].ravel())
         queries = range(window, len(targets), COUNT)
         rows = [*support, *(view.context_count + q for q in queries)]
         yield (
@@ -75,7 +81,7 @@ def views(view, targets, windows):
                 values=view.values[rows],
                 tags=view.tags[rows],
                 row_ids=tuple(view.row_ids[j] for j in rows),
-                context_count=CONTEXT,
+                context_count=len(support),
                 context_targets=tuple(view.context_targets[i] for i in support),
             ),
             tuple(targets[q] for q in queries),
