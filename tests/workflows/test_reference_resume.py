@@ -165,6 +165,7 @@ def test_recovery_is_a_new_paid_call_with_pinned_prior_evidence(
     submit.assert_called_once()
     record = json.loads((tmp_path / "second/submission.json").read_bytes())
     assert record["continuation"] == recovery
+    assert record["updates"] == spec["steps"]
     assert record["evidence_key"] != recovery["evidence_key"]
     assert float(record["reserved_total_usd"]) > 65
     assert json.loads(submit.call_args.args[1]) == audit

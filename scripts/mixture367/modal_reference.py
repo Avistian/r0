@@ -55,7 +55,7 @@ CONDITIONS = (
     *TREATMENTS,
     *WINDOWS,
     *(typed_remote.BASES if typed_remote.PINS else ()),
-    *(key for key, base in context_training.PARENTS.items() if base in typed_remote.BASES),
+    *(key for key, (base, _) in context_training.CONDITIONS.items() if base in typed_remote.BASES),
 )
 
 
@@ -64,9 +64,9 @@ def spec(condition="nominal-v1"):
 
     if condition not in CONDITIONS:
         raise ValueError("unexpected transformer probe condition")
-    if condition in context_training.PARENTS:
-        parent = spec(context_training.PARENTS[condition])
-        return context_training.recipe(parent, condition.split("-")[2])
+    if condition in context_training.CONDITIONS:
+        base, policy = context_training.CONDITIONS[condition]
+        return context_training.recipe(spec(base), policy)
     if condition in typed_remote.BASES:
         return typed_remote.recipe(spec(typed_remote.BASES[condition]), condition)
     if condition in WINDOWS:
@@ -139,7 +139,7 @@ def spec(condition="nominal-v1"):
 def checked_settings(audit):
     requested = json.dumps(audit["spec"], sort_keys=True)
     for condition in CONDITIONS:
-        if (condition in context_training.PARENTS) != ("context_policy" in audit["spec"]):
+        if (condition in context_training.CONDITIONS) != ("context_policy" in audit["spec"]):
             continue
         settings = spec(condition)
         if requested == json.dumps(settings, sort_keys=True):
@@ -230,7 +230,7 @@ def plan_run(audit, revision, execute):
         environment="r0-367",
         probe=True,
         diagnostic_only=True,
-        updates=(span["end_step"] if span else settings["steps"]) - start,
+        updates=span["end_step"] - start if span else settings["steps"],
         **({"segment": span} if span else {}),
         **(
             {"distinct_training_tables": audit["distinct_training_tables"]}
@@ -417,7 +417,7 @@ def main(argv=None):
         return
     if bool(args.pool) == bool(args.continue_from):
         parser.error("supply exactly one of --pool and --continue-from")
-    base = context_training.PARENTS.get(args.condition)
+    base, _ = context_training.CONDITIONS.get(args.condition, (None, None))
     if bool(args.start_from) != bool(base and args.pool) or (args.start_from and not args.ledger):
         raise ValueError("--start-from and --ledger are required only to start a context study")
     if args.continue_from and not args.ledger:

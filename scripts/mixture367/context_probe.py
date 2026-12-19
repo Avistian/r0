@@ -70,8 +70,7 @@ def check(audit):
         or audit.get("distinct_training_tables") != 10000
         or counts.get("tables") != 10000
         or counts.get("queries") != 2560000
-        or counts.get("context_rows")
-        != (7680000 if spec["context_policy"] == "fixed" else 15360000)
+        or counts.get("context_rows") != context_training.labeled_positions(spec)
         or audit["schedule_sha256"] != digest(audit["schedule"])
         or audit["schedule_sha256"] != pin[spec["context_policy"]]
     ):

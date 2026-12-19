@@ -143,7 +143,13 @@ def manifest(root, spec, validation_extension):
     if "context_policy" in spec:
         from . import context_training
 
-        return context_training.manifest(root, spec, validation_extension)
+        base = context_training.parent_spec(spec)
+        original = original_manifest(root, base, validation_extension)
+        return context_training.redraw(original, base, spec)
+    return original_manifest(root, spec, validation_extension)
+
+
+def original_manifest(root, spec, validation_extension):
     version = spec.get("mixture")
     required = dict(
         schedule_version=4,

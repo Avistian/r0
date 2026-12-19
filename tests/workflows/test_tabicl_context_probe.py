@@ -151,7 +151,7 @@ def test_locked_ledger_requires_both_pairs_and_rejects_repeated_starts(
     assert len(ledger.read_text().splitlines()) == 4
 
 
-def test_extra_pass_collection_is_bound_to_step_zero_and_the_pinned_draw(
+def test_context_collection_checks_the_parent_audit_and_schedule(
     launch: ModuleType, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     from hashlib import sha256
@@ -212,4 +212,4 @@ def test_extra_pass_collection_is_bound_to_step_zero_and_the_pinned_draw(
     (run / "call.json").write_text(json.dumps(dict(call_id="fc-test")))
     assert collector.reservation(run, ledger) == (record, "fc-test")
     continued = dict(audit, continuation=dict(step=250, revision="c" * 40))
-    assert launch.plan_run(continued, "c" * 40, False)[0]["updates"] == 2250
+    assert launch.plan_run(continued, "c" * 40, False)[0]["updates"] == 2500

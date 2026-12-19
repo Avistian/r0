@@ -42,7 +42,7 @@ def reservation(run, ledger):
             modal_reference.checked_settings(record)
         )
     ):
-        raise ValueError("unmatched segmented transformer reservation")
+        raise ValueError("unmatched transformer reservation")
     return record, call_id
 
 

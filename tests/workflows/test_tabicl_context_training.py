@@ -4,7 +4,9 @@ import sys
 from importlib import import_module
 from pathlib import Path
 from types import ModuleType
+from typing import Any
 
+import numpy as np
 import pytest
 
 
@@ -16,12 +18,17 @@ def study(monkeypatch: pytest.MonkeyPatch) -> ModuleType:
 
 
 def test_a_second_pass_reuses_every_table_and_pairs_every_query(study: ModuleType) -> None:
+    def draw(rows: list[dict[str, Any]], seed: int, policy: str) -> list[dict[str, Any]]:
+        return study.draw(
+            rows, policy, np.random.default_rng([36791, seed]), np.random.default_rng([36792, seed])
+        )
+
     inputs = [dict(identity=f"table-{i}", class_order=[1, 0]) for i in range(64)]
     for seed in (36701, 36702):
-        a = study.draw(inputs, seed, "fixed")
-        b = study.draw(inputs, seed, "varied")
-        assert a == study.draw(inputs, seed, "fixed")
-        assert b == study.draw(inputs, seed, "varied")
+        a = draw(inputs, seed, "fixed")
+        b = draw(inputs, seed, "varied")
+        assert a == draw(inputs, seed, "fixed")
+        assert b == draw(inputs, seed, "varied")
         assert len(a) == len(b) == len(inputs)
         assert {r["identity"] for r in a} == {f"table-{i}" for i in range(64)}
         assert {r["window"] for r in a} == set(range(4))
@@ -33,12 +40,24 @@ def test_a_second_pass_reuses_every_table_and_pairs_every_query(study: ModuleTyp
             chunk = lengths[offset : offset + 16]
             assert sorted(chunk[::4]) == [1, 1, 2, 4]
             assert all(chunk[i] == chunk[i - i % 4] for i in range(16))
-    assert study.draw(inputs, 36701, "varied") != study.draw(inputs, 36702, "varied")
+    assert draw(inputs, 36701, "varied") != draw(inputs, 36702, "varied")
     assert inputs[0] == dict(identity="table-0", class_order=[1, 0])
     with pytest.raises(ValueError, match="policy"):
-        study.draw(inputs, 36701, "guess")
+        draw(inputs, 36701, "guess")
     with pytest.raises(ValueError, match="complete"):
-        study.draw(inputs[:15], 36701, "fixed")
+        draw(inputs[:15], 36701, "fixed")
+
+
+def test_context_lengths_do_not_advance_the_table_draw(study: ModuleType) -> None:
+    rows = [dict(identity=i) for i in range(64)]
+    orders = np.random.default_rng(42)
+    control = np.random.default_rng(42)
+    lengths = np.random.default_rng(23)
+    varied = study.draw(rows, "varied", orders, lengths)
+    fixed = study.draw(rows, "fixed", control, lengths)
+    assert [dict(r, context_windows=1) for r in varied] == fixed
+    assert control.bit_generator.state == orders.bit_generator.state
+    assert lengths.bit_generator.state != np.random.default_rng(23).bit_generator.state
 
 
 @pytest.mark.parametrize("letter", ["a", "b"])

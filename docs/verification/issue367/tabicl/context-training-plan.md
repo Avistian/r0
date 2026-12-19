@@ -80,3 +80,41 @@ The [original #367 gate](../decision.md) and its spending rules stay
 unchanged. This comparison cannot separate reuse of previously
 supervised targets from training on new data. It measures the extra
 pass under the specified conditions.
+
+## Reproduce the context counts
+
+The counts come from the labeled partitions of the 48 local development
+datasets. Each of the two scored reports has one row per dataset. Keep
+the reports local and match them to the digests in the [repeat
+record](context-catalog/repeat-results.json). The counts agree across
+seeds. The addition 20 + 2 + 7 gives the group of 29. The other
+9 + 5 + 5 datasets give the group of 19.
+
+| Task | At 3,072 | Labeled rows in the shorter partitions |
+|---|---:|---|
+| Binary | 20 | 448, 460, 600, 632, 900, 1,033, 1,344, 1,440, 1,536 |
+| Multiclass | 2 | 538, 608, 811, 1,019, 1,536 |
+| Regression | 7 | 544, 618, 802, 901, 922 |
+
+From the repository root with the two retained development reports, run
+
+```bash
+OUT=outputs/issue367-tabicl/identity DOC=docs/verification/issue367/tabicl python - <<'PY'
+import hashlib
+import json
+import os
+from pathlib import Path
+
+reports = Path(os.environ["OUT"])
+catalog = Path(os.environ["DOC"]) / "context-catalog/repeat-results.json"
+digests = json.loads(catalog.read_bytes())["reports"]
+for letter in "ab":
+    name = "paper-v2-search-repeat-" + letter
+    raw = (reports / (name + "-dev.json")).read_bytes()
+    assert hashlib.sha256(raw).hexdigest() == digests[name]["10000"]
+    rows = json.loads(raw)["rows"]
+    for task in ("binary", "multiclass", "regression"):
+        sizes = [r["context"] for r in rows if r["task"] == task]
+        print(task, sizes.count(3072), [n for n in sizes if n < 3072])
+PY
+```

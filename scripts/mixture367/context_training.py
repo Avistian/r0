@@ -2,31 +2,40 @@
 
 import numpy as np
 
+from . import training_windows
 
-def draw(physical, seed, policy):
+BATCH = 4
+LENGTHS = {"fixed": (1, 1, 1, 1), "varied": (1, 1, 2, training_windows.COUNT)}
+
+
+def draw(physical, policy, inputs: np.random.Generator, lengths: np.random.Generator):
     """The length stream cannot change table order, query partition or class mapping."""
-    if policy not in ("fixed", "varied"):
+    if policy not in LENGTHS:
         raise ValueError("unexpected context policy")
-    if not physical or len(physical) % 16:
+    block = LENGTHS[policy]
+    if not physical or len(physical) % (BATCH * len(block)):
         raise ValueError("expected complete groups of four batches")
-    inputs = np.random.default_rng([36791, seed])
     order = inputs.permutation(len(physical))
-    windows = inputs.integers(4, size=len(physical))
-    counts = np.ones(len(physical) // 4, dtype=int)
+    windows = inputs.integers(training_windows.COUNT, size=len(physical))
+    counts = np.ones(len(physical) // BATCH, dtype=int)
     if policy == "varied":
-        lengths = np.random.default_rng([36792, seed])
-        for batch in range(0, len(counts), 4):
-            counts[batch : batch + 4] = lengths.permutation((1, 1, 2, 4))
+        for batch in range(0, len(counts), len(block)):
+            counts[batch : batch + len(block)] = lengths.permutation(block)
     return [
-        dict(physical[j], window=int(windows[i]), context_windows=int(counts[i // 4]))
+        dict(physical[j], window=int(windows[i]), context_windows=int(counts[i // BATCH]))
         for i, j in enumerate(order)
     ]
 
 
-PARENTS = {
-    f"v2-context-{policy}-{letter}": f"v2-search-repeat-{letter}"
+def labeled_positions(spec):
+    block = LENGTHS[spec["context_policy"]]
+    return spec["steps"] // len(block) * sum(block) * spec["batch"] * spec["context"]
+
+
+CONDITIONS = {
+    f"v2-context-{policy}-{letter}": (f"v2-search-repeat-{letter}", policy)
     for letter in "ab"
-    for policy in ("fixed", "varied")
+    for policy in LENGTHS
 }
 # The two completed synthetic runs are the only allowed starting points.
 PINS = {
@@ -55,7 +64,7 @@ def recipe(parent, policy):
     from .mixture_schedule import digest
 
     pin = PINS.get(parent.get("seed"))
-    if not pin or digest(parent) != pin["settings"] or policy not in ("fixed", "varied"):
+    if not pin or digest(parent) != pin["settings"] or policy not in LENGTHS:
         raise ValueError("unexpected context training parent or policy")
     spec = dict(
         parent,
@@ -81,18 +90,17 @@ def parent_spec(spec):
     return base
 
 
-def manifest(root, spec, validation_extension):
-    from . import training_windows, typed_schedule
+def redraw(original, base, spec):
     from .mixture_schedule import digest
 
-    base = parent_spec(spec)
-    original = typed_schedule.manifest(root, base, validation_extension)
     seed = spec["seed"]
     if digest(original) != PINS[seed]["schedule"]:
         raise ValueError("different context training schedule")
     rows = training_windows.sources(original["training"], base)
     policy = spec["context_policy"]
-    plan = dict(original, training=draw(rows, seed, policy))
+    inputs = np.random.default_rng([36791, seed])
+    lengths = np.random.default_rng([36792, seed])
+    plan = dict(original, training=draw(rows, policy, inputs, lengths))
     if digest(plan) != PINS[seed][policy]:
         raise ValueError("different context training order or window sizes")
     return plan
