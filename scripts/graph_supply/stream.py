@@ -14,7 +14,7 @@ import torch
 from . import equal, strata
 from .demand import tables_per_second
 from .measure import _memory
-from .plan import Plan, _block, produce
+from .plan import Binary, Match, Plan, _block, produce
 from .transport import Slots
 
 
@@ -81,9 +81,13 @@ class Live:
         batch_size=None,
         fd=None,
         stratified=False,
+        matching=False,
     ):
         if not 1 <= workers <= 63 or not 1 <= proposal_timeout <= 900 or memory < 0:
             raise ValueError("invalid CPU pool limits")
+        if type(matching) is not bool or matching and not stratified:
+            raise ValueError("binary matching requires a stratified schedule")
+        self.matching = strata.Matching() if matching else None
         self.plan = Plan(rows, offset=offset, stratified=stratified)
         self.rows = rows
         self.workers = workers
@@ -133,7 +137,10 @@ class Live:
         return code
 
     def _key(self, record):
-        return self.plan.key(record["group"], record["classes"], record.get("balance"))
+        balance = record.get("balance")
+        if record.get("status") == "accepted" and "eligible" in record:
+            balance = record["selected"]
+        return self.plan.key(record["group"], record["classes"], balance)
 
     def _issue(self):
         if self.limits is not None and self.next_slot >= self.total:
@@ -159,6 +166,14 @@ class Live:
         job = self._issue() if slot is None else self.plan.issue(slot)
         if job is None:
             return
+        if self.matching and isinstance(job, Binary):
+            eligible = self.matching.request(
+                job.balance,
+                fresh=slot is None and (self.total is None or job.slot < self.total),
+                end=self.total is not None and self.next_slot >= self.total,
+                limits=self.limits,
+            )
+            job = Match(**vars(job), eligible=eligible)
         self.busy[i] = job, time.monotonic()
         self.conns[i].send(job)
 
@@ -216,6 +231,8 @@ class Live:
                 if job.group == "equal"
                 else "graph_scm"
             )
+        if self.matching:
+            self.matching.resolve(row)
         status = row["status"]
         self.outcomes[status] += 1
         self.emit(

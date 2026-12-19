@@ -24,6 +24,19 @@ class Binary(Job):
     balance: str
 
 
+@dataclass(frozen=True)
+class Match(Binary):
+    eligible: str
+
+
+def _balance(job, y, stats):
+    eligible = job.eligible if isinstance(job, Match) else job.balance
+    count = strata.check(y, eligible)
+    stats["min_class"] = count
+    if isinstance(job, Match):
+        stats["selected"] = "rare" if count <= 612 else "other"
+
+
 @lru_cache(maxsize=32)
 def _block(block, tall):
     # Round the #426 source counts to 200 accepted tables. Preserve the high
@@ -142,14 +155,14 @@ def _make(job, stats):
 
         def check(x, y):
             if isinstance(job, Binary):
-                strata.check(y, job.balance)
+                _balance(job, y, stats)
             source.screen(x, y, codes, job.classes, n, route=False, stats=stats)
 
         def inspect(y):
             try:
                 source.check_target(y, job.classes, n)
                 if isinstance(job, Binary):
-                    stats["min_class"] = strata.check(y, job.balance)
+                    _balance(job, y, stats)
             except graph.Refused:
                 stats["early_target"] = True
                 raise

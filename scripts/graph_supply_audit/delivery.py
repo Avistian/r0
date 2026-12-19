@@ -20,6 +20,18 @@ def _one(sections, name):
     return sections[name][0]
 
 
+def require_schedule(case, request):
+    from graph_supply import strata
+
+    if case.matching:
+        _check(
+            case.stratified and request.get("schedule") == strata.MATCHED_VERSION,
+            "matching version",
+        )
+    elif "schedule" in request:
+        _check(case.stratified and request["schedule"] == strata.VERSION, "stratum version")
+
+
 def _match_plan(c, jobs):
     # Retries get a new address but must keep the original slot, source and class.
     plan = Plan(c.rows, offset=c.offset, stratified=getattr(c, "stratified", False))
@@ -29,6 +41,18 @@ def _match_plan(c, jobs):
         j = plan.issue(s)
         _check((j.group, j.classes) == (r["group"], r["classes"]), "role changed")
         _check(getattr(j, "balance", None) == r.get("balance"), "binary stratum changed")
+        if getattr(c, "matching", False) and r.get("balance"):
+            allowed = r.get("eligible")
+            _check(allowed in ("rare", "other", "either"), "missing eligibility")
+            if r.get("status") == "accepted":
+                n = r["min_class"]
+                t = "rare" if n <= 612 else "other"
+                _check(
+                    32 <= n <= 1536 and t == r.get("selected") and allowed in (t, "either"),
+                    "minority stratum",
+                )
+        else:
+            _check("selected" not in r and "eligible" not in r, "unexpected role match")
         address = r["address"]
         _check(address not in seen, "address reused")
         seen.add(address)

@@ -9,6 +9,7 @@ import numpy as np
 from .graph import Refused
 
 VERSION = "graph-supply-stratified-4096-v1"
+MATCHED_VERSION = "graph-supply-stratified-4096-v2"
 
 # From #426 context-catalog/scale-stock.csv. To realize exactly 13 of every
 # 200 Equal-weight slots, move one History regression per 10,000 to Equal.
@@ -64,7 +65,7 @@ def quotas(n):
 
 def check(y, balance):
     """Use only the labeled prefix, preserving both original inclusive boundaries."""
-    if len(y) < 3072 or balance not in ("rare", "other"):
+    if len(y) < 3072 or balance not in ("rare", "other", "either"):
         raise ValueError("invalid binary balance request")
     counts = np.bincount(y[:3072], minlength=2)
     if len(counts) != 2:
@@ -72,6 +73,37 @@ def check(y, balance):
     n = int(counts.min())
     if n < 32:
         raise Refused("minority below 32")
-    if (n <= 612) != (balance == "rare"):
+    if balance != "either" and (n <= 612) != (balance == "rare"):
         raise Refused(f"minority outside {balance} stratum")
     return n
+
+
+class Matching:
+    """One credit for each open ordinary binary slot in the scheduled prefix.
+
+    Imbalanced draws are much rarer. A producer with an ordinary credit may
+    also fill an imbalanced slot, returning that credit. This keeps many
+    workers screening for the rarer tables without front-loading all the
+    ordinary ones. The final delivery cap is always checked separately.
+    """
+
+    def __init__(self):
+        self.open = 0
+
+    def request(self, balance, *, fresh, end, limits):
+        if fresh and balance == "other":
+            self.open += 1
+        if limits is not None and not limits["typed", 2, "other"]:
+            return "rare"
+        if limits is not None and not limits["typed", 2, "rare"]:
+            return "other"
+        if self.open > 0:
+            self.open -= 1
+            return "either"
+        return "either" if end else "rare"
+
+    def resolve(self, row):
+        if row.get("eligible") == "either" and (
+            row["status"] != "accepted" or row["selected"] != "other"
+        ):
+            self.open += 1

@@ -174,6 +174,9 @@ def balance(c, rows):
     for r in rows:
         t = r.get("balance")
         if r["group"] == "typed" and r["classes"] == 2:
+            if c.matching:
+                t = r.get("selected")
+                check(r.get("eligible") in ("either", t), "binary eligibility")
             n = r["min_class"]
             check(
                 r["fit_rows"] == 3072
@@ -224,6 +227,7 @@ def reconcile(c, groups, items, stats):
 def live(phase, groups):
     c = live_training.configuration(phase)
     req = delivery._one(groups, "case")
+    delivery.require_schedule(c, req)
     check(all(req.get(key, False) == v for key, v in asdict(c).items()), "unexpected live case")
     check(len(groups["warmup"]) == 2 and len(groups["proposal"]) == 2, "warmup")
     cold = delivery._one(groups, "cold")
@@ -264,6 +268,7 @@ def live(phase, groups):
         unused=len(groups["unused"]),
         pending=len(groups["pending"]),
         delivered=len(used),
+        rematched=sum(r["selected"] != r["balance"] for r in used if "selected" in r),
         typed_binary=sum(r["group"] == "typed" and r["classes"] == 2 for r in used),
         minority_32_612=sum(
             r["group"] == "typed" and r["classes"] == 2 and 32 <= r["min_class"] <= 612
@@ -389,8 +394,10 @@ def transfers(name, events, gpu):
         event = r["event"]
         groups[event["section"]].append(event)
     req = delivery._one(groups, "case")
+    delivery.require_schedule(case, req)
     check(
-        all(req[k] == v for k, v in vars(case).items()) and case.workers + 2 <= 64, "transfer setup"
+        all(req.get(k, False) == v for k, v in vars(case).items()) and case.workers + 2 <= 64,
+        "transfer setup",
     )
     check(delivery._one(groups, "device")["gpu"] == gpu, "different transfer device")
     cold = delivery._one(groups, "cold")
@@ -422,12 +429,14 @@ def transfers(name, events, gpu):
     )
     check(stats["passed"] is (max(overrun, stats["wait_fraction"]) < 0.05), "transfer verdict")
     return dict(
+        phase=name,
         rows=case.rows,
         width=512,
         workers=case.workers,
         target=case.target,
         count=case.count,
         equal=sum(r["group"] == "equal" for r in used),
+        rematched=sum(r["selected"] != r["balance"] for r in used if "selected" in r),
         typed_binary=sum(r["group"] == "typed" and r["classes"] == 2 for r in used),
         minority_32_612=sum(
             r["group"] == "typed" and r["classes"] == 2 and 32 <= r["min_class"] <= 612

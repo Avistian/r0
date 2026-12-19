@@ -95,6 +95,7 @@ class Job:
     offset: int
     pooled: bool = False
     stratified: bool = False
+    matching: bool = False
 
 
 def configuration(phase):
@@ -106,6 +107,7 @@ def configuration(phase):
         "live25": Job(25000, 36, 16, 32_100_000),
         "live60": Job(60000, 12, 6, 33_100_000),
         "mixed4": Job(4096, 200, 62, 34_100_000, pooled=True, stratified=True),
+        "flex4": Job(4096, 200, 62, 51_100_000, pooled=True, stratified=True, matching=True),
         "mixed25": Job(25000, 36, 16, 35_100_000, pooled=True),
         "mixed60": Job(60000, 12, 6, 36_100_000, pooled=True),
     }[phase]
@@ -141,6 +143,7 @@ def supply(case, connection, fd, emit, deadline):
         proposal_timeout=210,
         fd=fd,
         stratified=case.stratified,
+        matching=case.matching,
     ) as live:
         live.total = case.count
         live.limits = (
@@ -266,7 +269,10 @@ def _run(phase, emit, deadline):
     start = time.monotonic()
     paced = isinstance(case, transfer.Transfer)
     stage = "transfer" if paced else "training"
-    emit(dict(section="case", **asdict(case)))
+    details = asdict(case)
+    if case.stratified:
+        details["schedule"] = strata.MATCHED_VERSION if case.matching else strata.VERSION
+    emit(dict(section="case", **details))
     print(f"stage=setup phase={phase} workers={case.workers} tables={case.count}", flush=True)
     with backing(case.rows) as shared:
         parent, child = Pipe()

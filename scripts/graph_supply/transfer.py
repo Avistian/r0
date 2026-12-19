@@ -16,6 +16,7 @@ class Transfer:
     offset: int
     stratified: bool = False
     target: float = 0.50
+    matching: bool = False
 
     @property
     def rate(self):
@@ -24,8 +25,14 @@ class Transfer:
         return demand.tables_per_second(self.rows, 512, self.target, pooled=True)
 
 
-FOLLOW = {"mixed4": "transfer4", "mixed25": "transfer25", "mixed60": "transfer60"}
+FOLLOW = {
+    "flex4": "transfer-flex4",
+    "mixed4": "transfer4",
+    "mixed25": "transfer25",
+    "mixed60": "transfer60",
+}
 CASES = {
+    "transfer-flex4": Transfer(4096, 1600, 62, 61_100_000, stratified=True, matching=True),
     "transfer4": Transfer(4096, 1600, 62, 41_100_000, stratified=True),
     "transfer25": Transfer(25000, 128, 40, 42_100_000),
     "transfer60": Transfer(60000, 60, 30, 43_100_000),

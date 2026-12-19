@@ -180,3 +180,124 @@ def test_full_200_training_slots_with_one_stratum_refused_then_reissued(
     assert len({r["address"] for r in rows}) == 200
     assert any(r["section"] == "attempt" and r["status"] == "refused" for r in receipts)
     assert audit.balance(case, rows) == mix.quotas(200)
+
+
+def test_binary_matches_a_different_open_quota_without_changing_labels(
+    mix: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    plan = import_module("graph_supply.plan")
+    proposal = plan.Plan(4096, offset=53100, stratified=True)
+    job = proposal.issue(next(i for i in range(200) if mix.role(i)[2] == "other"))
+    request = plan.Match(**vars(job), eligible="either")
+    target = np.zeros(4096, np.int64)
+    target[:120] = 1
+    target[3072:] = 1
+
+    def draw(q: Any, *, inspect_target: Any, screen: Any, **kwargs: Any) -> Any:
+        inspect_target(target)
+        x = np.empty((len(target), 512), np.float32)
+        screen(x, target)
+        return plan.graph.Draw(x, target, q.levels, 2, 0)
+
+    checks: list[int] = []
+
+    def screen(x: Any, y: Any, *args: Any, **kwargs: Any) -> None:
+        checks.append(1)
+        assert np.array_equal(y, target)
+
+    def prepare(x: Any, y: Any, *args: Any) -> Any:
+        return y
+
+    monkeypatch.setattr(plan.graph, "draw", draw)
+    monkeypatch.setattr(plan.source, "screen", screen)
+    monkeypatch.setattr(plan.source, "prepare", prepare)
+    result, row = plan.produce(request)
+    assert np.array_equal(result, target)
+    assert row["balance"] == "other"
+    assert row["selected"] == "rare"
+    assert row["min_class"] == 120
+    assert row["status"] == "accepted"
+    target[31:120] = 0
+    assert plan.produce(request)[1]["reason"] == "minority below 32"
+    assert len(checks) == 1
+
+
+def test_flex_reassigns_only_to_open_balances_and_audits_every_delivery(
+    mix: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    stream = import_module("graph_supply.stream")
+    source = import_module("graph_supply.source")
+    audit = import_module("graph_supply_audit.accelerator")
+    live = import_module("graph_supply.live_training")
+    gpu = import_module("graph_supply.gpu_budget")
+    c = live.configuration("flex4")
+    assert c.matching
+    assert c.stratified
+    assert float(gpu.maximum_usd("flex4")) < 2
+    assert live.configuration("transfer-flex4").matching
+    receipts: list[dict[str, Any]] = []
+    with pytest.raises(ValueError, match="stratified"):
+        stream.Live(4096, workers=4, offset=25000, emit=receipts.append, matching=True)
+
+    def fake(q: Any) -> tuple[Any, dict[str, Any]]:
+        stats = dict(**vars(q), status="accepted", fit_rows=3072)
+        dtype = np.int64 if q.classes else np.float32
+        support = np.zeros(3072, dtype=dtype)
+        if q.group == "typed" and q.classes == 2:
+            if q.address % 7 == 0:
+                return None, dict(stats, status="refused", reason="deliberate")
+            minority = (
+                113 if q.eligible == "rare" or q.eligible == "either" and q.address % 3 else 750
+            )
+            support[:minority] = 1
+            stats.update(min_class=minority, selected="rare" if minority == 113 else "other")
+        x = np.broadcast_to(np.float32(0.5), (4096, 512))
+        return source.Example(x, support, np.zeros(1024, dtype=dtype), 0.0, 1.0), stats
+
+    monkeypatch.setattr(stream, "produce", fake)
+    rows: list[dict[str, Any]] = []
+    with stream.Live(
+        4096,
+        workers=4,
+        offset=c.offset,
+        emit=receipts.append,
+        batch_size=1,
+        stratified=True,
+        matching=True,
+    ) as pool:
+        pool.total = c.count
+        pool.limits = mix.quotas(c.count)
+        for i in range(c.count):
+            batch = pool.batch(1, timeout=10, bank=i % 2)
+            rows.extend(batch.records)
+        assert not any(pool.limits.values())
+    assert len({r["slot"] for r in rows}) == 200
+    assert audit.balance(c, rows) == mix.quotas(200)
+    jobs = [r for r in receipts if r["section"] in {"attempt", "pending"}]
+    audit.delivery._match_plan(c, jobs)
+    swapped = next(r for r in rows if r.get("balance") == "other" and r["selected"] == "rare")
+    assert swapped["eligible"] == "either"
+    swapped["selected"] = "other"
+    with pytest.raises(ValueError, match="minority"):
+        audit.balance(c, rows)
+    swapped["selected"] = "rare"
+    swapped["eligible"] = "other"
+    with pytest.raises(ValueError, match="eligibility"):
+        audit.balance(c, rows)
+
+
+def test_matching_reserves_ordinary_slots_until_failure_or_matching_success(mix: Any) -> None:
+    matching = mix.Matching()
+
+    def request(balance: str, *, fresh: bool = True, end: bool = False) -> str:
+        return matching.request(balance, fresh=fresh, end=end, limits=None)
+
+    assert request("other") == "either"
+    assert request("rare") == "rare"
+    matching.resolve(dict(eligible="either", status="refused"))
+    assert request("other", fresh=False) == "either"
+    matching.resolve(dict(eligible="either", status="accepted", selected="rare"))
+    assert request("rare") == "either"
+    matching.resolve(dict(eligible="either", status="accepted", selected="other"))
+    assert request("rare") == "rare"
+    assert request("rare", end=True) == "either"

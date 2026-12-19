@@ -14,7 +14,7 @@ def live(monkeypatch: pytest.MonkeyPatch) -> Any:
 
 
 @pytest.mark.parametrize(
-    ("phase", "rows"), [("mixed4", 4096), ("mixed25", 25000), ("mixed60", 60000)]
+    ("phase", "rows"), [("mixed4", 4096), ("mixed25", 25000), ("mixed60", 60000), ("flex4", 4096)]
 )
 def test_demand_charges_every_transfer_and_uses_the_faster_pooled_model(
     live: Any, phase: str, rows: int

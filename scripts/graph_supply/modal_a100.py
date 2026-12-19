@@ -33,6 +33,7 @@ def main(argv=None):
             "mixed4",
             "mixed25",
             "mixed60",
+            "flex4",
         ),
         required=True,
     )
