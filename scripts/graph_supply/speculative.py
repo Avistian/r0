@@ -20,10 +20,12 @@ class Probe:
     task: object
     attempt: int
 
-    def execute(self, case):
+    def execute(self, case, *, overflow=None):
         group = self.task.bundle
         (slot,) = group.slots
-        job = variable.issue(slot, group.rows, case.count, case.offset, self.attempt, None)
+        job = variable.issue(
+            slot, group.rows, case.count, case.offset, self.attempt, None, overflow=overflow
+        )
         if job.group != "equal":
             raise ValueError("parallel trials require independent Equal-weight addresses")
         data, row = plan.produce(job, width=group.width)

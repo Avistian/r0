@@ -4,7 +4,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from . import plan, reuse, size_law, strata
+from . import campaign, plan, reuse, size_law, strata
 
 VERSION = "graph-supply-variable-4096-v2"
 
@@ -92,7 +92,7 @@ PAGE_ATTEMPTS = 128
 LIMIT = PAGE_ATTEMPTS * 16
 
 
-def issue(slot, rows, count, offset, attempt, previous, *, role=strata.role):
+def _legacy(slot, count, offset, attempt, group):
     if (
         not 0 <= slot < count
         or not 0 <= attempt < LIMIT
@@ -100,13 +100,21 @@ def issue(slot, rows, count, offset, attempt, previous, *, role=strata.role):
         or offset + count * (PAGE_ATTEMPTS + 1) * (LIMIT // PAGE_ATTEMPTS) >= 1_000_000_000
     ):
         raise ValueError("invalid variable proposal range")
-    group, classes, balance = role(slot)
     # The stride rotates schema quarters on each refusal. Independent
     # counters leave a slot's addresses unchanged across producer counts.
     page, index = divmod(attempt, PAGE_ATTEMPTS)
     address = offset + (slot + page * count) * (PAGE_ATTEMPTS + 1) + index
     if group != "equal":
         address += 10**9
+    return address
+
+
+def issue(slot, rows, count, offset, attempt, previous, *, role=strata.role, overflow=None):
+    group, classes, balance = role(slot)
+    if offset >= campaign.FIRST:
+        address = campaign.address(offset, count, slot, attempt, overflow)
+    else:
+        address = _legacy(slot, count, offset, attempt, group)
     job = plan.Job(slot, group, classes, rows, address)
     if not balance:
         if previous:
@@ -129,7 +137,7 @@ def issue(slot, rows, count, offset, attempt, previous, *, role=strata.role):
     )
 
 
-def make(bundle, *, count, offset, emit, role=strata.role):
+def make(bundle, *, count, offset, emit, role=strata.role, overflow=None):
     if not 1 <= len(bundle.slots) <= reuse.DRAWS:
         raise ValueError("invalid graph draw count")
     produce = reuse.Producer()
@@ -138,7 +146,16 @@ def make(bundle, *, count, offset, emit, role=strata.role):
     try:
         for slot in bundle.slots:
             for attempt in range(LIMIT):
-                job = issue(slot, bundle.rows, count, offset, attempt, previous, role=role)
+                job = issue(
+                    slot,
+                    bundle.rows,
+                    count,
+                    offset,
+                    attempt,
+                    previous,
+                    role=role,
+                    overflow=overflow,
+                )
                 example, record = produce(job, width=bundle.width)
                 emit(dict(attempt=attempt, **record))
                 if example is not None:

@@ -10,12 +10,13 @@ import time
 from collections import Counter, deque
 from contextlib import contextmanager
 from dataclasses import dataclass, replace
+from functools import partial
 from multiprocessing.connection import wait
 
 import numpy as np
 import torch
 
-from . import plan, speculative, step_schedule, strata, variable
+from . import campaign, plan, speculative, step_schedule, strata, variable
 from .demand import context_size
 from .measure import _memory
 from .transport import Batch
@@ -222,6 +223,7 @@ def _generate(pipe, case, task, pages, make):
     params = dict(count=case.count, offset=case.offset, emit=note)
     if make is variable.make:
         params["role"] = case.role
+        params["overflow"] = partial(campaign.request, pipe)
     samples = make(task.bundle, **params)
     pages.write(task, samples, accepted)
     return _records(accepted, samples)
@@ -250,7 +252,7 @@ def _worker(pipe, case, fd, make):
             signal.alarm(case.timeout)
             try:
                 if isinstance(task, speculative.Probe):
-                    record, example = task.execute(case)
+                    record, example = task.execute(case, overflow=partial(campaign.request, pipe))
                     peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
                     pipe.send(("candidate", (record, example, peak)))
                     del example
@@ -275,10 +277,17 @@ def _cost(bundle, role):
 class Farm:
     """One bounded page per active group. Acknowledgment follows full H2D."""
 
-    def __init__(self, case, fd, emit, *, make=variable.make):
+    def __init__(self, case, fd, emit, *, make=variable.make, replay=()):
         self.case = case
         self.fd = fd
         self.emit = emit
+        self.ledger = (
+            campaign.Ledger(case.offset, case.count, emit, replay=replay)
+            if case.offset >= campaign.FIRST
+            else None
+        )
+        if replay and self.ledger is None:
+            raise ValueError("unexpected grant replay")
         self.make = make
         self.groups = case.series()
         self.pages = {}
@@ -388,6 +397,16 @@ class Farm:
         except (ConnectionError, EOFError):
             p.join(1)
             event, row = "failure", f"worker exit {p.exitcode}"
+        if event == "grant":
+            slot, page = row
+            if (
+                self.ledger is None
+                or slot not in task.bundle.slots
+                or (candidate and page != message.attempt // campaign.ATTEMPTS)
+            ):
+                raise ValueError("unassigned address page")
+            pipe.send(self.ledger.grant(slot, page))
+            return
         if event == "candidate" and candidate:
             del self.busy[pipe]
             self._candidate(message, i, *row)

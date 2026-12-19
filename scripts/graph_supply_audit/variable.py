@@ -4,13 +4,13 @@ import math
 from collections import Counter, defaultdict
 from dataclasses import asdict
 
-from graph_supply import demand, gpu_budget, strata, variable, variable_pool
+from graph_supply import campaign, demand, gpu_budget, strata, variable, variable_pool
 
 from . import delivery
 from .clocks import check, close, verify_wait
 
 
-def inventory(case, groups, attempts):
+def inventory(case, groups, attempts, *, overflow=None):
     index = defaultdict(list)
     accepted = {}
     origins = set()
@@ -29,7 +29,14 @@ def inventory(case, groups, attempts):
                 rows = index[slot]
                 for i, r in enumerate(rows):
                     proposal = variable.issue(
-                        slot, g.rows, case.count, case.offset, i, previous, role=case.role
+                        slot,
+                        g.rows,
+                        case.count,
+                        case.offset,
+                        i,
+                        previous,
+                        role=case.role,
+                        overflow=overflow,
                     )
                     check(
                         r["gid"] == gid and r["attempt"] == i and r["width"] == g.width,
@@ -85,7 +92,7 @@ def inventory(case, groups, attempts):
     )
 
 
-def extras(case, accepted, proposals, counts):
+def extras(case, accepted, proposals, counts, *, overflow=None):
     """Extra proposals consume CPU but cannot count as delivered or as required trials."""
     from graph_supply import speculative
 
@@ -98,7 +105,9 @@ def extras(case, accepted, proposals, counts):
         n, f = best["rows"], best["width"]
         prior[slot] += 1
         attempt = best["attempt"] + prior[slot]
-        proposal = variable.issue(slot, n, case.count, case.offset, attempt, None)
+        proposal = variable.issue(
+            slot, n, case.count, case.offset, attempt, None, overflow=overflow
+        )
         check(
             isinstance(case, variable_pool.Rolling)
             and speculative.difficult(variable.Group(n, f, (slot,)))
@@ -201,8 +210,13 @@ def results(phase, events):
     )
     check(stats["outcomes"] == Counter(r["status"] for r in events["attempt"]), "proposal counts")
     check(stats["tables"] == case.count and close(stats["cold_s"], cold["seconds"]), "cold fill")
-    accepted, inventory_counts = inventory(case, groups, events["attempt"])
-    extra = extras(case, accepted, events["extra-attempt"], stats.get("extra", {}))
+    overflow = campaign.verify(
+        case, events["grant"], [*events["attempt"], *events["extra-attempt"]]
+    )
+    accepted, inventory_counts = inventory(case, groups, events["attempt"], overflow=overflow)
+    extra = extras(
+        case, accepted, events["extra-attempt"], stats.get("extra", {}), overflow=overflow
+    )
     verify_wait(cold["start"], updates, stats)
     if case.calibrated:
         buffer(case, groups, events, stats)
@@ -270,6 +284,7 @@ def results(phase, events):
         recipe=case.recipe,
         seed=case.seed,
         offset=case.offset,
+        grant_pages=len(events["grant"]),
         cold_tables=(
             sum(len(groups[i].slots) for i in events["buffer"][0]["ready"])
             if case.calibrated

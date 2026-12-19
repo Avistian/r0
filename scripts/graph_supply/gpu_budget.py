@@ -6,7 +6,7 @@ import os
 from datetime import UTC, datetime
 from decimal import Decimal
 
-from . import budget
+from . import budget, campaign
 from .modal_cpu import child_environment
 
 LEDGER = "graph-supply-a100-reservations.jsonl"
@@ -23,7 +23,7 @@ STREAM = {
     "streamC2": (64, 640, "C", 36742, 110_100_000),
     # New, longer confirmations keep every input and measure startup as well as steady use.
     "holdC": (64, 640, "C", 36743, 240_100_000),
-    "holdC2": (64, 640, "C", 36744, 325_100_000),
+    "holdC2": (64, 640, "C", 36744, campaign.start(49_960_000)),
     "streamD2": (64, 640, "D", 36742, 110_100_000),
 }
 
