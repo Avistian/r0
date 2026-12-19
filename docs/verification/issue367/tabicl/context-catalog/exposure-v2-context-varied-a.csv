@@ -1,0 +1,4 @@
+label,task,tables,minority_under_20,categorical_tables,categorical_features,tables_over_capacity,columns_over_capacity,query_cells,missing,unknown,pooled,retained
+v2-context-varied-a,binary,3334,1721,2554,44915,277,277,11498240,160947,2743,18636,11315914
+v2-context-varied-a,multiclass,3333,0,2408,52461,34,34,13430016,116906,571,2328,13310211
+v2-context-varied-a,regression,3333,0,2235,48969,20,20,12536064,119127,589,1631,12414717

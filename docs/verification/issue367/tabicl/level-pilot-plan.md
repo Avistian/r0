@@ -73,3 +73,6 @@ the coverage of unchanged requests and the yield of requests for
 large vocabularies. These measures are blind to query answers.
 The pilot can demonstrate greater exposure. It cannot show that
 the model needs the affected features or that transfer will improve.
+
+The [five paired smoke tests](data-readiness.md#separate-generator-smoke-test)
+exercise this procedure on separate positions.

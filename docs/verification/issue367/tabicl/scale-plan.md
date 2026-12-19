@@ -135,3 +135,6 @@ checks the cost of each assignment, recovers the independent input
 hashes and freezes the terminal models before opening development
 scores. The [nested support diagnostic](support-plan.md) examines a
 separate mechanism question with fixed synthetic examples.
+
+See the [data readiness report](data-readiness.md) for the completed
+regression blocks and partial binary generation counts.
