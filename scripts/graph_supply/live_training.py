@@ -53,13 +53,17 @@ def consume(case, connection, slots, device, update):
         previous = done
 
 
-def summarize(case, receipts, start):
-    if len(receipts) != case.count or any(
-        row["step"] != i or row["count"] != 1 for i, row in enumerate(receipts, 1)
+def summarize(case, receipts, start, *, batch_size=1):
+    if len(receipts) * batch_size != case.count or any(
+        row["step"] != i or row["count"] != batch_size for i, row in enumerate(receipts, 1)
     ):
         raise ValueError("incomplete learner clock")
-    for key in ("slot", "address"):
-        if len({r[key] for r in receipts}) != case.count:
+    for key, plural in (("slot", "slots"), ("address", "addresses")):
+        values = [r.get(plural, [r[key]]) for r in receipts]
+        if (
+            any(len(v) != batch_size for v in values)
+            or len({i for v in values for i in v}) != case.count
+        ):
             raise ValueError("repeated training input")
     elapsed = receipts[-1]["finished"] - start
     previous = start
@@ -145,7 +149,7 @@ def _receive(connection, expected, deadline, live=None):
     return data
 
 
-def supply(case, connection, fd, emit, deadline):
+def supply(case, connection, fd, emit, deadline, *, batch_size=1, memory=None, pinned=False):
     """Prepare a single future batch during the previous optimizer update."""
     cold = time.monotonic()
     uses = {}
@@ -153,10 +157,11 @@ def supply(case, connection, fd, emit, deadline):
     with stream.Live(
         case.rows,
         workers=case.workers,
-        batch_size=1,
+        batch_size=batch_size,
+        prune=pinned,
         offset=case.offset,
         emit=emit,
-        memory=min(3600, (104 * 1024) // case.workers),
+        memory=memory or min(3600, (104 * 1024) // case.workers),
         proposal_timeout=210,
         fd=fd,
         stratified=case.stratified,
@@ -170,7 +175,7 @@ def supply(case, connection, fd, emit, deadline):
             if case.stratified
             else stream.quotas(case.count, tall=case.rows > 4096)
         )
-        live.prime(1, timeout=min(65, deadline - time.monotonic()), depth=2)
+        live.prime(batch_size, timeout=min(65, deadline - time.monotonic()), depth=2)
         start = time.monotonic()
         emit(dict(section="cold", seconds=start - cold, ready=len(live.ready), start=start))
         connection.send(start)
@@ -180,7 +185,7 @@ def supply(case, connection, fd, emit, deadline):
             if result["step"] != len(entries) + 1:
                 raise ValueError("unexpected training response")
             expected = uses.pop(result["step"])
-            for key in ("address", "slot", "group", "classification"):
+            for key in expected.keys() - {"block_s", "copy_s"}:
                 if result[key] != expected[key]:
                     raise ValueError("learner received the wrong table")
             entries.append(result)
@@ -192,9 +197,9 @@ def supply(case, connection, fd, emit, deadline):
                 )
             )
 
-        for step in range(1, case.count + 1):
+        for step in range(1, case.count // batch_size + 1):
             bank = (step - 1) % 2
-            data = live.batch(1, timeout=deadline - time.monotonic(), bank=bank)
+            data = live.batch(batch_size, timeout=deadline - time.monotonic(), bank=bank)
             row = data.records[0]
             uses[step] = dict(
                 address=row["address"],
@@ -204,6 +209,11 @@ def supply(case, connection, fd, emit, deadline):
                 block_s=live.block_s,
                 copy_s=live.copy_s,
             )
+            if pinned:
+                uses[step].update(
+                    slots=[r["slot"] for r in data.records],
+                    addresses=[r["address"] for r in data.records],
+                )
             connection.send(dict(step=step, bank=bank, records=data.records))
             if step > 1:
                 finish()
@@ -212,7 +222,7 @@ def supply(case, connection, fd, emit, deadline):
         finish()
         if uses or any(live.limits.values()):
             raise ValueError("missing scheduled training inputs")
-        result = summarize(case, entries, start)
+        result = summarize(case, entries, start, batch_size=batch_size)
         return dict(**result, cold_s=start - cold, outcomes=dict(live.outcomes))
 
 

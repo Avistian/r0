@@ -347,6 +347,10 @@ def main(phase, out):
                 from . import attention
 
                 attention.profile(device, emit)
+        elif phase == "feeder":
+            from . import step_feeder
+
+            step_feeder.run(phase, emit)
         elif phase == "sweep":
             from . import step_sweep
 

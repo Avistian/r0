@@ -34,6 +34,7 @@ class Live:
         matching=False,
         repeat=False,
         diagnostics=False,
+        prune=False,
     ):
         if not 1 <= workers <= 63 or not 1 <= proposal_timeout <= 900 or memory < 0:
             raise ValueError("invalid CPU pool limits")
@@ -42,6 +43,7 @@ class Live:
         if type(repeat) is not bool or repeat and not matching:
             raise ValueError("graph reuse requires binary matching")
         self.reservations = reuse.Reservations() if repeat else None
+        self.prune = prune or repeat
         self.matching = strata.Matching() if matching else None
         self.plan = Plan(rows, offset=offset, stratified=stratified)
         self.rows = rows
@@ -119,7 +121,7 @@ class Live:
             if not any(self.limits.values()):
                 return None
             outstanding = Counter(self._key(r) for r in self.ready.values())
-            if self.reservations and outstanding >= self.limits:
+            if self.prune and outstanding >= self.limits:
                 return None
             outstanding.update(self._key(vars(q)) for q, _ in self.busy.values())
             needed = min(
@@ -191,7 +193,7 @@ class Live:
     def _refill(self):
         # A surplus result occupies the worker until acknowledged. Release
         # only exhausted roles and record the full cost of every unused draw.
-        if self.reservations and self.limits is not None and any(self.limits.values()):
+        if self.prune and self.limits is not None and any(self.limits.values()):
             for i, record in list(self.ready.items()):
                 if self.limits[self._key(record)]:
                     continue
