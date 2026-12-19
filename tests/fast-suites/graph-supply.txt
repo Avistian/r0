@@ -61,3 +61,4 @@ tests/generation/test_graph_supply_pair.py
 tests/generation/test_graph_supply_cpu_follow.py
 tests/generation/test_graph_supply_trace.py
 tests/generation/test_graph_supply_soak.py
+tests/generation/test_graph_supply_observation.py
