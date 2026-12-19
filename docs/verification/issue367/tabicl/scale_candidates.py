@@ -42,7 +42,7 @@ def restore(arm, record, slot=None, provenance=None):
     if provenance is not None:
         raw, kept, identity, value = provenance.pop(base["source_sha256"])
         if identity != base["identity"] or value != base["sha256"]:
-            raise ValueError("unmatched legacy table")
+            raise ValueError("unmatched source table")
     original = supply.Option(arm, slot, raw, base, base["quality"], None, kept)
     candidate = draw.restore(original, record)
     if not all(measure.reg.a.hash_id(k) for k in identifiers(candidate)):
@@ -173,7 +173,43 @@ def append(old, extras, protected=()):
     return sorted(collection, key=lambda s: s.base.key)
 
 
-def addition(name, path, digest, *, source):
+def regression_origins(name, proof, digest, measurements):
+    """Join original episode IDs to transformed tables in the verified replay order."""
+    header, *rows = map(json.loads, measure.reg.a.checked(proof, digest).splitlines())
+    family = name if name == "surplus" else name.rsplit("-", 1)[0]
+    if (
+        header["arm"] != family
+        or header["pilot"] is not None
+        or header["hash_seed"] != 0
+        or header["pins"] != measure.reg.EXPECTED
+        or header["programs"] != measure.reg.code()
+        or len(rows) != len(measurements)
+        or len(rows) != header["rows"]
+    ):
+        raise ValueError("different regression origins")
+    measure.unique(rows)
+    retained = {}
+    for row, item in zip(rows, measurements, strict=True):
+        key = row["source_sha256"]
+        if (
+            key != item["source"]
+            or row["address"] != item["address"]
+            or row["arm"] != item["arm"]
+            or row["task_type"] != "regression"
+            or (name != "surplus" and name != f"{row['arm']}-{row['block']}")
+            or len(row["mask"]) != row["active"]
+            or set(row["mask"]) - {"C", "N"}
+        ):
+            raise ValueError("different regression origin")
+        if "base" in item:
+            base = item["base"]
+            if base["source_sha256"] != key or base["identity"] == row["identity"]:
+                raise ValueError("unmatched transformed regression identity")
+            retained[key] = (row["identity"], tuple(item["kept"]), base["identity"], base["sha256"])
+    return retained
+
+
+def addition(name, path, digest, *, source, proof=None):
     """Inspect one complete measurement file whose digest has been fixed beforehand."""
     raw = measure.reg.a.checked(path, digest)
     if not raw.endswith(b"\n"):
@@ -189,6 +225,7 @@ def addition(name, path, digest, *, source):
     ):
         raise ValueError("unapproved measurement receipt")
     binary = name.startswith("binary-")
+    provenance = None
     if binary:
         part = header["part"]
         if (
@@ -204,8 +241,9 @@ def addition(name, path, digest, *, source):
         if len(permitted) != len(requests):
             raise ValueError("repeated planned slot")
     else:
-        if header["kind"] != "regression":
+        if header["kind"] != "regression" or proof is None:
             raise ValueError("expected regression inventory")
+        provenance = regression_origins(name, proof, source, body)
         if name == "surplus":
             if Counter(r["arm"] for r in body) != {"native": 761, "history": 10}:
                 raise ValueError("different surplus")
@@ -233,7 +271,7 @@ def addition(name, path, digest, *, source):
             continue
         if "rejected" in rec or "base" not in rec:
             raise ValueError("unmatched candidate decision")
-        option = restore(rec["arm"], rec)
+        option = restore(rec["arm"], rec, provenance=provenance)
         if binary:
             i = permitted.get(rec["address"])
             if i is None or option.base.k != 2:
@@ -248,6 +286,8 @@ def addition(name, path, digest, *, source):
         elif option.base.k or rec["source"] != option.base.obs["source_sha256"]:
             raise ValueError("changed regression observation")
         possibilities.append(option)
+    if provenance:
+        raise ValueError("unconsumed regression origins")
     if not possibilities:
         raise ValueError("no eligible sources")
     return possibilities

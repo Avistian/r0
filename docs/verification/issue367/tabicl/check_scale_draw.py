@@ -1,9 +1,11 @@
 """Exercise population, prefix and assignment guards against the original signed selection."""
 
 import argparse
+import json
 import sys
 from collections import Counter
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 import matched_coverage as coverage
@@ -84,6 +86,46 @@ def check_order():
     print("checked gaps, premature stopping and unnecessary additions", flush=True)
 
 
+def check_origins():
+    supplied = dict(
+        arm="native",
+        address=111,
+        block=117,
+        mask="CN",
+        active=2,
+        task_type="regression",
+        source_sha256="1" * 64,
+        identity="2" * 64,
+        sha256="3" * 64,
+    )
+    info = dict(
+        arm="native",
+        pilot=None,
+        hash_seed=0,
+        pins=cat.measure.reg.EXPECTED,
+        programs=cat.measure.reg.code(),
+        rows=1,
+    )
+    transformed = dict(source_sha256=supplied["source_sha256"], identity="4" * 64, sha256="5" * 64)
+    record = dict(
+        arm="native", address=111, source=supplied["source_sha256"], kept=[0, 1], base=transformed
+    )
+    with TemporaryDirectory() as home:
+        path = Path(home) / "origins.jsonl"
+        path.write_text(json.dumps(info) + "\n" + json.dumps(supplied) + "\n")
+        proofs = ("native-117", path, cat.stock.sha(path.read_bytes()))
+        found = cat.regression_origins(*proofs, [record])
+        require(found == {"1" * 64: ("2" * 64, (0, 1), "4" * 64, "5" * 64)})
+        for bad in (
+            dict(address=112),
+            dict(source="7" * 64),
+            dict(base=dict(transformed, identity=supplied["identity"])),
+        ):
+            reject("regression", cat.regression_origins, *proofs, [dict(record, **bad)])
+        reject("origin", cat.regression_origins, "native-118", *proofs[1:], [record])
+    print("verified original and transformed identities", flush=True)
+
+
 def check_pairs(old):
     groups = cat.design.split_sources(old.sources)
     choices = study.select(groups)
@@ -124,6 +166,7 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--root", type=Path, required=True)
     args = p.parse_args()
+    check_origins()
     former = check_old(args.root)
     check_order()
     check_pairs(former)

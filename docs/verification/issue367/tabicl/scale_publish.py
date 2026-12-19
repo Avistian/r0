@@ -74,10 +74,15 @@ def input_jobs(inputs, locations, pool, library, out, pins):
 def recover(job, record, info):
     """Repeat the category, constant-column and masking transforms on selected regressions."""
     item = record.get("base")
-    if item is None or record.get("rejected") or info["original"] != item["identity"]:
+    if item is None or record.get("rejected") or info["original"] != job[0]["identity"]:
         raise ValueError("unexpected or rejected regression")
     data, reason, kept = measure.regression_bytes(*job)
-    if reason or list(kept) != list(info["kept"]) or mt.sha(data) != item["sha256"]:
+    if (
+        reason
+        or list(kept) != list(info["kept"])
+        or mt.sha(data) != item["sha256"]
+        or mt.decode(data).episode_id != item["identity"]
+    ):
         raise ValueError("unmatched transformed regression")
     if info["corruption"] is not None:
         row = dict(

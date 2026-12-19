@@ -110,7 +110,8 @@ def additions(folder, pins):
         if set(row) != {"source", "measured"}:
             raise ValueError("unexpected proof keys")
         path = folder / (name + ".jsonl")
-        batches[name] = cat.addition(name, path, row["measured"], source=row["source"])
+        proof = None if name.startswith("binary-") else folder / (name + ".origins.jsonl")
+        batches[name] = cat.addition(name, path, row["measured"], source=row["source"], proof=proof)
     return batches
 
 
