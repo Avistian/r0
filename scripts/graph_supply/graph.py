@@ -11,7 +11,7 @@ import torch
 
 from .demand import context_size
 
-VERSION = "graph-scm-fp32-4096-v3"
+VERSION = "graph-scm-fp32-4096-v4"
 SLAB = 4096
 MECHANISMS = ("mlp", "tree", "gp", "disc", "em", "lin", "quad", "prod")
 _BUSY = threading.Lock()
@@ -235,6 +235,7 @@ def _capture(*, independent, optimized, rng, inspect_target=None):
 
     from tabicl.prior.graph_lib import _converter, _dataset, _function, _node_function
 
+    from .categorical import inspect_at_source, specialize
     from .kernels import evaluate_disc, evaluate_em, evaluate_neighbor, evaluate_tree
 
     state = SimpleNamespace(graph=None, disjoint=0, inspecting=False)
@@ -242,11 +243,10 @@ def _capture(*, independent, optimized, rng, inspect_target=None):
     create = _dataset.RandomGraphFunction
     transform = _node_function.RandomNodeFunction._transform
 
-    def checked(node, *args, **kwargs):
-        x, observed = transform(node, *args, **kwargs)
-        if state.inspecting and "y" in observed:
-            inspect_target(observed["y"].reshape(-1).numpy())
-        return x, observed
+    def checked(node, inputs, n):
+        if state.inspecting:
+            return inspect_at_source(transform, inspect_target, node, inputs, n)
+        return transform(node, inputs, n)
 
     def check(*args):
         ok = overlap(*args)
@@ -278,6 +278,7 @@ def _capture(*, independent, optimized, rng, inspect_target=None):
                 patch.object(_node_function.RandomNodeFunction, "_transform", checked)
             )
         if optimized:
+            specialize(stack, rng)
             stack.enter_context(
                 patch.object(
                     _converter.CategoricalNeighborDiscretizer, "_transform", evaluate_neighbor
