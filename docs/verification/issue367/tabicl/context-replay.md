@@ -176,6 +176,10 @@ uses 10,000 paired resamples of datasets within tasks. Both seeds travel
 with each dataset. These follow-up intervals are descriptive. They do not
 measure variation across new training banks.
 
+The [checkpoint comparison](context-trajectory.md) pairs each model
+with its own 5,000-update checkpoint. Both seeds improved on the same
+34 development datasets between 5,000 and 10,000 updates.
+
 | Task | Change vs control | 95% interval | Change vs first draw | 95% interval |
 |---|---:|---:|---:|---:|
 | Binary | +0.00879 | [+0.00476, +0.01318] | +0.00007 | [−0.00209, +0.00218] |
