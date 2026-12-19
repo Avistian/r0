@@ -117,3 +117,29 @@ def test_wide_parent_reducer_never_retains_an_extra_set_of_projections(
     actual = kernel.aggregate(fn, inputs, scratch=1 << 17)
     assert torch.equal(actual, oracle)
     assert calls == list(map(id, inputs))
+
+
+@pytest.mark.parametrize("rows", [4096, 1904, 4093])
+def test_quadratic_projection_keeps_rows_and_coefficients_intact(
+    monkeypatch: pytest.MonkeyPatch, rows: int
+) -> None:
+    monkeypatch.setattr(sys, "path", ["scripts", *sys.path])
+    kernel = import_module("graph_supply.kernels")
+    rng = torch.Generator().manual_seed(798)
+    points = torch.randn((rows, 21), generator=rng)
+    weights = torch.randn((97, 21, 21), generator=rng)
+    seen: list[int] = []
+
+    def projection(layer: Any, x: torch.Tensor) -> torch.Tensor:
+        assert layer.tensor_3d_ is weights
+        seen.append(len(x))
+        return torch.einsum("oij,bi,bj->bo", weights, x, x)
+
+    fn = SimpleNamespace(tensor_3d_=weights)
+    oracle = projection(fn, points)
+    seen.clear()
+    limit = 1 << 20
+    output = kernel.quadratic(projection, scratch=limit)(fn, points)
+    assert sum(seen) == rows
+    assert max(seen) * 97 * 21 * 4 <= limit
+    torch.testing.assert_close(output, oracle, rtol=0, atol=0)

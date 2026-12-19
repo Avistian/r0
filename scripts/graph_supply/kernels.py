@@ -5,6 +5,28 @@ import math
 import torch
 
 
+def quadratic(transform, *, scratch=64 << 20):
+    """Bound the quadratic contraction temp without splitting either reduction.
+
+    With no optional contraction planner, Torch can allocate rows x outputs
+    x augmented inputs. Slice the independent row axis only. Call the verified
+    transform with its original fitted state, including the affine feature.
+    """
+
+    def tiled(layer, data):
+        weights = layer.tensor_3d_
+        per_row = weights.shape[0] * weights.shape[1] * weights.element_size()
+        if len(data) * per_row <= scratch:
+            return transform(layer, data)
+        height = 1 << (max(1, scratch // per_row).bit_length() - 1)
+        result = data.new_empty((len(data), weights.shape[0]))
+        for source, target in zip(data.split(height), result.split(height), strict=True):
+            target.copy_(transform(layer, source))
+        return result
+
+    return tiled
+
+
 def aggregate(layer, inputs, *, scratch=16 << 20):
     """Fill one parent stack in draw order and bound logsumexp's temporary matrix."""
     n = len(inputs[0])

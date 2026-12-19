@@ -242,7 +242,14 @@ def _capture(*, independent, optimized, rng, inspect_target=None):
     )
 
     from .categorical import inspect_at_source, specialize
-    from .kernels import aggregate, evaluate_disc, evaluate_em, evaluate_neighbor, evaluate_tree
+    from .kernels import (
+        aggregate,
+        evaluate_disc,
+        evaluate_em,
+        evaluate_neighbor,
+        evaluate_tree,
+        quadratic,
+    )
 
     state = SimpleNamespace(graph=None, disjoint=0, inspecting=False)
     overlap = _dataset.check_x_y_ancestors_overlap
@@ -285,6 +292,8 @@ def _capture(*, independent, optimized, rng, inspect_target=None):
             )
         if optimized:
             specialize(stack, rng)
+            quad = _function.RandomQuadraticFunction
+            stack.enter_context(patch.object(quad, "_transform", quadratic(quad._transform)))
             stack.enter_context(
                 patch.object(
                     _multi_function.RandomAggregationMultiFunction, "_transform", aggregate
