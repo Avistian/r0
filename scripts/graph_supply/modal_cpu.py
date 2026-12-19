@@ -1,4 +1,4 @@
-"""Bounded one-container CPU adapter. Execution is explicit, never part of tests."""
+"""Bounded one-container adapter. Its public CLI is CPU-only."""
 
 import argparse
 import gzip
@@ -53,15 +53,15 @@ def child_environment(inherited):
     )
 
 
-def packet(work, upstream):
+def packet(work, upstream, *, payload=PAYLOAD):
     def git(*args):
         return subprocess.check_output(["git", *args], cwd=ROOT, text=True).strip()
 
-    if git("status", "--porcelain", "--", *PAYLOAD):
+    if git("status", "--porcelain", "--", *payload):
         raise ValueError("commit the exact source before building the CPU packet")
     revision = git("rev-parse", "HEAD")
     source = work / "r0.tar"
-    git("archive", "--output", str(source), revision, *PAYLOAD)
+    git("archive", "--output", str(source), revision, *payload)
     tar = work / "upstream.tar.gz"
     archived = upstream.with_name("upstream.tar.gz").read_bytes()
     if hashlib.sha256(archived).hexdigest() != ARCHIVE:
@@ -72,12 +72,12 @@ def packet(work, upstream):
     return revision, hashlib.sha256(source.read_bytes()).hexdigest()
 
 
-def image(modal, work):
+def image(modal, work, *, torch_spec=None, environment=None):
     return (
         modal.Image.debian_slim(python_version="3.12")
         .apt_install("gcc", "libc6-dev", "libgomp1")
         .uv_pip_install(
-            f"torch @ {WHEEL}",
+            torch_spec or f"torch @ {WHEEL}",
             "numpy==2.5.5",
             "scipy==1.18.1",
             "scikit-learn==1.9.1",
@@ -88,7 +88,7 @@ def image(modal, work):
             "lightgbm==4.7.0",
             "tqdm==4.70.1",
         )
-        .env(child_environment({}))
+        .env(child_environment({}) if environment is None else environment)
         .add_local_file(work / "r0.tar", "/packet/r0.tar")
         .add_local_file(work / "upstream.tar.gz", "/packet/upstream.tar.gz")
     )
@@ -128,9 +128,9 @@ def load_report(lease, parts, checksum):
     return data
 
 
-def remote_body():
+def remote_body(*, module="graph_supply.worker", environment=None):
     store = store_report
-    single_thread = child_environment({})
+    single_thread = child_environment({}) if environment is None else environment
 
     def worker(lease, plan):
         import hashlib
@@ -143,17 +143,17 @@ def remote_body():
         from pathlib import Path
 
         if not lease.put("started", True, skip_if_exists=True):
-            raise RuntimeError("CPU packet already started")
+            raise RuntimeError("measurement packet already started")
         start = time.monotonic()
         root = Path("/opt/r0")
         source = Path("/packet/r0.tar")
         if hashlib.sha256(source.read_bytes()).hexdigest() != plan["payload_sha256"]:
-            raise ValueError("changed CPU source archive")
+            raise ValueError("changed measurement source archive")
         with tarfile.open(source) as tar:
             tar.extractall(root, filter="data")
         report = Path("/tmp/measurements.jsonl")
         with subprocess.Popen(
-            [sys.executable, "-BPu", "-m", "graph_supply.worker", plan["phase"], str(report)],
+            [sys.executable, "-BPu", "-m", module, plan["phase"], str(report)],
             cwd=root,
             env={**os.environ, **single_thread},
             start_new_session=True,
@@ -165,7 +165,7 @@ def remote_body():
                 child.wait()
                 code = 124
         if report.exists() and report.stat().st_size > 64 << 20:
-            raise ValueError("oversized CPU report")
+            raise ValueError("oversized measurement report")
         data = report.read_bytes() if report.exists() else b""
         print(f"stage=return exit={code} bytes={len(data)}", flush=True)
         # A large FunctionCall result triggers an external object-store upload.
@@ -177,28 +177,40 @@ def remote_body():
 
 
 def submit(args):
+    return launch(
+        args,
+        reserve,
+        name="r0-graph-supply-cpu",
+        payload=PAYLOAD,
+        module="graph_supply.worker",
+        environment=child_environment({}),
+        torch_spec=None,
+    )
+
+
+def launch(args, book, *, name, payload, module, environment, torch_spec):
     os.environ["MODAL_IMAGE_BUILDER_VERSION"] = "2025.06"
     import modal
     from mixture367.probe_provider import wait_for_result
 
     with tempfile.TemporaryDirectory() as temp:
         work = Path(temp)
-        revision, digest = packet(work, args.upstream.resolve())
+        revision, digest = packet(work, args.upstream.resolve(), payload=payload)
         args.out.mkdir(parents=True, exist_ok=False)
-        plan = reserve(args.prior_ledger, args.phase, revision, digest)
+        plan = book(args.prior_ledger, args.phase, revision, digest)
         (args.out / "reservation.json").write_text(json.dumps(plan, indent=2) + "\n")
         print(
             f"reserved_usd={plan['usd']} gross_usd={plan['gross_usd']} revision={revision}",
             flush=True,
         )
-        app = modal.App("r0-graph-supply-cpu", include_source=False)
+        app = modal.App(name, include_source=False)
         runner = app.function(
             name="supply",
-            image=image(modal, work),
+            image=image(modal, work, torch_spec=torch_spec, environment=environment),
             serialized=True,
             include_source=False,
             **plan["resources"],
-        )(remote_body())
+        )(remote_body(module=module, environment=environment))
         with (
             modal.enable_output(),
             app.run(environment_name=ENVIRONMENT),

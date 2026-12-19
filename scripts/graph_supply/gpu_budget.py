@@ -1,0 +1,128 @@
+"""Bound single-A100 probes separately from CPU trials and training runs."""
+
+import fcntl
+import json
+import os
+from datetime import UTC, datetime
+from decimal import Decimal
+
+from . import budget
+from .modal_cpu import child_environment
+
+LEDGER = "graph-supply-a100-reservations.jsonl"
+MAXIMUM = Decimal("300")
+ADDITIONAL = Decimal("50")
+
+
+def resources(phase):
+    # The resident case pays for only eight cores. The mixed live test uses one
+    # container for the learner and *all* producers.
+    if phase == "resident":
+        cpu, memory, seconds = 8, 32768, 720
+    elif phase == "live":
+        cpu, memory, seconds = 64, 131072, 580
+    else:
+        raise ValueError("unrecognized A100 phase")
+    return dict(
+        cpu=(cpu, cpu),
+        memory=(memory, memory),
+        gpu="A100-80GB",
+        max_containers=1,
+        min_containers=0,
+        buffer_containers=0,
+        retries=0,
+        timeout=seconds,
+        startup_timeout=180,
+        scaledown_window=2,
+        single_use_containers=True,
+        block_network=True,
+    )
+
+
+def maximum_usd(phase):
+    opts = resources(phase)
+    seconds = opts["timeout"] + opts["startup_timeout"] + opts["scaledown_window"] + 60
+    rate = (
+        Decimal("0.000747")
+        + Decimal("0.0000131") * opts["cpu"][1]
+        + Decimal("0.00000222") * (opts["memory"][1] // 1024)
+    )
+    cost = rate * seconds + Decimal("0.32")
+    if cost >= 2:
+        raise ValueError("single measurement cap exceeded")
+    return cost
+
+
+def environment():
+    env = child_environment({})
+    del env["CUDA_VISIBLE_DEVICES"]  # Respect the allocation from the runtime.
+    return dict(env, TRITON_DEFAULT_FP_FUSION="1", PYTORCH_ALLOC_CONF="expandable_segments:True")
+
+
+def _prior(training, cpu):
+    last = [json.loads(line) for line in training][-1]
+    if last["cumulative_limit_usd"] != int(budget.MAXIMUM):
+        raise ValueError("unrecognized training cap")
+    total = Decimal(last["reserved_total_usd"])
+    rows = [json.loads(line) for line in cpu]
+    if not rows or not total.is_finite() or total <= 0:
+        raise ValueError("missing prior reservations")
+    base = total
+    for row in rows:
+        cost = budget.maximum_usd(row["phase"])
+        total += cost
+        if (
+            Decimal(row["prior_usd"]) != base
+            or Decimal(row["usd"]) != cost
+            or Decimal(row["gross_usd"]) != total
+            or total > budget.MAXIMUM
+        ):
+            raise ValueError("unrecognized prior CPU reservation")
+    return total
+
+
+def reserve(prior, phase, revision, digest):
+    """Lock in creation order. Never write the two pre-existing ledgers."""
+    cost = maximum_usd(phase)
+    prior = prior.resolve(strict=True)
+    if prior.name in (LEDGER, budget.LEDGER):
+        raise ValueError("wrong prior ledger")
+    cpu = prior.with_name(budget.LEDGER)
+    path = prior.with_name(LEDGER)
+    if cpu.is_symlink() or path.is_symlink():
+        raise ValueError("symlinked prior or GPU ledger")
+    with prior.open("r") as training, cpu.open("r") as supply, path.open("a+") as stream:
+        fcntl.flock(training, fcntl.LOCK_SH)
+        fcntl.flock(supply, fcntl.LOCK_SH)
+        fcntl.flock(stream, fcntl.LOCK_EX)
+        previous = _prior(training, supply)
+        stream.seek(0)
+        used = Decimal(0)
+        for line in stream:
+            row = json.loads(line)
+            charge = maximum_usd(row["phase"])
+            used += charge
+            if (
+                Decimal(row["usd"]) != charge
+                or Decimal(row["gpu_total_usd"]) != used
+                or Decimal(row["gross_usd"]) != previous + used
+            ):
+                raise ValueError("unrecognized prior GPU reservation")
+        used += cost
+        if used > ADDITIONAL or previous + used > MAXIMUM:
+            raise ValueError("A100 reservation cap exceeded")
+        record = dict(
+            utc=datetime.now(UTC).isoformat(),
+            phase=phase,
+            revision=revision,
+            payload_sha256=digest,
+            prior_usd=str(previous),
+            usd=str(cost),
+            gpu_total_usd=str(used),
+            gross_usd=str(previous + used),
+            resources=resources(phase),
+        )
+        stream.write(json.dumps(record, sort_keys=True) + "\n")
+        stream.flush()
+        os.fsync(stream.fileno())
+        return record
