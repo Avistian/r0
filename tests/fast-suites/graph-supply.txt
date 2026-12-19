@@ -59,3 +59,4 @@ tests/generation/test_graph_supply_pressure.py
 tests/generation/test_graph_supply_linked.py
 tests/generation/test_graph_supply_pair.py
 tests/generation/test_graph_supply_cpu_follow.py
+tests/generation/test_graph_supply_trace.py
