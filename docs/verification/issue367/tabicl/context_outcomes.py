@@ -73,25 +73,29 @@ def predictions(summary, private, expected=None):
     return report["rows"], records
 
 
-def extra(args, policy, letter):
-    key = f"v2-context-{policy}-{letter}"
+def extra(args, policy, letter, *, replacement_revision=None):
+    family = "context" if replacement_revision is None else "new"
+    key = f"v2-{family}-{policy}-{letter}"
     run = args.runs / ("paper-" + key)
     while (run / "continuation").is_dir():
         run = run / "continuation"
     expected = modal_reference.spec(key)
     seed = expected["seed"]
-    pin = context_training.PINS[seed]
+    name, pin, checks, _ = context_training.binding(expected)
+    if name != key or ("training_bank" in expected) != (replacement_revision is not None):
+        raise ValueError("different training bank")
+    revision = REVISION if replacement_revision is None else replacement_revision
     _, _, metadata = tabicl_transfer.load_run(run)
     submission = data(run / "submission.json")
     result = data(run / "measurement.json")
     if (
-        submission["revision"] != REVISION
+        submission["revision"] != revision
         or submission["spec"] != expected
-        or submission["context_checks"] != context_training.AUDITS
+        or submission["context_checks"] != checks
         or submission["query_sha256"] != pin["queries"]
         or submission["support_sha256"] != pin[policy + "_support"]
         or metadata["schedule_sha256"] != pin[policy]
-        or expected["initial_fingerprint"] != pin["weights"]
+        or expected["initial_fingerprint"] != context_training.PINS[seed]["weights"]
         or metadata["spec"] != expected
         or result["status"] != "MEASURED"
         or result["steps"] != 2500
@@ -180,12 +184,17 @@ def rebuild(args):
         for letter in LETTERS:
             cases[p + "_" + letter] = extra(args, p, letter)
     rows, diagnostics = collect(args.tables, cases)
-    args.out.mkdir()
-    with (args.out / "context-errors.csv").open("x", newline="") as stream:
+    save(args.out, rows, diagnostics, "context")
+    print("verified", len(rows), "datasets", len(cases), "individual predictors")
+
+
+def save(out, rows, diagnostics, prefix):
+    out.mkdir()
+    with (out / f"{prefix}-errors.csv").open("x", newline="") as stream:
         writer = csv.DictWriter(stream, fieldnames=rows[0].keys(), lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
-    with (args.out / "context-diagnostics.csv").open("x", newline="") as stream:
+    with (out / f"{prefix}-diagnostics.csv").open("x", newline="") as stream:
         writer = csv.writer(stream, lineterminator="\n")
         writer.writerow(
             [
@@ -199,7 +208,6 @@ def rebuild(args):
             ]
         )
         writer.writerows(diagnostics)
-    print("verified", len(rows), "datasets", len(cases), "individual predictors")
 
 
 if __name__ == "__main__":

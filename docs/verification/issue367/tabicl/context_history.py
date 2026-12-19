@@ -34,10 +34,9 @@ def sha(p):
     return reference_resume.digest(p)
 
 
-def verify(args, folder, condition, expected_start):
+def verify(args, folder, condition, expected_start, *, revision=REVISION):
     if not __debug__:
         raise RuntimeError("verification requires assertions")
-    revision = REVISION
     parent = args.runs / ("paper-v2-search-repeat-" + condition[-1])
     while (parent / "continuation").is_dir():
         parent = parent / "continuation"
@@ -45,9 +44,13 @@ def verify(args, folder, condition, expected_start):
     proposed = read(dry / (condition + ".json"))
     sub, _ = collect_reference.reservation(folder, ledger)
     spec = modal_reference.spec(condition)
+    if ("training_bank" in spec) == (revision == REVISION):
+        raise ValueError("different revision for this training bank")
+    key, _, audits, _ = context_training.binding(spec)
+    assert key == condition
     assert spec == sub["spec"] == proposed["spec"]
     assert sub["revision"] == revision == proposed["revision"]
-    assert sub["context_checks"] == context_training.AUDITS
+    assert sub["context_checks"] == audits
     assert context_probe.paired_dry_runs(dry, sub, modal_reference.spec) == sub["context_checks"]
     for field in (
         "typed_archive_sha256",
@@ -181,7 +184,7 @@ def verify(args, folder, condition, expected_start):
     )
 
 
-def timeline(args, condition):
+def timeline(args, condition, *, revision=REVISION):
     root = args.runs / ("paper-" + condition)
     attempts = []
     history = []
@@ -193,7 +196,7 @@ def timeline(args, condition):
             assert attempt["continuation"]["evidence_key"] == previous
         else:
             assert "continuation" not in attempt
-        events, timing = verify(args, root, condition, start)
+        events, timing = verify(args, root, condition, start, revision=revision)
         if start:
             assert events[: len(history)] == history
         history = events
