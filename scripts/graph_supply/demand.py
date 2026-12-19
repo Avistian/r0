@@ -1,0 +1,47 @@
+"""Dense matmuls in TabICLv2.forward_tables, one full table per example."""
+
+from r0.modules.model import TabICLv2Config
+
+PEAK = 312e12
+ROWS = (4096, 10000, 10240, 25000, 60000)
+
+
+def context_size(rows):
+    return max(3 * rows // 4, rows - 12000)
+
+
+def forward_flops(rows, features, context, classification, *, profile="paper"):
+    """Match the model's matmuls including the two QASSMax gates, excluding recompute."""
+    if (
+        any(type(n) is not int for n in (rows, features, context))
+        or not 1 <= features <= 512
+        or not 0 < context <= 48000
+        or not 0 < rows - context <= 12000
+    ):
+        raise ValueError("outside learner shape envelope")
+    d, _, m, cols, row_layers, icl = TabICLv2Config(profile=profile, v2_layout=True).dimensions
+    w = 4 * d
+
+    def block(q, k, width, copies, *, scale=False):
+        projections = (6 * q + 2 * k) * width**2
+        attention = 2 * q * k * width
+        gate = 2 * 64 * width * q * copies + 64 * (1 + width) if scale else 0
+        return 2 * ((projections + attention) * copies + gate)
+
+    # The grouping is a rolling window, preserving every column.
+    grouping = 2 * rows * features * 3 * d
+    columns = cols * (block(m, context, d, features, scale=True) + block(rows, m, d, features))
+    tokens = features + 4
+    across = row_layers * block(tokens, tokens, d, rows)
+    examples = icl * block(rows, context, w, 1, scale=True)
+    labels = 0 if classification else 2 * context * (d + w)
+    outputs = 10 if classification else 999
+    decoder = 2 * (rows - context) * 2 * w * (w + outputs)
+    return grouping + columns + across + examples + labels + decoder
+
+
+def tables_per_second(rows, features, mfu):
+    """Use the cheaper specialist, so the clock never grants extra time for regression."""
+    if not 0 < mfu <= 1:
+        raise ValueError("invalid MFU")
+    return PEAK * mfu / (3 * forward_flops(rows, features, context_size(rows), True))

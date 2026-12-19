@@ -1,0 +1,162 @@
+"""No cloud, external archive or GPU is needed for the supply contract tests."""
+
+import sys
+from importlib import import_module
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+import pytest
+import torch
+
+from r0.modules import model
+from r0.modules.episodes import CompactPredictorView, Feature
+
+
+@pytest.fixture
+def supply(monkeypatch: pytest.MonkeyPatch) -> Any:
+    monkeypatch.setattr(sys, "path", [str(Path(__file__).parents[2] / "scripts"), *sys.path])
+    return import_module("graph_supply")
+
+
+@pytest.mark.parametrize("classification", [True, False])
+def test_demand_matches_model_matmuls(supply: Any, classification: bool) -> None:
+    from torch.nn.attention import SDPBackend, sdpa_kernel
+    from torch.utils.flop_counter import FlopCounterMode
+
+    task = "classification" if classification else "regression"
+    net = model.TabICLv2(
+        model.TabICLv2Config(task=task, profile="cpu", v2_layout=True),
+        rng=torch.Generator().manual_seed(7),
+    )
+    x = np.arange(60, dtype=np.float32).reshape(12, 5)
+    view = CompactPredictorView(
+        "binary" if classification else "regression",
+        tuple(Feature(str(i), "continuous") for i in range(5)),
+        x,
+        np.ones_like(x, dtype=np.uint8),
+        (),
+        tuple(map(str, range(12))),
+        8,
+        tuple(str(i % 2) if classification else float(i) for i in range(8)),
+        ("0", "1") if classification else (),
+        "declared" if classification else None,
+    )
+    net.requires_grad_(False)
+    with sdpa_kernel(SDPBackend.MATH), FlopCounterMode(display=False) as counter:
+        net.forward_tables([view])
+    actual = counter.get_total_flops()
+    assert actual > 0
+    assert supply.forward_flops(12, 5, 8, classification, profile="cpu") == actual
+
+
+def test_demand_covers_learner_limits(supply: Any) -> None:
+    assert supply.context_size(60000) == 48000
+    assert supply.context_size(4096) == 3072
+    assert supply.tables_per_second(4096, 512, 0.50) == pytest.approx(8.421, abs=0.001)
+    assert supply.tables_per_second(4096, 512, 0.30) == pytest.approx(5.053, abs=0.001)
+    for n, f, c in [(60000, 512, 45000), (60001, 512, 48000), (60000, 513, 48000), (20, 1, 20)]:
+        with pytest.raises(ValueError, match="shape"):
+            supply.forward_flops(n, f, c, True)
+
+
+def test_graph_shapes_and_bounded_fit(supply: Any) -> None:
+    graph = import_module("graph_supply.graph")
+    spec = graph.Request(1, 60000, (0, 3) * 256, 2)
+    assert spec.fit_rows == 4096
+    assert spec.context == 48000
+    assert list(spec.slabs()) == [4096] * 14 + [2656]
+    for key, value in (
+        ("seed", -1),
+        ("rows", 60001),
+        ("rows", 0),
+        ("rows", True),
+        ("levels", (1,)),
+        ("levels", (0,) * 513),
+        ("classes", 1),
+        ("mechanism", "other"),
+    ):
+        from dataclasses import replace
+
+        with pytest.raises(ValueError, match="graph"):
+            replace(spec, **{key: value})
+
+
+def test_tree_gather_stays_identical(supply: Any) -> None:
+    from types import SimpleNamespace
+
+    graph = import_module("graph_supply.kernels")
+    rng = torch.Generator().manual_seed(7)
+    values = torch.randn(19, 16, 173, generator=rng)
+    indices = torch.randint(0, 16, (1067, 19), generator=rng)
+    ref = values[torch.arange(19), indices].mean(dim=1)
+    actual = graph.leaves(SimpleNamespace(leaf_values_=values), indices, scratch=65536)
+    assert torch.equal(actual, ref)
+
+
+def test_distance_shortlist_keeps_ties_and_tiny_em_masses(supply: Any) -> None:
+    from types import SimpleNamespace
+
+    kernel = import_module("graph_supply.kernels")
+    kernel.enable_simd()
+    rng = torch.Generator().manual_seed(987)
+    centers = torch.randn(92, 83, generator=rng)
+    centers[1] = centers[0]
+    centers[2] = centers[0] + 1e-6
+    x = torch.randn(384, 83, generator=rng)
+    x[:3] = centers[:3]
+    for p in (0.53, 1.01, 3.78):
+        dist = torch.cdist(x, centers, p)
+        assert torch.equal(kernel.nearest(x, centers, p), dist.argmin(-1))
+        if p > 1:
+            for scale in (0.07, 3):
+                state = SimpleNamespace(
+                    x_ind_=centers,
+                    p_=p,
+                    q_=1.8,
+                    stds_=torch.linspace(0.01, scale, len(centers)),
+                    consts=torch.zeros(1, len(centers)),
+                    out_func_=torch.nn.Identity(),
+                )
+                expected = torch.softmax(-((dist / state.stds_) ** state.q_), -1)
+                assert torch.equal(kernel.evaluate_em(state, x), expected)
+
+
+def test_isolated_profiler_keeps_refusals_and_crashes(supply: Any) -> None:
+    import os
+
+    module = import_module("graph_supply.measure")
+    graph = import_module("graph_supply.graph")
+
+    def exercise(i: int) -> dict[str, int]:
+        if i == 2:
+            raise graph.Refused("blocked")
+        if i == 5:
+            os._exit(3)
+        return dict(value=i)
+
+    results = dict(module.isolate(exercise, (1, 2, 5), workers=2, timeout=5))
+    assert results[1]["value"] == 1
+    assert results[1]["peak_kib"] > 0
+    assert results[2]["status"] == "refused"
+    assert results[2]["reason"] == "blocked"
+    assert results[5]["status"] == "crash"
+
+
+def test_parity_checks_each_column_ties_classes_and_oob(supply: Any) -> None:
+    parity = import_module("graph_supply.parity")
+    x = np.zeros((100, 4), dtype=np.float32)
+    y = np.arange(100, dtype=np.int64) % 2
+    z = x.copy()
+    z[:2, -1] = 100
+    labels = y.copy()
+    labels[0] = 1
+    assert parity.compare(x, y, x, labels, 2, True, True)["passed"]
+    assert not parity.compare(x, y, z, labels, 2, True, True)["passed"]
+    assert parity.compare(x, y, z, labels, 2, True, True)["max_ks"] == 0.02
+    labels[2] = 1
+    assert not parity.compare(x, y, x, labels, 2, True, True)["passed"]
+    assert not parity.compare(x, y, x, y, 2, False, True)["passed"]
+    z[0, 0] = np.nan
+    with pytest.raises(ValueError, match="finite"):
+        parity.compare(x, y, z, labels, 2, True, True)

@@ -1,0 +1,296 @@
+"""An addressed CPU-only adapter for the pinned #367 graph_scm source."""
+
+import os
+import random
+import sys
+import threading
+from contextlib import contextmanager
+from dataclasses import dataclass
+
+import numpy as np
+import torch
+
+from .demand import context_size
+
+VERSION = "graph-scm-fp32-4096-v2"
+SLAB = 4096
+MECHANISMS = ("mlp", "tree", "gp", "disc", "em", "lin", "quad", "prod")
+_BUSY = threading.Lock()
+_PIN = None
+
+
+@dataclass(frozen=True)
+class Request:
+    seed: int
+    rows: int
+    levels: tuple[int, ...]
+    classes: int
+    mechanism: str = "default"
+    independent: bool = True
+
+    def __post_init__(self):
+        if (
+            type(self.seed) is not int
+            or not 0 <= self.seed < 2**32
+            or type(self.rows) is not int
+            or not 16 <= self.rows <= 60000
+            or type(self.levels) is not tuple
+            or not 1 <= len(self.levels) <= 512
+            or any(type(n) is not int or n == 1 or not 0 <= n <= 320 for n in self.levels)
+            or type(self.classes) is not int
+            or self.classes not in (0, *range(2, 11))
+            or self.mechanism not in ("default", *MECHANISMS)
+            or type(self.independent) is not bool
+            or (not self.independent and self.rows > SLAB)
+        ):
+            raise ValueError("invalid graph request")
+
+    @property
+    def context(self):
+        return context_size(self.rows)
+
+    @property
+    def fit_rows(self):
+        return min(SLAB, self.context)
+
+    def slabs(self):
+        for start in range(0, self.rows, SLAB):
+            yield min(self.rows - start, SLAB)
+
+
+def install(root):
+    """Only import the caller's locally verified snapshot. Require a dedicated process."""
+    from mixture366 import upstream
+
+    from .kernels import enable_simd
+
+    global _PIN
+    root = root.resolve()
+    if root == _PIN:
+        return
+    if "tabicl" in sys.modules or _PIN is not None:
+        raise RuntimeError("graph workers require a fresh process")
+    if os.environ.get("PYTHONHASHSEED") != "0" or sys.flags.ignore_environment:
+        raise ValueError("set PYTHONHASHSEED=0 before starting the graph worker")
+    if torch.get_default_dtype() != torch.float32 or torch.get_default_device().type != "cpu":
+        raise RuntimeError("expected FP32 CPU defaults")
+    upstream.install(root)
+    enable_simd()
+    _PIN = root
+
+
+@contextmanager
+def seeded(seed):
+    if not _PIN:
+        raise RuntimeError("install the pinned local graph archive before generation")
+    if not _BUSY.acquire(blocking=False):
+        raise RuntimeError("one graph per process at a time")
+    python_state = random.getstate()
+    numpy_state = np.random.get_state()  # noqa: NPY002
+    try:
+        with torch.random.fork_rng(devices=[]), torch.no_grad():
+            torch.default_generator.manual_seed(seed)
+            np.random.seed(seed)  # noqa: NPY002 - the pinned source uses global RNGs
+            random.seed(seed)
+            yield
+    finally:
+        random.setstate(python_state)
+        np.random.set_state(numpy_state)  # noqa: NPY002
+        _BUSY.release()
+
+
+@dataclass
+class Draw:
+    x: np.ndarray
+    y: np.ndarray
+    levels: tuple[int, ...]
+    nodes: int
+    disjoint_graphs: int
+
+
+class Refused(ValueError):
+    """A proposal outcome. It must remain in the denominator of the supply rate."""
+
+
+class _Root:
+    """Hold the *emission* root distribution across calls to a fitted graph.
+
+    A stock RandomPoints.sample creates another random function at each call.
+    Keep the pin's base family, covariance draw and fitted projection for this
+    root. Only the iid rows and stochastic categorical decisions stay random.
+    """
+
+    def __init__(self, source):
+        from tabicl.prior.graph_lib import _points as points
+        from tabicl.prior.graph_lib._function import RandomFunction
+
+        choices = [
+            points.RandomUniformPoints,
+            points.RandomCirclePoints,
+            points.RandomGaussianPoints,
+            points.RandomCovariancePoints,
+        ]
+        self.context = source.context
+        self.family = source.sampler.choice("random_base_points", choices)
+        self.covariance = None
+        self.project = None
+        self.constructor = RandomFunction
+
+    def sample(self, count, width):
+        from tabicl.prior.graph_lib import _points as points
+        from tabicl.prior.graph_lib._weights import RandomWeights
+
+        if self.project is None:
+            self.project = self.constructor(self.context, width, width)
+            if self.family is points.RandomCovariancePoints:
+                basis = torch.randn(width, width)
+                scales = RandomWeights(self.context).sample(1, width)
+                self.covariance = (basis * scales).T
+                self.family = self.context.sampler.choice(
+                    "random_covariance_base_points",
+                    [points.RandomUniformPoints, points.RandomGaussianPoints],
+                )
+        x = self.family(self.context).sample(count, width)
+        if self.covariance is not None:
+            x = x @ self.covariance
+        return self.project(x)
+
+
+def _freeze_emission(graph):
+    from functools import cache
+    from types import SimpleNamespace
+
+    for j, node in enumerate(graph.nodes_):
+        if not graph.should_compute_[j]:
+            continue
+        if not node.fitted or node.config.add_gaussian_noise:
+            raise RuntimeError("unsupported graph continuation")
+        # Cache on the node only. Sharing this cache with another node would
+        # tie their weight vectors and importance factors.
+        node.random_weights_ = SimpleNamespace(sample=cache(node.random_weights_.sample))
+        node.sampler = SimpleNamespace(numerical=cache(node.sampler.numerical))
+        if not graph.dag[j]:
+            # Delay construction until that root is reached in topological order.
+            node.random_points_ = _LazyRoot(node.random_points_)
+
+
+class _LazyRoot:
+    def __init__(self, source):
+        self.source = source
+        self.root = None
+
+    def sample(self, count, width):
+        if self.root is None:
+            self.root = _Root(self.source)
+        return self.root.sample(count, width)
+
+
+@contextmanager
+def _capture(*, independent, optimized):
+    """Bound even the source's internal topology rejection loop and count it.
+
+    These bindings live only in the single-caller CPU worker while sampling.
+    The verified source and its on-disk files are never changed.
+    """
+    from contextlib import ExitStack
+    from types import SimpleNamespace
+    from unittest.mock import patch
+
+    from tabicl.prior.graph_lib import _dataset, _function
+
+    from .kernels import evaluate_disc, evaluate_em, evaluate_tree
+
+    state = SimpleNamespace(graph=None, disjoint=0)
+    overlap = _dataset.check_x_y_ancestors_overlap
+    create = _dataset.RandomGraphFunction
+
+    def check(*args):
+        ok = overlap(*args)
+        if not ok:
+            state.disjoint += 1
+            if state.disjoint >= 128:
+                raise Refused("128 disjoint graph proposals")
+        return ok
+
+    def capture(*args, **kwargs):
+        graph = state.graph = create(*args, **kwargs)
+
+        def call(n):
+            if independent and graph.fitted:
+                _freeze_emission(graph)
+            return graph(n)
+
+        return call
+
+    with ExitStack() as stack:
+        stack.enter_context(patch.object(_dataset, "check_x_y_ancestors_overlap", check))
+        stack.enter_context(patch.object(_dataset, "RandomGraphFunction", capture))
+        if optimized:
+            stack.enter_context(
+                patch.object(_function.RandomTreeFunction, "_transform", evaluate_tree)
+            )
+            stack.enter_context(
+                patch.object(_function.RandomDiscretizationFunction, "_transform", evaluate_disc)
+            )
+            stack.enter_context(
+                patch.object(_function.RandomEMAssignmentFunction, "_transform", evaluate_em)
+            )
+        yield state
+
+
+def _properties(request, n):
+    from tabicl.prior.graph_lib._base import DatasetProperties, FeatureSpec
+
+    fields = {f"x{i}": FeatureSpec(group="x", cat_size=k) for i, k in enumerate(request.levels)}
+    fields["y"] = FeatureSpec(group="y", cat_size=request.classes)
+    c = min(request.context, 3 * n // 4)
+    return DatasetProperties(n_train=c, n_test=n - c, feature_specs=fields)
+
+
+def _source(request):
+    from tabicl.prior.graph_lib._base import Context
+    from tabicl.prior.graph_lib._config import PriorConfig
+    from tabicl.prior.graph_lib._dataset import RandomDataset
+
+    config = PriorConfig(
+        fct_types=request.mechanism,
+        filter_unpredictable_graphs=True,
+        ensure_iid=request.independent,
+    )
+    return RandomDataset(Context(config=config, device="cpu"))
+
+
+def draw(request, *, screen=None, optimized=True):
+    """Fit once, screen only the labeled prefix, and emit the remaining rows lazily.
+
+    The first slab follows the existing iid 4k recipe. The graph's private
+    calibration sample and every emission slab have at most 4,096 rows.
+    A screen may raise Refused before paying for the rest of a long table.
+    """
+    if type(request) is not Request:
+        raise TypeError("expected graph request")
+    width = len(request.levels)
+    x = np.empty((request.rows, width), dtype=np.float32)
+    y = np.empty(request.rows, dtype=np.int64 if request.classes else np.float32)
+    with (
+        seeded(request.seed),
+        _capture(independent=request.independent, optimized=optimized) as state,
+    ):
+        start = 0
+        for n in request.slabs():
+            if start == 0:
+                data = _source(request).sample(_properties(request, n)).tensors
+            else:
+                data = state.graph(n)
+            block = slice(start, start + n)
+            for i in range(width):
+                x[block, i] = data[f"x{i}"].reshape(n).numpy()
+            y[block] = data["y"].reshape(n).numpy()
+            del data
+            if not np.isfinite(x[block]).all() or not np.isfinite(y[block]).all():
+                raise Refused(f"nonfinite graph rows {start}..{start + n - 1}")
+            if start == 0 and screen is not None:
+                m = request.fit_rows
+                screen(x[:m], y[:m])
+            start += n
+    return Draw(x, y, request.levels, len(state.graph.dag), state.disjoint)
