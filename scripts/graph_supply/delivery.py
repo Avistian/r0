@@ -18,6 +18,11 @@ class Case:
 
 
 def cases(phase):
+    if phase == "pace":
+        return (
+            Case(4096, 1600, 4, 0.5, 260, 1_000_000),
+            Case(10240, 100, 2, 0.5, 55, 5_000_000),
+        )
     if phase == "sprint":
         return (
             Case(4096, 800, 4, 0.5, 150, 1_000_000),
@@ -56,6 +61,7 @@ def run(phase, emit):
         with stream.Live(
             case.rows,
             workers=case.workers,
+            batch_size=case.batch,
             offset=case.offset,
             emit=emit,
             memory=1640,

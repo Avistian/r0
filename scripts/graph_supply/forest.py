@@ -111,10 +111,12 @@ def oob(x, y):
 
 
 def backend(y, classification):
-    # Tied continuous responses can make cancellation at pure descendants
-    # change the next split in a depth-first tree. Keep the reference there.
-    if not classification and len(np.unique(y)) < len(y):
-        return "sklearn-tied"
+    # Large plateaus can make cancellation at pure descendants change the
+    # next split. Stay with the pinned estimator on clustered responses.
+    if not classification:
+        counts = np.unique(y, return_counts=True)[1]
+        if counts.max() > 2 or float(y.max()) - float(y.min()) < 1.0e-4 * float(np.abs(y).max()):
+            return "sklearn-tied"
     return "dense"
 
 

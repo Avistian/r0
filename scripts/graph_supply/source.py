@@ -92,16 +92,6 @@ def screen(x, y, levels, classes, context, *, route, stats):
         if not stats["min_class"]:
             raise Refused("missing_context_class")
     stats["filter_engine"] = backend(y, bool(classes))
-    if route:
-        stats["routing_engine"] = "sklearn-classifier" if classes else stats["filter_engine"]
-        start = time.monotonic()
-        stats["routing_rows"] = min(2048, 2 * n // 3)
-        score = _signal(
-            (int(bool(classes)), (x, y)), train=stats["routing_rows"], context=n, fp32=True
-        )[1]
-        if not np.isfinite(score):
-            raise Refused("nonfinite routing score")
-        stats.update(signal=score, routing_s=time.monotonic() - start)
     start = time.monotonic()
     try:
         p, decision = gate(mixture_numeric(x, n), y, bool(classes), fp32=True)
@@ -112,6 +102,17 @@ def screen(x, y, levels, classes, context, *, route, stats):
     stats.update(pvalue=p, oob=decision, filter_s=time.monotonic() - start)
     if decision != "accepted":
         raise Refused(decision)
+    # Only admissible examples can take a routing slot.
+    if route:
+        stats["routing_engine"] = "sklearn-classifier" if classes else stats["filter_engine"]
+        start = time.monotonic()
+        stats["routing_rows"] = min(2048, 2 * n // 3)
+        score = _signal(
+            (int(bool(classes)), (x, y)), train=stats["routing_rows"], context=n, fp32=True
+        )[1]
+        if not np.isfinite(score):
+            raise Refused("nonfinite routing score")
+        stats.update(signal=score, routing_s=time.monotonic() - start)
 
 
 @dataclass

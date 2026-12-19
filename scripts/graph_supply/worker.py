@@ -59,6 +59,7 @@ def host():
         numpy=np.__version__,
         sklearn=sklearn.__version__,
         threads=torch.get_num_threads(),
+        instruction_set=torch.backends.cpu.get_cpu_capability(),
         cuda=torch.version.cuda,
         resources=resources,
     )
@@ -148,7 +149,7 @@ def main(phase, out):
         emit(dict(section="host", phase=phase, **meta))
         if phase == "profile":
             matrix(emit)
-        elif phase in ("delivery", "sprint"):
+        elif phase in ("delivery", "sprint", "pace"):
             from . import delivery
 
             delivery.run(phase, emit)

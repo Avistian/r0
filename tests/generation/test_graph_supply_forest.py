@@ -54,7 +54,16 @@ def test_regression_routing_and_tied_responses_use_recorded_engines(forest: Any)
     rng = np.random.default_rng(791)
     x = rng.standard_normal((2048, 24), dtype=np.float32)
     y = x[:, 0] - x[:, 3] ** 2
-    for target, backend in [(y, "dense"), (np.round(y), "sklearn-tied")]:
+    single_pair = y.copy()
+    single_pair[0] = single_pair[2]
+    triple = single_pair.copy()
+    triple[1] = single_pair[2]
+    for target, backend in [
+        (y, "dense"),
+        (single_pair, "dense"),
+        (triple, "sklearn-tied"),
+        (np.round(y), "sklearn-tied"),
+    ]:
         assert forest.backend(target, False) == backend
         args = (0, (x, target))
         assert forest.signal(args, train=1200, context=2048, fp32=True) == ref._signal(

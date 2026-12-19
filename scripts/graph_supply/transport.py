@@ -1,4 +1,4 @@
-"""One FP32 output slot per CPU producer, with explicit learner ownership on read."""
+"""Two shared, contiguous FP32 batches. Only acknowledged rows reach the learner."""
 
 import mmap
 from dataclasses import dataclass
@@ -15,54 +15,68 @@ class Batch:
     labels: np.ndarray
     records: tuple[dict, ...]
 
+    def copy(self):
+        return Batch(self.values.copy(), self.support.copy(), self.labels.copy(), self.records)
+
+    def check(self, size, rows, width):
+        """Read every received element from the consumer, including separate labels."""
+        n = context_size(rows)
+        dtype = np.int64 if self.records[0]["classes"] else np.float32
+        totals = []
+        for array, shape, kind in (
+            (self.values, (size, rows, width), np.float32),
+            (self.support, (size, n), dtype),
+            (self.labels, (size, rows - n), dtype),
+        ):
+            if array.shape != shape or array.dtype != kind or not array.flags.c_contiguous:
+                raise ValueError("invalid input layout")
+            totals.append(float(array.sum(dtype=np.float64)))
+        if not np.isfinite(totals).all():
+            raise ValueError("nonfinite producer output")
+        return tuple(totals)
+
 
 class Slots:
     def __init__(self, count, rows, width):
         self.rows = rows
         self.width = width
+        self.count = count
         self.context = context_size(rows)
-        self.stride = rows * (4 * width + 8)
-        self.memory = mmap.mmap(-1, self.stride * count)
+        self.stride = count * rows * (4 * width + 8)
+        self.memory = mmap.mmap(-1, self.stride * 2)
+        # Fault in the two banks once during cold setup, before fork.
+        np.frombuffer(self.memory, np.uint8).fill(0)
 
-    def _views(self, i, classes):
-        start = i * self.stride
-        x = np.ndarray((self.rows, self.width), np.float32, self.memory, start)
+    def _views(self, bank, classes):
+        if self.memory is None or bank not in (0, 1):
+            raise ValueError("invalid or closed staging bank")
+        start = bank * self.stride
+        x = np.ndarray((self.count, self.rows, self.width), np.float32, self.memory, start)
+        dtype = np.int64 if classes else np.float32
+        s = np.ndarray((self.count, self.context), dtype, self.memory, start + x.nbytes)
         y = np.ndarray(
-            (self.rows,), np.int64 if classes else np.float32, self.memory, start + x.nbytes
+            (self.count, self.rows - self.context), dtype, self.memory, start + x.nbytes + s.nbytes
         )
-        return x, y[: self.context], y[self.context :]
+        return x, s, y
 
-    def write(self, i, example, classes):
-        target = self._views(i, classes)
-        for out, a in zip(target, (example.values, example.support, example.labels), strict=True):
+    def write(self, bank, i, example, classes):
+        if not 0 <= i < self.count:
+            raise ValueError("invalid batch offset")
+        target = self._views(bank, classes)
+        for array, a in zip(target, (example.values, example.support, example.labels), strict=True):
+            out = array[i]
             if a.shape != out.shape or a.dtype != out.dtype:
                 raise ValueError("unexpected producer output")
             np.copyto(out, a, casting="no")
 
-    def read(self, indices, records, *, out=None):
-        """The copies finish before the producer can reuse a slot."""
-        if (
-            not indices
-            or len(set(indices)) != len(indices)
-            or len(indices) != len(records)
-            or len({bool(r["classes"]) for r in records}) != 1
-        ):
+    def view(self, bank, records):
+        """Valid until the next grant for this bank. Take a copy for a longer lifetime."""
+        m = len(records)
+        if not 0 < m <= self.count or len({bool(r["classes"]) for r in records}) != 1:
             raise ValueError("incompatible batch")
-        arrays = [self._views(i, r["classes"]) for i, r in zip(indices, records, strict=True)]
-
-        def copy(parts, buffer):
-            if buffer is not None and (
-                buffer.shape != (len(parts), *parts[0].shape) or buffer.dtype != parts[0].dtype
-            ):
-                buffer = None
-            return np.stack(parts, out=buffer, casting="no")
-
-        reuse = (out.values, out.support, out.labels) if out is not None else (None,) * 3
-        x, s, y = (
-            copy(parts, buffer)
-            for parts, buffer in zip(zip(*arrays, strict=True), reuse, strict=True)
-        )
-        return Batch(x, s, y, tuple(records))
+        x, s, y = self._views(bank, records[0]["classes"])
+        return Batch(x[:m], s[:m], y[:m], tuple(records))
 
     def close(self):
-        self.memory.close()
+        # A previously returned view keeps its mmap alive through ndarray.base.
+        self.memory = None

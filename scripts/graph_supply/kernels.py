@@ -1,5 +1,7 @@
 """CPU evaluation kernels for sampled, immutable graph parameters."""
 
+import math
+
 import torch
 
 
@@ -109,11 +111,19 @@ def _margin(width):
     return 32 * (width + 16) * torch.finfo(torch.float32).eps
 
 
-def _refine(x, centers, p, keep):
+def _refine(x, centers, p, keep, *, dist=None):
     """Evaluate the exact distance only for candidate pairs, preserving tie order."""
     if keep.sum() * 4 > keep.numel():
         return torch.cdist(x, centers, p)
-    dist = x.new_full(keep.shape, torch.inf)
+    if dist is None:
+        dist = x.new_full(keep.shape, torch.inf)
+    # Frequent winners are cheaper as contiguous submatrices than as a
+    # separate gathered pair of vectors for every row.
+    if len(x) * centers.numel() >= 10_000_000:
+        common = keep.sum(0) * 4 >= 3 * len(x)
+        if common.any():
+            dist[:, common] = torch.cdist(x, centers[common], p)
+            keep[:, common] = False
     rows, cols = torch.where(keep)
     tile = max(1, (1 << 20) // x.size(1))
     for j in range(0, len(rows), tile):
@@ -122,13 +132,34 @@ def _refine(x, centers, p, keep):
     return dist
 
 
+def _nonfinite_nearest(x, centers, p):
+    # For p other than 1 and 2, NaN always wins torch.argmin. Any infinite
+    # query against finite centers is equally distant from all of them.
+    if torch.isinf(centers).any():
+        return torch.cdist(x, centers, p).argmin(-1)
+    bad = torch.isnan(centers).any(1)
+    indices = torch.zeros(len(x), dtype=torch.int64)
+    if bad.any():
+        indices[~torch.isnan(x).any(1)] = torch.where(bad)[0][0]
+    else:
+        valid = torch.isfinite(x).all(1)
+        if valid.any():
+            indices[valid] = nearest(x[valid], centers, p)
+    return indices
+
+
 def nearest(x, centers, p):
     _validate(x, centers, p)
     if p in (1, 2) or len(centers) < 2 or len(x) * centers.numel() < 12_000:
         return torch.cdist(x, centers, p).argmin(-1)
     if not torch.isfinite(x).all() or not torch.isfinite(centers).all():
-        return torch.cdist(x, centers, p).argmin(-1)
+        return _nonfinite_nearest(x, centers, p)
     m, width = x.shape
+    if m * centers.numel() >= 500_000:
+        if torch.equal(centers, centers[:1].expand_as(centers)):
+            return torch.zeros(m, dtype=torch.int64)
+        if torch.equal(x, x[:1].expand_as(x)):
+            return torch.cdist(x[:1], centers, p).argmin(-1).expand(m)
     a = (x.T if width <= 16 else x).contiguous()
     b = centers.contiguous()
     indices = torch.empty(m, dtype=torch.int64)
@@ -138,6 +169,11 @@ def nearest(x, centers, p):
     if uncertain:
         rows = indices < 0
         points = x[rows]
+        if uncertain * centers.numel() >= 1_000_000 and len(b) >= 16:
+            boxed = _box_distances(points, b, p)
+            if boxed is not None:
+                indices[rows] = boxed.argmin(-1)
+                return indices
         if uncertain * centers.numel() < 8_000_000:
             indices[rows] = torch.cdist(points, b, p).argmin(-1)
         else:
@@ -187,22 +223,36 @@ def _em_distances(fn, x):
         return torch.cdist(x, centers, p)
     spread = _margin(x.size(1))
 
+    # A full-width draw can contain tens of billions of scalar powers.
+    # Keep a screened FP32 estimate only in the low-mass tail of large
+    # mixtures. Refine even the upper bounds within one 24-bit precision
+    # unit of aggregate unnormalized mass relative to the leading term.
+    large = len(x) * centers.numel() >= 32_000_000
+    gap = max(24.0, math.log(len(centers)) + 24 * math.log(2.0)) if large else 128.0
+
     def candidates(points):
-        ratio = _distance(points, centers, p) / fn.stds_
+        distance = _distance(points, centers, p)
+        ratio = distance / fn.stds_
         lower = fn.consts - (ratio * (1 + spread)) ** fn.q_
         upper = fn.consts - (ratio * (1 - spread)) ** fn.q_
-        return (upper >= lower.amax(1, keepdim=True) - 128) | ~torch.isfinite(lower)
+        keep = (upper >= lower.amax(1, keepdim=True) - gap) | ~torch.isfinite(lower)
+        return distance, keep
 
     # Avoid a redundant sweep on graphs with dense assignment probabilities.
-    sample = candidates(x[:32])
+    _, sample = candidates(x[:32])
     if sample.sum() * 4 > sample.numel():
         boxed = _box_distances(x, centers, p)
         if boxed is not None:
             return boxed
         return torch.cdist(x, centers, p)
-    # Beyond 128 log units the FP32 softmax contribution rounds to zero.
-    # Re-evaluate every possible nonzero contributor with the original operation.
-    return _refine(x, centers, p, candidates(x))
+    # Also bound the temporary matrices for particularly large internal layers.
+    tile = max(1, (1 << 20) // len(centers))
+    out = x.new_empty((len(x), len(centers)))
+    for i in range(0, len(x), tile):
+        part = x[i : i + tile]
+        d, keep = candidates(part)
+        out[i : i + tile] = _refine(part, centers, p, keep, dist=d if large else None)
+    return out
 
 
 def evaluate_em(fn, x):

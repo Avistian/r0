@@ -226,3 +226,82 @@ def test_categorical_shortlist_bounds_small_width_and_preserves_duplicate_order(
             for scale in (1.0e-16, 1.0e20):
                 expected = original(x * scale, centers * scale, p).argmin(-1)
                 assert torch.equal(kernel.nearest(x * scale, centers * scale, p), expected)
+
+
+def test_wide_ambiguous_distances_use_exact_bounds_and_missing_rules(
+    supply: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    kernel = import_module("graph_supply.kernels")
+    kernel.enable_simd()
+    rng = torch.Generator().manual_seed(511)
+    x = torch.randn((800, 128), generator=rng)
+    centers = torch.randn((98, 128), generator=rng)
+    original = torch.cdist
+    pairs: list[int] = []
+
+    def count(a: torch.Tensor, b: torch.Tensor, p: float) -> torch.Tensor:
+        result = original(a, b, p)
+        pairs.append(result.numel())
+        return result
+
+    monkeypatch.setattr(torch, "cdist", count)
+    for i in range(5):
+        a, b = x.clone(), centers.clone()
+        if i == 0:
+            b[:] = centers[0]
+        if i == 1:
+            a[:780, 10] = 1e10
+        if i == 2:
+            b[6, 8] = torch.nan
+            a[13, 4] = torch.nan
+        if i == 3:
+            a[0, 0] = torch.nan
+            a[1, 0] = torch.inf
+            a[2, 0] = -torch.inf
+        if i == 4:
+            a[:] = x[0]
+        p = 2.826
+        pairs.clear()
+        expected = original(a, b, p).argmin(-1)
+        assert torch.equal(kernel.nearest(a, b, p), expected)
+        assert sum(pairs) < len(a) * len(b) // 4
+
+
+def test_large_em_refines_all_material_logits_and_keeps_low_mass_tail(
+    supply: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from types import SimpleNamespace
+
+    kernel = import_module("graph_supply.kernels")
+    kernel.enable_simd()
+    rng = torch.Generator().manual_seed(765)
+    x = torch.randn(512, 144, generator=rng)
+    centers = torch.randn(512, 144, generator=rng)
+    scale = torch.linspace(0.48, 0.63, len(centers))
+    scale[:16] = 3
+    state = SimpleNamespace(
+        x_ind_=centers,
+        p_=2.74,
+        q_=1.55,
+        stds_=scale,
+        consts=-torch.log(scale)[None],
+        out_func_=torch.nn.Identity(),
+    )
+    dist = torch.cdist(x, centers, state.p_)
+    expected = (state.consts - (dist / scale) ** state.q_).softmax(-1)
+    original = torch.cdist
+    pairs: list[int] = []
+
+    def count(a: torch.Tensor, b: torch.Tensor, p: float) -> torch.Tensor:
+        result = original(a, b, p)
+        pairs.append(result.numel())
+        return result
+
+    monkeypatch.setattr(torch, "cdist", count)
+    z = kernel.evaluate_em(state, x)
+    assert sum(pairs) < len(x) * len(centers) // 4
+    assert torch.allclose(z, expected, atol=5e-13, rtol=0.0)
+    assert (z[:, 16:] > 0).any()
+    assert torch.equal(z[:, :16], expected[:, :16])
+    weights = torch.randn(512, 32, generator=rng)
+    assert torch.equal(z @ weights, expected @ weights)

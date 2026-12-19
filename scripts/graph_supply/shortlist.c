@@ -1,4 +1,4 @@
-/* Approximate powered distances for screening only. Never used as EM scores.
+/* Approximate powered distances for screening and the low-mass EM tail.
  * For FP32 magnitudes m = 1.5 * 2^e * (1+z), |z| <= 1/3, tabulate
  * (1.5 * 2^e)^p, then evaluate the binomial series about z=0. The Python
  * caller widens the candidate set and resolves ties with torch.cdist.

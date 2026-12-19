@@ -18,7 +18,7 @@ from .plan import Plan, _block, produce
 from .transport import Slots
 
 
-def _worker(conn, slots, i, timeout, memory):
+def _worker(conn, slots, timeout, memory):
     """Parent owns every address. A closed pipe never acknowledges a partial slot."""
     signal.signal(signal.SIGALRM, signal.SIG_DFL)
     signal.signal(signal.SIGTERM, signal.SIG_DFL)
@@ -31,12 +31,11 @@ def _worker(conn, slots, i, timeout, memory):
             return
         signal.alarm(timeout)
         start = time.monotonic()
+        example = None
         try:
             example, stats = produce(job)
             if example is not None:
-                slots.write(i, example, job.classes)
                 stats.update(location=example.location, scale=example.scale)
-                del example
         except Exception as exc:
             capacity = isinstance(exc, MemoryError) or (
                 "DefaultCPUAllocator" in str(exc)
@@ -55,12 +54,24 @@ def _worker(conn, slots, i, timeout, memory):
         conn.send(stats)
         if stats["status"] in ("error", "memory"):
             return
+        if example is not None:
+            grant = conn.recv()
+            if grant is None:
+                return
+            bank, offset, address = grant
+            if address != job.address:
+                raise ValueError("stale worker grant")
+            slots.write(bank, offset, example, job.classes)
+            del example
+            conn.send(grant)
 
 
 class Live:
     """One bounded pool for one shape. Each failed slot keeps its task and source role."""
 
-    def __init__(self, rows, *, workers, offset, emit, proposal_timeout=300, memory=0):
+    def __init__(
+        self, rows, *, workers, offset, emit, proposal_timeout=300, memory=0, batch_size=None
+    ):
         if not 1 <= workers <= 63 or not 1 <= proposal_timeout <= 900 or memory < 0:
             raise ValueError("invalid CPU pool limits")
         self.plan = Plan(rows, offset=offset)
@@ -70,6 +81,10 @@ class Live:
         self.memory = memory
         self.emit = emit
         self.next_slot = 0
+        self.total = self.limits = None
+        self.capacity = min(4, (workers + 1) // 2) if batch_size is None else batch_size
+        if not 1 <= self.capacity <= (workers + 1) // 2:
+            raise ValueError("invalid staging capacity")
         self.procs = {}
         self.conns = {}
         self.busy = {}
@@ -83,7 +98,7 @@ class Live:
         ctx = mp.get_context("fork")
         parent, child = ctx.Pipe()
         proc = ctx.Process(
-            target=_worker, args=(child, self.slots, i, self.timeout, self.memory), daemon=True
+            target=_worker, args=(child, self.slots, self.timeout, self.memory), daemon=True
         )
         try:
             proc.start()
@@ -105,18 +120,39 @@ class Live:
         p.close()
         return code
 
+    def _issue(self):
+        if self.limits is not None and self.next_slot >= self.total:
+            # Once the full schedule is in flight, request additional fresh
+            # proposals only for source/task quotas still outstanding.
+            if not any(self.limits.values()):
+                return None
+            outstanding = Counter((q.group, bool(q.classes)) for q, _ in self.busy.values())
+            outstanding.update((r["group"], bool(r["classes"])) for r in self.ready.values())
+            needed = min(
+                (k for k, v in self.limits.items() if v),
+                key=lambda k: outstanding[k] - self.limits[k],
+            )
+            while True:
+                b, j = divmod(self.next_slot, 200)
+                g, c = _block(b, False)[j]
+                if (g, bool(c)) == needed:
+                    break
+                self.next_slot += 1
+        job = self.plan.issue(self.next_slot)
+        self.next_slot += 1
+        return job
+
     def _start(self, i, slot=None):
-        if slot is None:
-            slot = self.next_slot
-            self.next_slot += 1
-        job = self.plan.issue(slot)
+        job = self._issue() if slot is None else self.plan.issue(slot)
+        if job is None:
+            return
         self.busy[i] = job, time.monotonic()
         self.conns[i].send(job)
 
     def __enter__(self):
         if self.slots is not None or torch.get_num_threads() != 1:
             raise RuntimeError("live generator requires single-threaded CPU workers")
-        self.slots = Slots(self.workers, self.rows, 512)
+        self.slots = Slots(self.capacity, self.rows, 512)
         try:
             for i in range(self.workers):
                 self._spawn(i)
@@ -169,7 +205,14 @@ class Live:
             )
         status = row["status"]
         self.outcomes[status] += 1
-        self.emit(dict(section="attempt", worker=i, **row))
+        self.emit(
+            dict(
+                section="attempt",
+                worker=i,
+                spare=self.total is not None and job.slot >= self.total,
+                **row,
+            )
+        )
         if status == "accepted":
             self.ready[i] = row
         else:
@@ -177,11 +220,13 @@ class Live:
                 self._stop(i)
             if i not in self.procs:
                 self._spawn(i)
-            self._start(i, job.slot)
+            if self.limits is None or self.limits[job.group, bool(job.classes)]:
+                self._start(i, job.slot)
+            else:
+                self._start(i)
 
     def _pump(self, end, limit=None):
-        # If all workers have completed, keep each output in its own slot until
-        # the caller has copied it. No archive, replay buffer, or unbounded queue.
+        # A ready producer holds just one result until it receives a write grant.
         remaining = min(0.05, end - time.monotonic())
         if remaining <= 0:
             return
@@ -210,7 +255,7 @@ class Live:
 
     def prime(self, size, *, timeout):
         """Cold fill, timed separately. Start as soon as one compatible batch exists."""
-        if not 1 <= size <= (self.workers + 1) // 2:
+        if not 1 <= size <= self.capacity:
             raise ValueError("need enough workers for two task buckets")
         start = time.monotonic()
         while not self._choose(size, None):
@@ -219,18 +264,43 @@ class Live:
             self._pump(start + timeout, 2 * size)
         return time.monotonic() - start
 
-    def batch(self, size, *, timeout, limits=None, out=None):
+    def batch(self, size, *, timeout, bank=None):
+        """Without an explicit bank the caller gets an independent snapshot."""
+        if not 1 <= size <= self.capacity or bank not in (None, 0, 1):
+            raise ValueError("invalid staging request")
         begun = time.monotonic()
         end = begun + timeout
-        while not (indices := self._choose(size, limits)):
+        while not (indices := self._choose(size, self.limits)):
             if time.monotonic() >= end or not self.busy:
                 raise TimeoutError("no compatible batch before input deadline")
             self._pump(end)
         records = [self.ready.pop(i) for i in indices]
         start = time.monotonic()
         self.block_s = start - begun
-        batch = self.slots.read(indices, records, out=out)
+        destination = 0 if bank is None else bank
+        grants = [(destination, j, r["address"]) for j, r in enumerate(records)]
+        try:
+            for i, grant in zip(indices, grants, strict=True):
+                self.conns[i].send(grant)
+            for i, grant in zip(indices, grants, strict=True):
+                conn = self.conns[i]
+                if not conn.poll(max(0, end - time.monotonic())):
+                    raise TimeoutError("producer handoff timed out")
+                if conn.recv() != grant:
+                    raise ValueError("mismatched producer handoff")
+        except (EOFError, ConnectionError, OSError, ValueError) as error:
+            self.emit(
+                dict(section="handoff_error", rows=self.rows, reason=str(error), grants=grants)
+            )
+            self.outcomes["error"] += 1
+            raise TimeoutError("incomplete producer handoff") from error
+        batch = self.slots.view(destination, records)
+        if bank is None:
+            batch = batch.copy()
         self.copy_s = time.monotonic() - start
+        if self.limits is not None:
+            for row in records:
+                self.limits[row["group"], bool(row["classes"])] -= 1
         for i in indices:
             self._start(i)
         return batch
@@ -261,8 +331,10 @@ def clock(live, *, batch_size, count, mfu, timeout, exact=False):
     groups = Counter()
     tasks = Counter()
     waits = []
-    blocked = copied = user_wait = 0.0
-    buffers = [None, None]
+    blocked = copied = user_wait = read = 0.0
+    received = 0
+    live.total = count if exact else None
+    live.limits = limits
     given = 0
     before = live.outcomes.copy()
     initial = len(live.ready)
@@ -289,6 +361,9 @@ def clock(live, *, batch_size, count, mfu, timeout, exact=False):
             copy_s=copied,
             block_s=blocked,
             max_prefetch_batches=1,
+            shared_bytes=2 * live.slots.stride,
+            received_tables=received,
+            read_s=read,
             batches_staged=len(waits),
             groups=dict(groups),
             tasks=dict(tasks),
@@ -304,14 +379,16 @@ def clock(live, *, batch_size, count, mfu, timeout, exact=False):
             status = "deadline"
             break
         try:
-            data = live.batch(
-                batch_size, timeout=remaining - pause, limits=limits, out=buffers[k % 2]
-            )
+            data = live.batch(batch_size, timeout=remaining - pause, bank=k % 2)
         except TimeoutError:
+            user_wait += max(0.0, time.monotonic() - max(prior, begun))
             status = "starved"
             break
-        buffers[k % 2] = data
+        reading = time.monotonic()
+        totals = data.check(batch_size, live.rows, 512)
         staged = time.monotonic()
+        received += len(data.records)
+        read += staged - reading
         user_wait += max(0.0, staged - max(prior, begun))
         copied += live.copy_s
         blocked += live.block_s
@@ -322,8 +399,6 @@ def clock(live, *, batch_size, count, mfu, timeout, exact=False):
             groups[row["group"]] += 1
             cls = bool(row["classes"])
             tasks["classification" if cls else "regression"] += 1
-            if limits is not None:
-                limits[row["group"], cls] -= 1
         given += batch_size
         live.emit(
             dict(
@@ -336,6 +411,8 @@ def clock(live, *, batch_size, count, mfu, timeout, exact=False):
                 input_wait=max(0.0, staged - max(prior, begun)),
                 block=live.block_s,
                 copy=live.copy_s,
+                totals=totals,
+                read=staged - reading,
                 staged_at=staged - start,
                 time=supplied - start,
             )
@@ -359,6 +436,8 @@ def clock(live, *, batch_size, count, mfu, timeout, exact=False):
         peak_wait=max(waits, default=None),
         p95_wait=float(np.quantile(waits, 0.95)) if waits else None,
         passed=status == "complete"
+        and received == count
+        and result["elapsed"] <= timeout
         and result["wait_fraction"] < 0.05
         and not (limits and any(limits.values()))
         and not any(live.outcomes.get(k) for k in ("error", "crash")),

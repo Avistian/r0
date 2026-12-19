@@ -58,9 +58,20 @@ def test_oob_and_routing_never_fit_past_first_4096(
     y = (np.arange(60000) % 2).astype(np.int64)
     x[4096:] = np.nan
     source.screen(x, y, (0, 0, 0), 2, 48000, route=True, stats={})
-    assert calls == [("routing", 2048, 4096, True), ("oob", 4096, 4096, True)]
+    assert calls == [("oob", 4096, 4096, True), ("routing", 2048, 4096, True)]
     with pytest.raises(source.Refused, match="constant"):
         source.screen(x, np.zeros_like(y), (0, 0, 0), 2, 48000, route=False, stats={})
+
+    def reject(*args: Any, **kwargs: Any) -> tuple[float, str]:
+        return 0.25, "unpredictable"
+
+    monkeypatch.setattr(source, "gate", reject)
+    stats: dict[str, Any] = {}
+    with pytest.raises(source.Refused, match="unpredictable"):
+        source.screen(x, y, (0, 0, 0), 2, 48000, route=True, stats=stats)
+    assert len(calls) == 2
+    assert stats["oob"] == "unpredictable"
+    assert "routing_rows" not in stats
 
 
 def test_delivery_plan_locks_accepted_share_and_unique_attempts(source: Any) -> None:
@@ -116,21 +127,28 @@ def test_refused_proposal_has_visible_address_without_fallback(
 def test_slot_ownership_and_loss_targets(source: Any) -> None:
     m = import_module("graph_supply.transport")
     n, f = 32, 8
-    slots = m.Slots(3, n, f)
-    for i, classes in enumerate((0, 2, 4)):
+    slots = m.Slots(2, n, f)
+
+    def write(bank: int, i: int, classes: int, fill: int) -> None:
         dtype = np.int64 if classes else np.float32
         ex = source.Example(
-            np.full((n, f), i, np.float32),
-            np.full(24, i, dtype),
-            np.full(8, i + 1, dtype),
-            float(-i),
+            np.full((n, f), fill, np.float32),
+            np.full(24, fill, dtype),
+            np.full(8, fill + 1, dtype),
+            float(-fill),
             2.0,
         )
-        slots.write(i, ex, classes)
+        slots.write(bank, i, ex, classes)
+
+    write(0, 0, 4, 2)
+    write(0, 1, 2, 1)
+    write(1, 0, 0, 0)
     with pytest.raises(ValueError, match="incompatible"):
-        slots.read([0, 2], [dict(classes=k, location=-j, scale=2.0) for j, k in enumerate((0, 4))])
-    cls = slots.read([2, 1], [dict(classes=k, location=-j, scale=2.0) for j, k in ((2, 4), (1, 2))])
-    reg = slots.read([0], [dict(classes=0, location=0.0, scale=2.0)])
+        slots.view(0, [dict(classes=k) for k in (0, 4)])
+    with pytest.raises(ValueError, match="bank"):
+        slots.view(-1, [dict(classes=0)])
+    cls = slots.view(0, [dict(classes=k) for k in (4, 2)])
+    reg = slots.view(1, [dict(classes=0)])
     assert cls.values.shape == (2, n, f)
     assert reg.values.shape == (1, n, f)
     assert cls.support.dtype == cls.labels.dtype == np.int64
@@ -140,16 +158,24 @@ def test_slot_ownership_and_loss_targets(source: Any) -> None:
     np.testing.assert_array_equal(cls.values[:, 0, 0], [2.0, 1.0])
     np.testing.assert_array_equal(cls.labels[:, 0], [3, 2])
     np.testing.assert_array_equal(cls.support[:, 0], [2, 1])
-    slots.write(
-        2,
-        source.Example(
-            np.zeros((n, f), np.float32), np.zeros(24, np.int64), np.ones(8, np.int64), 0.0, 1.0
-        ),
-        4,
-    )
+    for a in (cls.values, cls.support, cls.labels, reg.values, reg.support, reg.labels):
+        assert a.flags.c_contiguous
+        assert np.shares_memory(a, np.frombuffer(slots.memory, np.uint8))
+    assert not np.shares_memory(cls.values, reg.values)
+    write(1, 0, 2, 4)
     assert np.all(cls.values[0] == 2)
     assert np.all(cls.labels[0] == 3)
+    snapshot = cls.copy()
+    assert snapshot.check(2, n, f) == pytest.approx((3 * n * f, 3 * 24, 5 * 8))
+    snapshot.values[0, -1, -1] = np.nan
+    with pytest.raises(ValueError, match="nonfinite"):
+        snapshot.check(2, n, f)
+    snapshot.values[0, -1, -1] = 2
+    write(0, 0, 4, 5)
+    assert np.all(cls.values[0] == 5)
+    assert np.all(snapshot.values[0] == 2)
     slots.close()
+    assert np.all(cls.values[0] == 5)
 
 
 def test_server_retries_only_the_refused_role_and_measures_all_wait(
@@ -184,6 +210,10 @@ def test_server_retries_only_the_refused_role_and_measures_all_wait(
         assert 0 < result["input_wait_s"] <= result["wait_s"] + 1e-6
         assert result["batches_staged"] == 2
         assert result["max_prefetch_batches"] == 1
+        assert result["shared_bytes"] == 2 * 2 * 4096 * (4 * 512 + 8)
+        assert result["received_tables"] == 4
+        assert result["read_s"] > 0
+        assert np.all(batch.labels == 1)
         assert result["copy_s"] > 0
         assert result["wait_s"] == pytest.approx(
             result["input_wait_s"] + result["timer_s"], abs=1e-5
@@ -282,6 +312,30 @@ def test_exact_delivery_accounts_for_each_accepted_source_and_task(source: Any) 
     assert live._choose(2, quotas) == []
 
 
+def test_last_batch_requests_only_missing_quota(source: Any) -> None:
+    m = import_module("graph_supply.stream")
+    receipts: list[dict[str, Any]] = []
+    live = m.Live(4096, workers=4, offset=0, emit=receipts.append)
+    limits = m.quotas(800)
+    for role in limits:
+        limits[role] = 0
+    limits["equal", True] = 3
+    limits["typed", True] = 1
+    live.next_slot = 800
+    live.total = 800
+    live.limits = limits
+    slots = [live._issue() for _ in range(4)]
+    assert len({q.slot for q in slots}) == 4
+    assert all(q.slot >= 800 and q.classes for q in slots)
+    assert all(q.group == "equal" for q in slots)
+    limits["equal", True] = 0
+    last = live._issue()
+    assert last.group == "typed"
+    assert last.classes
+    limits["typed", True] = 0
+    assert live._issue() is None
+
+
 @pytest.mark.parametrize(
     ("target", "classes", "reason"),
     [
@@ -301,3 +355,46 @@ def test_early_target_check_only_uses_capped_support(
     y[4096:] = 1
     with pytest.raises(source.Refused, match="constant_target"):
         source.check_target(y, 2, 48000)
+
+
+def test_full_window_cannot_change_mix_or_reuse_example_after_slow_worker(
+    source: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from collections import Counter
+
+    m = import_module("graph_supply.stream")
+    rows = 4096
+
+    def draw(job: Any) -> tuple[Any, dict[str, Any]]:
+        if job.group == "equal" and job.address < 3:
+            return None, dict(status="refused", reason="deliberate", **vars(job))
+        dtype = np.int64 if job.classes else np.float32
+        payload = source.Example(
+            np.broadcast_to(np.float32(job.slot), (rows, 512)),
+            np.zeros(3072, dtype),
+            np.ones(1024, dtype),
+            0.0,
+            1.0,
+        )
+        return payload, dict(status="accepted", family=job.group, **vars(job))
+
+    def rate(*_args: Any) -> float:
+        return 500.0
+
+    monkeypatch.setattr(m, "produce", draw)
+    monkeypatch.setattr(m, "tables_per_second", rate)
+    receipts: list[dict[str, Any]] = []
+    with m.Live(rows, workers=4, offset=0, emit=receipts.append, batch_size=1) as live:
+        live.prime(1, timeout=8)
+        row = m.clock(live, batch_size=1, count=200, mfu=0.5, timeout=30, exact=True)
+    assert row["status"] == "complete"
+    assert row["groups"] == {"typed": 70, "native": 39, "routed": 78, "equal": 13}
+    assert row["tasks"] == {"regression": 67, "classification": 133}
+    slots = [r["slots"][0] for r in receipts if r["section"] == "batch"]
+    assert len(set(slots)) == 200
+    assert all(
+        r["totals"][0] == r["slots"][0] * rows * 512 for r in receipts if r["section"] == "batch"
+    )
+    observed = [r for r in receipts if r["section"] == "attempt"]
+    assert all(n == 1 for n in Counter(r["address"] for r in observed).values())
+    assert sum(r["status"] == "refused" for r in observed) == 3

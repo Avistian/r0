@@ -71,3 +71,12 @@ def test_delivery_phase_charges_every_height_and_limits_cpus(cpu: Any, phase: st
     assert sum(r.limit for r in cases) <= options["timeout"] - 65
     assert all(r.workers + 1 <= 64 for r in cases)
     assert cpu.maximum_usd(phase) < Decimal("2")
+
+
+def test_stress_trial_repeats_the_two_unqualified_shapes(cpu: Any) -> None:
+    delivery = import_module("graph_supply.delivery")
+    trials = delivery.cases("pace")
+    assert {q.rows for q in trials} == {4096, 10240}
+    assert sum(q.limit for q in trials) <= cpu.resources("pace")["timeout"] - 65
+    assert all(q.mfu == 0.5 and q.workers == 63 for q in trials)
+    assert cpu.maximum_usd("pace") < Decimal("1")
