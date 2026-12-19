@@ -25,6 +25,8 @@ def require_schedule(case, request):
 
     if case.offset in (55_100_000, 65_100_000):
         _check(request.get("graph_version") == "graph-scm-fp32-4096-v6", "graph version")
+    if case.offset in (56_100_000, 57_100_000, 66_100_000, 67_100_000, 68_100_000):
+        _check(request.get("graph_version") == "graph-scm-fp32-4096-v7", "graph version")
     if case.repeat:
         _check(
             case.stratified and case.matching and request.get("schedule") == reuse.VERSION,

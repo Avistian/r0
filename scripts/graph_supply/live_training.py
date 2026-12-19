@@ -113,6 +113,12 @@ def configuration(phase):
         "reuse4": Job(
             4096, 200, 62, 54_100_000, pooled=True, stratified=True, matching=True, repeat=True
         ),
+        "exact4": Job(
+            4096, 200, 62, 56_100_000, pooled=True, stratified=True, matching=True, repeat=True
+        ),
+        "rates4": Job(
+            4096, 200, 62, 57_100_000, pooled=True, stratified=True, matching=True, repeat=True
+        ),
         "tail4": Job(
             4096, 200, 62, 55_100_000, pooled=True, stratified=True, matching=True, repeat=True
         ),
@@ -344,7 +350,7 @@ def _run(phase, emit, deadline):
 
 
 def run(phase, emit):
-    deadline = time.monotonic() + (572 if phase in ("ramp4", "tail4") else 512)
+    deadline = time.monotonic() + (572 if phase in ("ramp4", "tail4", "exact4", "rates4") else 512)
     _run(phase, emit, deadline)
     for name in transfer.followups(phase):
         _run(name, lambda event, key=name: transfer.record(emit, key, event), deadline)

@@ -1,5 +1,6 @@
 """Bounded disjoint observations from a typed binary graph in its original worker."""
 
+from collections import deque
 from contextlib import ExitStack
 
 from . import graph, plan
@@ -64,11 +65,27 @@ class Reservations:
 
     def __init__(self):
         self.held = set()
+        self.deferred = deque()
 
     def skip(self, cursor):
         while cursor in self.held:
             self.held.remove(cursor)
             cursor += 1
+        return cursor
+
+    def advance(self, cursor, schedule, total):
+        """Start the slow roles in the final 200-table block while enough work remains.
+
+        The other slots keep their exact source and task. A continuation can
+        only reserve a typed binary slot, so a deferred slot cannot be held.
+        """
+        cursor = self.skip(cursor)
+        if total is not None:
+            while total - 200 <= cursor < total:
+                if schedule.role(cursor)[0] in ("typed", "equal"):
+                    break
+                self.deferred.append(cursor)
+                cursor = self.skip(cursor + 1)
         return cursor
 
     def request(self, prior, schedule, cursor, total, limits):

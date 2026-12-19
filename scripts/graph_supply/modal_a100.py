@@ -40,6 +40,8 @@ def main(argv=None):
             "flex4",
             "reuse4",
             "tail4",
+            "exact4",
+            "rates4",
             "ramp4",
         ),
         required=True,

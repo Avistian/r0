@@ -110,7 +110,9 @@ class Live:
 
     def _issue(self):
         if self.reservations:
-            self.next_slot = self.reservations.skip(self.next_slot)
+            self.next_slot = self.reservations.advance(self.next_slot, self.plan, self.total)
+            if self.reservations.deferred and self.next_slot >= self.total:
+                return self.plan.issue(self.reservations.deferred.popleft())
         if self.limits is not None and self.next_slot >= self.total:
             # Once the full schedule is in flight, request additional fresh
             # proposals only for source/task quotas still outstanding.

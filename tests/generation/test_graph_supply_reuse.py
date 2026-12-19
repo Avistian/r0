@@ -307,3 +307,46 @@ def test_long_run_still_accounts_for_the_last_rare_slot_and_budget(graph: Any) -
     assert case.repeat
     assert live.configuration("tail4").repeat
     assert budget.maximum_usd("tail4") < 2
+
+
+def test_last_block_starts_slow_roles_early_without_replacing_skipped_slots(graph: Any) -> None:
+    stream = import_module("graph_supply.stream")
+    strata = import_module("graph_supply.strata")
+    logs: list[dict[str, Any]] = []
+    live = stream.Live(
+        4096,
+        workers=4,
+        offset=30000,
+        emit=logs.append,
+        matching=True,
+        stratified=True,
+        repeat=True,
+    )
+    live.total = 400
+    live.limits = strata.quotas(400)
+    future = next(slot for slot in range(220, 400) if strata.role(slot)[:2] == ("typed", 2))
+    live.reservations.held.add(future)
+    jobs = [live._issue() for _ in range(399)]
+    assert [j.slot for j in jobs[:200]] == list(range(200))
+    assert {j.slot for j in jobs} == set(range(400)) - {future}
+    assert [j.group in ("typed", "equal") for j in jobs[200:]] == [True] * 82 + [False] * 117
+    assert len({j.address for j in jobs}) == 399
+
+
+def test_corrected_distance_trials_cover_three_demand_levels(graph: Any) -> None:
+    live = import_module("graph_supply.live_training")
+    transfer = import_module("graph_supply.transfer")
+    budget = import_module("graph_supply.gpu_budget")
+    assert [
+        live.configuration(n).target
+        for phase in ("exact4", "rates4")
+        for n in transfer.followups(phase)
+    ] == [0.50, 0.30, 0.40]
+    for phase in ("exact4", "rates4"):
+        assert budget.maximum_usd(phase) < 2
+        for n in (phase, *transfer.followups(phase)):
+            c = live.configuration(n)
+            assert c.repeat
+            assert c.stratified
+            assert c.matching
+            assert c.workers == 62

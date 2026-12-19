@@ -27,6 +27,7 @@ class Transfer:
 
 
 FOLLOW = {
+    "exact4": "transfer-exact4",
     "tail4": "transfer-tail4",
     "reuse4": "transfer-reuse4",
     "flex4": "transfer-flex4",
@@ -35,6 +36,15 @@ FOLLOW = {
     "mixed60": "transfer60",
 }
 CASES = {
+    "transfer-exact4": Transfer(
+        4096, 3200, 62, 66_100_000, stratified=True, matching=True, repeat=True
+    ),
+    "rates30": Transfer(
+        4096, 1200, 62, 67_100_000, stratified=True, matching=True, repeat=True, target=0.30
+    ),
+    "rates40": Transfer(
+        4096, 800, 62, 68_100_000, stratified=True, matching=True, repeat=True, target=0.40
+    ),
     "transfer-tail4": Transfer(
         4096, 3200, 62, 65_100_000, stratified=True, matching=True, repeat=True
     ),
@@ -51,6 +61,8 @@ CASES = {
 
 
 def followups(phase):
+    if phase == "rates4":
+        return "rates30", "rates40"
     if phase == "ramp4":
         return "ramp30", "ramp40"
     return (FOLLOW[phase],) if phase in FOLLOW else ()
