@@ -63,17 +63,25 @@ def quotas(n):
     return total
 
 
-def check(y, balance):
+def bounds(context):
+    """Scale both inclusive thresholds with labeled observations, requiring two examples."""
+    if type(context) is not int or not 48 <= context <= 4096:
+        raise ValueError("invalid binary fit size")
+    return max(2, (32 * context + 3071) // 3072), 612 * context // 3072
+
+
+def check(y, balance, *, context=3072):
     """Use only the labeled prefix, preserving both original inclusive boundaries."""
-    if len(y) < 3072 or balance not in ("rare", "other", "either"):
+    if len(y) < context or balance not in ("rare", "other", "either"):
         raise ValueError("invalid binary balance request")
-    counts = np.bincount(y[:3072], minlength=2)
+    lo, hi = bounds(context)
+    counts = np.bincount(y[:context], minlength=2)
     if len(counts) != 2:
         raise ValueError("unexpected binary label")
     n = int(counts.min())
-    if n < 32:
-        raise Refused("minority below 32")
-    if balance != "either" and (n <= 612) != (balance == "rare"):
+    if n < lo:
+        raise Refused(f"minority below {lo}")
+    if balance != "either" and (n <= hi) != (balance == "rare"):
         raise Refused(f"minority outside {balance} stratum")
     return n
 

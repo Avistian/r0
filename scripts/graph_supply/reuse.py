@@ -29,7 +29,7 @@ class Producer:
             raise ValueError("schema changed on continuation")
         return self.emit(screen=screen, stats=stats)
 
-    def __call__(self, job):
+    def __call__(self, job, *, width=512):
         if isinstance(job, plan.Sibling):
             if (
                 self.request is None
@@ -45,10 +45,10 @@ class Producer:
         else:
             self.close()
             if not isinstance(job, plan.Match):
-                return plan.produce(job)
+                return plan.produce(job, width=width)
         example = None
         try:
-            example, stats = plan.produce(job, sample=self._sample)
+            example, stats = plan.produce(job, sample=self._sample, width=width)
             return example, stats
         finally:
             if example is None or self.part == DRAWS - 1:

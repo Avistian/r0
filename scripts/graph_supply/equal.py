@@ -14,6 +14,7 @@ from r0.modules.generation import MixtureProposal, TrainingMixture, production_f
 from r0.modules.priors import scoped_record_costs
 
 from . import forest
+from .demand import context_size
 from .graph import Refused
 from .measure import isolate
 
@@ -36,10 +37,25 @@ class Wide(MixtureProposal):
         return copy.deepcopy(_catalog()[self.family])
 
 
-def proposal(index, *, classes=None):
+def proposal(index, *, classes=None, rows=4096, width=512):
+    if (
+        type(rows) is not int
+        or not 64 <= rows <= 4096
+        or type(width) is not int
+        or not 1 <= width <= 512
+    ):
+        raise ValueError("invalid Equal-weight dimensions")
     item = CONTROL.proposal(index)
     return Wide(
-        **asdict(replace(item, width=512, classes=item.classes if classes is None else classes))
+        **asdict(
+            replace(
+                item,
+                width=width,
+                rows=rows,
+                context=context_size(rows),
+                classes=item.classes if classes is None else classes,
+            )
+        )
     )
 
 
@@ -188,9 +204,9 @@ def raw(q):
     x = table.inputs.numpy()[order]
     y = table.targets.numpy()[order]
     if (
-        x.shape != (4096, 512)
-        or len(table.context_indices) != 3072
-        or y.shape != (4096,)
+        x.shape != (q.rows, q.width)
+        or len(table.context_indices) != q.context
+        or y.shape != (q.rows,)
         or x.dtype != np.float32
         or y.dtype != (np.int64 if q.classes else np.float32)
     ):
@@ -201,7 +217,7 @@ def raw(q):
             for f, c in zip(table.feature_schema, x.T, strict=True)
         )
         if table.feature_schema
-        else (0,) * 512
+        else (0,) * q.width
     )
     return x, y, levels
 
@@ -213,7 +229,7 @@ def admit(q, stats, *, fingerprint=False):
     start = time.monotonic()
     x, y, levels = raw(q)
     stats["raw_s"] = time.monotonic() - start
-    if x.shape != (4096, 512) or q.context != 3072 or len(levels) != 512:
+    if x.shape != (q.rows, q.width) or q.context != context_size(q.rows) or len(levels) != q.width:
         raise ValueError("invalid Equal-weight stress dimensions")
     stats.update(shape=list(x.shape), categories=sum(k > 0 for k in levels))
     if fingerprint:

@@ -37,10 +37,11 @@ class Sibling(Match):
 
 def _balance(job, y, stats):
     eligible = job.eligible if isinstance(job, Match) else job.balance
-    count = strata.check(y, eligible)
+    n = min(context_size(job.rows), graph.SLAB)
+    count = strata.check(y, eligible, context=n)
     stats["min_class"] = count
     if isinstance(job, Match):
-        stats["selected"] = "rare" if count <= 612 else "other"
+        stats["selected"] = "rare" if count <= strata.bounds(n)[1] else "other"
 
 
 @lru_cache(maxsize=32)
@@ -115,16 +116,18 @@ class Plan:
         return Job(slot, group, classes, self.rows, address)
 
 
-def levels(job):
+def levels(job, *, width=512):
+    if type(width) is not int or not 1 <= width <= 512:
+        raise ValueError("invalid input width")
     if job.group == "typed":
         rng = np.random.default_rng([36741, job.address])
         fraction = job.address % 4
-        codes = [int(k) for k in rng.integers(2, 10, fraction * 128)]
-        if fraction >= 2:
+        codes = [int(k) for k in rng.integers(2, 10, fraction * width // 4)]
+        if fraction >= 2 and codes:
             codes[0] = int(rng.integers(10, 33))
-        if fraction == 3:
+        if fraction == 3 and len(codes) > 1:
             codes[1] = int(rng.choice((64, 128, 192, 320)))
-        codes.extend([0] * (512 - len(codes)))
+        codes.extend([0] * (width - len(codes)))
         rng.shuffle(codes)
         return tuple(codes)
     from tabicl.prior.graph_lib._base import Context
@@ -134,20 +137,20 @@ def levels(job):
     # Separate the schema stream from the node and observation stream.
     with graph.seeded(job.address ^ 0x80000000):
         ctx = Context(config=PriorConfig(), device="cpu")
-        return tuple(map(int, sample_categorical_sizes(512, ctx, max_cat_size=200)))
+        return tuple(map(int, sample_categorical_sizes(width, ctx, max_cat_size=200)))
 
 
-def _make(job, stats, sample):
+def _make(job, stats, sample, width):
     n = context_size(job.rows)
     if job.group == "equal":
-        if job.rows != 4096:
-            raise ValueError("Equal-weight is restricted to 4096 rows")
-        q = equal.proposal(job.address, classes=job.classes)
+        if not 64 <= job.rows <= 4096:
+            raise ValueError("Equal-weight is restricted to Stage A")
+        q = equal.proposal(job.address, classes=job.classes, rows=job.rows, width=width)
         stats["family"] = q.family
         return equal.admit(q, stats)
     else:
         seed = job.origin if isinstance(job, Sibling) else job.address
-        codes = levels(replace(job, address=seed))
+        codes = levels(replace(job, address=seed), width=width)
         stats["family"] = "graph_scm"
         routed = job.group in ("history", "nine-wide")
         if not routed and job.group not in ("typed", "native"):
@@ -191,7 +194,7 @@ def _make(job, stats, sample):
                 # kind and never using the query to infer the vocabulary.
                 codes = tuple(max(10, k) if k else 0 for k in codes)
             check(x, y)
-    if x.shape != (job.rows, 512):
+    if x.shape != (job.rows, width):
         raise ValueError("producer shape mismatch")
     stats["categories"] = sum(k > 0 for k in codes)
     start = time.monotonic()
@@ -200,14 +203,14 @@ def _make(job, stats, sample):
     return example
 
 
-def produce(job, *, sample=None):
+def produce(job, *, sample=None, width=512):
     if sample is None and isinstance(job, Sibling):
         raise ValueError("continuation requires the original worker")
     start = time.monotonic()
     cpu = time.process_time()
-    stats = asdict(job)
+    stats = dict(asdict(job), width=width)
     try:
-        example = _make(job, stats, graph.draw if sample is None else sample)
+        example = _make(job, stats, graph.draw if sample is None else sample, width)
         stats["status"] = "accepted"
     except graph.Refused as exc:
         stats.update(status="refused", reason=str(exc)[:500])
