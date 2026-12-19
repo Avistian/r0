@@ -1,5 +1,22 @@
 # Teach the mixture experiment
 
+The [45-minute follow-up](course/context-lesson.md) asks what a small
+positive change means for a training decision. It starts with the
+selected model, fixes the supervised questions, and varies how many
+labeled rows the transformer can use. Have students write down the
+minimum useful change before revealing the [results](context-training-results.md). Ask why an
+interval above zero might still leave the original model in place.
+
+Build the nine-page follow-up from the repository root with NumPy.
+Choose an unused path and open the resulting file offline. The controls
+change the training window, validation curve, decision, minority cases
+and worked examples. Print to PDF to retain the selected settings.
+
+```bash
+DOC=docs/verification/issue367/tabicl
+python "$DOC/context_book.py" --out context-study.html
+```
+
 ## Prepare a two-part class
 
 The [instructor guide](course/instructor.md) includes a teaching plan,
