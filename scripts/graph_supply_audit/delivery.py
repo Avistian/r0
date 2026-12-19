@@ -22,12 +22,13 @@ def _one(sections, name):
 
 def _match_plan(c, jobs):
     # Retries get a new address but must keep the original slot, source and class.
-    plan = Plan(c.rows, offset=c.offset)
+    plan = Plan(c.rows, offset=c.offset, stratified=getattr(c, "stratified", False))
     seen = set()
     for r in jobs:
         s = r["slot"]
         j = plan.issue(s)
         _check((j.group, j.classes) == (r["group"], r["classes"]), "role changed")
+        _check(getattr(j, "balance", None) == r.get("balance"), "binary stratum changed")
         address = r["address"]
         _check(address not in seen, "address reused")
         seen.add(address)

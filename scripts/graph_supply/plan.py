@@ -6,7 +6,7 @@ from functools import lru_cache
 
 import numpy as np
 
-from . import equal, graph, routing, source
+from . import equal, graph, routing, source, strata
 from .demand import ROWS, context_size
 
 
@@ -17,6 +17,11 @@ class Job:
     classes: int
     rows: int
     address: int
+
+
+@dataclass(frozen=True)
+class Binary(Job):
+    balance: str
 
 
 @lru_cache(maxsize=32)
@@ -49,7 +54,10 @@ def _block(block, tall):
 
 
 class Plan:
-    def __init__(self, rows, *, offset):
+    def __init__(self, rows, *, offset, stratified=False):
+        if type(stratified) is not bool or stratified and rows != 4096:
+            raise ValueError("the 51-cell mix requires 4096 rows")
+        self.stratified = stratified
         if (
             rows not in ROWS
             or type(rows) is not int
@@ -61,17 +69,30 @@ class Plan:
         self.graph = offset
         self.equal = offset
 
+    def role(self, slot):
+        if self.stratified:
+            return strata.role(slot)
+        block, index = divmod(slot, 200)
+        group, classes = _block(block, self.rows > graph.SLAB)[index]
+        return group, classes, None
+
+    def key(self, group, classes, balance=None):
+        if self.stratified:
+            return group, classes, balance
+        return group, bool(classes)
+
     def issue(self, slot):
         if type(slot) is not int or slot < 0:
             raise ValueError("invalid slot")
-        block, index = divmod(slot, 200)
-        group, classes = _block(block, self.rows > graph.SLAB)[index]
+        group, classes, balance = self.role(slot)
         if group == "equal":
             address = self.equal
             self.equal += 1
         else:
             address = 1_000_000_000 + self.graph
             self.graph += 1
+        if balance:
+            return Binary(slot, group, classes, self.rows, address, balance)
         return Job(slot, group, classes, self.rows, address)
 
 
@@ -120,11 +141,15 @@ def _make(job, stats):
         )
 
         def check(x, y):
+            if isinstance(job, Binary):
+                strata.check(y, job.balance)
             source.screen(x, y, codes, job.classes, n, route=False, stats=stats)
 
         def inspect(y):
             try:
                 source.check_target(y, job.classes, n)
+                if isinstance(job, Binary):
+                    stats["min_class"] = strata.check(y, job.balance)
             except graph.Refused:
                 stats["early_target"] = True
                 raise

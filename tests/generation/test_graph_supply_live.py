@@ -48,7 +48,7 @@ def test_two_banks_cross_the_learner_process_and_acknowledge_before_reuse(live: 
 def test_delay_in_delivery_is_charged_even_if_learner_is_fast(live: Any) -> None:
     from types import SimpleNamespace
 
-    case = SimpleNamespace(rows=32, count=4)
+    case = live.Job(rows=32, count=4, workers=2, offset=0)
 
     def slow_stream(n: int) -> dict[str, Any]:
         return dict(classes=2, slot=n, address=100 + n, group="typed", location=0.0, scale=1.0)

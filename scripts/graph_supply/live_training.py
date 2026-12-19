@@ -4,11 +4,11 @@ import math
 import tempfile
 import time
 from contextlib import contextmanager
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import torch
 
-from . import learner, stream
+from . import learner, strata, stream
 from .transport import Slots
 
 
@@ -74,7 +74,9 @@ def summarize(case, receipts, start):
             raise ValueError("invalid learner timing")
         previous = row["finished"]
     wait = sum(r["wait_s"] for r in receipts)
-    result = learner.rates(receipts, rows=case.rows, features=512, elapsed=elapsed, wait=wait)
+    result = learner.rates(
+        receipts, rows=case.rows, features=512, elapsed=elapsed, wait=wait, pooled=case.pooled
+    )
     return dict(
         input_s=sum(r["input_s"] for r in receipts),
         transfer_s=sum(r["transfer_s"] for r in receipts),
@@ -88,6 +90,8 @@ class Job:
     count: int
     workers: int
     offset: int
+    pooled: bool = False
+    stratified: bool = False
 
 
 def configuration(phase):
@@ -96,6 +100,9 @@ def configuration(phase):
         "live": Job(4096, 200, 62, 31_100_000),
         "live25": Job(25000, 36, 16, 32_100_000),
         "live60": Job(60000, 12, 6, 33_100_000),
+        "mixed4": Job(4096, 200, 62, 34_100_000, pooled=True, stratified=True),
+        "mixed25": Job(25000, 36, 16, 35_100_000, pooled=True),
+        "mixed60": Job(60000, 12, 6, 36_100_000, pooled=True),
     }[phase]
 
 
@@ -128,9 +135,14 @@ def supply(case, connection, fd, emit, deadline):
         memory=min(3600, (104 * 1024) // case.workers),
         proposal_timeout=210,
         fd=fd,
+        stratified=case.stratified,
     ) as live:
         live.total = case.count
-        live.limits = stream.quotas(case.count, tall=case.rows > 4096)
+        live.limits = (
+            strata.quotas(case.count)
+            if case.stratified
+            else stream.quotas(case.count, tall=case.rows > 4096)
+        )
         live.prime(1, timeout=min(65, deadline - time.monotonic()), depth=2)
         start = time.monotonic()
         emit(dict(section="cold", seconds=start - cold, ready=len(live.ready), start=start))
@@ -195,6 +207,8 @@ def accelerator(phase, fd, connection):
     for spec in a100.stage_cases():
         if spec.rows != case.rows:
             continue
+        if case.pooled:
+            spec = replace(spec, packed=True, pooled=True)
         key = spec.classification
         print(f"stage=warmup case={spec.name} preparing fixed input", flush=True)
         example = a100.resident_input(spec, device, notes.append)

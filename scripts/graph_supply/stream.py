@@ -11,7 +11,7 @@ from multiprocessing.connection import wait
 import numpy as np
 import torch
 
-from . import equal
+from . import equal, strata
 from .demand import tables_per_second
 from .measure import _memory
 from .plan import Plan, _block, produce
@@ -80,10 +80,11 @@ class Live:
         memory=0,
         batch_size=None,
         fd=None,
+        stratified=False,
     ):
         if not 1 <= workers <= 63 or not 1 <= proposal_timeout <= 900 or memory < 0:
             raise ValueError("invalid CPU pool limits")
-        self.plan = Plan(rows, offset=offset)
+        self.plan = Plan(rows, offset=offset, stratified=stratified)
         self.rows = rows
         self.workers = workers
         self.timeout = proposal_timeout
@@ -131,22 +132,23 @@ class Live:
         p.close()
         return code
 
+    def _key(self, record):
+        return self.plan.key(record["group"], record["classes"], record.get("balance"))
+
     def _issue(self):
         if self.limits is not None and self.next_slot >= self.total:
             # Once the full schedule is in flight, request additional fresh
             # proposals only for source/task quotas still outstanding.
             if not any(self.limits.values()):
                 return None
-            outstanding = Counter((q.group, bool(q.classes)) for q, _ in self.busy.values())
-            outstanding.update((r["group"], bool(r["classes"])) for r in self.ready.values())
+            outstanding = Counter(self._key(vars(q)) for q, _ in self.busy.values())
+            outstanding.update(self._key(r) for r in self.ready.values())
             needed = min(
                 (k for k, v in self.limits.items() if v),
                 key=lambda k: outstanding[k] - self.limits[k],
             )
             while True:
-                b, j = divmod(self.next_slot, 200)
-                g, c = _block(b, self.rows > 4096)[j]
-                if (g, bool(c)) == needed:
+                if self.plan.key(*self.plan.role(self.next_slot)) == needed:
                     break
                 self.next_slot += 1
         job = self.plan.issue(self.next_slot)
@@ -232,7 +234,7 @@ class Live:
                 self._stop(i)
             if i not in self.procs:
                 self._spawn(i)
-            if self.limits is None or self.limits[job.group, bool(job.classes)]:
+            if self.limits is None or self.limits[self._key(row)]:
                 self._start(i, job.slot)
             else:
                 self._start(i)
@@ -256,7 +258,7 @@ class Live:
         quota = Counter()
         for i, r in self.ready.items():
             task = bool(r["classes"])
-            kind = r["group"], task
+            kind = self._key(r)
             if limits is not None and quota[kind] >= limits[kind]:
                 continue
             quota[kind] += 1
@@ -320,7 +322,7 @@ class Live:
         self.copy_s = time.monotonic() - start
         if self.limits is not None:
             for row in records:
-                self.limits[row["group"], bool(row["classes"])] -= 1
+                self.limits[self._key(row)] -= 1
         for i in indices:
             self._start(i)
         return batch
@@ -348,8 +350,13 @@ def clock(live, *, batch_size, count, mfu, timeout, exact=False):
         raise ValueError("incomplete measurement block")
     rate = tables_per_second(live.rows, 512, mfu)
     pause = batch_size / rate
-    limits = quotas(count, tall=live.rows > 4096) if exact else None
-    if limits and (sum(v for (_, cls), v in limits.items() if cls) % batch_size):
+    if getattr(getattr(live, "plan", None), "stratified", False):
+        if not exact:
+            raise ValueError("stratified supply requires exact quotas")
+        limits = strata.quotas(count)
+    else:
+        limits = quotas(count, tall=live.rows > 4096) if exact else None
+    if limits and (sum(v for role, v in limits.items() if role[1]) % batch_size):
         raise ValueError("incompatible mix or batch size")
     groups = Counter()
     tasks = Counter()

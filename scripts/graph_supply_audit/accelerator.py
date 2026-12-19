@@ -166,10 +166,30 @@ def resident(phase, groups):
         )
 
 
+def balance(c, rows):
+    """Use delivered counts, including the actual observed binary support."""
+    from graph_supply import strata
+
+    roles = Counter()
+    for r in rows:
+        t = r.get("balance")
+        if r["group"] == "typed" and r["classes"] == 2:
+            n = r["min_class"]
+            check(
+                r["fit_rows"] == 3072
+                and 32 <= n <= 1536
+                and t == ("rare" if n <= 612 else "other"),
+                "minority stratum",
+            )
+        roles[r["group"], r["classes"], t] += 1
+    check(roles == strata.quotas(c.count), "incorrect cell counts")
+    return roles
+
+
 def live(phase, groups):
     c = live_training.configuration(phase)
     req = delivery._one(groups, "case")
-    check(all(req[key] == v for key, v in asdict(c).items()), "unexpected live case")
+    check(all(req.get(key, False) == v for key, v in asdict(c).items()), "unexpected live case")
     check(len(groups["warmup"]) == 2 and len(groups["proposal"]) == 2, "warmup")
     cold = delivery._one(groups, "cold")
     stats = delivery._one(groups, "live")
@@ -206,8 +226,11 @@ def live(phase, groups):
         and set(accepted) == {u["address"] for u in groups["unused"]},
         "unused inputs",
     )
-    check(delivery._roles(used) == stream.quotas(c.count, tall=c.rows > 4096), "mix or tasks")
-    clock(items, stats, c.rows, first=1)
+    if c.stratified:
+        balance(c, used)
+    else:
+        check(delivery._roles(used) == stream.quotas(c.count, tall=c.rows > 4096), "mix or tasks")
+    clock(items, stats, c.rows, first=1, pooled=c.pooled)
     verify_wait(cold["start"], items, stats)
     check(
         (stats["mfu"] >= 0.3) is stats["meets_30"] and (stats["mfu"] >= 0.5) is stats["meets_50"],
@@ -222,7 +245,7 @@ def live(phase, groups):
         cold=stats["cold_s"],
         head="mixed",
     )
-    result["case"] = f"{c.rows}-live"
+    result["case"] = f"{c.rows}-pooled" if c.pooled else f"{c.rows}-live"
     groups_used = Counter(r["group"] for r in used)
     ledger = dict(
         phase=phase,
@@ -236,6 +259,11 @@ def live(phase, groups):
         unused=len(accepted),
         pending=len(groups["pending"]),
         delivered=len(used),
+        typed_binary=sum(r["group"] == "typed" and r["classes"] == 2 for r in used),
+        minority_32_612=sum(
+            r["group"] == "typed" and r["classes"] == 2 and 32 <= r["min_class"] <= 612
+            for r in used
+        ),
         classification=stats["classification"],
         regression=stats["regression"],
         **{g: groups_used[g] for g in ("typed", "native", "history", "nine-wide", "equal")},

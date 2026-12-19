@@ -30,6 +30,9 @@ def main(argv=None):
             "live",
             "live25",
             "live60",
+            "mixed4",
+            "mixed25",
+            "mixed60",
         ),
         required=True,
     )
