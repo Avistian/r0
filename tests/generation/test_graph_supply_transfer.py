@@ -145,3 +145,67 @@ def test_audit_refuses_substituted_sources_forged_speed_and_disappearing_input_w
     records[-3]["event"]["group"] = "other"
     with pytest.raises(ValueError, match="role"):
         audit.transfers("transfer4", records, "test")
+
+
+def test_ramp_times_both_faster_rates_and_competes_for_exact_cells(
+    live: Any,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    transfers = import_module("graph_supply.transfer")
+    budget = import_module("graph_supply.gpu_budget")
+    c = live.configuration("ramp4")
+    assert c.matching
+    assert c.diagnostics
+    assert c.count == 200
+    assert c.workers + 2 == 64
+    assert budget.resources("ramp4")["timeout"] == 640
+    assert float(budget.maximum_usd("ramp4")) < 2
+    phases: list[str] = []
+    events: list[dict[str, Any]] = []
+
+    def simulated(phase: str, emit: Any, deadline: float) -> None:
+        phases.append(phase)
+        emit({"section": "live", "phase": phase})
+
+    monkeypatch.setattr(live, "_run", simulated)
+    live.run("ramp4", events.append)
+    assert phases == ["ramp4", "ramp30", "ramp40"]
+    assert [r["section"] for r in events] == ["live", "ramp30", "ramp40"]
+    assert phases[1:] == list(transfers.followups("ramp4"))
+    assert not transfers.followups("live")
+    assert transfers.followups("mixed4") == ("transfer4",)
+    offsets = {c.offset}
+    for phase, target in zip(phases[1:], (0.3, 0.4), strict=True):
+        check = live.configuration(phase)
+        assert check.stratified
+        assert check.matching
+        assert check.target == target
+        assert check.rows == 4096
+        assert check.count >= 800
+        assert check.count % 200 == 0
+        assert check.offset not in offsets
+        offsets.add(check.offset)
+
+
+def test_sampling_costs_does_not_change_the_draw_or_drop_a_refusal(live: Any) -> None:
+    profile = import_module("graph_supply.proposal_profile")
+    plan = import_module("graph_supply.plan")
+
+    def draw(job: Any) -> tuple[None, dict[str, Any]]:
+        return None, dict(status="refused", reason="deliberate", address=job.address)
+
+    n = 0
+    for i in range(120):
+        job = plan.Job(i, "typed", 2, 4096, 1_000_000_000 + i)
+        assert not profile.selected(plan.Job(i, "history", 2, 4096, job.address))
+        if not profile.selected(job):
+            continue
+        n += 1
+        table, record = profile.run(draw, job)
+        assert table is None
+        measured = record.pop("profile")
+        assert measured["seconds"] > 0
+        assert measured["seconds"] >= sum(row[2] for row in measured["hot"])
+        assert all("/" not in row[0] for row in measured["hot"])
+        assert record == draw(job)[1]
+    assert n == 40

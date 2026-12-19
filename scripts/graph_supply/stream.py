@@ -11,14 +11,14 @@ from multiprocessing.connection import wait
 import numpy as np
 import torch
 
-from . import equal, strata
+from . import equal, proposal_profile, strata
 from .demand import tables_per_second
 from .measure import _memory
 from .plan import Binary, Match, Plan, _block, produce
 from .transport import Slots
 
 
-def _worker(conn, slots, timeout, memory):
+def _worker(conn, slots, timeout, memory, diagnostics):
     """Parent owns every address. A closed pipe never acknowledges a partial slot."""
     signal.signal(signal.SIGALRM, signal.SIG_DFL)
     signal.signal(signal.SIGTERM, signal.SIG_DFL)
@@ -33,7 +33,10 @@ def _worker(conn, slots, timeout, memory):
         start = time.monotonic()
         example = None
         try:
-            example, stats = produce(job)
+            if diagnostics and proposal_profile.selected(job):
+                example, stats = proposal_profile.run(produce, job)
+            else:
+                example, stats = produce(job)
             if example is not None:
                 stats.update(location=example.location, scale=example.scale)
         except Exception as exc:
@@ -82,6 +85,7 @@ class Live:
         fd=None,
         stratified=False,
         matching=False,
+        diagnostics=False,
     ):
         if not 1 <= workers <= 63 or not 1 <= proposal_timeout <= 900 or memory < 0:
             raise ValueError("invalid CPU pool limits")
@@ -95,6 +99,7 @@ class Live:
         self.memory = memory
         self.fd = fd
         self.emit = emit
+        self.diagnostics = diagnostics
         self.next_slot = 0
         self.total = self.limits = None
         self.capacity = min(4, (workers + 1) // 2) if batch_size is None else batch_size
@@ -114,7 +119,9 @@ class Live:
         ctx = mp.get_context("fork")
         parent, child = ctx.Pipe()
         proc = ctx.Process(
-            target=_worker, args=(child, self.slots, self.timeout, self.memory), daemon=True
+            target=_worker,
+            args=(child, self.slots, self.timeout, self.memory, self.diagnostics),
+            daemon=True,
         )
         try:
             proc.start()

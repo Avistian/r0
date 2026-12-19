@@ -351,7 +351,16 @@ def main(phase, out):
             from . import batching
 
             batching.run(phase, setup(emit), emit)
-        elif phase in ("live", "live25", "live60", "mixed4", "mixed25", "mixed60", "flex4"):
+        elif phase in (
+            "live",
+            "live25",
+            "live60",
+            "mixed4",
+            "mixed25",
+            "mixed60",
+            "flex4",
+            "ramp4",
+        ):
             from . import live_training
 
             live_training.run(phase, emit)

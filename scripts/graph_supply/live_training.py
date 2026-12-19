@@ -96,6 +96,7 @@ class Job:
     pooled: bool = False
     stratified: bool = False
     matching: bool = False
+    diagnostics: bool = False
 
 
 def configuration(phase):
@@ -108,6 +109,9 @@ def configuration(phase):
         "live60": Job(60000, 12, 6, 33_100_000),
         "mixed4": Job(4096, 200, 62, 34_100_000, pooled=True, stratified=True),
         "flex4": Job(4096, 200, 62, 51_100_000, pooled=True, stratified=True, matching=True),
+        "ramp4": Job(
+            4096, 200, 62, 52_100_000, pooled=True, stratified=True, matching=True, diagnostics=True
+        ),
         "mixed25": Job(25000, 36, 16, 35_100_000, pooled=True),
         "mixed60": Job(60000, 12, 6, 36_100_000, pooled=True),
     }[phase]
@@ -144,6 +148,7 @@ def supply(case, connection, fd, emit, deadline):
         fd=fd,
         stratified=case.stratified,
         matching=case.matching,
+        diagnostics=getattr(case, "diagnostics", False),
     ) as live:
         live.total = case.count
         live.limits = (
@@ -329,11 +334,10 @@ def _run(phase, emit, deadline):
 
 
 def run(phase, emit):
-    deadline = time.monotonic() + 512
+    deadline = time.monotonic() + (572 if phase == "ramp4" else 512)
     _run(phase, emit, deadline)
-    if phase in transfer.FOLLOW:
-        name = transfer.FOLLOW[phase]
-        _run(name, lambda event: transfer.record(emit, name, event), deadline)
+    for name in transfer.followups(phase):
+        _run(name, lambda event, key=name: transfer.record(emit, key, event), deadline)
 
 
 if __name__ == "__main__":

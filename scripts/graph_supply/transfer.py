@@ -32,11 +32,19 @@ FOLLOW = {
     "mixed60": "transfer60",
 }
 CASES = {
+    "ramp30": Transfer(4096, 1200, 62, 62_100_000, stratified=True, matching=True, target=0.30),
+    "ramp40": Transfer(4096, 800, 62, 63_100_000, stratified=True, matching=True, target=0.40),
     "transfer-flex4": Transfer(4096, 1600, 62, 61_100_000, stratified=True, matching=True),
     "transfer4": Transfer(4096, 1600, 62, 41_100_000, stratified=True),
     "transfer25": Transfer(25000, 128, 40, 42_100_000),
     "transfer60": Transfer(60000, 60, 30, 43_100_000),
 }
+
+
+def followups(phase):
+    if phase == "ramp4":
+        return "ramp30", "ramp40"
+    return (FOLLOW[phase],) if phase in FOLLOW else ()
 
 
 def record(emit, name, event):

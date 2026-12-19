@@ -495,8 +495,7 @@ def build(roots, out):
             result, sources = live(phase, groups)
             rates.append(result)
             counts.append(sources)
-            if phase in transfer.FOLLOW:
-                name = transfer.FOLLOW[phase]
+            for name in transfer.followups(phase):
                 paced.append(transfers(name, groups[name], packet["gpu"]))
     out.mkdir(parents=True, exist_ok=False)
     report._write(out, "accelerator", rates)
