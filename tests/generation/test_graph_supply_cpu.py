@@ -91,3 +91,33 @@ def test_cpu_worker_forces_the_budget_even_when_host_overrides_blas(cpu: Any) ->
     assert worker.pool_settings([dict(prefix="blas", num_threads=1)]) == [["blas", 1]]
     with pytest.raises(RuntimeError, match="thread"):
         worker.pool_settings([dict(prefix="nested", num_threads=2)])
+
+
+def test_matrix_covers_full_width_census_heights_and_production_replays(cpu: Any) -> None:
+    from collections import Counter
+
+    worker = import_module("graph_supply.worker")
+    cases = worker.matrix_cases()
+    grids: Counter[tuple[str, int, str]] = Counter()
+    equal: Counter[tuple[str, int]] = Counter()
+    for case in cases:
+        kind, _ = case
+        d = worker.describe(case)
+        assert d["width"] == 512
+        if kind == "matrix":
+            grids[d["kind"], d["rows"], d["mechanism"]] += 1
+        if kind == "parity":
+            grids[kind, d["rows"], d["mechanism"]] += 1
+        if kind == "equal":
+            assert d["rows"] == 4096
+            equal[d["family"], d["classes"]] += 1
+    assert len(equal) == 48 * 3
+    assert set(equal.values()) == {2}
+    for size in (4096, 10000, 10240, 25000, 60000):
+        for mechanism in ("mlp", "tree", "gp", "disc", "em", "lin", "quad", "prod"):
+            for name in ("kernel", "graph", "parity"):
+                assert grids[name, size, mechanism] == 4
+        panel = [j for k, j in cases if k == "scheduled" and j.rows == size]
+        assert len(panel) >= 24
+        assert {j.group for j in panel} == {"native", "typed", "history", "nine-wide"}
+    assert any(k == "replay" and j.address == 1005000079 for k, j in cases)

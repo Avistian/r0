@@ -8,6 +8,7 @@ import sys
 import tarfile
 import time
 from dataclasses import asdict
+from itertools import chain
 from pathlib import Path
 
 import numpy as np
@@ -15,7 +16,7 @@ import sklearn
 import torch
 from mixture366.upstream import ARCHIVE
 
-from . import equal, graph, parity, plan, profile
+from . import equal, graph, parity, plan, profile, scheduled
 from .demand import ROWS
 from .measure import isolate
 
@@ -83,7 +84,9 @@ def work(case):
         return parity.paired(args)
     if kind == "equal":
         return equal._measure(args)
-    if kind == "proposal":
+    if kind == "scheduled":
+        return scheduled.paired(args)
+    if kind in ("proposal", "replay"):
         _, stats = plan.produce(args)
         return dict(proposal=stats)
     raise ValueError("unknown CPU case")
@@ -93,9 +96,9 @@ def describe(case):
     kind, args = case
     if kind == "equal":
         return dict(version=equal.VERSION, **asdict(args))
-    if kind == "proposal":
+    if kind in ("proposal", "scheduled", "replay"):
         version = equal.VERSION if args.group == "equal" else graph.VERSION
-        return dict(version=version, **asdict(args))
+        return dict(version=version, width=512, **asdict(args))
     if kind == "parity":
         m, n, seed, i = args
         return dict(version=graph.VERSION, mechanism=m, rows=n, width=512, seed=seed, index=i)
@@ -111,23 +114,45 @@ def describe(case):
     )
 
 
-def matrix(emit):
+def matrix_cases():
     # All requested heights, both isolated functions and whole forced-mechanism DAGs.
     # Place long cases early. The scheduler records a refused or timed-out case once.
     cases = [("matrix", spec) for spec in profile.cases(("kernel", "filter", "graph"), 4)]
-    cases.extend(("equal", q) for q in equal.census())
+    cases.extend(("equal", q) for block in (0, 1) for q in equal.census(block))
     for i, n in enumerate(ROWS):
         source = plan.Plan(n, offset=100000 + i * 10000)
         cases.extend(("proposal", source.issue(j)) for j in range(200 if n == 4096 else 32))
+    # Each first 32-slot prefix exercises real category vocabularies and routing.
+    cases.extend(("scheduled", job) for job in scheduled.panel(ROWS) if job.slot < 32)
+    previous = [
+        plan.Job(21, "typed", 2, 10240, 1005000079),
+        plan.Job(0, "equal", 3, 4096, 1000322),
+        plan.Job(1, "equal", 0, 4096, 1000057),
+        plan.Job(2, "equal", 8, 4096, 1000139),
+    ]
+    cases.extend(("replay", job) for job in previous)
     for i in range(4):
         for mechanism in (*graph.MECHANISMS, "default"):
-            for n in ROWS if i == 0 else (4096,):
+            for n in ROWS:
                 cases.append(("parity", (mechanism, n, 71000000 + i, i)))
     cases.sort(key=lambda c: -describe(c)["rows"])
+    return cases
+
+
+def matrix(emit):
+    cases = matrix_cases()
     start = last = time.monotonic()
     refusals = 0
     print(f"stage=profile start cases={len(cases)}", flush=True)
-    for i, (case, row) in enumerate(isolate(work, cases, workers=30, timeout=300, memory=3840), 1):
+    # Replay slow and out-of-memory cases at the live worker ceiling.
+    # The independent reference may need larger temporary arrays.
+    replays = isolate(
+        work, (c for c in cases if c[0] == "replay"), workers=4, timeout=210, memory=1640
+    )
+    panel = isolate(
+        work, (c for c in cases if c[0] != "replay"), workers=28, timeout=300, memory=4096
+    )
+    for i, (case, row) in enumerate(chain(replays, panel), 1):
         info = describe(case)
         emit(dict(section=case[0], **info, **row))
         refusals += row["status"] != "ok" or row.get("proposal", {}).get("status") == "refused"
