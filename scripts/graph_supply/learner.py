@@ -1,0 +1,141 @@
+"""BF16 training measurements with the same v2 losses as the frozen specialist run."""
+
+import math
+from contextlib import nullcontext
+from dataclasses import dataclass
+
+import numpy as np
+import torch
+from torch.nn import functional as F
+
+from . import demand
+
+
+@dataclass(frozen=True)
+class Tensors:
+    values: torch.Tensor
+    support: torch.Tensor
+    labels: torch.Tensor
+
+    @property
+    def classification(self):
+        return self.support.dtype == torch.int64
+
+
+def tensors(batch, *, device):
+    """Synchronous transfer. Release shared input pages only after this call."""
+    size, rows, width = batch.values.shape
+    if len(batch.records) != size or len({bool(r["classes"]) for r in batch.records}) != 1:
+        raise ValueError("one specialist per batch required")
+    batch.check(size, rows, width)
+    labels = batch.labels
+    if not batch.records[0]["classes"]:
+        # Match the FP64 normalization in v2_loss before casting to the loss dtype.
+        loc = np.array([r["location"] for r in batch.records], np.float64)[:, None]
+        scale = np.array([r["scale"] for r in batch.records], np.float64)[:, None]
+        if not (np.isfinite(scale) & (scale > 0)).all():
+            raise ValueError("invalid regression scale")
+        labels = ((labels.astype(np.float64) - loc) / scale).astype(np.float32)
+        if not np.isfinite(labels).all():
+            raise ValueError("invalid normalized label")
+    return Tensors(*(torch.from_numpy(a).to(device) for a in (batch.values, batch.support, labels)))
+
+
+def loss(raw, labels):
+    if raw.shape[:2] != labels.shape or raw.ndim != 3:
+        raise ValueError("one loss target per query required")
+    if labels.dtype == torch.int64 and raw.size(-1) == 10:
+        return F.cross_entropy(raw.flatten(0, 1), labels.flatten())
+    if labels.dtype != torch.float32 or raw.size(-1) != 999:
+        raise ValueError("wrong v2 prediction head")
+    levels = torch.linspace(0, 1, 1001, device=raw.device, dtype=raw.dtype)[1:-1]
+    error = labels.unsqueeze(-1) - raw
+    return torch.maximum(error * levels, error * (levels - 1)).mean()
+
+
+def rates(updates, *, rows, features, elapsed, wait, profile="paper"):
+    """Total wall includes input wait and updates. Exclude warmup and recomputation."""
+    if not updates or not math.isfinite(elapsed) or not elapsed > 0 or not 0 <= wait <= elapsed:
+        raise ValueError("incomplete learner interval")
+    counts = {True: 0, False: 0}
+    for item in updates:
+        n, classification = item["count"], item["classification"]
+        if type(n) is not int or n < 1 or type(classification) is not bool:
+            raise ValueError("invalid measured table count")
+        counts[classification] += n
+    tables = sum(counts.values())
+    flops = 3 * sum(
+        n * demand.forward_flops(rows, features, demand.context_size(rows), cls, profile=profile)
+        for cls, n in counts.items()
+    )
+    wait_fraction = wait / elapsed
+    mfu = flops / elapsed / demand.PEAK
+    return dict(
+        tables=tables,
+        classification=counts[True],
+        regression=counts[False],
+        tables_per_second=tables / elapsed,
+        seconds=elapsed,
+        wait_s=wait,
+        wait_fraction=wait_fraction,
+        flops=flops,
+        tflops=flops / elapsed / 1e12,
+        mfu=mfu,
+        wait_passed=wait_fraction < 0.05,
+        meets_30=mfu >= 0.3,
+        meets_50=mfu >= 0.5,
+    )
+
+
+class Training:
+    """One task's transformer, including the FP32 Muon updates used for #367."""
+
+    def __init__(self, classification, *, device, profile="paper"):
+        from mixture367.tabicl_optimization import FullMuon
+
+        from r0.modules.model import TabICLv2, TabICLv2Config
+
+        self.device = device
+        self.classification = classification
+        config = TabICLv2Config(
+            profile=profile,
+            task="classification" if classification else "regression",
+            v2_layout=True,
+        )
+        self.net = TabICLv2(config, rng=torch.Generator().manual_seed(36701)).to(device).train()
+        self.optimizer = FullMuon(self.net, 0.0008, cosine_steps=10000, fp32=True)
+
+    def update(self, batch, *, step, row_tokens=16384, column_tile=None):
+        from mixture367.tabicl_recompute import recompute
+
+        if batch.classification != self.classification:
+            raise ValueError("incorrect specialist for batch")
+        optimizer = self.optimizer
+        optimizer.prepare(step)
+        optimizer.zero_grad(set_to_none=True)
+        checkpoint = (
+            nullcontext()
+            if column_tile is None
+            else recompute(self.net, columns_per_chunk=column_tile)
+        )
+        with (
+            checkpoint,
+            torch.autocast(
+                self.device.type, dtype=torch.bfloat16, enabled=self.device.type == "cuda"
+            ),
+        ):
+            raw = self.net.forward_prepared_tables(
+                batch.values, batch.support, row_tokens=row_tokens
+            )
+        objective = loss(raw, batch.labels)
+        objective.backward()
+        norm = torch.nn.utils.clip_grad_norm_(self.net.parameters(), 10.0, error_if_nonfinite=True)
+        if not bool(torch.isfinite(objective)):
+            raise ValueError("nonfinite training loss")
+        optimizer.step()
+        return dict(
+            count=len(batch.values),
+            classification=self.classification,
+            loss=float(objective.detach()),
+            grad_norm=float(norm.detach()),
+        )
