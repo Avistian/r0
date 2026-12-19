@@ -1,0 +1,113 @@
+"""An addressable inventory of training inputs. No cloud calls or optimizer steps."""
+
+import hashlib
+import json
+from dataclasses import asdict, dataclass, replace
+
+from . import campaign, equal, graph, input_replay, reuse, routing, variable, variable_pool
+
+VERSION = "graph-supply-windows-v1"
+# Window lengths follow the measured cases. The last window in each
+# stage ends on a 200-slot boundary. A non-final A window spans four
+# complete cycles of the classifier, regression and source inventory.
+_PHASE = {"A": "contextA", "B": "long25", "C": "long60"}
+
+
+@dataclass(frozen=True)
+class Window:
+    index: int
+    stage: str
+    first: int
+    count: int
+    seed: int
+
+    @property
+    def end(self):
+        return self.first + self.count
+
+    def case(self):
+        base = variable_pool.configuration(_PHASE[self.stage])
+        offset = campaign.start(self.first)
+        campaign.start(self.end)
+        if (
+            not 0 < self.count <= base.count
+            or self.first % 200
+            or self.count % 200
+            or type(self.seed) is not int
+            or self.seed < 0
+        ):
+            raise ValueError("invalid curriculum window")
+        return replace(base, count=self.count, seed=self.seed, offset=offset)
+
+    def identity(self, groups):
+        """Hash the plan before generation. Actual input digests are separate."""
+        case = self.case()
+        if sorted(s for g in groups for s in g.slots) != list(range(self.count)):
+            raise ValueError("incomplete or overlapping table slots")
+        return hashlib.sha256(
+            json.dumps(
+                dict(
+                    versions=(
+                        VERSION,
+                        variable.VERSION,
+                        graph.VERSION,
+                        equal.VERSION,
+                        reuse.VERSION,
+                        routing.VERSION,
+                        input_replay.VERSION,
+                    ),
+                    window=asdict(self),
+                    case=asdict(case),
+                    groups=[(g.rows, g.width, g.slots) for g in groups],
+                ),
+                sort_keys=True,
+                separators=(",", ":"),
+            ).encode()
+        ).hexdigest()
+
+
+@dataclass(frozen=True)
+class Layout:
+    """The cursor is a count of whole accepted tables since Stage A."""
+
+    counts: tuple[int, int, int]
+    seed: int
+
+    def __post_init__(self):
+        if (
+            not isinstance(self.counts, tuple)
+            or len(self.counts) != 3
+            or any(type(c) is not int or c <= 0 or c % 200 for c in self.counts)
+            or sum(self.counts) != campaign.TABLES
+            or type(self.seed) is not int
+            or self.seed < 0
+        ):
+            raise ValueError("invalid allocation or shape seed")
+
+    def windows(self):
+        first = index = 0
+        for stage, count in zip(_PHASE, self.counts, strict=True):
+            step = variable_pool.configuration(_PHASE[stage]).count
+            for consumed in range(0, count, step):
+                window = Window(index, stage, first, min(count - consumed, step), self.seed + index)
+                yield window
+                first = window.end
+                index += 1
+
+    def at(self, cursor):
+        """Resume only from a committed window boundary, without replaying earlier RNG."""
+        if type(cursor) is int and 0 <= cursor < campaign.TABLES:
+            base = index = 0
+            for stage, count in zip(_PHASE, self.counts, strict=True):
+                step = variable_pool.configuration(_PHASE[stage]).count
+                if cursor < base + count:
+                    offset, gap = divmod(cursor - base, step)
+                    if gap:
+                        break
+                    index += offset
+                    return Window(
+                        index, stage, cursor, min(step, base + count - cursor), self.seed + index
+                    )
+                index += (count + step - 1) // step
+                base += count
+        raise ValueError("expected exact start of a window")
