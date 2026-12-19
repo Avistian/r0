@@ -35,6 +35,7 @@ def main(argv=None):
             "mixed25",
             "mixed60",
             "flex4",
+            "reuse4",
             "ramp4",
         ),
         required=True,

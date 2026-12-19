@@ -1,7 +1,7 @@
 """An addressed width-512 stress schedule. Refusals never change an accepted slot's role."""
 
 import time
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from functools import lru_cache
 
 import numpy as np
@@ -27,6 +27,12 @@ class Binary(Job):
 @dataclass(frozen=True)
 class Match(Binary):
     eligible: str
+
+
+@dataclass(frozen=True)
+class Sibling(Match):
+    origin: int
+    part: int
 
 
 def _balance(job, y, stats):
@@ -131,7 +137,7 @@ def levels(job):
         return tuple(map(int, sample_categorical_sizes(512, ctx, max_cat_size=200)))
 
 
-def _make(job, stats):
+def _make(job, stats, sample):
     n = context_size(job.rows)
     if job.group == "equal":
         if job.rows != 4096:
@@ -140,13 +146,14 @@ def _make(job, stats):
         stats["family"] = q.family
         return equal.admit(q, stats)
     else:
-        codes = levels(job)
+        seed = job.origin if isinstance(job, Sibling) else job.address
+        codes = levels(replace(job, address=seed))
         stats["family"] = "graph_scm"
         routed = job.group in ("history", "nine-wide")
         if not routed and job.group not in ("typed", "native"):
             raise ValueError("unrecognized graph slot")
         request = graph.Request(
-            job.address,
+            seed,
             job.rows,
             codes,
             job.classes,
@@ -169,7 +176,7 @@ def _make(job, stats):
 
         # A routed task's target is decided by its response function. Testing
         # the unmodified label here would select on the wrong response.
-        table = graph.draw(
+        table = sample(
             request,
             screen=None if routed else check,
             inspect_target=None if routed else inspect,
@@ -193,12 +200,14 @@ def _make(job, stats):
     return example
 
 
-def produce(job):
+def produce(job, *, sample=None):
+    if sample is None and isinstance(job, Sibling):
+        raise ValueError("continuation requires the original worker")
     start = time.monotonic()
     cpu = time.process_time()
     stats = asdict(job)
     try:
-        example = _make(job, stats)
+        example = _make(job, stats, graph.draw if sample is None else sample)
         stats["status"] = "accepted"
     except graph.Refused as exc:
         stats.update(status="refused", reason=str(exc)[:500])

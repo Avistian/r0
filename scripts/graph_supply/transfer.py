@@ -17,6 +17,7 @@ class Transfer:
     stratified: bool = False
     target: float = 0.50
     matching: bool = False
+    repeat: bool = False
 
     @property
     def rate(self):
@@ -26,12 +27,16 @@ class Transfer:
 
 
 FOLLOW = {
+    "reuse4": "transfer-reuse4",
     "flex4": "transfer-flex4",
     "mixed4": "transfer4",
     "mixed25": "transfer25",
     "mixed60": "transfer60",
 }
 CASES = {
+    "transfer-reuse4": Transfer(
+        4096, 1600, 62, 64_100_000, stratified=True, matching=True, repeat=True
+    ),
     "ramp30": Transfer(4096, 1200, 62, 62_100_000, stratified=True, matching=True, target=0.30),
     "ramp40": Transfer(4096, 800, 62, 63_100_000, stratified=True, matching=True, target=0.40),
     "transfer-flex4": Transfer(4096, 1600, 62, 61_100_000, stratified=True, matching=True),

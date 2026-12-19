@@ -21,15 +21,62 @@ def _one(sections, name):
 
 
 def require_schedule(case, request):
-    from graph_supply import strata
+    from graph_supply import reuse, strata
 
-    if case.matching:
+    if case.repeat:
+        _check(
+            case.stratified and case.matching and request.get("schedule") == reuse.VERSION,
+            "continuation version",
+        )
+    elif case.matching:
         _check(
             case.stratified and request.get("schedule") == strata.MATCHED_VERSION,
             "matching version",
         )
     elif "schedule" in request:
         _check(case.stratified and request["schedule"] == strata.VERSION, "stratum version")
+
+
+def origins(c, jobs, used):
+    """Trace each worker's continuation back to a delivered first draw."""
+    draws = {}
+    by_id = {r["address"]: r for r in jobs}
+    _check(len(jobs) == len(by_id) and used <= by_id.keys(), "duplicate or missing graph receipt")
+    for address, r in sorted(by_id.items()):
+        root = r.get("origin", address)
+        part = r.get("part", 0)
+        if "origin" in r or "part" in r:
+            _check(c.repeat, "unexpected continuation")
+            _check(
+                type(root) is int
+                and root < address
+                and type(part) is int
+                and 1 <= part < 4
+                and (root, part) not in draws
+                and r["group"] == "typed"
+                and r["classes"] == 2,
+                "invalid continuation",
+            )
+            previous = draws.get((root, part - 1))
+            _check(
+                previous
+                and previous["address"] in used
+                and previous["status"] == "accepted"
+                and previous["group"] == "typed"
+                and previous["classes"] == 2
+                and previous["rows"] == r["rows"] == 4096
+                and previous["selected"] == r["balance"],
+                "missing or mismatched parent",
+            )
+            _check(previous["worker"] == r["worker"], "continuation on wrong worker")
+        draws[root, part] = r
+    counts = Counter(root for (root, _), r in draws.items() if r["address"] in used)
+    return dict(
+        distinct_sources=len(counts),
+        distinct_graphs=sum(by_id[i]["group"] != "equal" for i in counts),
+        reused=len(used) - len(counts),
+        max_uses=max(counts.values(), default=0),
+    )
 
 
 def _match_plan(c, jobs):

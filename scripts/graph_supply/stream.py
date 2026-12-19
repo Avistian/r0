@@ -11,20 +11,21 @@ from multiprocessing.connection import wait
 import numpy as np
 import torch
 
-from . import equal, proposal_profile, strata
+from . import equal, proposal_profile, reuse, strata
 from .demand import tables_per_second
 from .measure import _memory
-from .plan import Binary, Match, Plan, _block, produce
+from .plan import Binary, Match, Plan, Sibling, _block, produce
 from .transport import Slots
 
 
-def _worker(conn, slots, timeout, memory, diagnostics):
+def _worker(conn, slots, timeout, memory, diagnostics, repeat):
     """Parent owns every address. A closed pipe never acknowledges a partial slot."""
     signal.signal(signal.SIGALRM, signal.SIG_DFL)
     signal.signal(signal.SIGTERM, signal.SIG_DFL)
     if memory:
         ceiling = _memory()[0] + memory * 2**20
         resource.setrlimit(resource.RLIMIT_AS, (ceiling, ceiling))
+    draw = reuse.Producer() if repeat else produce
     while True:
         job = conn.recv()
         if job is None:
@@ -34,9 +35,9 @@ def _worker(conn, slots, timeout, memory, diagnostics):
         example = None
         try:
             if diagnostics and proposal_profile.selected(job):
-                example, stats = proposal_profile.run(produce, job)
+                example, stats = proposal_profile.run(draw, job)
             else:
-                example, stats = produce(job)
+                example, stats = draw(job)
             if example is not None:
                 stats.update(location=example.location, scale=example.scale)
         except Exception as exc:
@@ -85,12 +86,16 @@ class Live:
         fd=None,
         stratified=False,
         matching=False,
+        repeat=False,
         diagnostics=False,
     ):
         if not 1 <= workers <= 63 or not 1 <= proposal_timeout <= 900 or memory < 0:
             raise ValueError("invalid CPU pool limits")
         if type(matching) is not bool or matching and not stratified:
             raise ValueError("binary matching requires a stratified schedule")
+        if type(repeat) is not bool or repeat and not matching:
+            raise ValueError("graph reuse requires binary matching")
+        self.reservations = reuse.Reservations() if repeat else None
         self.matching = strata.Matching() if matching else None
         self.plan = Plan(rows, offset=offset, stratified=stratified)
         self.rows = rows
@@ -120,7 +125,14 @@ class Live:
         parent, child = ctx.Pipe()
         proc = ctx.Process(
             target=_worker,
-            args=(child, self.slots, self.timeout, self.memory, self.diagnostics),
+            args=(
+                child,
+                self.slots,
+                self.timeout,
+                self.memory,
+                self.diagnostics,
+                self.reservations is not None,
+            ),
             daemon=True,
         )
         try:
@@ -150,6 +162,8 @@ class Live:
         return self.plan.key(record["group"], record["classes"], balance)
 
     def _issue(self):
+        if self.reservations:
+            self.next_slot = self.reservations.skip(self.next_slot)
         if self.limits is not None and self.next_slot >= self.total:
             # Once the full schedule is in flight, request additional fresh
             # proposals only for source/task quotas still outstanding.
@@ -169,11 +183,17 @@ class Live:
         self.next_slot += 1
         return job
 
-    def _start(self, i, slot=None):
-        job = self._issue() if slot is None else self.plan.issue(slot)
+    def _start(self, i, slot=None, prior=None):
+        job = None
+        if self.reservations and prior:
+            job = self.reservations.request(
+                prior, self.plan, self.next_slot, self.total, self.limits
+            )
+        if job is None:
+            job = self._issue() if slot is None else self.plan.issue(slot)
         if job is None:
             return
-        if self.matching and isinstance(job, Binary):
+        if self.matching and isinstance(job, Binary) and not isinstance(job, Sibling):
             eligible = self.matching.request(
                 job.balance,
                 fresh=slot is None and (self.total is None or job.slot < self.total),
@@ -206,8 +226,8 @@ class Live:
         if self.slots is not None:
             self.slots.close()
             self.slots = None
-        for job, t in self.busy.values():
-            self.emit(dict(section="pending", **asdict(job), age=time.monotonic() - t))
+        for i, (job, t) in self.busy.items():
+            self.emit(dict(section="pending", worker=i, **asdict(job), age=time.monotonic() - t))
         self.busy.clear()
         for stats in self.ready.values():
             self.emit(
@@ -347,8 +367,8 @@ class Live:
         if self.limits is not None:
             for row in records:
                 self.limits[self._key(row)] -= 1
-        for i in indices:
-            self._start(i)
+        for i, row in zip(indices, records, strict=True):
+            self._start(i, prior=row)
         return batch
 
     def until(self, deadline):

@@ -339,17 +339,36 @@ def _source(request):
 
 
 def draw(request, *, screen=None, inspect_target=None, optimized=True, stats=None):
-    """Fit once, screen only the labeled prefix, and emit the remaining rows lazily.
+    """Emit one table, releasing the graph before the caller resumes."""
+    with fitted(request, inspect_target=inspect_target, optimized=optimized) as emit:
+        return emit(screen=screen, stats=stats)
 
-    The first slab follows the existing iid 4k recipe. The graph's private
-    calibration sample and every emission slab have at most 4,096 rows.
-    A screen may raise Refused before paying for the rest of a long table.
+
+@contextmanager
+def fitted(request, *, inspect_target=None, optimized=True):
+    """Hold a single graph in a dedicated worker, never repeating its RNG stream.
+
+    Only independent emissions can share a fit. The early target check applies
+    during the initial upstream sample. Each draw must pass its own screen.
+    A failed attempt consumes a draw and invalidates the generator.
     """
     if type(request) is not Request:
         raise TypeError("expected graph request")
-    width = len(request.levels)
-    x = np.empty((request.rows, width), dtype=np.float32)
-    y = np.empty(request.rows, dtype=np.int64 if request.classes else np.float32)
+    remaining = 4 if request.independent else 1
+    closed = False
+
+    def emit(*, screen=None, stats=None):
+        nonlocal remaining, closed
+        if closed:
+            raise RuntimeError("graph closed")
+        if not remaining:
+            raise ValueError("graph draw limit reached")
+        remaining -= 1
+        closed = True
+        table = _emit(request, state, screen, stats)
+        closed = False
+        return table
+
     with (
         seeded(request.seed) as rng,
         _capture(
@@ -359,34 +378,44 @@ def draw(request, *, screen=None, inspect_target=None, optimized=True, stats=Non
             rng=rng,
         ) as state,
     ):
-        start = 0
-        for n in request.slabs():
-            if start == 0:
-                try:
-                    data = _source(request).sample(_properties(request, n)).tensors
-                finally:
-                    if stats is not None:
-                        stats["disjoint"] = state.disjoint
-            else:
-                data = state.graph(n)
-            block = slice(start, start + n)
-            for i in range(width):
-                x[block, i] = data[f"x{i}"].reshape(n).numpy()
-            target = data["y"].reshape(n).numpy()
-            if not np.isfinite(target).all():
-                raise Refused(f"nonfinite graph rows {start}..{start + n - 1}")
-            if request.classes and (
-                target.min() < 0
-                or target.max() >= request.classes
-                or not np.array_equal(target, np.floor(target))
-            ):
-                raise Refused("invalid target codes")
-            y[block] = target
-            del data
-            if not np.isfinite(x[block]).all() or not np.isfinite(y[block]).all():
-                raise Refused(f"nonfinite graph rows {start}..{start + n - 1}")
-            if start == 0 and screen is not None:
-                m = request.fit_rows
-                screen(x[:m], y[:m])
-            start += n
+        try:
+            yield emit
+        finally:
+            closed = True
+
+
+def _emit(request, state, screen, stats):
+    width = len(request.levels)
+    x = np.empty((request.rows, width), dtype=np.float32)
+    y = np.empty(request.rows, dtype=np.int64 if request.classes else np.float32)
+    start = 0
+    for n in request.slabs():
+        if state.graph is None:
+            try:
+                data = _source(request).sample(_properties(request, n)).tensors
+            finally:
+                if stats is not None:
+                    stats["disjoint"] = state.disjoint
+        else:
+            data = state.graph(n)
+        block = slice(start, start + n)
+        for i in range(width):
+            x[block, i] = data[f"x{i}"].reshape(n).numpy()
+        target = data["y"].reshape(n).numpy()
+        if not np.isfinite(target).all():
+            raise Refused(f"nonfinite graph rows {start}..{start + n - 1}")
+        if request.classes and (
+            target.min() < 0
+            or target.max() >= request.classes
+            or not np.array_equal(target, np.floor(target))
+        ):
+            raise Refused("invalid target codes")
+        y[block] = target
+        del data
+        if not np.isfinite(x[block]).all() or not np.isfinite(y[block]).all():
+            raise Refused(f"nonfinite graph rows {start}..{start + n - 1}")
+        if start == 0 and screen is not None:
+            m = request.fit_rows
+            screen(x[:m], y[:m])
+        start += n
     return Draw(x, y, request.levels, len(state.graph.dag), state.disjoint)

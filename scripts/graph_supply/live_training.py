@@ -8,7 +8,7 @@ from dataclasses import dataclass, replace
 
 import torch
 
-from . import learner, strata, stream, transfer
+from . import learner, reuse, strata, stream, transfer
 from .transport import Slots
 
 
@@ -97,6 +97,7 @@ class Job:
     stratified: bool = False
     matching: bool = False
     diagnostics: bool = False
+    repeat: bool = False
 
 
 def configuration(phase):
@@ -109,6 +110,9 @@ def configuration(phase):
         "live60": Job(60000, 12, 6, 33_100_000),
         "mixed4": Job(4096, 200, 62, 34_100_000, pooled=True, stratified=True),
         "flex4": Job(4096, 200, 62, 51_100_000, pooled=True, stratified=True, matching=True),
+        "reuse4": Job(
+            4096, 200, 62, 54_100_000, pooled=True, stratified=True, matching=True, repeat=True
+        ),
         "ramp4": Job(
             4096, 200, 62, 52_100_000, pooled=True, stratified=True, matching=True, diagnostics=True
         ),
@@ -148,6 +152,7 @@ def supply(case, connection, fd, emit, deadline):
         fd=fd,
         stratified=case.stratified,
         matching=case.matching,
+        repeat=case.repeat,
         diagnostics=getattr(case, "diagnostics", False),
     ) as live:
         live.total = case.count
@@ -277,6 +282,8 @@ def _run(phase, emit, deadline):
     details = asdict(case)
     if case.stratified:
         details["schedule"] = strata.MATCHED_VERSION if case.matching else strata.VERSION
+    if case.repeat:
+        details["schedule"] = reuse.VERSION
     emit(dict(section="case", **details))
     print(f"stage=setup phase={phase} workers={case.workers} tables={case.count}", flush=True)
     with backing(case.rows) as shared:

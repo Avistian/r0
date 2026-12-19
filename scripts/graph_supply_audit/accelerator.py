@@ -221,7 +221,8 @@ def reconcile(c, groups, items, stats):
         balance(c, used)
     else:
         check(delivery._roles(used) == stream.quotas(c.count, tall=c.rows > 4096), "mix or tasks")
-    return attempts, counts, used
+    origins = delivery.origins(c, attempts + groups["pending"], {r["address"] for r in used})
+    return attempts, counts, used, origins
 
 
 def live(phase, groups):
@@ -238,7 +239,7 @@ def live(phase, groups):
         "incomplete training",
     )
     check(close(cold["seconds"], stats["cold_s"]), "cold fill")
-    attempts, counts, used = reconcile(c, groups, items, stats)
+    attempts, counts, used, origins = reconcile(c, groups, items, stats)
     clock(items, stats, c.rows, first=1, pooled=c.pooled)
     verify_wait(cold["start"], items, stats)
     check(
@@ -268,6 +269,7 @@ def live(phase, groups):
         unused=len(groups["unused"]),
         pending=len(groups["pending"]),
         delivered=len(used),
+        **origins,
         rematched=sum(r["selected"] != r["balance"] for r in used if "selected" in r),
         typed_binary=sum(r["group"] == "typed" and r["classes"] == 2 for r in used),
         minority_32_612=sum(
@@ -417,7 +419,7 @@ def transfers(name, events, gpu):
             "transfer interval",
         )
     verify_wait(cold["start"], [dict(r, train_s=r["paced_s"]) for r in rows], stats)
-    attempts, counts, used = reconcile(case, groups, rows, stats)
+    attempts, counts, used, origins = reconcile(case, groups, rows, stats)
     elapsed = stats["seconds"]
     overrun = max(0, 1 - case.count / case.rate / elapsed)
     check(
@@ -435,6 +437,7 @@ def transfers(name, events, gpu):
         target=case.target,
         count=case.count,
         equal=sum(r["group"] == "equal" for r in used),
+        **origins,
         rematched=sum(r["selected"] != r["balance"] for r in used if "selected" in r),
         typed_binary=sum(r["group"] == "typed" and r["classes"] == 2 for r in used),
         minority_32_612=sum(
