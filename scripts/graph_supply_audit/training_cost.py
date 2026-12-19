@@ -40,6 +40,11 @@ class Rate:
     peak_gib: float
 
 
+def unit_price(cores, memory_gib):
+    """Entire reserved A100-80GB container per second, including idle resources."""
+    return 0.000747 + cores * 0.0000131 + memory_gib * 0.00000222
+
+
 def rate(r, *, packet_s):
     count = int(r["tables"])
     seconds = float(r["seconds"])
@@ -68,7 +73,7 @@ def rate(r, *, packet_s):
     ):
         raise ValueError("invalid trial rates or inventory")
     # Charge the entire hard allocation, even if measured usage is lower.
-    usd_s = 0.000747 + cores * 0.0000131 + memory * 0.00000222
+    usd_s = unit_price(cores, memory)
     ceiling = count * workers / cpu
     # After prefill drains, each second of worker capacity can keep the
     # learner busy for at most ceiling / observed * observed_busy seconds.

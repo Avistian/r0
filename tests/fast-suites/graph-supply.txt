@@ -52,3 +52,4 @@ tests/generation/test_graph_supply_gate.py
 tests/generation/test_graph_supply_sampler.py
 tests/generation/test_graph_supply_counter.py
 tests/generation/test_graph_supply_curriculum.py
+tests/generation/test_graph_supply_envelope.py
