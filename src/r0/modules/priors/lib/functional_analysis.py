@@ -261,17 +261,23 @@ def function_certificates(
         return _linear_certificates(function.matrix, inputs)
     if type(function) is FrozenQuadraticFunction:
         augmented = [inputs[i] for i in function.indices] + [ChannelCertificate()]
-        return [
-            _sum(
-                [
-                    _product(augmented[i], augmented[j])
-                    for i, row in enumerate(matrix)
-                    for j, weight in enumerate(row)
-                    if weight != 0
-                ]
-            )
-            for matrix in function.matrices
-        ]
+        # Reuse active ordered products within this form (at most 21 × 21).
+        terms: dict[int, ChannelCertificate] = {}
+        sums: dict[bytes, ChannelCertificate] = {}
+
+        def term(k: int) -> ChannelCertificate:
+            if k not in terms:
+                i, j = divmod(k, len(augmented))
+                terms[k] = _product(augmented[i], augmented[j])
+            return terms[k]
+
+        out: list[ChannelCertificate] = []
+        for matrix in function.matrices:
+            mask = bytes(w != 0 for row in matrix for w in row)
+            if mask not in sums:
+                sums[mask] = _sum([term(k) for k, active in enumerate(mask) if active])
+            out.append(sums[mask])
+        return out
     if isinstance(function, (FrozenProductFunction, FrozenKumoProductFunction)):
         return [
             _product(a, b)
