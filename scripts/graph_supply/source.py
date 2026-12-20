@@ -12,6 +12,7 @@ from r0.modules.episodes import CompactPredictorView, Feature
 from r0.modules.generation import mixture_numeric
 from r0.modules.model import TabICLv2, TabICLv2Config, pack
 
+from .forest import VERSION as FILTER_VERSION
 from .forest import backend, gate
 from .forest import signal as _signal
 from .graph import SLAB, Refused
@@ -102,6 +103,7 @@ def screen(x, y, levels, classes, context, *, route, stats):
         stats["min_class"] = int(counts.min())
         if not stats["min_class"]:
             raise Refused("missing_context_class")
+    stats["filter_version"] = FILTER_VERSION
     stats["filter_engine"] = backend(y, bool(classes))
     start = time.monotonic()
     try:

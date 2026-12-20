@@ -14,6 +14,8 @@ from r0.modules.priors import (
     filter_targets,
 )
 
+VERSION = "graph-supply-oob-fp32-v2"
+
 
 @lru_cache(maxsize=1)
 def install():
@@ -140,6 +142,17 @@ def signal(pair, *, train, context, fp32):
 
 
 def gate(x, y, classification, *, fp32):
+    # A finite aggregate error does not imply a finite bootstrap. A rare
+    # response can appear many times within a single resample. Catch both
+    # backends before comparisons turn an infinity into an apparent win.
+    with np.errstate(over="raise", invalid="raise"):
+        try:
+            return _checked_gate(x, y, classification, fp32=fp32)
+        except FloatingPointError as exc:
+            raise ValueError("filter error arithmetic overflow") from exc
+
+
+def _checked_gate(x, y, classification, *, fp32):
     from r0.modules.generation import mixture_gate as reference
 
     if not fp32 or not 1 < len(x) <= 4096 or len(x) != len(y):

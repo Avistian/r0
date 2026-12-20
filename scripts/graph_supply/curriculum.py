@@ -7,6 +7,7 @@ from dataclasses import asdict, dataclass, replace
 from . import (
     campaign,
     equal,
+    forest,
     graph,
     input_replay,
     observation,
@@ -67,6 +68,7 @@ class Window:
                         variable.VERSION,
                         graph.VERSION,
                         equal.VERSION,
+                        forest.VERSION,
                         reuse.VERSION,
                         routing.VERSION,
                         input_replay.VERSION,

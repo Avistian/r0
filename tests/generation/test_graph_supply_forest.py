@@ -72,3 +72,30 @@ def test_regression_routing_and_tied_responses_use_recorded_engines(forest: Any)
         assert forest.gate(x, target, False, fp32=True) == ref.mixture_gate(
             x, target, False, fp32=True
         )
+
+
+def test_outlier_that_only_overflows_the_bootstrap_is_refused(
+    forest: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Each mean error is finite. Resampling the outlier multiple times
+    # overflows 62 of 200 draws, which used to look like a perfect pass.
+    x = np.arange(64, dtype=np.float32).reshape(32, 2)
+    y = x[:, 0].copy()
+    y[0] = 1.66e19
+    predictions = y[:, None] * np.float32(0.9)
+    base = (y - y.mean()) ** 2
+    model = (y - predictions[:, 0]) ** 2
+    assert np.isfinite([base.mean(), model.mean()]).all()
+    draws = np.random.default_rng(0).integers(0, len(y), size=(200, len(y)))
+    with np.errstate(over="ignore"):
+        assert int(np.isinf((base - model)[draws].mean(axis=1)).sum()) == 62
+
+    def predicted(values: Any, target: Any) -> Any:
+        return predictions
+
+    monkeypatch.setattr(forest, "oob", predicted)
+    with (
+        np.errstate(over="ignore"),
+        pytest.raises(ValueError, match="filter error arithmetic overflow"),
+    ):
+        forest.gate(x, y, False, fp32=True)
