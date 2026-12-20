@@ -3,7 +3,7 @@
 import json
 import time
 
-from . import stability
+from . import campaign, session_inventory, stability
 from . import stage_checkpoint as checkpoint
 
 
@@ -23,6 +23,7 @@ class Session:
         validate,
         *,
         panel,
+        inventory=None,
         resume_run=False,
         previous=False,
         clock=time.monotonic,
@@ -33,6 +34,10 @@ class Session:
             raise ValueError("previous checkpoint requires explicit resume")
         self.windows = windows
         self.plans = {k: dict(p, validation_panel=panel) for k, p in plans.items()}
+        self.inventory = None
+        if inventory is not None:
+            self.inventory = session_inventory.Inventory(inventory)
+            self.plans = {k: self.inventory.bind(p) for k, p in self.plans.items()}
         checkpoint._pair_identity(windows, self.plans)
         checkpoint._fresh(windows)
         self.stage = self.plans[True]["stage"]
@@ -46,6 +51,8 @@ class Session:
             raise ValueError("invalid stage folder")
         if resume_run:
             self.cursor = checkpoint.resume_pair(root, windows, self.plans, previous=previous)
+            if self.inventory is not None:
+                self.inventory.boundary(self.cursor)
             if not all(w.trainer.reference for w in windows.values()):
                 raise ValueError("missing validation baseline")
             self._log("restored", previous=previous)
@@ -96,6 +103,13 @@ class Session:
         if (self.root / "STOP").exists():
             raise stability.Stop("operator stop")
 
+    def verify_series(self, series):
+        self._check()
+        if self.inventory is not None:
+            self.inventory.verify(self.cursor, series)
+        elif series.cases[0].offset >= campaign.FIRST:
+            raise ValueError("campaign training requires a stage input inventory")
+
     def add(self, batch, *, last, **options):
         """Check the classifier and regressor at their own optimizer steps."""
         try:
@@ -123,6 +137,8 @@ class Session:
         try:
             self._check()
             checkpoint._check_heads(self.windows)
+            if self.inventory is not None:
+                self.inventory.boundary(self.cursor)
             if (
                 expected != self.cursor
                 or sum(w.tables for w in self.windows.values()) != self.cursor

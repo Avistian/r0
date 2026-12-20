@@ -265,6 +265,8 @@ def consume(case, pages, pipe, device, windows, *, series=None, boundary=None, s
             series = relay.Series((case,))
         if series.cases[0] != case:
             raise ValueError("unexpected first window")
+        if session is not None:
+            session.verify_series(series)
         return _overlap(case, series, pages, pipe, device, windows, boundary, session)
     if series is not None or boundary is not None:
         raise ValueError("overlap requires calibrated staging")

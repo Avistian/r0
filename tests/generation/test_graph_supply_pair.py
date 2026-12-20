@@ -296,6 +296,7 @@ def test_guarded_variable_learner_publishes_only_after_both_heads(
     run = session(tmp_path, w, plans, Mock(return_value={"score": 0.8}), panel="frozen")
     case = SimpleNamespace(
         count=4,
+        offset=0,
         calibrated=True,
         stage="A",
         role=Mock(side_effect=[("graph", 2), ("graph", 0)] * 2),

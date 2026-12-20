@@ -160,7 +160,14 @@ Use [a paired session](paired_session.py) for guarded training and pass
 it to [the calibrated consumer](variable_gpu.py) as `session`. Its window
 objects must be the same ones passed to the consumer. Supply a fixed
 synthetic validation callback, a panel version and a separate stage
-folder. Keep the input order, refusal addresses and content hashes with
+folder. For a campaign, pass the ordered rows for this stage from
+`windows.jsonl` as `inventory` when creating or restoring the session.
+Use the first stage window's shape seed and allocation address
+(`campaign.start(first)`) in both optimizer plans. The training cursor
+counts completed tables **within the stage**. The consumer checks the
+entire incoming chain against that cursor and the saved shape hashes
+before the first update. Worker count and staging depth can change.
+Keep the input order, refusal addresses and prepared batch hashes with
 the checkpoint. The [stage safeguards](../../docs/verification/graph-supply/stability.md)
 describe the restart checks. Performance-only trials exclude validation.
 The [A100 qualification](../../docs/verification/graph-supply/qualification.md)
