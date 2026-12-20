@@ -23,6 +23,8 @@ PAYLOAD = (
     "scripts/graph_supply/learner.py",
     "scripts/graph_supply/step_training.py",
     "scripts/mixture367/tabicl_specialists.py",
+    "scripts/mixture367/tabicl_initialization.py",
+    "scripts/mixture367/tabicl_optimization.py",
     *(
         f"scripts/architecture35/{file}.py"
         for file in (
@@ -31,6 +33,7 @@ PAYLOAD = (
             "compute",
             "frozen",
             "screen",
+            "stability",
             "stage",
             "train",
             "worker",
@@ -38,17 +41,22 @@ PAYLOAD = (
         )
     ),
 )
-FILES = {"events.jsonl": 8 << 20, "state.pt": 800 << 20, "midpoint.pt": 260 << 20}
+FILES = {
+    "events.jsonl": 8 << 20,
+    "state.pt": 800 << 20,
+    "midpoint.pt": 260 << 20,
+    "start.pt": 32 << 20,
+}
 
 
-def request(profile, arm, seed, steps, start, resume):
+def request(profile, arm, seed, steps, start, resume, method="original"):
     if profile not in train.PROFILES:
         raise ValueError("unapproved profile")
     if arm is None:
         if any(value is not None for value in (seed, steps, resume)) or start:
             raise ValueError("a survey takes only the model profile")
         return dict(phase="survey", profile=profile, cache=frozen.MANIFEST)
-    recipe = train.Recipe(arm, seed, profile, steps).record()
+    recipe = train.Recipe(arm, seed, profile, steps, method).record()
     if not 0 <= start < steps or bool(start) != (resume is not None):
         raise ValueError("missing or unexpected resume checkpoint")
     checkpoint = None
@@ -78,6 +86,19 @@ def bind_survey(payload, folder, ledgers):
     ]:
         raise ValueError("survey is missing from this ledger")
     payload["survey"] = plan["app"]
+
+
+def bind_pilot(payload, folder, ledgers):
+    from . import audit
+
+    proof = audit.pilot(folder)
+    if not proof["selected"] or any(proof[k] != payload[k] for k in ("profile", "tree", "data")):
+        raise ValueError("unqualified stability pilot")
+    if audit.read(folder / "reservation.json") not in [
+        json.loads(line) for line in (ledgers / budget.LEDGER).read_text().splitlines()
+    ]:
+        raise ValueError("pilot is missing from this ledger")
+    payload.update(pilot=proof["app"], method=proof["selected"])
 
 
 def packet(work, cache, opts):
@@ -134,7 +155,7 @@ def remote_body():
         finally:
             evidence.commit()
         files = {}
-        for name in ("events.jsonl", "state.pt", "midpoint.pt"):
+        for name in ("events.jsonl", "state.pt", "midpoint.pt", "start.pt"):
             path = Path("/results") / name
             if path.is_file():
                 with path.open("rb") as stream:
@@ -250,20 +271,34 @@ def main():
     parser.add_argument("--seed", type=int)
     parser.add_argument("--steps", type=int)
     parser.add_argument("--survey", type=Path, help="qualifying survey required for training")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument(
+        "--stability-pilot", action="store_true", help="test both repairs on synthetic rows only"
+    )
+    mode.add_argument("--pilot", type=Path, help="qualify the common method selected by this pilot")
     parser.add_argument("--start", type=int, default=0)
     parser.add_argument("--resume", type=Path)
     parser.add_argument("--submit", action="store_true")
     args = parser.parse_args()
-    opts = request(args.profile, args.arm, args.seed, args.steps, args.start, args.resume)
+    from . import audit
+
+    if (args.pilot or args.stability_pilot) and (
+        args.profile != "small" or args.arm or args.survey
+    ):
+        parser.error("repairs are only for a small-width pilot or survey")
+    method = audit.survey(args.survey)["method"] if args.survey else "original"
+    opts = request(args.profile, args.arm, args.seed, args.steps, args.start, args.resume, method)
+    if args.stability_pilot:
+        opts["purpose"] = "stability"
     with tempfile.TemporaryDirectory() as temp:
         work = Path(temp)
         payload = packet(work, args.cache, opts)
         phase = opts["phase"]
-        if phase == "train":
+        if args.pilot:
+            bind_pilot(payload, args.pilot, args.ledgers)
+        elif phase == "train":
             bind_survey(payload, args.survey, args.ledgers)
             if args.resume:
-                from . import audit
-
                 prior, _, _ = audit.receipt(args.resume, allow_partial=True)
                 if (
                     prior["packet"]["survey"] != payload["survey"]
@@ -278,6 +313,10 @@ def main():
             return 0
         from mixture367.modal_reference import personal_account
 
+        if not (args.pilot or args.stability_pilot or method != "original"):
+            parser.error(
+                "the original training recipe failed the label check, use a qualified repair"
+            )
         if args.receipt is None:
             parser.error("--submit requires --receipt")
         personal_account("pszar92")

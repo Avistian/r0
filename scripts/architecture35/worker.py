@@ -11,7 +11,7 @@ from graph_supply import step_training
 
 from r0.modules import model
 
-from . import compute, frozen, screen, stage, train
+from . import compute, frozen, screen, stability, stage, train
 
 SOURCE = Path("/packet")
 CACHE = Path("/tmp/training")
@@ -56,10 +56,12 @@ def snapshot(run, emit):
 
 
 def segment(plan, emit):
-    from torch.profiler import ProfilerActivity, profile
-
     run = restore(plan)
     recipe = run.recipe
+    if recipe.method != "original" and run.step == 0:
+        torch.save(
+            dict(weights=run.net.state_dict(), step=0, recipe=recipe.record()), OUT / "start.pt"
+        )
     emit(
         stage="open",
         arm=recipe.arm,
@@ -77,13 +79,8 @@ def segment(plan, emit):
     totals = {}
     while run.step < recipe.steps:
         batch = stream.batch(run.step + 1)
-        if run.step == min(recipe.steps - 1, plan["start"] + 1):
-            with profile(activities=[ProfilerActivity.CPU]) as trace:
-                values = run.update(batch)
-                torch.cuda.synchronize()
-            screen.verify_trace(trace, emit, recipe.arm)
-        else:
-            values = run.update(batch)
+        trace_step = run.step == min(recipe.steps - 1, plan["start"] + 1)
+        values = screen.advance(run, batch, trace_step, emit)
         flops += screen.batch_flops(recipe, batch)
         for key in ("cross_entropy", "pinball"):
             if key in values:
@@ -111,6 +108,8 @@ def segment(plan, emit):
             if save:
                 snapshot(run, emit)
             if ending:
+                if recipe.method != "original" and run.step == recipe.steps:
+                    stability.signal(run, stream, CACHE, emit, confirm=True)
                 return
             t0 = screen.start()
             start = run.step
@@ -142,7 +141,10 @@ def main():
         stage.decode(Path("/parts"), CACHE / "ranks.bin", stage.SIZE, meta["data"])
         emit(stage="verified", digest=meta["data"])
         if plan["phase"] == "survey":
-            screen.survey(plan["profile"], CACHE, emit)
+            if plan.get("purpose") == "stability":
+                stability.pilot(CACHE, emit)
+            else:
+                screen.survey(plan["profile"], CACHE, emit, plan.get("method", "original"))
         elif plan["phase"] == "train":
             segment(plan, emit)
         else:

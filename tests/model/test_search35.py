@@ -80,11 +80,13 @@ def paired_batch() -> list[tuple[torch.Tensor, torch.Tensor, torch.Tensor]]:
 
 
 @pytest.mark.parametrize("arm", ["tabicl", "axial", "latent-row", "induced-icl"])
+@pytest.mark.parametrize("method", ["original", "scaled", "muon"])
 def test_resume_preserves_paired_weights_optimizer_and_refuses_a_different_arm(
-    frozen: Any, tmp_path: Path, arm: str
+    frozen: Any, tmp_path: Path, arm: str, method: str
 ) -> None:
     train = import_module("architecture35.train")
-    recipe = train.Recipe(arm, 36701, "cpu", 4)
+    recipe = train.Recipe(arm, 36701, "cpu", 4, method)
+    assert train.Recipe.decode(recipe.record()) == recipe
     state = train.Run(recipe, "cpu")
     batch = paired_batch()
     metrics = state.update(batch)
@@ -104,6 +106,9 @@ def test_resume_preserves_paired_weights_optimizer_and_refuses_a_different_arm(
     wrong = train.Recipe("tabicl" if arm != "tabicl" else "axial", 36701, "cpu", 4)
     with pytest.raises(ValueError, match="resume"):
         train.Run(wrong, "cpu").resume(checkpoint, 1)
+    alternate = train.Recipe(arm, 36701, "cpu", 4, "scaled" if method != "scaled" else "muon")
+    with pytest.raises(ValueError, match="resume"):
+        train.Run(alternate, "cpu").resume(checkpoint, 1)
 
 
 def test_gradient_guard_and_single_task_updates(frozen: Any) -> None:

@@ -18,6 +18,8 @@ PROFILES = ("small", "paper")
 HORIZONS = (2500, 5000, 7500, 10000)
 PEAK_LR = 0.0008
 CLIP = 10.0
+METHODS = ("original", "muon", "scaled")
+RETRY_STEPS = 5000
 
 
 @dataclass(frozen=True)
@@ -26,12 +28,19 @@ class Recipe:
     seed: int
     profile: str
     steps: int
+    method: str = "original"
 
     def __post_init__(self):
         if (
             self.arm not in ARMS
             or self.seed not in frozen.SCHEDULES
             or self.profile not in (*PROFILES, "cpu")
+            or self.method not in METHODS
+            or (
+                self.method != "original"
+                and self.profile != "cpu"
+                and (self.profile != "small" or self.steps != RETRY_STEPS)
+            )
             or type(self.steps) is not int
             or self.steps < 2
             or (self.profile != "cpu" and self.steps not in HORIZONS)
@@ -40,18 +49,27 @@ class Recipe:
 
     @classmethod
     def decode(cls, record):
-        recipe = cls(record["arm"], record["seed"], record["profile"], record["steps"])
+        recipe = cls(
+            record["arm"],
+            record["seed"],
+            record["profile"],
+            record["steps"],
+            record.get("method", "original"),
+        )
         if recipe.record() != record:
             raise ValueError("changed recipe")
         return recipe
 
     def record(self):
+        spec = asdict(self)
+        if self.method == "original":
+            del spec["method"]
         return dict(
-            **asdict(self),
-            version="r0-35-v1",
+            **spec,
+            version="r0-35-v1" if self.method == "original" else "r0-35-v2",
             schedule=frozen.SCHEDULES[self.seed],
             cache=frozen.MANIFEST,
-            optimizer="fused-adamw-cosine",
+            optimizer="muon-v2-fp32" if self.method == "muon" else "fused-adamw-cosine",
             lr=PEAK_LR,
             clip=CLIP,
             batch=frozen.BATCH,
@@ -62,6 +80,10 @@ def networks(recipe):
     def specialist(task):
         config = model.TabICLv2Config(task, recipe.profile, v2_layout=True, trunk=recipe.arm)
         net = model.TabICLv2(config, rng=torch.Generator().manual_seed(recipe.seed))
+        if recipe.method == "scaled":
+            from mixture367.tabicl_initialization import initialize
+
+            initialize(net, "scaled")
         net.use_fp32_query_scaling()
         return net
 
@@ -86,7 +108,12 @@ class Run:
         self.device = torch.device(device)
         self.step = 0
         self.net = networks(recipe).to(self.device)
-        self.optim = step_training.FusedAdamW(self.net, steps=recipe.steps, peak=PEAK_LR)
+        if recipe.method == "muon":
+            from mixture367.tabicl_optimization import FullMuon
+
+            self.optim = FullMuon(self.net, PEAK_LR, cosine_steps=recipe.steps, fp32=True)
+        else:
+            self.optim = step_training.FusedAdamW(self.net, steps=recipe.steps, peak=PEAK_LR)
         self.counts = dict.fromkeys(tasks.TASKS, 0)
         if any(p.dtype != torch.float32 for p in self.net.parameters()):
             raise ValueError("expected FP32 parameters")
@@ -122,9 +149,15 @@ class Run:
         checked = torch.stack([norm, *parts])
         if not checked.isfinite().all():
             raise ValueError("nonfinite training losses or gradients")
-        self.optim.step()
+        if self.recipe.method == "muon":
+            with torch.profiler.record_function("r0::muon-v2-fp32"):
+                self.optim.step()
+            lr = self.optim.groups["muon"].param_groups[0]["lr"]
+        else:
+            self.optim.step()
+            lr = self.optim.param_groups[0]["lr"]
         self.step += 1
-        report = dict(step=self.step, grad_norm=float(norm), lr=self.optim.param_groups[0]["lr"])
+        report = dict(step=self.step, grad_norm=float(norm), lr=lr)
         for task, key in zip(tasks.TASKS, ("cross_entropy", "pinball"), strict=True):
             group = task == "classification"
             if counts[group]:

@@ -69,8 +69,19 @@ def capacity_batch(rows, classification):
     return x, y[:, :cut], y[:, cut:]
 
 
-def verify_dispatch(run, batch, emit):
+def advance(run, batch, trace_step, emit):
+    if not trace_step:
+        return run.update(batch)
     from torch.profiler import ProfilerActivity, profile
+
+    with profile(activities=[ProfilerActivity.CPU]) as trace:
+        values = run.update(batch)
+        torch.cuda.synchronize()
+    verify_trace(trace, emit, run.recipe)
+    return values
+
+
+def verify_dispatch(run, batch, emit):
 
     # Do not let previous models, activation checkpoints or inference consume
     # the next arm's fullgraph slots. Inductor's on-disk kernel cache survives.
@@ -80,20 +91,41 @@ def verify_dispatch(run, batch, emit):
     blocks = run.compile()
     values = run.update(batch)
     emit(stage="first_update", arm=run.recipe.arm, seconds=stop(t0), blocks=blocks, **values)
-    with profile(activities=[ProfilerActivity.CPU]) as trace:
-        run.update(batch)
-        torch.cuda.synchronize()
-    verify_trace(trace, emit, run.recipe.arm)
+    advance(run, batch, True, emit)
 
 
-def verify_trace(trace, emit, arm):
+def verify_operators(method, keys):
+    if method in ("original", "scaled"):
+        step_training.verify(keys)
+    elif method == "muon":
+        step_training.verify_attention(keys)
+        if (
+            "r0::muon-v2-fp32" not in keys
+            or "aten::bmm" not in keys
+            or any("_fused_adamw_" in key for key in keys)
+        ):
+            raise ValueError("missing FP32 Muon proof")
+    else:
+        raise ValueError("unknown optimizer proof")
+
+
+def verify_trace(trace, emit, recipe):
     records = {
         event.key: event.count
         for event in trace.key_averages()
-        if any(tag in event.key for tag in ("attention", "CompiledFunction", "_fused_adamw_"))
+        if any(
+            tag in event.key
+            for tag in (
+                "attention",
+                "CompiledFunction",
+                "_fused_adamw_",
+                "r0::muon-v2-fp32",
+                "aten::bmm",
+            )
+        )
     }
-    emit(stage="dispatch", arm=arm, operators=records)
-    step_training.verify(records)
+    emit(stage="dispatch", arm=recipe.arm, method=recipe.method, operators=records)
+    verify_operators(recipe.method, records)
 
 
 def allocation(run, rows, classification, emit):
@@ -174,10 +206,11 @@ def release():
     torch.cuda.empty_cache()
 
 
-def survey(profile, folder, emit):
+def survey(profile, folder, emit, method="original"):
     seed = min(frozen.SCHEDULES)
+    steps = 10000 if method == "original" else train.RETRY_STEPS
     for arm in train.ARMS:
-        recipe = train.Recipe(arm, seed, profile, 10000)
+        recipe = train.Recipe(arm, seed, profile, steps, method)
         run = train.Run(recipe, "cuda")
         emit(
             stage="capacity_start",
@@ -201,7 +234,7 @@ def survey(profile, folder, emit):
     emit(stage="loading", manifest=frozen.MANIFEST)
     stream = frozen.Stream(folder, seed, "cuda")
     for arm in train.ARMS:
-        run = train.Run(train.Recipe(arm, seed, profile, 10000), "cuda")
+        run = train.Run(train.Recipe(arm, seed, profile, steps, method), "cuda")
         timing(run, stream, emit)
         del run
         release()

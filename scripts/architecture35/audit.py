@@ -6,9 +6,7 @@ from collections import Counter
 from decimal import Decimal
 from pathlib import Path
 
-from graph_supply import step_training
-
-from . import budget, compute, frozen, screen, train
+from . import budget, compute, frozen, screen, stability, train
 
 
 def read(path):
@@ -71,6 +69,10 @@ def receipt(folder, *, allow_partial=False):
             mid = folder / "midpoint.pt"
             if not mid.is_file() or frozen.sha(mid) != result["files"][mid.name]:
                 raise ValueError("missing or different midpoint state")
+        if packet.get("recipe", {}).get("method") and not packet["start"]:
+            start = folder / "start.pt"
+            if not start.is_file() or frozen.sha(start) != result["files"].get(start.name):
+                raise ValueError("different initial state")
     if result["exit_code"]:
         # A returned partial segment contributes only its last durably checkpointed prefix.
         if packet["phase"] != "train" or "state.pt" not in result["files"]:
@@ -93,8 +95,55 @@ def receipt(folder, *, allow_partial=False):
         raise ValueError("wrong hardware, source or input digest")
     for e in events:
         if e["stage"] == "dispatch":
-            step_training.verify(e["operators"])
+            method = e.get("method", "original")
+            expected = packet.get("recipe", packet).get("method", "original")
+            if packet.get("purpose") != "stability" and expected != method:
+                raise ValueError("different dispatch method")
+            screen.verify_operators(method, e["operators"])
     return reservation, result, events
+
+
+def pilot(folder):
+    reservation, result, events = receipt(folder)
+    packet = reservation["packet"]
+    outcomes = [e for e in events if e["stage"] == "stability"]
+    starts = [e["recipe"] for e in events if e["stage"] == "pilot"]
+    if (
+        packet.get("purpose") != "stability"
+        or packet["phase"] != "survey"
+        or packet["profile"] != "small"
+        or packet["cache"] != frozen.MANIFEST
+        or [e["method"] for e in events if e["stage"] == "dispatch"] != list(stability.METHODS)
+        or starts
+        != [
+            train.Recipe("tabicl", 36701, "small", train.RETRY_STEPS, m).record()
+            for m in stability.METHODS
+        ]
+        or any(e["arm"] != "tabicl" or e["seed"] != 36701 for e in outcomes)
+    ):
+        raise ValueError("unmatched stability pilot")
+    return dict(
+        profile=packet["profile"],
+        tree=packet["tree"],
+        data=packet["data"],
+        app=result["app"],
+        outcomes=outcomes,
+        selected=stability.select(outcomes),
+    )
+
+
+def repair_horizon(seconds, remaining):
+    if set(seconds) != set(train.ARMS) or not all(0 < x < math.inf for x in seconds.values()):
+        raise ValueError("invalid repair survey")
+    units = sum(
+        math.ceil(train.RETRY_STEPS * s / (budget.TIMEOUTS["train"] - 350))
+        for s in seconds.values()
+    )
+    return (
+        train.RETRY_STEPS
+        if (len(frozen.SCHEDULES) * units + 1) * budget.maximum("train") <= remaining
+        else 0
+    )
 
 
 def survey(folder):
@@ -114,11 +163,20 @@ def survey(folder):
         raise ValueError("unmatched survey timings")
     seconds = {v["arm"]: v["seconds_per_update"] for v in timings}
     remaining = Decimal(50) - Decimal(reservation["screen_usd"])
-    steps = screen.horizon(seconds, remaining)
+    method = packet.get("method", "original")
+    if method not in train.METHODS or bool(packet.get("pilot")) != (method != "original"):
+        raise ValueError("unqualified repair survey")
+    steps = (
+        screen.horizon(seconds, remaining)
+        if method == "original"
+        else repair_horizon(seconds, remaining)
+    )
     if profile == "paper" and steps < 5000:
         steps = 0
     return dict(
         profile=profile,
+        method=method,
+        pilot=packet.get("pilot"),
         steps=steps,
         remaining_usd=str(remaining),
         peaks=peaks,
@@ -142,6 +200,7 @@ def qualify(survey_result, recipe, tree, data):
         or survey_result["data"] != data
         or survey_result["profile"] != recipe.profile
         or survey_result["steps"] != recipe.steps
+        or survey_result.get("method", "original") != recipe.method
         or (recipe.profile == "paper" and recipe.steps < 5000)
     ):
         raise ValueError("recipe does not match the hardware survey")
@@ -211,6 +270,19 @@ def cell(folders, recipe, meta, qualification):
         calls.append(result["app"])
     if cursor != recipe.steps or cursor // 2 not in checkpoints:
         raise ValueError("incomplete run")
+    confirmation = None
+    if recipe.method != "original":
+        rows = [e for e in events if e["stage"] == "confirmation"]
+        if (
+            len(rows) != 1
+            or rows[0]["method"] != recipe.method
+            or rows[0]["step"] != cursor
+            or rows[0]["arm"] != recipe.arm
+            or rows[0]["seed"] != recipe.seed
+            or rows[0]["passed"] != stability.passes(rows[0]["metrics"])
+        ):
+            raise ValueError("missing or invalid stability check")
+        confirmation = rows[0]
     counts = dict.fromkeys(train.tasks.TASKS, 0)
     for i in range(0, cursor * frozen.BATCH, frozen.BATCH):
         for kind in {bool(k) for _, _, k in entries[i : i + frozen.BATCH]}:
@@ -220,6 +292,7 @@ def cell(folders, recipe, meta, qualification):
     return dict(
         fingerprints=fingerprints,
         checkpoints=checkpoints,
+        confirmation=confirmation,
         calls=calls,
         counts=counts,
         updates=cursor,

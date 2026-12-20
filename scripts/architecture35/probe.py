@@ -11,36 +11,9 @@ import torch
 from r0.modules import model
 
 from . import audit, evaluate, evidence, frozen, train
+from .stability import kind, sample, shuffle
 
 HISTORICAL = Path(__file__).parents[2] / "docs/verification/issue367/tabicl/context-catalog"
-
-
-def sample(meta, steps):
-    split = steps * frozen.BATCH
-    unused = set(range(len(meta["entries"]))) - set(meta["orders"]["36701"][:split])
-    for seed in frozen.SCHEDULES:
-        order = meta["orders"][str(seed)]
-        if unused != set(order[split:]) or unused.intersection(order[:split]):
-            raise ValueError("unmatched unused windows")
-    remaining = dict(regression=24, binary=12, multiclass=12)
-    indices = []
-    for index in np.random.default_rng(35851).permutation(sorted(unused)):
-        task = kind(meta["entries"][index][-1])
-        if remaining[task]:
-            indices.append(int(index))
-            remaining[task] -= 1
-        if not any(remaining.values()):
-            return indices
-    raise ValueError("insufficient unused windows")
-
-
-def kind(classes):
-    return "regression" if not classes else ("binary" if classes == 2 else "multiclass")
-
-
-def shuffle(labels, index):
-    rng = torch.Generator().manual_seed(35851 + index)
-    return labels[:, torch.randperm(labels.size(1), generator=rng)]
 
 
 def relative(tensor):
