@@ -9,8 +9,8 @@ from . import delivery, sweep
 from .clocks import check, close
 
 
-def results(events):
-    sweep.verify_dispatch(events)
+def results(events, *, blocks=2):
+    sweep.verify_dispatch(events, blocks=blocks)
     case = law_sweep.workload()
     header = delivery._one(events, "case")
     check(

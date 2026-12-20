@@ -43,24 +43,7 @@ def load(root):
         and hardware["peak"] == 312e12
         and hardware["layout"] == "v2"
         and hardware["profile"] == "paper"
-        and hardware["optimizer"]
-        == (
-            "adamw-fused"
-            if phase
-            in (
-                "sweep",
-                "feeder",
-                "gate",
-                *gpu_budget.CHAINS,
-                "law",
-                "packed24",
-                "queries",
-                "candidate",
-                *gpu_budget.STREAM,
-                *gpu_budget.LONG,
-            )
-            else "muon-v2-fp32"
-        ),
+        and hardware["optimizer"] == gpu_budget.optimizer(phase),
         "learner",
     )
     check(

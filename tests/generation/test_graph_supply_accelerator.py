@@ -2,7 +2,9 @@
 
 import sys
 from importlib import import_module
+from pathlib import Path
 from typing import Any
+from unittest.mock import Mock
 
 import pytest
 
@@ -68,3 +70,73 @@ def test_update_wait_includes_cpu_block_and_all_transfer(audit: Any) -> None:
             audit.verify_wait(11.0, rows, result | corrupt)
     with pytest.raises(ValueError, match="wait"):
         audit.verify_wait(11.0, [rows[0], rows[1] | dict(transfer_s=0.01)], result)
+
+
+def test_step_gate_includes_each_live_stage_in_overall_verdict(
+    audit: Any, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], tmp_path: Path
+) -> None:
+    gate = import_module("graph_supply_audit.gate")
+    phases = ["resident", "stages", "live", "live25", "live60", "gate"]
+
+    def receipt(phase: str) -> Any:
+        return dict(phase=phase, wall_s=1300), dict(profile=[dict(name="f", device=[])])
+
+    monkeypatch.setattr(audit, "load", receipt)
+    monkeypatch.setattr(audit, "resident", Mock(return_value=[]))
+    monkeypatch.setattr(
+        audit, "live", Mock(return_value=(dict(head="mixed", wait_passed=True, meets_30=True), {}))
+    )
+    monkeypatch.setattr(audit.transfer, "followups", Mock(return_value=[]))
+    monkeypatch.setattr(audit.report, "_write", Mock())
+    stages = [dict(stage=s, wait_pct=1.0, mfu_pct=40.0) for s in "ABC"]
+    monkeypatch.setattr(gate, "results", Mock(return_value={"gate-live": stages}))
+    for i, (wait, mfu) in enumerate(((5.0, 32.0), (1.0, 29.0), (1.0, 30.0))):
+        stages[1].update(wait_pct=wait, mfu_pct=mfu)
+        assert audit.build(phases, tmp_path / str(i))
+        out = capsys.readouterr().out
+        assert f"live input wait below 5% {wait < 5}" in out
+        assert f"live MFU at least 30% {mfu >= 30}" in out
+
+
+def test_regional_uses_fused_adamw_and_shared24_uses_muon(audit: Any) -> None:
+    assert audit.gpu_budget.optimizer("regional") == "adamw-fused"
+    assert audit.gpu_budget.optimizer("shared24") == "muon-v2-fp32"
+    assert audit.gpu_budget.optimizer("gate") == "adamw-fused"
+    for phase in audit.gpu_budget.STREAM:
+        assert audit.gpu_budget.optimizer(phase) == "adamw-fused"
+
+
+def test_regional_live_dispatch_never_interprets_a_repeat_as_a_new_law(
+    audit: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from collections import defaultdict
+
+    review = import_module("graph_supply_audit.regional")
+    law = import_module("graph_supply_audit.law_sweep")
+    candidate = import_module("graph_supply_audit.candidate")
+    monkeypatch.setattr(review, "_verify", Mock(return_value=([{}], {}, [{}])))
+
+    def validate(groups: Any, *, blocks: int = 2) -> Any:
+        assert blocks == 6
+        return ([{}], [dict(phase="regional")], [{}])
+
+    monkeypatch.setattr(law, "results", validate)
+
+    def intervals(case: Any, rows: Any, total: Any) -> Any:
+        return rows
+
+    monkeypatch.setattr(law, "intervals", intervals)
+    monkeypatch.setattr(candidate, "checkpoint", Mock(return_value=[dict(status="oom")]))
+    skip = dict(reason="time")
+    events: Any = defaultdict(
+        list, {"repeat-skip": [skip], "paired-checkpoint": [dict(status="oom")]}
+    )
+    assert review.results(events)["regional-skip"] == [skip]
+    events["repeat-law"].append(dict(phase="regional"))
+    with pytest.raises(ValueError, match="contradictory"):
+        review.results(events)
+    events["repeat-skip"].clear()
+    events["repeat-shape-update"].append(dict(gid=7))
+    rows = review.results(events)
+    assert rows["regional-repeat"] == [dict(gid=7)]
+    assert "regional-skip" not in rows

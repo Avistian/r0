@@ -41,15 +41,11 @@ def timings(traces):
     return rows
 
 
-def rejected(root, out):
-    info, events, _ = receipt.packet(
-        root, "regional", gpu_budget, modal_a100.PAYLOAD, expected_exit=1
+def _verify(groups):
+    check(
+        delivery._one(groups, "device")["optimizer"] == gpu_budget.optimizer("regional"),
+        "regional optimizer",
     )
-    groups = defaultdict(list)
-    for r in events:
-        groups[r["section"]].append(r)
-    check(len(groups["shape-update"]) == 2 and not groups["law"], "partial measurement")
-    sweep.verify_dispatch(groups, blocks=6)
     count = 0
     for head, c in zip((True, False), groups["compiled-precision"], strict=True):
         check(
@@ -75,6 +71,58 @@ def rejected(root, out):
         "outlier",
     )
     measurements = timings(groups["flash-clock"])
+    return groups["compiled-precision"], result, measurements
+
+
+def results(groups):
+    """Verify a completed compiled diagnostic separately from online input checks."""
+    from graph_supply import law_sweep
+
+    from . import candidate
+    from . import law_sweep as law_audit
+
+    precision, capacity, clocks = _verify(groups)
+    steps, summary, kernels = law_audit.results(groups, blocks=6)
+    check(summary[0]["phase"] == "regional", "regional shapes")
+    checkpoint = candidate.checkpoint(
+        delivery._one(groups, "paired-checkpoint"), groups["proposal"]
+    )
+    records = {
+        "regional-precision": precision,
+        "regional-capacity": [capacity],
+        "regional-sdpa": clocks,
+        "regional-steps": steps,
+        "regional-summary": summary,
+        "regional-kernels": kernels,
+        "regional-checkpoint": checkpoint,
+    }
+    if groups["repeat-skip"]:
+        skip = delivery._one(groups, "repeat-skip")
+        check(
+            skip["reason"] and not groups["repeat-law"] and not groups["repeat-shape-update"],
+            "contradictory repeated shapes",
+        )
+        records["regional-skip"] = [skip]
+    else:
+        total = delivery._one(groups, "repeat-law")
+        check(total["phase"] == "regional", "regional repeat")
+        records["regional-repeat"] = law_audit.intervals(
+            law_sweep.workload(), groups["repeat-shape-update"], total
+        )
+        records["regional-repeat-summary"] = [total]
+    return records
+
+
+def rejected(root, out):
+    info, events, _ = receipt.packet(
+        root, "regional", gpu_budget, modal_a100.PAYLOAD, expected_exit=1
+    )
+    groups = defaultdict(list)
+    for r in events:
+        groups[r["section"]].append(r)
+    check(len(groups["shape-update"]) == 2 and not groups["law"], "partial measurement")
+    sweep.verify_dispatch(groups, blocks=6)
+    _, result, measurements = _verify(groups)
     _write(out, "rejected-compile", [dict(status="REJECT", completed_groups=2, **info)])
     _write(out, "sdpa", measurements)
     _write(out, "compiled-precision", groups["compiled-precision"])

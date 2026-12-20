@@ -43,6 +43,24 @@ LONG = {
 }
 
 
+def optimizer(phase):
+    """Optimizer declared in the A100 receipt for this measurement."""
+    fused = (
+        "sweep",
+        "feeder",
+        "gate",
+        *CHAINS,
+        "law",
+        "regional",
+        "packed24",
+        "queries",
+        "candidate",
+        *STREAM,
+        *LONG,
+    )
+    return "adamw-fused" if phase in fused else "muon-v2-fp32"
+
+
 def resources(phase):
     # The resident case pays for only eight cores. The mixed live test uses one
     # container for the learner and *all* producers.

@@ -393,6 +393,10 @@ def build(roots, out):
                     for op in profile["device"]
                     if op["operator"].startswith("aten::")
                 )
+        elif phase == "regional":
+            from . import regional
+
+            qualification.update(regional.results(groups))
         elif phase == "queries":
             from . import queries
 
@@ -493,7 +497,7 @@ def build(roots, out):
         report._write(out, "a100-operators", kernels)
     if counts:
         report._write(out, "a100-sources", counts)
-    extra_live = [*feed, *variables]
+    extra_live = [*feed, *variables, *qualification.get("gate-live", ())]
     for chain in gpu_budget.CHAINS:
         extra_live.extend(qualification.get(f"{chain}-summary", ()))
     complete = seen >= {"resident", "stages", "live", "live25", "live60"}

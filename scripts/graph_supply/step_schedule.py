@@ -10,7 +10,7 @@ LOW, HIGH, TARGET = 65.0, 72.0, 69.0
 
 def resident_gib(n, f, b):
     # Conservative regression head. Fit to 130 resident cases on A100 with
-    # pooled BF16 activations. Units are GiB. See the independent fit report.
+    # pooled BF16 activations. Refit in docs/verification/graph-supply/resident_fit.py.
     return 0.38 + b * (0.00030592 * n + 0.0023992 * f + 0.000017364 * n * f)
 
 

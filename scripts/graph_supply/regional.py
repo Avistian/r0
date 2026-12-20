@@ -241,7 +241,7 @@ def run(emit):
     start = time.monotonic()
     deadline = start + gpu_budget.resources("regional")["timeout"] - 85
     job = input_check(emit)
-    device = a100.setup(emit, optimizer="adamw-fused")
+    device = a100.setup(emit, optimizer=gpu_budget.optimizer("regional"))
     flash_times(device, emit)
     with step_training.flash():
         models = _models(device, emit)

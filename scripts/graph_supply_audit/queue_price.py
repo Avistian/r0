@@ -79,8 +79,9 @@ def run_queue(job, base, *, workers, factor, pace):
     elapsed = raw["modeled_s"]
     active = job.gpu_total * pace
     startup = raw["startup_seconds"]
-    # Archived replays miss up to 0.83 percentage points. Expose a separate
-    # one-percent allowance rather than reporting this as an observed stall.
+    # Replay of contextA2 predicts zero wait versus 0.831% observed.
+    # See docs/verification/graph-supply/windows.md and variable.csv.
+    # Charge one percentage point separately for unmodeled jitter.
     jitter = 1
     revised = adjust(
         base,
