@@ -151,7 +151,7 @@ def issue(slot, rows, count, offset, attempt, previous, *, role=strata.role, ove
     )
 
 
-def make(bundle, *, count, offset, emit, role=strata.role, overflow=None):
+def make(bundle, *, count, offset, emit, role=strata.role, overflow=None, observe=False):
     # A worker may keep a longer assignment when a refusal leaves unused
     # draws at the end of a block. Each distinct fit still emits at most four.
     if not 1 <= len(bundle.slots) <= MAX_BUNDLE:
@@ -166,7 +166,7 @@ def make(bundle, *, count, offset, emit, role=strata.role, overflow=None):
             or any(a >= b for a, b in pairwise(bundle.slots))
         ):
             raise ValueError("incompatible binary work assignment")
-    produce = reuse.Producer()
+    produce = reuse.Producer(observe=True) if observe else reuse.Producer()
     results = []
     previous = None
     try:

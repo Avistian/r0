@@ -140,7 +140,7 @@ def levels(job, *, width=512):
         return tuple(map(int, sample_categorical_sizes(width, ctx, max_cat_size=200)))
 
 
-def _make(job, stats, sample, width):
+def _make(job, stats, sample, width, observe):
     n = context_size(job.rows)
     if job.group == "equal":
         if not 64 <= job.rows <= 4096:
@@ -193,6 +193,10 @@ def _make(job, stats, sample, width):
             check(x, y)
     if x.shape != (job.rows, width):
         raise ValueError("producer shape mismatch")
+    if observe and job.group != "equal":
+        from . import observation
+
+        x = observation.present(job, x, y, codes, n, stats)
     stats["categories"] = sum(k > 0 for k in codes)
     start = time.monotonic()
     example = source.prepare(x, y, codes, job.classes, n)
@@ -200,14 +204,16 @@ def _make(job, stats, sample, width):
     return example
 
 
-def produce(job, *, sample=None, width=512):
+def produce(job, *, sample=None, width=512, observe=False):
+    if observe and (job.rows > 4096 or width < 2):
+        raise ValueError("outside observation envelope")
     if sample is None and isinstance(job, Sibling):
         raise ValueError("continuation requires the original worker")
     start = time.monotonic()
     cpu = time.process_time()
     stats = dict(asdict(job), width=width)
     try:
-        example = _make(job, stats, graph.draw if sample is None else sample, width)
+        example = _make(job, stats, graph.draw if sample is None else sample, width, observe)
         stats["status"] = "accepted"
     except graph.Refused as exc:
         stats.update(status="refused", reason=str(exc)[:500])

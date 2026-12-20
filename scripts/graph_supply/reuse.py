@@ -2,6 +2,7 @@
 
 from collections import deque
 from contextlib import ExitStack
+from functools import partial
 
 from . import graph, plan
 
@@ -12,7 +13,8 @@ DRAWS = 4
 class Producer:
     """Hold only the current fit, releasing it on a refusal or a different request."""
 
-    def __init__(self):
+    def __init__(self, *, observe=False):
+        self.produce = partial(plan.produce, observe=True) if observe else plan.produce
         self.stack = ExitStack()
         self.request = self.emit = None
         self.part = 0
@@ -46,10 +48,10 @@ class Producer:
         else:
             self.close()
             if not isinstance(job, plan.Match):
-                return plan.produce(job, width=width)
+                return self.produce(job, width=width)
         example = None
         try:
-            example, stats = plan.produce(job, sample=self._sample, width=width)
+            example, stats = self.produce(job, sample=self._sample, width=width)
             return example, stats
         finally:
             if example is None or self.part == DRAWS - 1:

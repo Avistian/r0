@@ -12,7 +12,7 @@ from concurrent.futures import ProcessPoolExecutor
 from functools import partial
 from pathlib import Path
 
-from graph_supply import campaign, curriculum, demand, relay, strata
+from graph_supply import campaign, curriculum, demand, observation, relay, strata
 
 from . import report
 
@@ -214,7 +214,7 @@ if __name__ == "__main__":
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--seed", type=int, required=True)
     parser.add_argument("--jobs", type=int, default=1)
-    parser.add_argument("--recipe", choices=("C1024", "C128"), default="C1024")
+    parser.add_argument("--recipe", choices=("C1024", "C128", observation.RECIPE), default="C1024")
     parser.add_argument("--chain-width", type=int, choices=(1, 2, 3), default=1)
     args = parser.parse_args()
     build(args.inventory, args.out, args.seed, args.jobs, args.recipe, args.chain_width)

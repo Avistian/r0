@@ -4,7 +4,17 @@ import hashlib
 import json
 from dataclasses import asdict, dataclass, replace
 
-from . import campaign, equal, graph, input_replay, reuse, routing, variable, variable_pool
+from . import (
+    campaign,
+    equal,
+    graph,
+    input_replay,
+    observation,
+    reuse,
+    routing,
+    variable,
+    variable_pool,
+)
 
 VERSION = "graph-supply-windows-v1"
 # Window lengths follow the measured cases. The last window in each
@@ -26,12 +36,12 @@ class Window:
         return self.first + self.count
 
     def case(self, *, recipe="C1024"):
-        if recipe not in ("C1024", "C128"):
+        if recipe not in ("C1024", "C128", observation.RECIPE):
             raise ValueError("unrecognized height recipe")
         base = variable_pool.configuration(_PHASE[self.stage])
-        if self.stage == "A" and recipe == "C128":
+        if self.stage == "A" and recipe in ("C128", observation.RECIPE):
             # Use the measured 53 producers, while retaining the 40k planning window.
-            base = replace(variable_pool.cases("linked")[0], count=base.count)
+            base = replace(variable_pool.cases("linked")[0], count=base.count, recipe=recipe)
         offset = campaign.start(self.first)
         campaign.start(self.end)
         if (
@@ -60,6 +70,7 @@ class Window:
                         reuse.VERSION,
                         routing.VERSION,
                         input_replay.VERSION,
+                        *((observation.VERSION,) if case.recipe == observation.RECIPE else ()),
                     ),
                     window=asdict(self),
                     case=asdict(case),

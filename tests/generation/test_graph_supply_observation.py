@@ -59,3 +59,146 @@ def test_context_decision_is_independent_of_missing_or_changed_queries(obs: Any)
 def test_six_percent_boundary_uses_hash_bytes_in_frozen_order(obs: Any) -> None:
     assert obs.variant(f"{136:064x}") == obs.Policy("conditional", 0.26, 11568936347863048474)
     assert obs.variant(f"{144:064x}") is None
+
+
+def test_typed_missingness_requests_keep_frozen_cell_counts(obs: Any) -> None:
+    from collections import Counter
+
+    strata = import_module("graph_supply.strata")
+    plan = import_module("graph_supply.plan")
+    counts: Counter[tuple[str, float]] = Counter()
+    for slot in range(10_000):
+        group, k, _ = strata.role(slot)
+        if group != "typed":
+            continue
+        job = plan.Job(slot, group, k, 128, 1000 + slot)
+        arm, choice = obs.selection(job, np.ones((96, 2)), np.zeros(96), (0, 0))
+        counts[arm, choice.rate if choice else 0.0] += 1
+        if arm == "supplement" and choice:
+            assert choice.seed == job.address
+            assert choice.mode == ("random" if choice.rate in (0.004, 0.1) else "conditional")
+    assert sum(v for (arm, _), v in counts.items() if arm == "fresh") == 2171
+    assert counts["supplement", 0.0] == 649
+    assert sum(v for (arm, rate), v in counts.items() if arm == "supplement" and rate) == 680
+
+
+def test_a_mask_failure_consumes_the_proposal_without_returning_the_complete_table(
+    obs: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    plan = import_module("graph_supply.plan")
+    x = np.arange(1024, dtype=np.float32).reshape(128, 8)
+    y = (x[:, 0] % 3).astype(np.int64)
+    job = plan.Job(0, "typed", 3, len(x), 12345)
+
+    def selected(*args: Any) -> Any:
+        return "supplement", obs.Policy("conditional", 0.26, job.address)
+
+    def rejected(masked: np.ndarray, *args: Any, **kw: Any) -> None:
+        assert np.isnan(masked[:96]).any()
+        raise plan.graph.Refused("post-mask control")
+
+    monkeypatch.setattr(obs, "selection", selected)
+    monkeypatch.setattr(plan.source, "screen", rejected)
+    stats: dict[str, Any] = dict(active=8, pvalue=0.0, filter_s=0.02, oob="accepted")
+    with pytest.raises(plan.graph.Refused, match="post-mask control"):
+        obs.present(job, x, y, (0,) * 8, 96, stats)
+    assert stats["observation"] == obs.VERSION
+    assert stats["base_filter_s"] == 0.02
+    assert stats["base_oob"] == "accepted"
+    assert not {"oob", "pvalue", "filter_s"}.intersection(stats)
+    assert stats["masked_cells"] > 0
+    assert np.isfinite(x).all()
+
+
+def test_augmented_inventory_is_opt_in_and_only_in_stage_a(obs: Any) -> None:
+    from dataclasses import replace
+
+    curr = import_module("graph_supply.curriculum")
+    sizes = import_module("graph_supply.size_law")
+    layout = curr.Layout((49_057_200, 822_400, 120_400), seed=3670001)
+    first = layout.at(0)
+    base = first.case(recipe="C128")
+    changed = first.case(recipe=obs.RECIPE)
+    assert changed == replace(base, recipe=obs.RECIPE)
+    assert first.identity(base.series(), recipe="C128") != first.identity(
+        changed.series(), recipe=obs.RECIPE
+    )
+    for cursor in (49057200, 49879600):
+        w = layout.at(cursor)
+        assert w.case(recipe=obs.RECIPE) == w.case()
+    assert sizes.widths("C128")[1] > 0
+    assert sizes.widths(obs.RECIPE)[1] == 0
+    assert np.array_equal(sizes.widths(obs.RECIPE)[3:], sizes.widths("C128")[3:])
+    assert np.array_equal(sizes.heights(obs.RECIPE, 4096), sizes.heights("C128", 4096))
+
+
+def test_delivery_screens_the_selected_presentation_again(
+    obs: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from types import SimpleNamespace
+
+    plan = import_module("graph_supply.plan")
+    n = 256
+    values = np.tile(np.arange(n, dtype=np.float32)[:, None], (1, 4))
+    labels = values[:, 0].copy()
+    calls: list[int] = []
+
+    def draw(*args: Any, **kw: Any) -> Any:
+        kw["screen"](values, labels)
+        return SimpleNamespace(x=values, y=labels, nodes=1, disjoint_graphs=0)
+
+    def screen(x: np.ndarray, *args: Any, **kw: Any) -> None:
+        calls.append(int(np.isnan(x).sum()))
+        kw["stats"].update(active=4, pvalue=0.0, filter_s=0.02, oob="accepted")
+        if calls[-1]:
+            raise plan.graph.Refused("post-mask control")
+
+    def select(*args: Any) -> Any:
+        return "supplement", obs.Policy("random", 0.26, 7)
+
+    monkeypatch.setattr(obs, "selection", select)
+    monkeypatch.setattr(plan.graph, "draw", draw)
+    monkeypatch.setattr(plan.source, "screen", screen)
+    job = plan.Job(0, "typed", 0, n, 4)
+    outcome, stats = plan.produce(job, width=4, observe=True)
+    assert outcome is None
+    assert stats["status"] == "refused"
+    assert stats["reason"] == "post-mask control"
+    assert len(calls) == 2
+    assert not calls[0]
+    assert calls[1] > 0
+
+
+@pytest.mark.parametrize("observed", [True, False])
+def test_worker_uses_the_selected_recipe_for_all_typed_draws(
+    obs: Any, monkeypatch: pytest.MonkeyPatch, observed: bool
+) -> None:
+    from contextlib import nullcontext
+    from dataclasses import replace
+    from types import SimpleNamespace
+    from unittest.mock import Mock
+
+    pool = import_module("graph_supply.variable_pool")
+    case = pool.cases("linked")[0]
+    if observed:
+        case = replace(case, recipe=obs.RECIPE)
+    seen: list[tuple[int, bool]] = []
+    slots = tuple(i for i in range(200) if case.role(i) == ("typed", 2, "rare"))[:4]
+
+    def produce(job: Any, *, width: int, observe: bool = False, **kwargs: Any) -> Any:
+        request = pool.plan.graph.Request(
+            getattr(job, "origin", job.address), job.rows, (0,) * width, 2
+        )
+        kwargs["sample"](request, screen=None, inspect_target=None, stats={})
+        seen.append((getattr(job, "part", 0), observe))
+        return SimpleNamespace(location=0, scale=1), dict(job.__dict__, status="accepted")
+
+    monkeypatch.setattr(pool.plan.graph, "fitted", Mock(return_value=nullcontext(Mock())))
+    monkeypatch.setattr(pool.plan, "produce", produce)
+    monkeypatch.setattr(pool.signal, "alarm", Mock())
+    task = SimpleNamespace(bundle=pool.variable.Group(256, 4, slots))
+    pages = Mock()
+    records = pool._generate(Mock(), case, task, pages, pool.variable.make)
+    assert [r["slot"] for r in records] == list(slots)
+    assert [r["slot"] for r in pages.write.call_args.args[2]] == list(slots)
+    assert seen == [(i, observed) for i in range(4)]

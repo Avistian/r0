@@ -16,7 +16,17 @@ from multiprocessing.connection import wait
 import numpy as np
 import torch
 
-from . import campaign, plan, relay, reuse, speculative, step_schedule, strata, variable
+from . import (
+    campaign,
+    observation,
+    plan,
+    relay,
+    reuse,
+    speculative,
+    step_schedule,
+    strata,
+    variable,
+)
 from .demand import context_size
 from .measure import _memory
 from .transport import Batch
@@ -268,6 +278,8 @@ def _generate(pipe, case, task, pages, make):
     params = dict(count=case.count, offset=case.offset, emit=note)
     if make is variable.make:
         params["role"] = case.role
+        if case.recipe == observation.RECIPE:
+            params["observe"] = True
         params["overflow"] = partial(campaign.request, pipe)
     samples = make(task.bundle, **params)
     pages.write(task, samples, accepted)

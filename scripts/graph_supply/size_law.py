@@ -4,7 +4,7 @@ import math
 
 import numpy as np
 
-from . import demand
+from . import demand, observation
 
 
 def _log_uniform(edges, lo, hi):
@@ -17,6 +17,12 @@ def _masses(cdf):
 
 
 def widths(recipe):
+    if recipe == observation.RECIPE:
+        # A conditional mask needs a driver and at least one other predictor.
+        p = widths("C128")
+        p[2] += p[1]
+        p[1] = 0
+        return p
     median, sigma, tail = {
         "M": (32, 1.1, 0.30),
         "L": (20, 0.9, 0.15),
@@ -32,6 +38,8 @@ def widths(recipe):
 
 
 def heights(recipe, cap):
+    if recipe == observation.RECIPE:
+        return heights("C128", cap)
     if cap not in demand.STAGES or recipe not in ("M", "L", "C", "C1024", "C128", "D"):
         raise ValueError("unknown stage law")
     edges = np.arange(1, cap) + 0.5
