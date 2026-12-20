@@ -234,3 +234,73 @@ def test_case_screen_is_bound_to_its_own_plan_and_receipts(study: Any, tmp_path:
         with pytest.raises(ValueError, match="screen"):
             study.audit(series, trace, tmp_path)
     assert not (tmp_path / "cpu-supply.csv").exists()
+
+
+@pytest.mark.parametrize("balanced", [True, False])
+@pytest.mark.parametrize("kind", ["attempt", "extra-attempt"])
+def test_long_stages_require_routing_evidence_even_with_no_support_screen(
+    study: Any, tmp_path: Path, balanced: bool, kind: str
+) -> None:
+    w = study.curriculum.Window(1, "C", 49_879_600, 200, 3)
+    case = w.case(recipe="C128M6", balanced=balanced)
+    series = study.relay.Series((case,))
+    for trial, outcome in enumerate(
+        (
+            dict(status="accepted"),
+            dict(status="refused", reason="unpredictable", fit_rows=4096),
+            dict(
+                status="refused",
+                reason="unpredictable",
+                signal_version=study.forest.SIGNAL_VERSION,
+                signal=0.3,
+                routing_engine="dense",
+                routing_rows=60000,
+            ),
+        )
+    ):
+        trace = tmp_path / f"case{trial}.gz"
+        with gzip.open(trace, "xt") as stream:
+            print(
+                json.dumps(
+                    dict(section=kind, gid=0, group="nine-wide", classes=0, rows=60000, **outcome)
+                ),
+                file=stream,
+            )
+        with pytest.raises(ValueError, match="routing"):
+            study.audit(series, trace, tmp_path)
+    assert not (tmp_path / "cpu-supply.csv").exists()
+
+
+def test_reference_audit_binds_original_workers_and_depth(study: Any, tmp_path: Path) -> None:
+    chosen = study.cycle("C128", 2, 64)
+    case = chosen.cases[0]
+    old = tmp_path / "supply.jsonl.gz"
+    record = dict(
+        index=0,
+        workers=6,
+        pages=96,
+        tables=case.count,
+        groups=len(chosen.groups),
+        offset=case.offset,
+        seed=case.seed,
+    )
+
+    def write(row: dict[str, Any]) -> None:
+        (tmp_path / "cpu-supply.csv").write_text(
+            ",".join(row) + "\n" + ",".join(map(str, row.values())) + "\n"
+        )
+
+    write(record)
+    original = study.reference_series(chosen, old)
+    assert original.cases == (replace(case, workers=6, pages=96),)
+    assert chosen.cases[0].workers == 2
+    for bad in (
+        dict(workers=62),
+        dict(seed=42),
+        dict(index=1),
+        dict(pages=256),
+        dict(tables=10001),
+    ):
+        write(dict(record, **bad))
+        with pytest.raises(ValueError, match="reference|allocation|staging pages"):
+            study.reference_series(chosen, old)

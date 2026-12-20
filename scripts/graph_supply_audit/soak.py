@@ -31,6 +31,7 @@ from graph_supply import observation as obs
 from graph_supply import variable_pool as pool
 
 from . import report, variable
+from .replay_resources import reference_series as reference_series
 
 
 def validate(plan, workers, pages, *, recipe="C128", screened=False, measured=False):
@@ -79,14 +80,13 @@ def grant_index(row, segments):
 
 def check_routing(r):
     """Derive the required score from the slot even when all routing fields are lost."""
-    if (
-        any(k in r for k in ("routing_engine", "routing_rows", "signal", "signal_version"))
-        and r.get("signal_version") != forest.SIGNAL_VERSION
-    ):
+    scored = any(k in r for k in ("routing_engine", "routing_rows", "signal", "signal_version"))
+    if scored and r.get("signal_version") != forest.SIGNAL_VERSION:
         raise ValueError("unrecognized routing score in observation")
-    if "accepted" not in (r["status"], r.get("raw_status")):
+    accepted = "accepted" in (r["status"], r.get("raw_status"))
+    if not accepted and not scored and "fit_rows" not in r:
         return
-    expected = r["group"] == "nine-wide" or "cutoff" in r
+    expected = scored or r["group"] == "nine-wide" or "cutoff" in r
     if r["group"] == "history" and r.get("classes"):
         from mixture367.pilot_response import GRAPH
 
@@ -94,12 +94,18 @@ def check_routing(r):
     if expected:
         fit = min(4096, demand.context_size(r["rows"]))
         engines = ("sklearn-classifier",) if r["classes"] else ("dense", "sklearn-tied")
+        failed = (
+            not accepted
+            and "fit_rows" not in r
+            and str(r.get("reason")).startswith("routing error ")
+            and "signal" not in r
+        )
         if (
             r.get("signal_version") != forest.SIGNAL_VERSION
             or r.get("routing_rows") != min(2048, 2 * fit // 3)
             or r.get("routing_engine") not in engines
-            or type(r.get("signal")) not in (float, int)
-            or not math.isfinite(r["signal"])
+            or not failed
+            and (type(r.get("signal")) not in (float, int) or not math.isfinite(r["signal"]))
         ):
             raise ValueError("missing or invalid routing evidence in observation")
 
@@ -375,9 +381,10 @@ def audit(series, path, out):
                     receipt.append(r)
                 else:
                     raise ValueError("unexpected supply event")
-        if isinstance(case, pool.Screened):
-            for attempt in attempts + extras:
+        for attempt in attempts + extras:
+            if isinstance(case, pool.Screened):
                 variable.screen_outcome(attempt)
+            if isinstance(case, (pool.Screened, pool.Tall)):
                 check_routing(attempt)
         tape = input_replay.Schedule(case, receipt)
         overflow = campaign.verify(case, tape.grants, attempts + extras)
@@ -464,7 +471,7 @@ if __name__ == "__main__":
     if args.repeat:
         ref = args.out / "reference"
         ref.mkdir()
-        audit(chosen, args.repeat, ref)
+        audit(reference_series(chosen, args.repeat), args.repeat, ref)
     supply(chosen, file, original=args.repeat)
     audit(chosen, file, args.out)
     if args.repeat:

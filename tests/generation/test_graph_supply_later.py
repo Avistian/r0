@@ -74,13 +74,20 @@ def test_long_replay_binds_grants_and_reports_the_helper_count(
     helper = dict(spares=2, splits=5, extra_tasks=9)
     generate = Mock(return_value=helper)
     monkeypatch.setattr(study.soak, "supply", generate)
-    monkeypatch.setattr(study.soak, "audit", Mock())
+    old = object()
+    reference = Mock(return_value=old)
+    audit = Mock()
+    monkeypatch.setattr(study.soak, "reference_series", reference)
+    monkeypatch.setattr(study.soak, "audit", audit)
     compare = Mock(return_value={"matching_inputs": True})
     monkeypatch.setattr(study.soak, "compare", compare)
     root = tmp_path / "replay"
     study.run(tmp_path, tmp_path, tmp_path, "B", "initial", 3, root, spares=2, repeat=before)
     trace = root / "supply.jsonl.gz"
     generate.assert_called_once_with(series, trace, spares=2, original=before)
+    reference.assert_called_once_with(series, before)
+    audit.assert_any_call(old, before, root / "reference")
+    audit.assert_called_with(series, trace, root)
     compare.assert_called_once_with(before, trace)
     with (root / "long-helpers.csv").open() as f:
         assert list(csv.DictReader(f)) == [{k: str(v) for k, v in helper.items()}]

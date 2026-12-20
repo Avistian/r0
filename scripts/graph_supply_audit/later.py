@@ -101,6 +101,10 @@ def run(
     if pages is not None:
         report._write(out, "long-staging", [sizes])
     path = out / "supply.jsonl.gz"
+    if repeat is not None:
+        ref = out / "reference"
+        ref.mkdir()
+        soak.audit(soak.reference_series(chosen, repeat), repeat, ref)
     helpers = soak.supply(chosen, path, spares=spares, original=repeat)
     soak.audit(chosen, path, out)
     if helpers:
