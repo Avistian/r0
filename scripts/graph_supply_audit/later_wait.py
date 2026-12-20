@@ -210,7 +210,8 @@ def grid(study, actual, *, pages=16):
         raise ValueError("invalid queue depth")
     if not study:
         raise ValueError("empty comparison")
-    page_bytes = pool.configuration(actual["phase"]).page_bytes
+    case = pool.configuration(actual["phase"])
+    supported = pool.supports_pages(case, pages)
     result = []
     for target in (30, 50):
         for label, traces in study.items():
@@ -241,13 +242,17 @@ def grid(study, actual, *, pages=16):
                 r for r in result if r["target_pct"] == target and r["service_stress"] == extra
             ]
             for fields in sizes(subset):
+                passes = fields.pop("viable")
                 yield dict(
                     stage=actual["stage"],
                     target_pct=target,
                     service_stress=extra,
                     workloads=len(study),
                     pages=pages,
-                    buffer_gib=pages * page_bytes / (1 << 30),
+                    buffer_gib=pages * case.page_bytes / (1 << 30),
+                    supported=supported,
+                    wait_pass=passes,
+                    viable=supported and passes,
                     **fields,
                 )
 
@@ -271,12 +276,19 @@ def run(
     results = list(grid(trials, actual))
     choices = []
     depths = []
-    size = pool.configuration(phase).page_bytes
+    case = pool.configuration(phase)
     for pages in DEPTHS:
         # Preserve the measured worker count here, separate from the 30/50% sizing search.
         for label, traces in trials.items():
             for row in replay(label, traces, actual, pages=pages):
-                depths.append(dict(pages=pages, buffer_gib=pages * size / (1 << 30), **row))
+                depths.append(
+                    dict(
+                        pages=pages,
+                        supported=pool.supports_pages(case, pages),
+                        buffer_gib=pages * case.page_bytes / (1 << 30),
+                        **row,
+                    )
+                )
         rows = results if pages == 16 else list(grid(trials, actual, pages=pages))
         for target in (30, 50):
             for stress in (1, 1.2):

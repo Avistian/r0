@@ -122,10 +122,18 @@ def test_long_replay_clocks_survive_the_buffer_sweep(
     assert {int(r["pages"]) for r in contents("sizing")} == {16}
     sizes = {16, 24, 32, 48, 64, 96, 128}
     assert {int(r["pages"]) for r in contents("buffer")} == sizes
+    for choice in contents("buffer"):
+        supported = int(choice["pages"]) <= 64
+        assert choice["supported"] == str(supported)
+        passed = float(choice["bound_pct"]) < 5
+        assert choice["wait_pass"] == str(passed)
+        assert choice["viable"] == str(supported and passed)
+    assert any(r["wait_pass"] == "True" and r["supported"] == "False" for r in contents("buffer"))
     paced = contents("depth")
     assert len(paced) == len(sizes) * 4 * 2
     assert {int(r["pages"]) for r in paced} == sizes
     for row in paced:
+        assert row["supported"] == str(int(row["pages"]) <= 64)
         assert row["workers"] == "60"
         assert row["target_pct"] == "16"
         assert row["actual_wait_pct"] == ""

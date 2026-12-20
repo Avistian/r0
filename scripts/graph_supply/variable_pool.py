@@ -216,10 +216,15 @@ def configuration(phase):
     )
 
 
+def supports_pages(case, pages):
+    """Keep deployment limits identical in delivery and queue projections."""
+    limit = 96 if isinstance(case, Extended) and case.page_bytes == PAGE else 64
+    return type(pages) is int and 2 <= pages <= limit
+
+
 @contextmanager
 def backing(case):
-    limit = 96 if isinstance(case, Extended) and case.page_bytes == PAGE else 64
-    if type(case.pages) is not int or not 2 <= case.pages <= limit:
+    if not supports_pages(case, case.pages):
         raise ValueError("invalid number of staging pages")
     with tempfile.TemporaryFile() as f:
         f.truncate(case.pages * case.page_bytes)
