@@ -1,8 +1,12 @@
 """The long-stage timing audit never invents admission or training events."""
 
+import csv
 import sys
+from dataclasses import replace
 from importlib import import_module
+from pathlib import Path
 from typing import Any
+from unittest.mock import Mock
 
 import pytest
 
@@ -84,3 +88,36 @@ def test_unsatisfied_capacity_stays_visible_when_no_worker_count_fits(estimate: 
     assert estimate.preferred(list(reversed(rows))) == rows[2]
     with pytest.raises(ValueError, match="empty comparison"):
         estimate.preferred([])
+
+
+def test_long_replay_clocks_survive_the_buffer_sweep(
+    estimate: Any, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    case = replace(estimate.pool.configuration("long25"), count=200)
+    groups = case.series()
+    calls = {i: {0: dict(wall=0.1)} for i in range(case.count)}
+    trial = estimate.queue_model.Trace(
+        "long25", case, groups, calls, [1.0] * len(groups), dict(cold_s=1, wait_fraction=0.002)
+    )
+    actual = dict(
+        stage="B", phase="long25", workers=60, tables=case.count, proposal_wall_s=20, mfu_pct=16
+    )
+    monkeypatch.setattr(estimate, "reference", Mock(return_value=(actual, [trial])))
+    monkeypatch.setattr(estimate, "local", Mock(return_value=[trial]))
+    path = tmp_path / "supply.jsonl.gz"
+    path.write_bytes(b"test")
+    out = tmp_path / "results"
+    estimate.run(tmp_path, tmp_path, out, path, "long25", 3, tmp_path, tmp_path, tmp_path)
+
+    def contents(name: str) -> list[dict[str, str]]:
+        with (out / f"long-{name}.csv").open() as f:
+            return list(csv.DictReader(f))
+
+    clocks = contents("wait")
+    assert len(clocks) == 1 + 4 * 3 * 2
+    assert clocks[0]["workload"] == "original"
+    assert clocks[0]["actual_wait_pct"] == "0.2"
+    assert all(r["actual_wait_pct"] == "" for r in clocks[1:])
+    assert {r["workload"] for r in clocks[1:]} == {"initial", "heavy", "tail", "measured"}
+    assert {int(r["pages"]) for r in contents("sizing")} == {16}
+    assert {int(r["pages"]) for r in contents("buffer")} == {16, 24, 32, 48, 64}

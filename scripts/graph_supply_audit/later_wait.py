@@ -251,14 +251,14 @@ def grid(study, actual, *, pages=16):
 def run(audit, layout, out, reference_path, phase, workers, initial, heavy, tail):
     actual, control = reference(audit, reference_path, phase)
     stage = actual["stage"]
-    rows = list(replay("original", control, actual))
+    clocks = list(replay("original", control, actual))
     inputs = [dict(workload="measured", sha256=contexts.digest(reference_path))]
     trials = {"measured": control}
     for mode, src in (("initial", initial), ("heavy", heavy), ("tail", tail)):
         trials[mode] = local(audit, layout, stage, mode, workers, src, actual)
         inputs.append(dict(workload=mode, sha256=contexts.digest(src / "supply.jsonl.gz")))
     for mode, traces in trials.items():
-        rows.extend(replay(mode, traces, actual))
+        clocks.extend(replay(mode, traces, actual))
     results = list(grid(trials, actual))
     choices = []
     for pages in (16, 24, 32, 48, 64):
@@ -275,7 +275,7 @@ def run(audit, layout, out, reference_path, phase, workers, initial, heavy, tail
                     )
                 )
     out.mkdir(exist_ok=False, parents=True)
-    report._write(out, "long-wait", rows)
+    report._write(out, "long-wait", clocks)
     report._write(out, "long-sizing", results)
     report._write(out, "long-buffer", choices)
     report._write(out, "long-inputs", inputs)
