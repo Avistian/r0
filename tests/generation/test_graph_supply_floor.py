@@ -35,7 +35,11 @@ def test_version_and_role_counts_are_bound_to_actual_width_and_height_law(curric
     w = layout.at(0)
     before = w.case()
     after = w.case(recipe="C128")
-    assert replace(before, recipe="C128") == after
+    # C128 uses the measured two-window allocation. Changing only the
+    # producer count must not change any planned slot or shape.
+    assert before.workers == 61
+    assert replace(before, recipe="C128", workers=53) == after
+    assert replace(before, recipe="C128").series() == after.series()
     assert all(before.role(i) == after.role(i) for i in range(after.count))
     groups = after.series()
     assert min(g.rows for g in groups) >= 128
