@@ -142,7 +142,15 @@ def main():
     parser.add_argument("--replay", action="store_true")
     args = parser.parse_args()
     recipe = train.Recipe(args.arm, args.seed, args.profile, args.steps)
-    evaluate(recipe, args.tables, args.out, step=args.step, folder=args.folder, replay=args.replay)
+    evaluate(
+        recipe,
+        args.tables,
+        args.out,
+        step=args.step,
+        folder=args.folder,
+        starts=args.starts,
+        replay=args.replay,
+    )
 
 
 if __name__ == "__main__":

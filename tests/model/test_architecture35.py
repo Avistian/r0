@@ -231,3 +231,32 @@ def test_extra_slots_preserve_the_rotated_cls_and_feature_keys(
     assert len(actual) == 2
     torch.testing.assert_close(actual[0][:, :, :4], actual[1][:, :, :4])
     torch.testing.assert_close(actual[0][:, :, 4:], actual[1][:, :, 16:])
+
+
+@torch.inference_mode()
+def test_query_count_duplication_and_extreme_distractors_cannot_change_a_prediction() -> None:
+    rng = torch.Generator().manual_seed(598)
+    c = 33
+    support = torch.randn(1, c, 5, generator=rng)
+    y = torch.arange(c).remainder(5)[None]
+    queries = torch.randn(1, 257, 5, generator=rng)
+    queries[:, 1::2] *= 100
+    schedule = model.TableSchedule(
+        4, 256, recompute=False, packed=True, pooled=True, compact_queries=True
+    )
+    for trunk in ("tabicl", "axial", "latent-row", "induced-icl"):
+        cfg = model.TabICLv2Config("classification", "small", v2_layout=True, trunk=trunk)
+        net = model.TabICLv2(cfg, rng=torch.Generator().manual_seed(17)).eval()
+        single = net.forward_prepared_tables(torch.cat((support, queries[:, :1]), dim=1), y)
+        for size in (255, 256, 257):
+            query = queries[:, :size].clone()
+            query[:, -1] = queries[:, 0]
+            raw = net.forward_prepared_tables(
+                torch.cat((support, query), dim=1), y, schedule=schedule
+            )
+            torch.testing.assert_close(raw[:, :1], single, atol=1e-5, rtol=1e-4)
+            torch.testing.assert_close(raw[:, -1:], single, atol=1e-5, rtol=1e-4)
+            reverse = net.forward_prepared_tables(
+                torch.cat((support.flip(1), query.flip(1)), dim=1), y.flip(1), schedule=schedule
+            )
+            torch.testing.assert_close(raw, reverse.flip(1), atol=1e-5, rtol=1e-4)

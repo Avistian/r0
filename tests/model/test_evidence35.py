@@ -152,3 +152,39 @@ def test_every_reserved_attempt_counts_even_without_a_result(evidence: Any, tmp_
         costs.entries(tmp_path, tampered)
     with pytest.raises(ValueError, match="ledger"):
         costs.entries(tmp_path, entries[1:])
+
+
+def test_step_zero_cli_validates_the_uploaded_bundle_before_scoring(
+    evidence: Any, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import sys
+
+    evaluate = import_module("architecture35.evaluate")
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "evaluate",
+            "--out",
+            str(tmp_path / "out"),
+            "--tables",
+            str(tmp_path),
+            "--arm",
+            "tabicl",
+            "--seed",
+            "36701",
+            "--steps",
+            "7500",
+            "--step",
+            "0",
+            "--profile",
+            "small",
+            "--folder",
+            str(tmp_path / "first"),
+            "--starts",
+            str(tmp_path / "init"),
+        ],
+    )
+    with pytest.raises(FileNotFoundError, match="init/reservation.json"):
+        evaluate.main()
+    assert not (tmp_path / "out").exists()
