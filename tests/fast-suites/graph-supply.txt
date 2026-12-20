@@ -75,3 +75,4 @@ tests/generation/test_graph_supply_replacements.py
 tests/generation/test_graph_supply_window_wait.py
 tests/generation/test_graph_supply_selection_cost.py
 tests/generation/test_graph_supply_screened.py
+tests/generation/test_graph_supply_queue_price.py
