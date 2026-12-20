@@ -100,6 +100,13 @@ question.
 
 ## Walk through the training experiment
 
+The [55-minute systems lab](course/optimization.md) covers the path from
+graph generation and distribution checks to GPU memory, throughput,
+recovery and budget decisions. Open the **Measure training speed** link
+in the course reader. The eight sections use local CSVs with verified
+digests and work offline. The lab separates the timed A100 result from
+the paced generator tests and from the cost estimates.
+
 The [course reader](course_book.py) follows a prediction, the training
 schedule, the synthetic search, the six-way decision and the training
 repeat. The last two evaluations use the same 48 development datasets.

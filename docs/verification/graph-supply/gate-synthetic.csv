@@ -1,0 +1,2 @@
+phase,steps,seconds,peak_gib,tables,mfu_pct,passes,oom,cold_s
+gate,24,120.9381713,70.68483448,1218,9.398823638,False,0,25.2432826
