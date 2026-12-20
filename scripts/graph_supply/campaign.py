@@ -78,6 +78,13 @@ class Ledger:
         self.pages[rec["slot"], rec["page"]] = rec["first"]
         self.next += PAGE_STRIDE
 
+    def last_page(self, slot):
+        """Granted pages for each slot are contiguous and start after page zero."""
+        page = 0
+        while (slot, page + 1) in self.pages:
+            page += 1
+        return page
+
     def grant(self, slot, page):
         if (slot, page) not in self.pages:
             rec = self._new(slot, page)

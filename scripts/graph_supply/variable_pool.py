@@ -276,7 +276,11 @@ class Farm:
         self.series = relay.Series((case,)) if series is None else series
         if self.series.cases[0] != case:
             raise ValueError("unexpected first window")
+        replay = tuple(replay)
         self.ledgers = self.series.ledgers(emit, replay, strict_replay)
+        if strict_replay:
+            for grant in replay:
+                emit(dict(grant))
         self.make = make
         self.groups = self.series.groups
         self.pages = {}
@@ -287,7 +291,11 @@ class Farm:
         self.active = None
         self.workers = {}
         self.busy = {}
-        self.board = speculative.Board(case) if isinstance(case, Rolling) else None
+        self.board = (
+            speculative.Board(case, replay_ledgers=self.ledgers if strict_replay else ())
+            if isinstance(case, Rolling)
+            else None
+        )
         self.extra = Counter()
         self.outcomes = Counter()
         self.peak_kib = 0
@@ -459,6 +467,8 @@ class Farm:
             counts = self.outcomes if section == "attempt" else self.extra
             counts[r["status"]] += 1
         if search.winner is None:
+            if search.limit < variable.LIMIT:
+                raise ValueError(f"unrecorded input replay grant for slot {record['slot']}")
             raise RuntimeError(f"exhausted {search.limit} proposals for slot {record['slot']}")
         accepted = [search.results[search.first][1]]
         samples = [search.winner]

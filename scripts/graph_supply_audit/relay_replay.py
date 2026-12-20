@@ -83,7 +83,7 @@ def inspect(sources, *, replay=None, out=None):
                 )
             farm.release(gid)
         farm.complete()
-    tape = series.replay([*grants, *rows])
+    tape = series.replay(rows)
     for i, c in enumerate(sources):
         base = series.ends[i - 1] if i else 0
         events = [

@@ -224,8 +224,6 @@ def supply(series, path, *, original=None, spares=0):
         def emit(row):
             print(json.dumps(row, allow_nan=False, separators=(",", ":")), file=log)
 
-        for grant in grants:
-            emit(grant)
         start = time.monotonic()
         touched = Counter()
         with (

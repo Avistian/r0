@@ -190,3 +190,58 @@ def test_audit_catches_extra_proposals_that_change_the_winner_or_hide_refusals(
             audit.extras(case, chosen, [{**proposal, **changes}], counts)
     with pytest.raises(ValueError, match="speculative"):
         audit.extras(case, chosen, [], counts)
+
+
+@pytest.mark.parametrize("with_overflow", [False, True])
+def test_strict_replay_speculates_only_within_the_original_address_pages(
+    speculative: Any, with_overflow: bool
+) -> None:
+    from collections import deque
+
+    pool = import_module("graph_supply.variable_pool")
+    campaign = import_module("graph_supply.campaign")
+    case = pool.Rolling(4, count=200, pages=2, lanes=3, offset=campaign.FIRST)
+    slot = next(
+        i
+        for i in range(200)
+        if speculative.strata.role(i)[0] == "equal" and speculative.strata.role(i)[1] > 2
+    )
+    group = pool.variable.Group(64, 32, (slot,))
+    task = pool.Task(0, 0, 1, (0,), group)
+    grants: list[dict[str, Any]] = []
+    if with_overflow:
+        campaign.Ledger(case.offset, case.count, grants.append).grant(slot, 1)
+    events: list[dict[str, Any]] = []
+    farm = pool.Farm(case, -1, events.append, replay=grants, strict_replay=True)
+    board = farm.board
+    assert board.add(task)
+    empty: deque[Any] = deque()
+    for i in range(15):
+        p = board.take(empty)
+        assert p.attempt == i
+        assert (
+            board.accept(p, 0, dict(slot=slot, attempt=i, status="refused", reason="screen"), None)
+            is None
+        )
+    winner = board.take(empty)
+    assert winner.attempt == 15
+    # In the original zero-grant run this worker happened to answer immediately.
+    # This time the supervisor tries to fill an idle lane before seeing that reply.
+    if not with_overflow:
+        assert board.take(empty) is None
+    search = board.accept(winner, 0, dict(slot=slot, attempt=15, status="accepted"), "first")
+    # The converse can happen too. Account for the saved grant even if the
+    # re-run finds the first success earlier than the original workers did.
+    if with_overflow:
+        assert search is None
+        extra = board.take(empty)
+        assert extra.attempt == 16
+        search = board.accept(extra, 1, dict(slot=slot, attempt=16, status="accepted"), "late")
+    assert events == grants
+    assert search.winner == "first"
+    assert search.done
+    assert board.take(empty) is None
+    rows = list(search.outcomes())
+    assert len(rows) == 16 + int(with_overflow)
+    assert [r[0] for r in rows] == ["attempt"] * 16 + ["extra-attempt"] * int(with_overflow)
+    campaign.verify(case, grants, [r[2] for r in rows])

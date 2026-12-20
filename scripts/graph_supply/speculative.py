@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass
 
-from . import plan, strata, variable
+from . import campaign, plan, strata, variable
 
 
 def scheduling_weight(bundle, role):
@@ -63,12 +63,17 @@ class Probe:
 class Search:
     """Only the earliest accepted proposal owns the slot. Never drop later outcomes."""
 
-    def __init__(self, task, *, lanes, serial=4, limit=variable.LIMIT):
-        if not 1 <= lanes <= 16 or not 0 <= serial < limit <= variable.LIMIT:
+    def __init__(self, task, *, lanes, serial=4, limit=variable.LIMIT, minimum=0):
+        if (
+            not 1 <= lanes <= 16
+            or not 0 <= serial < limit <= variable.LIMIT
+            or not 0 <= minimum <= limit
+        ):
             raise ValueError("invalid bounded search")
         self.task = task
         self.lanes = lanes
         self.serial = serial
+        self.minimum = minimum
         self.limit = limit
         self.next = 0
         self.pending = set()
@@ -79,7 +84,7 @@ class Search:
     @property
     def available(self):
         concurrency = 1 if len(self.results) < self.serial else self.lanes
-        return self.next < self.first and len(self.pending) < concurrency
+        return self.next < max(self.first, self.minimum) and len(self.pending) < concurrency
 
     @property
     def done(self):
@@ -120,7 +125,8 @@ class Search:
 class Board:
     """Spend a bounded fraction of the existing workers on predicted stragglers."""
 
-    def __init__(self, case):
+    def __init__(self, case, *, replay_ledgers=()):
+        self.replay_ledgers = replay_ledgers
         self.open = {}
         self.case = case
         self.workers = case.workers
@@ -150,10 +156,19 @@ class Board:
         return False
 
     def add(self, task):
-        if difficult(task.bundle):
-            self.open[task] = Search(task, lanes=self.lanes)
-            return True
-        return False
+        if not difficult(task.bundle):
+            return False
+        ledger = self.replay_ledgers[task.segment] if self.replay_ledgers else None
+        minimum, limit = 0, variable.LIMIT
+        if ledger is not None:
+            # The worker that found a winning index may answer earlier or later
+            # this time. Touch every recorded page, including a speculative one,
+            # without demanding a new page while the winner is still running.
+            page = ledger.last_page(task.bundle.slots[0])
+            minimum = page * campaign.ATTEMPTS + 1
+            limit = (page + 1) * campaign.ATTEMPTS
+        self.open[task] = Search(task, lanes=self.lanes, minimum=minimum, limit=limit)
+        return True
 
     def take(self, queue):
         if self.open and (not queue or self.active < max(1, self.workers // 3)):
