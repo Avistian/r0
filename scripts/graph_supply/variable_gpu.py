@@ -202,7 +202,7 @@ def serve(
         )
 
 
-def _overlap(case, series, pages, pipe, device, windows, boundary):
+def _overlap(case, series, pages, pipe, device, windows, boundary, session):
     from . import pinned, step_training
 
     groups = series.groups
@@ -213,6 +213,7 @@ def _overlap(case, series, pages, pipe, device, windows, boundary):
 
     remaining = Counter((series.index(i), head(g)) for i, g in enumerate(groups))
     seen = ordinal = 0
+    cursor = session.cursor if session else 0
 
     def update(batch, i):
         nonlocal seen, ordinal
@@ -227,12 +228,17 @@ def _overlap(case, series, pages, pipe, device, windows, boundary):
         remaining[segment, key] -= 1
         plan = case.schedule(group).balanced()
         with step_training.interval(device) as span:
-            result = windows[key].add(batch, last=not remaining[segment, key], **plan.options())
+            update_window = session if session else windows[key]
+            result = update_window.add(batch, last=not remaining[segment, key], **plan.options())
         stats = a100.memory() if device.type == "cuda" else dict(peak_gib=0)
-        if boundary is not None and ordinal == series.ends[segment]:
+        if (boundary is not None or session is not None) and ordinal == series.ends[segment]:
             if any(w.pending for w in windows.values()):
                 raise ValueError("pending optimizer window at boundary")
-            boundary(segment)
+            if session is not None:
+                expected = cursor + sum(c.count for c in series.cases[: segment + 1])
+                session.boundary(expected, end=ordinal == len(groups))
+            elif boundary is not None:
+                boundary(segment)
         seen += result["count"]
         print(
             f"stage=training group={ordinal}/{len(groups)} gid={i - 1} tables={seen} "
@@ -246,13 +252,20 @@ def _overlap(case, series, pages, pipe, device, windows, boundary):
     pinned.consume(len(groups), pipe, pages, device, update, groups=groups, ready_first=ready_first)
 
 
-def consume(case, pages, pipe, device, windows, *, series=None, boundary=None):
+def consume(case, pages, pipe, device, windows, *, series=None, boundary=None, session=None):
+    if session is not None and (
+        session.windows is not windows
+        or session.stage != case.stage
+        or boundary is not None
+        or not case.calibrated
+    ):
+        raise ValueError("incompatible paired training session")
     if case.calibrated:
         if series is None:
             series = relay.Series((case,))
         if series.cases[0] != case:
             raise ValueError("unexpected first window")
-        return _overlap(case, series, pages, pipe, device, windows, boundary)
+        return _overlap(case, series, pages, pipe, device, windows, boundary, session)
     if series is not None or boundary is not None:
         raise ValueError("overlap requires calibrated staging")
     groups = case.series()

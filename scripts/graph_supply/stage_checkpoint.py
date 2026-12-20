@@ -355,6 +355,30 @@ def advance_pair(root, windows, *, source_digest, evidence):
         windows[k].trainer.net.load_state_dict(heads[name]["model"], strict=True)
 
 
+def validate_head(model, evaluate, record):
+    """Only labeled synthetic holdouts reach evaluate. Every score is higher-is-better."""
+    net = model.net
+    training = net.training
+    net.eval()
+    try:
+        with torch.no_grad():
+            scores = dict(evaluate())
+    finally:
+        net.train(training)
+    ref = model.reference
+    if (
+        not scores
+        or not all(isinstance(k, str) and k and math.isfinite(v) for k, v in scores.items())
+        or (ref and scores.keys() != ref.keys())
+    ):
+        raise stability.Stop("invalid validation panel")
+    record(scores)
+    if not ref:
+        model.reference = scores
+    elif any(scores[k] < baseline - 0.02 for k, baseline in ref.items()):
+        raise stability.Stop("retention regression on frozen panel")
+
+
 class Session:
     """One deterministic specialist stage, without automatic restarts or LR edits.
 
@@ -408,25 +432,11 @@ class Session:
             )
 
     def _evaluate(self):
-        net = self.model.net
-        net.eval()
-        try:
-            with torch.no_grad():
-                scores = dict(self.validate(self.step))
-        finally:
-            net.train()
-        ref = self.model.reference
-        if (
-            not scores
-            or not all(math.isfinite(v) for v in scores.values())
-            or (ref and scores.keys() != ref.keys())
-        ):
-            raise stability.Stop("invalid validation panel")
-        self._log("validation", scores=scores)
-        if not ref:
-            self.model.reference = scores
-        elif any(scores[k] < baseline - 0.02 for k, baseline in ref.items()):
-            raise stability.Stop("retention regression on frozen panel")
+        validate_head(
+            self.model,
+            lambda: self.validate(self.step),
+            lambda scores: self._log("validation", scores=scores),
+        )
 
     def _save(self):
         info = save(

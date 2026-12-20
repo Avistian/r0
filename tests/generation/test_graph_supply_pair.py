@@ -171,3 +171,153 @@ def test_only_finished_pairs_move_both_weights_into_fresh_optimizers(
         torch.testing.assert_close(
             t.trainer.net.state_dict(), incomplete[head].trainer.net.state_dict(), rtol=0, atol=0
         )
+
+
+def train_pair(session: Any, i: int) -> None:
+    episode = import_module("graph_supply_audit.recovery").episode
+    for j in range(3):
+        session.add(episode(i * 4 + j)[0], last=j == 2)
+    r = episode(i * 4 + 3)[0]
+    y = r.values[..., 0] + r.values[..., 1]
+    session.add(type(r)(r.values, y[:, :14], y[:, 14:]), last=True)
+    session.boundary((i + 1) * 8)
+
+
+def test_paired_validation_preserves_both_baselines_over_a_restore(
+    pair: Any, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    session = import_module("graph_supply.paired_session").Session
+    monkeypatch.setattr(pair.stability, "VALIDATE_STEPS", 3)
+    calls: list[tuple[bool, int]] = []
+
+    def assess(engine: Any, step: int) -> dict[str, float]:
+        assert not engine.net.training
+        assert not torch.is_grad_enabled()
+        calls.append((engine.classification, step))
+        return {"frozen": 0.83 if engine.classification else 0.6}
+
+    w, plans = new(pair)
+    run = session(tmp_path, w, plans, assess, panel="cpu-panel-v1")
+    assert calls == [(True, 0), (False, 0)]
+    assert pair.latest(tmp_path)[1]["cursor"] == 0
+    assert all(v.trainer.net.training for v in w.values())
+    train_pair(run, 0)
+    train_pair(run, 1)
+    assert calls == [(True, 0), (False, 0), (True, 3)]
+    assert pair.latest(tmp_path)[1]["cursor"] == 16
+    restored, _ = new(pair)
+    with pytest.raises(ValueError, match="identity"):
+        session(tmp_path, restored, plans, assess, panel="changed", resume_run=True)
+    later = session(tmp_path, restored, plans, assess, panel="cpu-panel-v1", resume_run=True)
+    assert later.cursor == 16
+    assert calls[-1] == (True, 3)
+    assert restored[False].trainer.reference == {"frozen": 0.6}
+    train_pair(later, 2)
+    train_pair(later, 3)
+    assert calls[3:] == [(True, 6), (False, 3), (True, 8), (False, 4)]
+    assert pair.latest(tmp_path)[1]["cursor"] == 32
+    with pytest.raises(pair.stability.Stop, match="complete"):
+        later.add(import_module("graph_supply_audit.recovery").episode(5)[0], last=True)
+
+
+@pytest.mark.parametrize("reason", ["regression", "nonfinite", "changed", "operator"])
+def test_failed_paired_validation_never_publishes_the_bad_segment(
+    pair: Any, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, reason: str
+) -> None:
+    session = import_module("graph_supply.paired_session").Session
+    monkeypatch.setattr(pair.stability, "VALIDATE_STEPS", 1)
+
+    def assess(engine: Any, step: int) -> dict[str, float]:
+        if not engine.classification and step:
+            if reason == "nonfinite":
+                return {"a": float("inf")}
+            if reason == "changed":
+                return {"b": 0.8}
+            return {"a": 0.779}
+        return {"a": 0.8}
+
+    w, plans = new(pair)
+    run = session(tmp_path, w, plans, assess, panel="p")
+    if reason == "operator":
+        (tmp_path / "STOP").touch()
+    with pytest.raises(pair.stability.Stop):
+        train_pair(run, 0)
+    assert pair.latest(tmp_path)[1]["cursor"] == 0
+    assert run.stopped
+    assert all(t.trainer.net.training for t in w.values())
+    if reason == "operator":
+        assert not any(t.step or t.pending for t in w.values())
+    with pytest.raises(pair.stability.Stop, match="halted"):
+        train_pair(run, 1)
+    log = (tmp_path / "events.jsonl").read_text()
+    assert '"section": "halt"' in log
+
+
+def test_paired_periodic_save_requires_a_fully_flushed_verified_boundary(
+    pair: Any, tmp_path: Path
+) -> None:
+    session = import_module("graph_supply.paired_session").Session
+
+    def assess(engine: Any, step: int) -> dict[str, float]:
+        return {"score": 0.2}
+
+    now = 0.0
+
+    def clock() -> float:
+        return now
+
+    w, plans = new(pair)
+    run = session(tmp_path, w, plans, assess, panel="p", clock=clock)
+    now = pair.stability.CHECKPOINT_S
+    train_pair(run, 0)
+    assert pair.latest(tmp_path)[1]["cursor"] == 8
+    with pytest.raises(ValueError, match="cursor"):
+        run.boundary(9)
+    assert run.stopped
+
+
+def test_guarded_variable_learner_publishes_only_after_both_heads(
+    tmp_path: Path, pair: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from types import SimpleNamespace
+    from unittest.mock import Mock
+
+    gpu = import_module("graph_supply.variable_gpu")
+    pin = import_module("graph_supply.pinned")
+    plan = import_module("graph_supply.step_schedule").Plan(20, 7, 2, 7, 40, False)
+    # Keep the real accumulation and handoff, with the CPU model's FP32 grid.
+    cpu = replace(plan.options()["schedule"], bf16_grid=False)
+    monkeypatch.setattr(
+        "graph_supply.step_schedule.Plan.options", Mock(return_value={"schedule": cpu})
+    )
+    episode = import_module("graph_supply_audit.recovery").episode
+    session = import_module("graph_supply.paired_session").Session
+    w, plans = new(pair)
+    run = session(tmp_path, w, plans, Mock(return_value={"score": 0.8}), panel="frozen")
+    case = SimpleNamespace(
+        count=4,
+        calibrated=True,
+        stage="A",
+        role=Mock(side_effect=[("graph", 2), ("graph", 0)] * 2),
+        schedule=Mock(return_value=plan),
+    )
+    series = SimpleNamespace(
+        cases=(case,),
+        groups=[SimpleNamespace(slots=(0, 1)), SimpleNamespace(slots=(2, 3))],
+        ends=[2],
+        index=Mock(return_value=0),
+    )
+
+    def deliver(count: int, pipe: Any, pages: Any, device: Any, update: Any, **kw: Any) -> None:
+        assert count == 2
+        batch = episode(0)[0]
+        update(batch, 1)
+        assert pair.latest(tmp_path)[1]["cursor"] == 0
+        y = batch.values[..., 0] + batch.values[..., 1]
+        update(type(batch)(batch.values, y[:, :14], y[:, 14:]), 2)
+
+    monkeypatch.setattr(pin, "consume", deliver)
+    gpu.consume(case, None, None, torch.device("cpu"), w, series=series, session=run)
+    assert pair.latest(tmp_path)[1]["cursor"] == 4
+    with pytest.raises(ValueError, match="incompatible"):
+        gpu.consume(case, None, None, torch.device("cpu"), new(pair)[0], series=series, session=run)
