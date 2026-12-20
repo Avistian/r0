@@ -301,3 +301,39 @@ def test_replay_preserves_seed_shape_and_prior_version(profile: Any) -> None:
     for bad in (dict(version="other"), dict(rows=100), dict(width=128), dict(seed=7)):
         with pytest.raises(ValueError, match="address"):
             list(replay.cases([job | bad]))
+
+
+def test_scheduled_parity_requires_raw_and_routing_evidence(profile: Any) -> None:
+    raw: dict[str, Any] = dict(raw_pass=True, raw_ks=0.01, raw_class_gap=0, route_ok=True)
+    job = dict(status="ok", slot=0, group="native")
+    comparable = dict(
+        **job,
+        fit_rows=3072,
+        columns=512,
+        max_ks=0,
+        target_ks=0,
+        class_gap=0,
+        failed_columns=0,
+        original=True,
+        optimized=True,
+        passed=True,
+        identical=True,
+        pvalue=0,
+        new_pvalue=0,
+    )
+    refused = dict(**job, passed=False, before_refused="empty", after_refused="empty")
+    assert profile.parity([comparable | raw, refused, refused | raw])["both_refused"] == 2
+    assert profile.parity([comparable])["failed"] == 1
+    for case in (comparable, refused | dict(fit_rows=3072)):
+        assert profile.parity([case | raw])["failed"] == 0
+        for key in raw:
+            partial = raw.copy()
+            del partial[key]
+            assert profile.parity([case | partial])["failed"] == 1
+        for bad in (
+            dict(raw_ks=0.02),
+            dict(raw_class_gap=0.011),
+            dict(route_ok=False),
+            dict(raw_pass=False),
+        ):
+            assert profile.parity([case | raw | bad])["failed"] == 1

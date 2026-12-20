@@ -82,6 +82,23 @@ def equal_weight(rows):
     return results
 
 
+def _raw_route_valid(pair):
+    """Only direct mechanisms and pre-observation refusals lack a raw comparison."""
+    scheduled = (
+        "slot" in pair or pair.get("kind") == "scheduled" or pair.get("section") == "scheduled"
+    )
+    compared = "columns" in pair or "fit_rows" in pair
+    fields = ("raw_ks", "raw_class_gap", "route_ok", "raw_pass")
+    if not (scheduled and compared) and not any(k in pair for k in fields):
+        return True
+    return (
+        pair.get("raw_pass") is True
+        and pair.get("route_ok") is True
+        and 0 <= pair.get("raw_ks", math.inf) < 0.02
+        and 0 <= pair.get("raw_class_gap", math.inf) <= 0.01
+    )
+
+
 def _valid(pair, *, variable_width):
     width = pair["width"] if variable_width else 512
     return (
@@ -94,10 +111,7 @@ def _valid(pair, *, variable_width):
         and 0 <= pair["max_ks"] < 0.02
         and 0 <= pair["target_ks"] < 0.02
         and 0 <= pair["class_gap"] <= 0.01
-        and 0 <= pair.get("raw_ks", 0.0) < 0.02
-        and 0 <= pair.get("raw_class_gap", 0.0) <= 0.01
-        and pair.get("raw_pass", True)
-        and pair.get("route_ok", True)
+        and _raw_route_valid(pair)
         and pair["passed"]
     )
 
@@ -122,8 +136,7 @@ def parity(rows, *, variable_width=False):
                         and str(after).startswith("nonfinite graph rows ")
                     )
                 )
-                and row.get("raw_pass", True)
-                and row.get("route_ok", True)
+                and _raw_route_valid(row)
             ):
                 refused += 1
             else:
