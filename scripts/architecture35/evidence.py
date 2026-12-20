@@ -4,11 +4,12 @@ import csv
 import json
 import math
 from collections import Counter
+from decimal import Decimal
 
 import numpy as np
 from mixture367.mixture_validation import relative_skill
 
-from . import audit, frozen, rank, train
+from . import audit, frozen, rank, stability, train
 
 KEYS = tuple((arm, seed) for arm in train.ARMS for seed in frozen.SCHEDULES)
 ATTRIBUTES = ("categorical", "missing", "imbalanced")
@@ -136,9 +137,25 @@ def hardware(survey):
     return matrix
 
 
+def verify_method(qualified, pilot):
+    selection = stability.select(pilot["outcomes"])
+    if (
+        selection is None
+        or qualified["method"] != selection
+        or pilot["selected"] != selection
+        or qualified["pilot"] != pilot["app"]
+        or any(qualified[k] != pilot[k] for k in ("tree", "data", "profile"))
+        or qualified["steps"] != train.RETRY_STEPS
+        or audit.repair_horizon(qualified["seconds"], Decimal(qualified["remaining_usd"]))
+        != qualified["steps"]
+    ):
+        raise ValueError("unmatched stability qualification or budget")
+
+
 def replay(folder):
     """Check all public training-independent reductions using only the released folder."""
     qualified = audit.read(folder / "survey.json")
+    verify_method(qualified, audit.read(folder / "pilot.json"))
     peaks = audit.capacity(qualified["capacity"], qualified["profile"])
     if peaks != qualified["peaks"]:
         raise ValueError("different capacity peaks")
@@ -157,7 +174,13 @@ def replay(folder):
         previous = rows
         tasks = [r["task"] for r in rows]
         scores[str(i)] = {a: rank.estimate(tasks, values[a])["overall"] for a in train.ARMS}
-    decision = rank.summarize(rows, values, peaks)
+    decision = rank.summarize(
+        rows,
+        values,
+        peaks,
+        method=qualified["method"],
+        checks=audit.read(folder / "confirmation.json"),
+    )
     if scores != audit.read(folder / "progress.json") or decision != audit.read(
         folder / "decision.json"
     ):

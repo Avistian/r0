@@ -4,7 +4,7 @@ import argparse
 import json
 from pathlib import Path
 
-from . import audit, budget, diagnostics, evidence, frozen, rank, train
+from . import audit, budget, costs, diagnostics, evidence, frozen, rank, train
 
 
 def order(jobs, horizon):
@@ -60,7 +60,7 @@ def runs(root, survey, ledger):
         raise ValueError("unmatched data archive")
     all_cells = {}
     for arm, seed in evidence.KEYS:
-        recipe = train.Recipe(arm, seed, survey["profile"], survey["steps"])
+        recipe = train.Recipe(arm, seed, survey["profile"], survey["steps"], survey["method"])
         paths = segments(root / "cloud", survey, recipe, ledger)
         all_cells[arm, seed] = audit.cell(paths, recipe, meta, survey)
     return all_cells
@@ -121,11 +121,19 @@ def snapshots(reports, files, step):
 
 def results(out, root, survey, cells, tables):
     step = survey["steps"]
+    method = survey["method"]
+    checks = [r["confirmation"] for r in cells.values() if r["confirmation"]]
+    evidence.write_json(out / "confirmation.json", checks)
+    if method != "original" and not rank.ready(checks, method):
+        raise ValueError("stability failed. No comparison released")
+    if method == "original":
+        print("Original recipe excluded after label intervention. Reporting diagnostics only.")
+    label = survey["profile"] if method == "original" else f"{survey['profile']}-{method}"
     progress = {}
     identities = []
     variation = []
     for checkpoint in (0, step // 2, step):
-        reports, files = evaluations(root / "eval", survey["profile"], checkpoint)
+        reports, files = evaluations(root / "eval", label, checkpoint)
         rows, values = rank.matched(reports, survey, cells, step=checkpoint)
         evidence.write_errors(out / f"errors-{checkpoint}.csv", reports)
         tasks = [r["task"] for r in rows]
@@ -134,10 +142,14 @@ def results(out, root, survey, cells, tables):
         }
         identities.extend(snapshots(reports, files, checkpoint))
         final = checkpoint == step
-        ranking = rank.summarize(rows, values, survey["peaks"]) if final else None
+        ranking = (
+            rank.summarize(rows, values, survey["peaks"], checks=checks, method=method)
+            if final and method != "original"
+            else None
+        )
         diagnostics_data = diagnostics.describe(reports, files, tables, values, ranking)
         variation.extend(dict(step=checkpoint, **r) for r in diagnostics_data["spread"])
-        if final:
+        if ranking:
             evidence.write_json(out / "decision.json", ranking)
             evidence.write_json(out / "curves.json", diagnostics_data["curves"])
             evidence.write_json(out / "traces.json", diagnostics_data["traces"])
@@ -162,6 +174,7 @@ def build(root, folder, ledgers, tables, out):
 
     torch.set_num_threads(1)
     ledger = [json.loads(row) for row in (ledgers / budget.LEDGER).read_text().splitlines()]
+    costs.entries(root, ledger)
     if audit.read(folder / "reservation.json") not in ledger:
         raise ValueError("unaccounted hardware survey")
     out.mkdir(parents=True, exist_ok=False)
@@ -169,10 +182,22 @@ def build(root, folder, ledgers, tables, out):
     if not survey["steps"]:
         print("No qualifying training horizon. Only hardware results are available.")
         return
+    if survey["method"] != "original":
+        paths = [
+            path.parent
+            for path in (root / "cloud").glob("*/app.json")
+            if audit.read(path)["id"] == survey["pilot"]
+        ]
+        if len(paths) != 1:
+            raise ValueError("missing or duplicate stability pilot")
+        proof = audit.pilot(paths[0])
+        evidence.verify_method(survey, proof)
+        evidence.write_json(out / "pilot.json", proof)
     cells = runs(root, survey, ledger)
     evidence.write_csv(out / "training.csv", training(cells))
     results(out, root, survey, cells, tables)
-    return evidence.replay(out)
+    if survey["method"] != "original":
+        return evidence.replay(out)
 
 
 def main():

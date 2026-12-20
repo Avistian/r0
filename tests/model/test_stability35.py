@@ -67,3 +67,81 @@ def test_optimizer_proof_cannot_be_substituted_for_another(stability: Any) -> No
     ):
         with pytest.raises(ValueError, match="proof|backend"):
             screen.verify_operators(method, keys)
+
+
+def test_one_failed_replication_vetoes_selection(stability: Any) -> None:
+    rank = import_module("architecture35.rank")
+    checks = [
+        dict(seed=s, arm=a, method="muon", step=5000, metrics=control(), passed=True)
+        for a in rank.train.ARMS
+        for s in rank.frozen.SCHEDULES
+    ]
+    assert rank.ready(checks, "muon")
+    assert not rank.ready(checks[:-1], "muon")
+    assert not rank.ready(checks, "scaled")
+    assert not rank.ready([], "original")
+    checks[-1]["metrics"]["regression"]["spread"] = 0.0001
+    assert not rank.ready(checks, "muon")
+
+
+def test_repaired_checkpoint_requires_the_same_protocol(stability: Any) -> None:
+    evaluate = import_module("architecture35.evaluate")
+    recipe = stability.train.Recipe("tabicl", 36701, "small", 5000, "muon")
+    with pytest.raises(ValueError, match="starting"):
+        evaluate.load(recipe, None, 0)
+    audit = import_module("architecture35.audit")
+    q = dict(profile="small", steps=5000, method="scaled", tree="x", data="y")
+    with pytest.raises(ValueError, match="survey"):
+        audit.qualify(q, recipe, "x", "y")
+
+
+def test_qualification_requires_all_planned_calls_and_one_spare(stability: Any) -> None:
+    audit = import_module("architecture35.audit")
+    times = dict.fromkeys(stability.train.ARMS, 0.2)
+    maximum = audit.budget.maximum("train")
+    assert audit.repair_horizon(times, 8 * maximum) == 0
+    assert audit.repair_horizon(times, 9 * maximum) == 5000
+    times["axial"] = 0.3
+    assert audit.repair_horizon(times, 10 * maximum) == 0
+    assert audit.repair_horizon(times, 11 * maximum) == 5000
+
+
+def test_committed_repair_must_follow_pilot_priority_and_budget(stability: Any) -> None:
+    evidence = import_module("architecture35.evidence")
+    q = dict(
+        profile="small",
+        tree="trained",
+        data="pinned",
+        pilot="only",
+        method="muon",
+        steps=5000,
+        seconds=dict.fromkeys(stability.train.ARMS, 0.2),
+        remaining_usd="22",
+    )
+    results = [dict(method=m, step=1500, metrics=control(), passed=True) for m in stability.METHODS]
+    pilot = dict(
+        profile="small",
+        tree="trained",
+        data="pinned",
+        app="only",
+        selected="muon",
+        outcomes=results,
+    )
+    evidence.verify_method(q, pilot)
+    for key, value in (
+        ("steps", 2500),
+        ("tree", "other"),
+        ("pilot", "wrong"),
+        ("method", "scaled"),
+        ("remaining_usd", "2"),
+    ):
+        with pytest.raises(ValueError, match="qualification"):
+            evidence.verify_method(dict(q, **{key: value}), pilot)
+    results[0]["metrics"]["regression"]["spread"] = 0.0001
+    with pytest.raises(ValueError, match="stability"):
+        evidence.verify_method(q, pilot)
+    results[0]["passed"] = False
+    assert stability.select(results) == "scaled"
+    results[1]["metrics"]["regression"]["spread"] = 0.00005
+    results[1]["passed"] = False
+    assert stability.select(results) is None

@@ -5,7 +5,7 @@ from collections import Counter
 import numpy as np
 from mixture367.mixture_validation import relative_skill
 
-from . import evaluate, frozen, train
+from . import evaluate, frozen, stability, train
 
 TASKS = dict(binary=29, multiclass=7, regression=12)
 CONTROL = "tabicl"
@@ -60,7 +60,22 @@ def admission(effect, peak):
     return dict(eligible=all(checks.values()), checks=checks)
 
 
-def summarize(rows, values, peaks):
+def ready(checks, method):
+    if method not in stability.METHODS or len(checks) != len(train.ARMS) * len(frozen.SCHEDULES):
+        return False
+    expected = {(a, s) for a in train.ARMS for s in frozen.SCHEDULES}
+    return {(r["arm"], r["seed"]) for r in checks} == expected and all(
+        r["method"] == method
+        and r["step"] == train.RETRY_STEPS
+        and r["passed"]
+        and stability.passes(r["metrics"])
+        for r in checks
+    )
+
+
+def summarize(rows, values, peaks, *, checks, method):
+    if not ready(checks, method):
+        raise ValueError("architecture comparison blocked by stability checks")
     tasks = [r["task"] for r in rows]
     if set(values) != set(train.ARMS) or set(peaks) != set(train.ARMS):
         raise ValueError("expected all four architectures")
@@ -119,7 +134,9 @@ def matched(reports, qualification, runs, *, step):
     for arm in train.ARMS:
         data = []
         for seed in frozen.SCHEDULES:
-            recipe = train.Recipe(arm, seed, qualification["profile"], horizon)
+            recipe = train.Recipe(
+                arm, seed, qualification["profile"], horizon, qualification["method"]
+            )
             check_model(
                 reports[arm, seed]["model"], recipe, step, runs[arm, seed]["fingerprints"][step]
             )
