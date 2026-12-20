@@ -15,7 +15,7 @@ from mixture367.mixture_validation import relative_skill
 
 from r0.modules import comparison, model
 
-from . import frozen, train
+from . import audit, frozen, initial, train
 
 KEYS = ("did", "task", "source_sha256", "split_sha256")
 IDENTITY = "c33b3b11489994550b9a98e31e3200829dd5a0554f9d88b958e4bb69f89eb965"
@@ -69,12 +69,15 @@ def scores(table, row, detail):
     )
 
 
-def load(recipe, folder, step):
+def load(recipe, folder, step, *, starts=None):
     net = train.networks(recipe)
-    if step:
-        result = json.loads((folder / "result.json").read_text())
-        plan = json.loads((folder / "reservation.json").read_text())
-        if plan["packet"]["recipe"] != recipe.record() or result["exit_code"] != 0:
+    if starts is not None:
+        if step or folder is None:
+            raise ValueError("initial weights require the first training segment at step zero")
+        initial.from_receipts(net, recipe, starts, folder)
+    elif step:
+        plan, result, records = audit.receipt(folder, allow_partial=step == recipe.steps // 2)
+        if plan["packet"]["recipe"] != recipe.record() or step > result["step"]:
             raise ValueError("unmatched or failed run")
         name = "state.pt" if result["step"] == step else "midpoint.pt"
         path = folder / name
@@ -84,10 +87,6 @@ def load(recipe, folder, step):
         if state["recipe"] != recipe.record() or state["step"] != step:
             raise ValueError("unmatched checkpoint content")
         net.load_state_dict(state["weights"], strict=True)
-        events = folder / "events.jsonl"
-        if frozen.sha(events) != result["files"][events.name]:
-            raise ValueError("corrupt training log")
-        records = [json.loads(line) for line in events.read_text().splitlines()]
         expected = [
             r["fingerprint"] for r in records if r["stage"] == "checkpoint" and r["step"] == step
         ]
@@ -96,11 +95,11 @@ def load(recipe, folder, step):
     return net.eval()
 
 
-def evaluate(recipe, tables, out, *, step=0, folder=None, replay=False):
-    if step not in (0, recipe.steps // 2, recipe.steps) or bool(step) != bool(folder):
+def evaluate(recipe, tables, out, *, step=0, folder=None, starts=None, replay=False):
+    if step not in (0, recipe.steps // 2, recipe.steps) or bool(step or starts) != bool(folder):
         raise ValueError("unexpected step or missing training folder")
     torch.set_num_threads(1)
-    net = load(recipe, folder, step)
+    net = load(recipe, folder, step, starts=starts)
     metadata = dict(recipe=recipe.record(), step=step, fingerprint=model.weight_fingerprint(net))
     path = out / "queries.json"
     if replay:
@@ -139,6 +138,7 @@ def main():
     parser.add_argument("--steps", type=int, required=True)
     parser.add_argument("--step", type=int, default=0)
     parser.add_argument("--folder", type=Path)
+    parser.add_argument("--starts", type=Path, help="exact initial weights for --folder at step 0")
     parser.add_argument("--replay", action="store_true")
     args = parser.parse_args()
     recipe = train.Recipe(args.arm, args.seed, args.profile, args.steps)

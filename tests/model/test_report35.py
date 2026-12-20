@@ -1,6 +1,5 @@
 """Adversarial fixtures for paired evaluation and budget-aware admission."""
 
-import sys
 from importlib import import_module
 from typing import Any
 
@@ -9,8 +8,7 @@ import pytest
 
 
 @pytest.fixture
-def rank(monkeypatch: pytest.MonkeyPatch) -> Any:
-    monkeypatch.setattr(sys, "path", ["scripts", "scripts/mixture366", *sys.path])
+def rank(architecture35_scripts: None) -> Any:
     return import_module("architecture35.rank")
 
 
@@ -111,3 +109,58 @@ def test_a_gpu_run_cannot_substitute_another_survey_or_use_too_few_updates(rank:
             "source",
             "pinned",
         )
+
+
+@pytest.mark.parametrize("classification", [True, False])
+def test_mfu_counter_reconciles_every_dispatched_matrix_shape(
+    rank: Any,
+    monkeypatch: pytest.MonkeyPatch,
+    classification: bool,
+) -> None:
+    import torch
+    from torch.nn import functional as ops
+
+    from r0.modules import model
+
+    linear, attention = ops.linear, ops.scaled_dot_product_attention
+    observed: list[int] = []
+
+    def multiply(x: torch.Tensor, w: torch.Tensor, b: torch.Tensor | None = None) -> torch.Tensor:
+        observed.append(2 * x.numel() * w.size(0))
+        return linear(x, w, b)
+
+    def sdpa(q: torch.Tensor, k: torch.Tensor, v: torch.Tensor) -> torch.Tensor:
+        observed.append(4 * q.numel() * k.size(-2))
+        return attention(q, k, v)
+
+    monkeypatch.setattr(ops, "linear", multiply)
+    monkeypatch.setattr(ops, "scaled_dot_product_attention", sdpa)
+    compute = import_module("architecture35.compute")
+    x = torch.randn(1, 21, 257, generator=torch.Generator().manual_seed(7))
+    y = (
+        torch.arange(16)[None].remainder(3)
+        if classification
+        else torch.randn(1, 16, generator=torch.Generator().manual_seed(17))
+    )
+    for arm in rank.train.ARMS:
+        config = model.TabICLv2Config(
+            "classification" if classification else "regression", "small", v2_layout=True, trunk=arm
+        )
+        net = model.TabICLv2(config, rng=torch.Generator().manual_seed(11))
+        with torch.no_grad():
+            observed.clear()
+            net.forward_prepared_tables(x, y, schedule=rank.train.schedule(21))
+            assert sum(observed) == compute.forward("small", arm, 21, 257, 16, classification)
+
+
+def test_trace_rebuilds_brier_and_unscaled_rmse_and_excludes_support_rows(rank: Any) -> None:
+    curves = import_module("architecture35.diagnostics")
+    cls = curves.points(["a", "b"], ["a", "b"], [[0.8, 0.2], [0.9, 0.1]])
+    assert cls["squared"] == pytest.approx([0.08, 1.62])
+    assert cls["confidence"] == pytest.approx([0.8, 0.9])
+    assert cls["hit"].tolist() == [True, False]
+    reg = curves.points([2.0, 6.0], [], [3.0, 4.0])
+    assert reg["residual"] == pytest.approx([0.5, -1.0])
+    assert reg["squared"] == pytest.approx([1.0, 4.0])
+    with pytest.raises(ValueError, match="query"):
+        curves.points([2.0, 6.0], [], [99.0, 3.0, 4.0])

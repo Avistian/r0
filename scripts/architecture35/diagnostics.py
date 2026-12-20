@@ -1,0 +1,114 @@
+"""Reproduce the two most extreme paired effects from private predictions and local truth."""
+
+import math
+
+import numpy as np
+from mixture367 import tabicl_queries as queries
+
+from r0.modules import comparison
+
+from . import evaluate, frozen, rank, train
+
+EDGES = [-float("inf"), -3, -2, -1, -0.5, -0.25, 0, 0.25, 0.5, 1, 2, 3, float("inf")]
+
+
+def points(truth, classes, values):
+    predictions = np.asarray(values, dtype=np.float64)
+    expected = (len(truth), len(classes)) if classes else (len(truth),)
+    if predictions.shape != expected or not np.isfinite(predictions).all():
+        raise ValueError("unmatched query predictions")
+    if classes:
+        y = np.array([classes.index(t) for t in truth])
+        error = np.square(np.eye(len(classes))[y] - predictions)
+        return dict(
+            squared=error.sum(axis=1),
+            confidence=predictions.max(axis=1),
+            hit=predictions.argmax(axis=1) == y,
+        )
+    error = predictions - np.array(truth, dtype=np.float64)
+    spread = np.std(truth, dtype=np.float64)
+    if spread <= 0:
+        raise ValueError("constant query target")
+    return dict(squared=error**2, residual=error / spread)
+
+
+def verify(table, net_record, row):
+    scored, _ = queries.dataset(table, None, saved=net_record)
+    if evaluate.scores(table, scored, net_record) != row:
+        raise ValueError("query replay disagrees with score record")
+    e = table.episode
+    p = points(e.query_targets, net_record["classes"], net_record["values"])
+    error = float(p["squared"].mean())
+    if not net_record["classes"]:
+        error = math.sqrt(error)
+    if not math.isclose(error, row["error"], rel_tol=1e-12):
+        raise ValueError("independent error reduction disagrees")
+    return p
+
+
+def extremes(rows, values, order):
+    challenger = next(name for name in order if name != rank.CONTROL)
+    changes = (values[challenger] - values[rank.CONTROL]).mean(axis=0)
+    return challenger, {
+        int(i): dict(
+            number=int(i) + 1,
+            arm=challenger,
+            task=rows[i]["task"],
+            delta=float(changes[i]),
+            per_seed=[],
+        )
+        for i in (changes.argmax(), changes.argmin())
+    }
+
+
+def bins(data):
+    """Give each dataset and seed equal total mass within a task type."""
+    if "residual" in data:
+        return np.histogram(data["residual"], bins=EDGES)[0] / len(data["squared"])
+    conf = data["confidence"]
+    ids = np.minimum((conf * 10).astype(int), 9)
+    weights = (np.ones(len(conf)), conf, data["hit"])
+    return np.stack([np.bincount(ids, weights=w, minlength=10) for w in weights]) / len(conf)
+
+
+def describe(reports, files, tables, values, ranking):
+    """Keep row keys, labels, logits and raw query outputs in the private run folder."""
+    exemplar = reports[rank.CONTROL, min(frozen.SCHEDULES)]["rows"]
+    challenger, traces = extremes(exemplar, values, ranking["order"])
+    raw = {
+        key: queries.read(files[key], report["model"], report["private_sha256"])
+        for key, report in reports.items()
+    }
+    groups = {(a, t): [] for a in train.ARMS for t in rank.TASKS}
+    for i, spec in enumerate(comparison.arena_panel(evaluate.PANEL)):
+        table = comparison.arena_table(tables, spec)
+        for seed in frozen.SCHEDULES:
+            samples = {}
+            for arm in train.ARMS:
+                row = reports[arm, seed]["rows"][i]
+                sample = verify(table, raw[arm, seed][i], row)
+                groups[arm, row["task"]].append(bins(sample))
+                samples[arm] = sample["squared"]
+            if i in traces:
+                a, b = samples[rank.CONTROL], samples[challenger]
+                traces[i]["per_seed"].append(
+                    dict(
+                        seed=seed,
+                        queries=len(a),
+                        baseline_squared_sum=float(a.sum()),
+                        contender_squared_sum=float(b.sum()),
+                        better=int((b < a).sum()),
+                        worse=int((b > a).sum()),
+                        equal=int((b == a).sum()),
+                    )
+                )
+    curves = {}
+    for (arm, task), data in groups.items():
+        avg = np.mean(data, axis=0)
+        if task == "regression":
+            curves.setdefault(arm, {})[task] = avg.tolist()
+        else:
+            curves.setdefault(arm, {})[task] = [
+                dict(mass=m, confidence=c / m, accuracy=a / m) if m else None for m, c, a in avg.T
+            ]
+    return dict(traces=list(traces.values()), curves=curves)

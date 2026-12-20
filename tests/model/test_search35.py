@@ -1,6 +1,5 @@
 """Cross-check packed training episodes against the public predictor and the #367 losses."""
 
-import sys
 from importlib import import_module
 from pathlib import Path
 from typing import Any
@@ -13,8 +12,7 @@ from r0.modules.episodes import Feature, PredictorView, Row
 
 
 @pytest.fixture
-def frozen(monkeypatch: pytest.MonkeyPatch) -> Any:
-    monkeypatch.setattr(sys, "path", ["scripts", "scripts/mixture366", *sys.path])
+def frozen(architecture35_scripts: None) -> Any:
     return import_module("architecture35.frozen")
 
 
@@ -271,3 +269,36 @@ def test_a_survey_isolates_the_compiler_cache_and_preserves_every_width(frozen: 
                 assert torch.isfinite(output).all()
             torch.testing.assert_close(output, expected)
     assert dynamo.recompile_limit == original
+
+
+def test_step_zero_rebuild_requires_exact_starting_model(frozen: Any, tmp_path: Path) -> None:
+    initial = import_module("architecture35.initial")
+    train = import_module("architecture35.train")
+    path = tmp_path / "state.pt"
+    initial.save(path, "cpu", 20)
+    digest = frozen.sha(path)
+    for seed in frozen.SCHEDULES:
+        for arm in train.ARMS:
+            recipe = train.Recipe(arm, seed, "cpu", 20)
+            net = train.networks(recipe)
+            expected = model.weight_fingerprint(net)
+            with torch.no_grad():
+                next(net.parameters()).add_(1)
+            initial.restore(net, recipe, path, digest, expected)
+            assert model.weight_fingerprint(net) == expected
+            with pytest.raises(ValueError, match="starting weights"):
+                initial.restore(net, recipe, path, digest, "different")
+            with pytest.raises(ValueError, match="digest"):
+                initial.restore(net, recipe, path, "different", expected)
+
+
+def test_reconstruction_is_cpu_only_and_strictly_inside_survey_reservation(frozen: Any) -> None:
+    initial = import_module("architecture35.initial")
+    budget = import_module("architecture35.budget")
+    request, upper = initial.resources(), budget.resources("survey")
+    assert "gpu" not in request
+    for key in ("timeout", "startup_timeout", "max_containers", "cpu", "memory"):
+        assert request[key] <= upper[key]
+    assert request["retries"] == 0
+    assert request["block_network"]
+    assert request["single_use_containers"]
