@@ -138,9 +138,11 @@ def price(key, base, charged, warm, tail, trials, windows):
         )
 
 
-def check_source(m, inputs, original, packet):
+def check_source(m, inputs, original, packet, *, balanced=False):
+    policy = later_wait.pool.BalancedTall.balance_version if balanced else "natural"
     if (
         [r["workload"] for r in inputs] != ["measured", "initial", "heavy", "tail"]
+        or [r.get("balance", "natural") for r in inputs] != ["natural", policy, policy, policy]
         or len({r["sha256"] for r in inputs}) != 4
         or inputs[0]["sha256"] != packet["measurements_sha256"]
         or original["workload"] != "original"
@@ -199,7 +201,7 @@ def buffered(base, clocks, depths, pages):
     return selected
 
 
-def study(audit, layout, early_cost, mid, end, out, *, pages=16):
+def study(audit, layout, early_cost, mid, end, out, *, pages=16, balanced=False):
     if type(pages) is not int or pages not in (16, 24, 32, 48):
         raise ValueError("unpriced long-stage buffer")
     stages, trials = window_budget.inputs(audit)
@@ -231,7 +233,7 @@ def study(audit, layout, early_cost, mid, end, out, *, pages=16):
         timings = read(m.stage, folder, "long-wait")
         if len(timings) != 25:
             raise ValueError("missing long-stage replay")
-        check_source(m, inputs, timings[0], packets[m.phase])
+        check_source(m, inputs, timings[0], packets[m.phase], balanced=balanced)
         if pages != 16:
             timings = buffered(m, timings, read(m.stage, folder, "long-depth"), pages)
         mfu = 100 * m.tables * m.gflops * 1e9 / (demand.PEAK * m.seconds)
@@ -242,6 +244,7 @@ def study(audit, layout, early_cost, mid, end, out, *, pages=16):
                 dict(
                     stage=m.stage,
                     pages=pages,
+                    balanced=balanced,
                     mfu_pct=mfu,
                     stress=stress,
                     original_s=m.seconds,
@@ -255,7 +258,7 @@ def study(audit, layout, early_cost, mid, end, out, *, pages=16):
         # B and C have two measured-service sensitivities. In both of the
         # extra CPU stresses use the slower one. Do not interpolate a run.
         stress = 1.2 if name in ("cpu10", "cpu20") else 1
-        key = dict(scenario=name, cores=cores, long_pages=pages)
+        key = dict(scenario=name, cores=cores, long_pages=pages, balanced=balanced)
         rows.extend(
             price(key, stages[0], pair["charged"], pair["warm"], tail[stress], trials, windows)
         )
@@ -270,4 +273,5 @@ if __name__ == "__main__":
     for name in ("audit", "layout", "early-cost", "mid", "end", "out"):
         p.add_argument("--" + name, type=Path, required=True)
     p.add_argument("--pages", type=int, choices=(16, 24, 32, 48), default=16)
+    p.add_argument("--balanced", action="store_true")
     study(**vars(p.parse_args()))

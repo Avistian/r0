@@ -161,8 +161,8 @@ def sizes(rows):
     return result
 
 
-def local(audit, layout, stage, mode, workers, src, actual):
-    series, rows = later.selected(layout, audit, stage, mode, workers)
+def local(audit, layout, stage, mode, workers, src, actual, *, balanced=False):
+    series, rows = later.selected(layout, audit, stage, mode, workers, balanced=balanced)
     path = src / "supply.jsonl.gz"
     turns = [[] for c in series.cases]
     with TemporaryDirectory() as tmp:
@@ -252,15 +252,20 @@ def grid(study, actual, *, pages=16):
                 )
 
 
-def run(audit, layout, out, reference_path, phase, workers, initial, heavy, tail):
+def run(
+    audit, layout, out, reference_path, phase, workers, initial, heavy, tail, *, balanced=False
+):
     actual, control = reference(audit, reference_path, phase)
     stage = actual["stage"]
     clocks = list(replay("original", control, actual))
-    inputs = [dict(workload="measured", sha256=contexts.digest(reference_path))]
+    inputs = [dict(workload="measured", sha256=contexts.digest(reference_path), balance="natural")]
+    balance = pool.BalancedTall.balance_version if balanced else "natural"
     trials = {"measured": control}
     for mode, src in (("initial", initial), ("heavy", heavy), ("tail", tail)):
-        trials[mode] = local(audit, layout, stage, mode, workers, src, actual)
-        inputs.append(dict(workload=mode, sha256=contexts.digest(src / "supply.jsonl.gz")))
+        trials[mode] = local(audit, layout, stage, mode, workers, src, actual, balanced=balanced)
+        inputs.append(
+            dict(workload=mode, sha256=contexts.digest(src / "supply.jsonl.gz"), balance=balance)
+        )
     for mode, traces in trials.items():
         clocks.extend(replay(mode, traces, actual))
     results = list(grid(trials, actual))
@@ -298,4 +303,5 @@ if __name__ == "__main__":
         p.add_argument("--" + name, type=Path, required=True)
     p.add_argument("--phase", choices=("long25", "long60"), required=True)
     p.add_argument("--workers", type=int, required=True)
+    p.add_argument("--balanced", action="store_true")
     run(**vars(p.parse_args()))

@@ -80,3 +80,4 @@ tests/generation/test_graph_supply_later.py
 tests/generation/test_graph_supply_later_wait.py
 tests/generation/test_graph_supply_schedule_cost.py
 tests/generation/test_graph_supply_distances.py
+tests/generation/test_graph_supply_long_balance.py

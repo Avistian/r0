@@ -6,6 +6,7 @@ import time
 from collections import Counter, deque
 from contextlib import contextmanager
 from dataclasses import dataclass, replace
+from functools import partial
 from multiprocessing.connection import wait
 
 import torch
@@ -153,6 +154,21 @@ class Tall(Rolling):
         return variable.grouped(
             self.recipe, self.count, self.seed, self.cap, self.role, self.capacity
         )
+
+
+@dataclass(frozen=True)
+class BalancedTall(Tall):
+    """Same graph-only plan with a required binary balance on each typed slot."""
+
+    balance_version = "graph-supply-long-balance-v1"
+    bundle_size = 1  # Retain exactly one fresh fit for each long-stage task.
+
+    @property
+    def role(self):
+        first, gap = divmod(self.offset - campaign.FIRST, campaign.STRIDE)
+        if gap or first < 0 or first % 200 or first + self.count > campaign.TABLES:
+            raise ValueError("balanced sources require an aligned campaign range")
+        return partial(plan.balanced_role, first)
 
 
 def cases(phase):

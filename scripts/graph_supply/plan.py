@@ -73,6 +73,22 @@ def _block(block, tall):
     return tuple(work)
 
 
+def balanced_role(first, slot):
+    """Match the 1,680 / 2,950 minority share among the 63 typed binary slots per block.
+
+    Use a cumulative integer quota to avoid a rounding bias across boundaries.
+    The graph-only block already fixes the type, class count and slot order.
+    """
+    block, position = divmod(slot, 200)
+    entries = _block(block, True)
+    group, classes = entries[position]
+    if (group, classes) != ("typed", 2):
+        return group, classes, None
+    rank = (first // 200 + block) * 63 + entries[:position].count(("typed", 2))
+    remainder = (rank * 1680 + 1475) % 2950
+    return group, classes, "rare" if remainder + 1680 >= 2950 else "other"
+
+
 class Plan:
     def __init__(self, rows, *, offset, stratified=False):
         if type(stratified) is not bool or stratified and rows != 4096:

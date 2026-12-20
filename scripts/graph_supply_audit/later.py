@@ -1,10 +1,12 @@
 """Audit contiguous long-stage windows against the fixed 50M plan on CPU."""
 
 import argparse
-from dataclasses import replace
+import hashlib
+import json
+from dataclasses import asdict, replace
 from pathlib import Path
 
-from graph_supply import graph, relay
+from graph_supply import graph, relay, variable_pool
 from graph_supply.curriculum import Layout
 
 from graph_supply_audit import curriculum, report, soak, window_budget
@@ -24,7 +26,7 @@ def identify(rows, trial, mode):
     )
 
 
-def series(records, stage, workers):
+def series(records, stage, workers, *, balanced=False):
     if stage not in ("B", "C") or not 1 <= len(records) <= 3:
         raise ValueError("invalid later stage chain")
     layout = Layout((49_057_200, 822_400, 120_400), 3670001)
@@ -37,18 +39,39 @@ def series(records, stage, workers):
     for record, w in zip(records, windows, strict=True):
         if curriculum.measure(w, recipe="C128M6") != record:
             raise ValueError("wrong long-stage shape or version")
+    if balanced:
+        original = [variable_pool.BalancedTall(**asdict(c)) for c in original]
     return relay.Series([replace(c, workers=workers) for c in original])
 
 
-def selected(layout, audit, stage, mode, workers):
+def bind_balance(case, record):
+    """Keep the original shape digest and bind the additional per-slot constraint."""
+    role = case.role
+    roles = [role(i) for i in range(case.count)]
+    key = dict(shape=record["shape_sha256"], version=case.balance_version, roles=roles)
+    payload = json.dumps(key, sort_keys=True, separators=(",", ":")).encode()
+    return dict(
+        record,
+        rare=sum(tag == "rare" for _, _, tag in roles),
+        balance_version=case.balance_version,
+        balance_sha256=hashlib.sha256(payload).hexdigest(),
+    )
+
+
+def selected(layout, audit, stage, mode, workers, *, balanced=False):
     _, trials = window_budget.inputs(audit)
     rows = window_budget.inventory(layout)[stage]
     records = identify(rows, trials[stage], mode)
-    return series(records, stage, workers), records
+    chain = series(records, stage, workers, balanced=balanced)
+    if balanced:
+        records = [bind_balance(c, r) for c, r in zip(chain.cases, records, strict=True)]
+    return chain, records
 
 
-def run(upstream, layout, audit, stage, mode, workers, out, *, spares=0, repeat=None):
-    chosen, records = selected(layout, audit, stage, mode, workers)
+def run(
+    upstream, layout, audit, stage, mode, workers, out, *, spares=0, repeat=None, balanced=False
+):
+    chosen, records = selected(layout, audit, stage, mode, workers, balanced=balanced)
     graph.install(upstream)
     out.mkdir(parents=True, exist_ok=False)
     report._write(out, "long-plan", records)
@@ -70,4 +93,7 @@ if __name__ == "__main__":
     p.add_argument("--workers", type=int, required=True)
     p.add_argument("--spares", type=int, default=0, choices=range(5))
     p.add_argument("--repeat", type=Path)
+    p.add_argument(
+        "--balanced", action="store_true", help="Require the #367 typed binary minority share"
+    )
     run(**vars(p.parse_args()))

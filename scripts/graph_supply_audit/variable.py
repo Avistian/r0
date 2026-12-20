@@ -72,9 +72,10 @@ def inventory(case, groups, attempts, *, overflow=None):
                             "active columns or OOB",
                         )
                         if roles[2]:
-                            lo, hi = strata.bounds(context)
+                            lo, hi = strata.bounds(r["fit_rows"])
                             check(
-                                r["min_class"] >= lo
+                                type(r["min_class"]) is int
+                                and lo <= r["min_class"] <= r["fit_rows"] // 2
                                 and (r["min_class"] <= hi) == (roles[2] == "rare")
                                 and r["selected"] == roles[2],
                                 "balance",
