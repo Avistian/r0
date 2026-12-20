@@ -137,17 +137,18 @@ class Board:
         self.active = 0
 
     def early(self, bundle, source=None):
-        """Only inspect family names from preassigned addresses. Do no sampling."""
+        """Only inspect the planned role, shape and preassigned family names."""
         from . import campaign, equal
 
         source = self.case if source is None else source
-        lookahead = self.case.gp_lookahead
-        if not lookahead:
+        lookahead = source.gp_lookahead
+        if not lookahead and not source.rare_width:
             return False
-        name, _, balance = self.case.role(bundle.slots[0])
+        # A slot can have different balance requirements in adjacent windows.
+        name, _, balance = source.role(bundle.slots[0])
         if name != "equal":
-            return balance == "rare" and 0 < self.case.rare_width <= bundle.width
-        if 0 < self.case.early_width <= bundle.width:
+            return balance == "rare" and 0 < source.rare_width <= bundle.width
+        if 0 < source.early_width <= bundle.width:
             return True
         if bundle.rows > 1024:
             return False

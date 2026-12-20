@@ -49,7 +49,11 @@ class Late(_Batches, pool.Tall):
 
 
 class Balanced(_Batches, pool.BalancedTall):
-    pass
+    @property
+    def rare_width(self):
+        # A long refusal sequence can hold the entire B window open.
+        # Only reorder unopened work within already allocated pages.
+        return 96 if self.stage == "B" and self.pages == 128 else 0
 
 
 def apply(case):

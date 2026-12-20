@@ -193,3 +193,53 @@ def test_balanced_training_and_later_replays_share_exactly_one_bound_input_ident
     assert a.case(recipe="C128M6", balanced=True) == a.case(recipe="C128M6")
     with pytest.raises(ValueError, match="balance"):
         w.case(recipe="C128M6", balanced=1)
+
+
+def test_packed_b_prioritizes_wide_rare_slots_in_their_own_window(study: Any) -> None:
+    pool = study.variable_pool
+    layout = study.Layout((49_057_200, 822_400, 120_400), 3670001)
+
+    def packed(first: int, *, measured: bool = True, balanced: bool = True) -> Any:
+        case = layout.at(first).case(recipe="C128M6", measured=measured, balanced=balanced)
+        return replace(case, pages=128)
+
+    first = packed(49_057_200)
+    second = packed(49_059_600)
+    slot = next(
+        i for i in range(first.count) if first.role(i)[2] == "other" and second.role(i)[2] == "rare"
+    )
+    wide = pool.variable.Group(6558, 96, (slot,))
+    board = pool.speculative.Board(first)
+    assert board.early(wide, second)
+    assert not board.early(wide, first)
+    assert not board.early(replace(wide, width=95), second)
+    for control in (
+        replace(second, pages=64),
+        replace(second, pages=96),
+        packed(49_059_600, measured=False),
+        packed(49_059_600, balanced=False),
+        packed(49_879_600),
+    ):
+        assert not pool.speculative.Board(control).early(wide)
+
+    # Exercise actual page admission, retaining every group and page ID.
+    series = study.relay.Series((first, second))
+    farm = pool.Farm(first, -1, Mock(), series=series)
+    expected: list[tuple[int, int]] = []
+    ordinary: list[tuple[int, int]] = []
+    for gid, group in enumerate(series.groups[:128]):
+        farm._open(gid)
+        for task in sorted(
+            first.bundles(group),
+            key=lambda g: pool.speculative.scheduling_weight(g, first.role),
+            reverse=True,
+        ):
+            i = task.slots[0]
+            if group.width >= 96 and first.role(i)[2] == "rare":
+                expected.insert(0, (gid, i))
+            else:
+                ordinary.append((gid, i))
+    assert expected
+    assert [(t.gid, t.bundle.slots[0]) for t in farm.queue] == expected + ordinary
+    assert not farm.board.open
+    assert farm.pages == {i: i for i in range(128)}

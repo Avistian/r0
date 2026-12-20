@@ -156,6 +156,16 @@ first-block checkpoints at 4,096 × 256 and 4,096 × 512. Partial batches
 retain their true dimensions. The historical defaults allow replay of the
 earlier shape and generation decisions.
 
+For a measured, balanced B window, a 128-page queue also dispatches
+wide minority-constrained tasks first. The threshold is 96 columns.
+Check the balance requirement against the owning window, since the
+same slot number can mean something different in a later window.
+This only affects work already admitted to the queue. It preserves
+the group and page assignment, proposal order within each slot and
+all filters. Record grants and delivery order for exact replay.
+The [timing comparison](../../docs/verification/graph-supply/priority-cost.csv)
+uses fixed proposal histories. It gives no credit toward measured MFU.
+
 For a refill sensitivity test, set `--chain-width` to 6 or 12. This
 changes the number of consecutive Stage A windows per worker pool.
 It preserves the staging page limit, original window boundaries, optimizer
