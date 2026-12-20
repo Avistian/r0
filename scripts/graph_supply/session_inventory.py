@@ -7,8 +7,17 @@ grants, arrival order and prepared bytes are still checked separately.
 import hashlib
 import re
 from dataclasses import replace
+from functools import lru_cache
 
 from . import campaign, curriculum, variable_pool
+
+
+@lru_cache(maxsize=32)
+def _counts(stage, size):
+    """Balance tags change with the offset. Specialist membership does not."""
+    role = curriculum.Window(0, stage, 0, size, 1).case().role
+    classes = sum(bool(role(i)[1]) for i in range(size))
+    return classes, size - classes
 
 
 class Inventory:
@@ -16,6 +25,8 @@ class Inventory:
 
     def __init__(self, rows):
         entries = {}
+        self._counts = {}
+        self._prefix = {0: (0, 0)}
         digest = hashlib.sha256()
         previous = None
         for row in rows:
@@ -49,7 +60,18 @@ class Inventory:
                 or window.seed != previous.seed + 1
             ):
                 raise ValueError("nonconsecutive input inventory")
-            entries[window.first - self.first.first] = (window, mark)
+            cursor = window.first - self.first.first
+            counts = _counts(window.stage, window.count)
+            if any(
+                row.get(k, n) != n
+                for k, n in zip(("classification", "regression"), counts, strict=True)
+            ):
+                raise ValueError("specialist counts disagree with input inventory")
+            self._counts[cursor] = counts
+            self._prefix[cursor + window.count] = tuple(
+                a + b for a, b in zip(self._prefix[cursor], counts, strict=True)
+            )
+            entries[cursor] = (window, mark)
             previous = window
             digest.update(mark.encode("ascii"))
         if previous is None:
@@ -66,7 +88,24 @@ class Inventory:
             or plan.get("inventory_sha256", self.sha256) != self.sha256
         ):
             raise ValueError("stage plan disagrees with input inventory")
-        return dict(plan, inventory_sha256=self.sha256)
+        heads = self._prefix[self.count]
+        if plan.get("inventory_heads", list(heads)) != list(heads):
+            raise ValueError("changed specialist input inventory")
+        return dict(plan, inventory_sha256=self.sha256, inventory_heads=list(heads))
+
+    def max_steps(self, head, target):
+        """A last short accumulation is flushed once per head per window."""
+        if type(target) is not int or target < 1:
+            raise ValueError("invalid accumulation target")
+        return sum((n[0 if head else 1] + target - 1) // target for n in self._counts.values())
+
+    def goal(self, head):
+        return self._prefix[self.count][0 if head else 1]
+
+    def check_progress(self, cursor, windows):
+        self.boundary(cursor)
+        if tuple(windows[k].tables for k in (True, False)) != self._prefix[cursor]:
+            raise ValueError("specialist progress differs from the input inventory")
 
     def boundary(self, cursor):
         if type(cursor) is not int or cursor != self.count and cursor not in self._entries:

@@ -1,9 +1,9 @@
 """Two-specialist stage validation for calibrated training, separate from speed trials."""
 
-import json
+import re
 import time
 
-from . import campaign, session_inventory, stability
+from . import campaign, event_journal, session_inventory, stability
 from . import stage_checkpoint as checkpoint
 
 
@@ -34,10 +34,15 @@ class Session:
             raise ValueError("previous checkpoint requires explicit resume")
         self.windows = windows
         self.plans = {k: dict(p, validation_panel=panel) for k, p in plans.items()}
+        if inventory is None and any(p.get("offset", 0) >= campaign.FIRST for p in plans.values()):
+            raise ValueError("campaign training requires a stage input inventory")
         self.inventory = None
         if inventory is not None:
             self.inventory = session_inventory.Inventory(inventory)
             self.plans = {k: self.inventory.bind(p) for k, p in self.plans.items()}
+            for k, w in windows.items():
+                if self.plans[k]["steps"] < self.inventory.max_steps(k, w.target):
+                    raise ValueError("optimizer limit cannot cover input inventory in every order")
         checkpoint._pair_identity(windows, self.plans)
         checkpoint._fresh(windows)
         self.stage = self.plans[True]["stage"]
@@ -52,13 +57,15 @@ class Session:
         if resume_run:
             self.cursor = checkpoint.resume_pair(root, windows, self.plans, previous=previous)
             if self.inventory is not None:
-                self.inventory.boundary(self.cursor)
+                self.inventory.check_progress(self.cursor, self.windows)
             if not all(w.trainer.reference for w in windows.values()):
                 raise ValueError("missing validation baseline")
-            self._log("restored", previous=previous)
+            self.events = event_journal.Events(root)
+            self._log("restored", previous=previous, torn_bytes=self.events.torn_bytes)
         else:
             if any(root.iterdir()):
                 raise ValueError("fresh stage requires an empty directory")
+            self.events = event_journal.Events(root)
             self.cursor = 0
             for key in (True, False):
                 windows[key].trainer.reference = {}
@@ -75,8 +82,7 @@ class Session:
             reg_step=self.windows[False].step,
             **result,
         )
-        with (self.root / "events.jsonl").open("a") as out:
-            print(json.dumps(event, allow_nan=False), file=out)
+        self.events.append(event)
 
     def _evaluate(self, key):
         w = self.windows[key]
@@ -85,10 +91,13 @@ class Session:
             lambda: self.validate(w.trainer, w.step),
             lambda scores: self._log("validation", classification=key, scores=scores),
         )
+        w.trainer.validated_tables = w.tables
         self.due = True
 
     def _save(self):
-        entry = checkpoint.save_pair(self.root, self.windows, self.plans)
+        entry = checkpoint.save_pair(
+            self.root, self.windows, self.plans, journal=self.events.seal()
+        )
         self.last = self.clock()
         self.due = False
         self._log("saved", sha256=entry["sha256"])
@@ -112,7 +121,7 @@ class Session:
         ):
             raise ValueError("campaign training requires a stage input inventory")
 
-    def add(self, batch, *, last, **options):
+    def add(self, batch, *, last, source=None, **options):
         """Check the classifier and regressor at their own optimizer steps."""
         try:
             self._check()
@@ -121,13 +130,29 @@ class Session:
             target = self.plans[head]["steps"]
             if w.step >= target:
                 raise stability.Stop("specialist stage complete")
+            goal = None if self.inventory is None else self.inventory.goal(head)
+            if goal is not None and w.tables + w.pending + len(batch.values) > goal:
+                raise stability.Stop("specialist input inventory exceeded")
+            if goal is not None:
+                # Offline diagnostics bind a separately retained input tape to
+                # both plans. Online training must supply the prepared page.
+                proof = (
+                    self.plans[head].get("receipt")
+                    if source is None
+                    else source.get("input_sha256")
+                )
+                if not isinstance(proof, str) or not re.fullmatch("[0-9a-f]{64}", proof):
+                    raise ValueError("missing campaign input receipt")
             n, f = batch.values.shape[1:]
             if not (1 <= n <= stability.STAGES[self.stage][0] and 1 <= f <= 512):
                 raise ValueError("unexpected stage dimensions")
-            row = w.add(batch, last=last, **options)
+            row = w.add(batch, last=last, table_goal=goal, **options)
             self.cursor += row["count"]
-            self._log("update", lr=w.trainer.optimizer.param_groups[0]["lr"], **row)
-            if row["stepped"] and (w.step % stability.VALIDATE_STEPS == 0 or w.step == target):
+            self._log(
+                "update", lr=w.trainer.optimizer.param_groups[0]["lr"], **row, **(source or {})
+            )
+            complete = w.step == target if goal is None else w.tables == goal
+            if row["stepped"] and (w.step % stability.VALIDATE_STEPS == 0 or complete):
                 self._evaluate(head)
             return row
         except Exception as exc:
@@ -140,7 +165,7 @@ class Session:
             self._check()
             checkpoint._check_heads(self.windows)
             if self.inventory is not None:
-                self.inventory.boundary(self.cursor)
+                self.inventory.check_progress(self.cursor, self.windows)
             if (
                 expected != self.cursor
                 or sum(w.tables for w in self.windows.values()) != self.cursor

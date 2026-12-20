@@ -195,11 +195,12 @@ class Window:
         self.target = target
         self.total_loss = 0.0
 
-    def add(self, batch, *, last, **options):
+    def add(self, batch, *, last, table_goal=None, **options):
         net = self.trainer.net
         opt = self.trainer.optimizer
         if not self.pending:
-            opt.prepare(self.step + 1)
+            if table_goal is None:
+                opt.prepare(self.step + 1)
             opt.zero_grad(set_to_none=True)
         objective = self.trainer.objective(batch, **options)
         count = len(batch.values)
@@ -226,6 +227,10 @@ class Window:
                 flags = self.trainer.watch.observe(
                     batch.classification, loss=self.total_loss / window, norm=norm
                 )
+            if table_goal is not None:
+                # Ready-first packing changes the number of optimizer calls.
+                # Advance the cosine by tables, reaching its endpoint exactly.
+                opt.prepare(max(1, opt.steps * (self.tables + window) / table_goal))
             opt.step()
             self.trainer.pending = 0
             self.total_loss = 0.0

@@ -322,3 +322,75 @@ def test_guarded_variable_learner_publishes_only_after_both_heads(
     assert pair.latest(tmp_path)[1]["cursor"] == 4
     with pytest.raises(ValueError, match="incompatible"):
         gpu.consume(case, None, None, torch.device("cpu"), new(pair)[0], series=series, session=run)
+
+
+def test_lost_last_acknowledgement_keeps_replay_evidence_before_a_checkpoint(
+    tmp_path: Path, pair: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import json
+    from types import SimpleNamespace
+    from unittest.mock import Mock
+
+    import numpy as np
+
+    gpu = import_module("graph_supply.variable_gpu")
+    pool = import_module("graph_supply.variable_pool")
+    replay = import_module("graph_supply.input_replay")
+    plan = import_module("graph_supply.step_schedule").Plan(20, 7, 2, 7, 40, False)
+    cpu = replace(plan.options()["schedule"], bf16_grid=False)
+    monkeypatch.setattr(
+        "graph_supply.step_schedule.Plan.options", Mock(return_value={"schedule": cpu})
+    )
+    session = import_module("graph_supply.paired_session").Session
+    w, plans = new(pair)
+    run = session(tmp_path, w, plans, Mock(return_value={"score": 0.8}), panel="frozen")
+    case = SimpleNamespace(
+        count=4,
+        offset=0,
+        seed=912,
+        calibrated=True,
+        stage="A",
+        role=Mock(side_effect=[("graph", 2), ("graph", 0)] * 2),
+        schedule=Mock(return_value=plan),
+    )
+    groups = [SimpleNamespace(slots=(i, i + 1), rows=20, width=7) for i in (0, 2)]
+    series = SimpleNamespace(cases=(case,), groups=groups, ends=[2], index=Mock(return_value=0))
+    batches: list[Any] = []
+    for i, group in enumerate(groups):
+        x = np.random.default_rng(i).standard_normal((2, 20, 7), dtype=np.float32)
+        y = x[..., 0] + x[..., 1]
+        if i == 0:
+            y = (y > 0).astype(np.int64)
+        records = tuple(
+            dict(slot=s, address=s + 100, classes=2 if i == 0 else 0, location=0.0, scale=1.0)
+            for s in group.slots
+        )
+        batches.append(pool.Batch(x, y[:, :15].copy(), y[:, 15:].copy(), records))
+    pages = SimpleNamespace(read=Mock(side_effect=batches))
+    grants = [dict(section="grant", slot=3, page=1, first=103)]
+
+    def send(item: Any) -> None:
+        if item[0] == "step" and item[1]["gid"] == 1:
+            raise ConnectionError("lost last response")
+
+    pipe = SimpleNamespace(
+        recv=Mock(side_effect=[0.0, dict(gid=0), dict(gid=1, grants=grants)]),
+        poll=Mock(return_value=True),
+        send=send,
+    )
+    with pytest.raises(ConnectionError, match="last response"):
+        gpu.consume(case, pages, pipe, torch.device("cpu"), w, series=series, session=run)
+    assert pair.latest(tmp_path)[1]["cursor"] == 4
+    path = tmp_path / "events.jsonl"
+    log = list(map(json.loads, path.read_text().splitlines()))
+    proof = [r for r in log if r["section"] == "update"]
+    assert [r["input_sha256"] for r in proof] == [replay.digest(b) for b in batches]
+    assert [r["addresses"] for r in proof] == [[100, 101], [102, 103]]
+    assert proof[-1]["grants"] == grants
+    assert proof[-1]["gid"] == 1
+    assert log.index(proof[-1]) < max(i for i, r in enumerate(log) if r["section"] == "saved")
+    restored = session(tmp_path, new(pair)[0], plans, Mock(), panel="frozen", resume_run=True)
+    assert restored.cursor == 4
+    path.write_text(path.read_text().replace(proof[-1]["input_sha256"], "b" * 64))
+    with pytest.raises(ValueError, match="journal"):
+        session(tmp_path, new(pair)[0], plans, Mock(), panel="frozen", resume_run=True)

@@ -186,8 +186,19 @@ Use the first stage window's shape seed and allocation address
 counts completed tables **within the stage**. The consumer checks the
 entire incoming chain against that cursor and the saved shape hashes
 before the first update. Worker count and staging depth can change.
-Keep the input order, refusal addresses and prepared batch hashes with
-the checkpoint. The [stage safeguards](../../docs/verification/graph-supply/stability.md)
+For each specialist, use `max(2, Inventory(rows).max_steps(head, target))` as
+the optimizer limit, where `head` is the classification flag and
+`target` is the accumulation size. Packing ready batches can change
+the number of updates. The campaign schedule therefore advances by
+consumed tables. Promotion requires the full inventory and a final
+validation for each specialist.
+
+Keep the feeder's proposal history and `events.jsonl` with the paired
+checkpoints. The learner writes the order, hashes of prepared batches,
+addresses and overflow grants before acknowledging a completed window.
+Both resume and promotion check the saved journal prefix. The offline
+CPU diagnostic instead binds its pre-existing input tape by digest.
+The [stage safeguards](../../docs/verification/graph-supply/stability.md)
 describe the restart checks. Performance-only trials exclude validation.
 The [A100 qualification](../../docs/verification/graph-supply/qualification.md)
 currently blocks a scale decision.

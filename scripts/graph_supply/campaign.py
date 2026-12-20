@@ -92,6 +92,14 @@ class Ledger:
             self._store(rec)
         return self.pages[slot, page]
 
+    def for_slots(self, slots):
+        """Snapshot grants used by these completed slots before recycling the page."""
+        return [
+            dict(section="grant", slot=s, page=p, first=self.pages[s, p])
+            for s in slots
+            for p in range(1, self.last_page(s) + 1)
+        ]
+
 
 def verify(case, grants, attempts):
     if case.offset < FIRST:

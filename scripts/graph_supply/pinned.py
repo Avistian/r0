@@ -45,7 +45,9 @@ class Copy:
         return data
 
 
-def consume(steps, pipe, slots, device, update, *, groups=None, ready_first=False):
+def consume(
+    steps, pipe, slots, device, update, *, groups=None, ready_first=False, record_inputs=False
+):
     """Report only the unhidden input wait to the learner clock.
 
     Also retain the entire overlapped validation, staging and copy duration
@@ -82,7 +84,15 @@ def consume(steps, pipe, slots, device, update, *, groups=None, ready_first=Fals
                 raise ValueError("unexpected bank or batch")
             cpu = slots.view(bank, message["records"])
         tensors = copy.transfer(cpu)
-        return gid, cpu.records, tensors, arrival, time.monotonic(), signature
+        return (
+            gid,
+            cpu.records,
+            tensors,
+            arrival,
+            time.monotonic(),
+            signature,
+            message.get("grants", []),
+        )
 
     previous = pipe.recv()
     with ExitStack() as stack:
@@ -90,7 +100,7 @@ def consume(steps, pipe, slots, device, update, *, groups=None, ready_first=Fals
         stack.callback(cancelled.set)
         pending = loader.submit(load, 1)
         for i in range(1, steps + 1):
-            gid, records, batch, arrival, complete, signature = pending.result()
+            gid, records, batch, arrival, complete, signature, grants = pending.result()
             if device.type == "cuda":
                 stream = torch.cuda.current_stream(device)
                 for tensor in (batch.values, batch.support, batch.labels):
@@ -99,7 +109,17 @@ def consume(steps, pipe, slots, device, update, *, groups=None, ready_first=Fals
             pipe.send(("copied", i if groups is None else gid))
             if i < steps:
                 pending = loader.submit(load, i + 1)
-            result = update(batch, gid + 1)
+            if record_inputs:
+                # The last update may publish a checkpoint before the IPC response.
+                source = dict(
+                    input_sha256=signature["input_sha256"],
+                    slots=[r["slot"] for r in records],
+                    addresses=[r["address"] for r in records],
+                    grants=grants,
+                )
+                result = update(batch, gid + 1, source=source)
+            else:
+                result = update(batch, gid + 1)
             done = time.monotonic()
             when = max(previous, arrival)
             first = records[0]

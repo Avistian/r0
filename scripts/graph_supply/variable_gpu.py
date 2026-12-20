@@ -156,6 +156,9 @@ def serve(
                         )
                     )
                 job = farm.take(gid=gid)
+                ledger = farm.ledgers[series.index(gid)]
+                if ledger is not None and ledger.pages:
+                    job["grants"] = ledger.for_slots(farm.groups[gid].slots)
                 if replay is not None:
                     job["expected_sha256"] = replay.expected(gid)
                 expected.append((gid, [r["address"] for r in job["records"]]))
@@ -215,7 +218,7 @@ def _overlap(case, series, pages, pipe, device, windows, boundary, session):
     seen = ordinal = 0
     cursor = session.cursor if session else 0
 
-    def update(batch, i):
+    def update(batch, i, *, source=None):
         nonlocal seen, ordinal
         segment = series.index(i - 1)
         if series.index(ordinal) != segment:
@@ -228,8 +231,15 @@ def _overlap(case, series, pages, pipe, device, windows, boundary, session):
         remaining[segment, key] -= 1
         plan = case.schedule(group).balanced()
         with step_training.interval(device) as span:
-            update_window = session if session else windows[key]
-            result = update_window.add(batch, last=not remaining[segment, key], **plan.options())
+            last = not remaining[segment, key]
+            if session is not None:
+                if source is not None:
+                    window = series.cases[segment]
+                    base = series.ends[segment - 1] if segment else 0
+                    source.update(gid=i - 1 - base, seed=window.seed, offset=window.offset)
+                result = session.add(batch, last=last, source=source, **plan.options())
+            else:
+                result = windows[key].add(batch, last=last, **plan.options())
         stats = a100.memory() if device.type == "cuda" else dict(peak_gib=0)
         if (boundary is not None or session is not None) and ordinal == series.ends[segment]:
             if any(w.pending for w in windows.values()):
@@ -249,7 +259,16 @@ def _overlap(case, series, pages, pipe, device, windows, boundary, session):
         )
         return dict(**result, **stats, **span)
 
-    pinned.consume(len(groups), pipe, pages, device, update, groups=groups, ready_first=ready_first)
+    pinned.consume(
+        len(groups),
+        pipe,
+        pages,
+        device,
+        update,
+        groups=groups,
+        ready_first=ready_first,
+        record_inputs=session is not None,
+    )
 
 
 def consume(case, pages, pipe, device, windows, *, series=None, boundary=None, session=None):

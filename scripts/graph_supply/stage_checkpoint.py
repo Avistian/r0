@@ -10,7 +10,7 @@ from pathlib import Path
 
 import torch
 
-from . import stability
+from . import campaign, event_journal, stability
 
 _NAMES = tuple(f"stage-{i}.pt" for i in range(3))
 
@@ -92,6 +92,7 @@ def _snapshot(model, watch):
         optimizer=model.optimizer.state_dict(),
         health=watch.channels,
         reference=getattr(model, "reference", {}),
+        validated_tables=getattr(model, "validated_tables", None),
     )
 
 
@@ -177,6 +178,8 @@ def _load(root, *, previous):
     state = torch.load(path, map_location="cpu", weights_only=True)
     if any(entry[k] != state[k] for k in ("identity", "step", "cursor")):
         raise ValueError("checkpoint identity mismatch")
+    if state.get("journal") is not None:
+        event_journal.verify(root, state["journal"])
     _check_finite(state)
     return state
 
@@ -198,6 +201,7 @@ def _restore(model, state):
     model.watch = stability.Watch()
     model.watch.channels = state["health"]
     model.reference = state["reference"]
+    model.validated_tables = state.get("validated_tables")
 
 
 def advance(root, model, *, source_digest, evidence):
@@ -281,7 +285,7 @@ def _pair_progress(identity, states):
     return steps, tables
 
 
-def save_pair(root, windows, plans):
+def save_pair(root, windows, plans, *, journal=None):
     """Publish both fully flushed specialists as one atomic commit at a window boundary."""
     identity = _pair_identity(windows, plans)
     states = {}
@@ -294,7 +298,7 @@ def save_pair(root, windows, plans):
     step, cursor = _pair_progress(identity, states)
     return _commit(
         root,
-        dict(identity=identity, step=step, cursor=cursor, heads=states),
+        dict(identity=identity, step=step, cursor=cursor, heads=states, journal=journal),
         tuple(w.trainer for w in windows.values()),
     )
 
@@ -344,10 +348,23 @@ def advance_pair(root, windows, *, source_digest, evidence):
     if state["identity"] != source or _digest(path) != source_digest:
         raise ValueError("paired checkpoint identity changed")
     heads = state["heads"]
-    if _pair_progress(source, heads) != (state["step"], state["cursor"]) or any(
-        heads[name]["step"] != spec["plan"]["steps"] for name, spec in source.items()
-    ):
+    if _pair_progress(source, heads) != (state["step"], state["cursor"]):
         raise ValueError("unfinished source stage")
+    for key, name in _HEADS.items():
+        plan = source[name]["plan"]
+        saved = heads[name]
+        if plan["offset"] >= campaign.FIRST:
+            if (
+                state.get("journal") is None
+                or not plan.get("inventory_sha256")
+                or not plan.get("inventory_heads")
+                or saved["tables"] != plan["inventory_heads"][0 if key else 1]
+                or saved.get("validated_tables") != saved["tables"]
+                or not saved["reference"]
+            ):
+                raise ValueError("unfinished or unvalidated input inventory")
+        elif saved["step"] != plan["steps"]:
+            raise ValueError("unfinished source stage")
     reasons = stability.blockers(stage, evidence)
     if reasons:
         raise stability.Stop(", ".join(reasons))
