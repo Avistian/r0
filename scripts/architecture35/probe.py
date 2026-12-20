@@ -70,6 +70,12 @@ def historic(path):
     return net.eval()
 
 
+def check_recipe(recipe):
+    expected = 7500 if recipe.method == "original" else train.RETRY_STEPS
+    if recipe.profile != "small" or recipe.steps != expected:
+        raise ValueError("expected the original or repaired small screen")
+
+
 @torch.inference_mode()
 def measure(folder, cache, out, *, reference=False):
     torch.set_num_threads(1)
@@ -79,8 +85,7 @@ def measure(folder, cache, out, *, reference=False):
     else:
         packet = audit.read(folder / "reservation.json")["packet"]
         recipe = train.Recipe.decode(packet["recipe"])
-        if recipe.profile != "small" or recipe.steps != 7500:
-            raise ValueError("expected the small screen only")
+        check_recipe(recipe)
         arm, seed = recipe.arm, recipe.seed
         net = evaluate.load(recipe, folder, recipe.steps)
     meta = frozen.verify(cache)

@@ -11,6 +11,17 @@ from r0.modules import model
 from . import audit, evaluate, frozen, stability, train
 
 
+def match_start(control, contender):
+    """Require every shared parameter and buffer to start identically, including dtype."""
+    for key, tensor in control.items():
+        if (
+            key not in contender
+            or tensor.dtype != contender[key].dtype
+            or not torch.equal(tensor, contender[key])
+        ):
+            raise ValueError(f"unmatched shared initialization at {key}")
+
+
 def check(gpu, cpu, fingerprint, data):
     if (
         any(cpu[k] != gpu[k] for k in ("arm", "seed", "step", "method"))

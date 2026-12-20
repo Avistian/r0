@@ -4,7 +4,19 @@ import argparse
 import json
 from pathlib import Path
 
-from . import audit, budget, confirm, costs, diagnostics, evidence, frozen, plots, rank, train
+from . import (
+    audit,
+    budget,
+    confirm,
+    costs,
+    diagnostics,
+    evaluate,
+    evidence,
+    frozen,
+    plots,
+    rank,
+    train,
+)
 
 
 def order(jobs, horizon):
@@ -58,11 +70,17 @@ def runs(root, survey, ledger):
     meta = frozen.verify(root / "prepared")
     if frozen.sha(root / "prepared/ranks.bin") != survey["data"]:
         raise ValueError("unmatched data archive")
-    all_cells = {}
+    all_cells, controls = {}, {}
     for arm, seed in evidence.KEYS:
         recipe = train.Recipe(arm, seed, survey["profile"], survey["steps"], survey["method"])
         paths = segments(root / "cloud", survey, recipe, ledger)
         all_cells[arm, seed] = audit.cell(paths, recipe, meta, survey)
+        if recipe.method != "original":
+            opening = evaluate.load(recipe, paths[0], 0).state_dict()
+            if arm == rank.CONTROL:
+                controls[seed] = opening
+            else:
+                confirm.match_start(controls[seed], opening)
     return all_cells
 
 

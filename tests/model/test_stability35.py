@@ -161,3 +161,29 @@ def test_consistent_confirmation_uses_the_same_checkpoint_and_data(stability: An
     cpu["metrics"]["regression"]["spread"] = 0.00001
     with pytest.raises(ValueError, match="confirmation"):
         audit.check(gpu, cpu, "exact", "source")
+
+
+def test_paired_arms_must_share_all_control_tensors(stability: Any) -> None:
+    import torch
+
+    confirm = import_module("architecture35.confirm")
+    weights = {"row": torch.ones(3, 5), "norm": torch.zeros(3)}
+    extra = dict(weights, receivers=torch.rand(8))
+    confirm.match_start(weights, extra)
+    for mutated in (
+        {"row": weights["row"]},
+        dict(extra, norm=weights["norm"] + 1e-6),
+        dict(extra, row=weights["row"].half()),
+    ):
+        with pytest.raises(ValueError, match="shared"):
+            confirm.match_start(weights, mutated)
+
+
+def test_diagnostic_reuses_fourth_window_after_only_matched_horizons(stability: Any) -> None:
+    probe = import_module("architecture35.probe")
+    build = stability.train.Recipe
+    for steps, method in ((7500, "original"), (5000, "muon"), (5000, "scaled")):
+        probe.check_recipe(build("tabicl", 36701, "small", steps, method))
+    for profile, steps in (("paper", 7500), ("small", 10000), ("small", 5000)):
+        with pytest.raises(ValueError, match="small"):
+            probe.check_recipe(build("tabicl", 36701, profile, steps))
