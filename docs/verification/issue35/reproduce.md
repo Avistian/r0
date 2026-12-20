@@ -17,7 +17,11 @@ python3 scripts/run_check.py pytest tests/model/test_*35.py
 ```
 
 The `errors-*.csv` rows follow the order of the
-[48 development splits](../issue366/search/robust/tabarena.csv).
+[pinned descriptors](../issue366/search/robust/tabarena.csv) after
+[the original filter](../../../src/r0/modules/comparison/lib/arena.py#L34-L42).
+Keep the 48 of 51 descriptors with at most 256 predictors. Number
+the retained rows from 1. This matters when reproducing the two
+examples in [the analysis](analysis.md).
 The two numbers after every architecture name in the header identify
 the initialization and shuffle seed. Each data row contains one error
 for each architecture and seed. Regression errors are in their own
@@ -40,6 +44,60 @@ the repair rule, the intervals and selection rules. The public
 numbers alone cannot prove which examples a model saw. The private
 audit below checks model, split, source and query identities and the
 per-query reduction.
+
+### Recalculate sensitivity with only standard Python
+
+This short exercise reproduces the mean gains, the range after omitting
+one dataset, the exploratory context breakdown and the minority-class
+summary. Run it from the project root using only the two public CSVs.
+For the context comparison each dataset votes once. For the main
+comparison each task has equal weight regardless of dataset count.
+
+```bash
+python - <<'PY'
+import csv
+from pathlib import Path
+from statistics import fmean
+
+base = Path("docs/verification/issue35/small")
+with (base / "errors-5000.csv").open() as stream:
+    results = list(csv.DictReader(stream))
+with (base / "minority.csv").open() as stream:
+    rare = list(csv.DictReader(stream))
+tasks = ("binary", "multiclass", "regression")
+
+def skill(row, arm, seed):
+    a, b = float(row["simple"]), float(row[f"{arm}_{seed}"])
+    return (a - b) / (a + b) if a + b else 0
+
+def contrast(row, arm):
+    return fmean(skill(row, arm, s) - skill(row, "tabicl", s) for s in (36701, 36702))
+
+def overall(rows, arm):
+    return fmean(fmean(contrast(r, arm) for r in rows if r["task"] == t) for t in tasks)
+
+for arm in ("tabicl", "axial", "latent-row", "induced-icl"):
+    effects = [overall(results[:i] + results[i+1:], arm) for i in range(len(results))]
+    print(arm, "gain", overall(results, arm), "omissions", min(effects), max(effects))
+    for lo, hi in [(0, 768), (768, 1536), (1536, 3072)]:
+        rows = [r for r in results if lo < int(r["context"]) <= hi]
+        print(hi, len(rows), fmean(contrast(r, arm) for r in rows))
+    for step in (0, 5000):
+        pair = [r for r in rare if r["arm"] == arm and int(r["step"]) == step]
+        print(step, "ROC AUC", fmean(float(r["roc_auc"]) for r in pair),
+              "no hits", sum(int(r["no_hits"]) for r in pair))
+PY
+```
+
+For B the mean gain is about 0.00077. Leaving out one dataset at a
+time produces both signs. The AUC shows a different property, the
+probability of ranking a random minority example above a random
+majority example, with ties worth half credit. A score of 0.4 can
+rank every minority case ahead of a majority score of 0.1, yet still
+produce zero minority predictions at the default binary threshold.
+The [fixture](../../../tests/model/test_evidence35.py) demonstrates
+this case and a tied pair. This additional analysis has no vote in
+the [decision](small/decision.json).
 
 ## 2. Verify the archive and rebuild the inputs on CPU
 
@@ -100,6 +158,27 @@ The source tree digest hashes the recursive Git tree listing of the
 [explicit payload](../../../scripts/architecture35/launch.py). The Git
 archive SHA also includes the commit ID and can change after an edit
 to a report. A change to the bundled tree requires requalification.
+
+To check the draw's composition, count only the training index from
+section 2. The archive's total number of files includes monitor tables.
+
+```bash
+python - "$LAB/synthetic/index.json" <<'PY'
+import json
+import sys
+from collections import Counter
+from pathlib import Path
+from statistics import median
+
+rows = json.loads(Path(sys.argv[1]).read_text())
+assert len(rows) == len({r["identity"] for r in rows}) == 10000
+assert {r["role"] for r in rows} == {"search"}
+for key in ("origin", "task_type", "classes"):
+    print(key, Counter(r[key] for r in rows))
+widths = [r["active"] for r in rows]
+print(min(widths), median(widths), max(widths), sum(w > 64 for w in widths))
+PY
+```
 
 ## 4. Inspect the Modal execution protocol
 
@@ -221,3 +300,64 @@ The costs command is local by default. An authorized operator can request
 known applications and the staging volume. The [environment API](https://modal.com/docs/sdk/py/latest/Environment#billingreport)
 excludes the incomplete final hour. Missing amounts remain unknown.
 The authorization ledger never reclaims an interrupted attempt.
+
+## 6. Check a trained predictor for information passing between queries
+
+The [model tests](../../../tests/model/test_architecture35.py) include
+perturbations, gradients, reordering and tiling checks. The following
+extra check uses the eight final model states. Select the first synthetic
+confirmation window of each task. Save the first query output. Erase the
+features of the other 255 queries and repeat. Finally, remove those rows
+entirely. In this experiment all raw logits or quantile outputs for the
+first query stayed bit-identical when other features were zeroed.
+Removing rows changed the tensor shape, with a largest absolute
+difference of 0.00000668 across all 24 comparisons. This is a local
+FP32 check on those windows.
+
+Export `LAB` before running from the project root. These paths match
+the recorded uninterrupted submissions.
+
+```bash
+python - <<'PY'
+import os
+from pathlib import Path
+import torch
+from architecture35 import evaluate, frozen, stability, train
+
+torch.set_num_threads(1)
+root = Path(os.environ["LAB"])
+cache = root / "prepared"
+meta = frozen.verify(cache)
+data = frozen.read(cache / "ranks.bin", meta["data"], "cpu")
+cases = {}
+for i in stability.sample(meta, 7500, confirm=True):
+    entry = meta["entries"][i]
+    cases.setdefault(stability.kind(entry[-1]), entry)
+
+assert set(cases) == {"binary", "multiclass", "regression"}
+changes = []
+with torch.inference_mode():
+    for arm in train.ARMS:
+        for seed in frozen.SCHEDULES:
+            recipe = train.Recipe(arm, seed, "small", 5000, "muon")
+            path = root / "cloud" / f"small-muon-{arm}-{seed}-01"
+            net = evaluate.load(recipe, path, recipe.steps)
+            for task, entry in cases.items():
+                model = net.regression if task == "regression" else net.classification
+                x, y, _ = frozen.unpack(data, entry)
+                def first(a):
+                    result = model.forward_prepared_tables(a, y, schedule=train.schedule(a.size(1)))
+                    return result[0, 0].clone()
+
+                ref = first(x)
+                changed = x.clone()
+                changed[:, y.size(1) + 1:] = 0
+                repeated = first(changed)
+                alone = first(x[:, :y.size(1) + 1])
+                assert torch.isfinite(ref).all() and torch.equal(ref, repeated)
+                delta = (ref - alone).abs().max().item()
+                changes.append(delta)
+                print(arm, seed, task, "zero other queries", "identical", "remove others", delta)
+print("comparisons", len(changes), "largest absolute difference", max(changes))
+PY
+```

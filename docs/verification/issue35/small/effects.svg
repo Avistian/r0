@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="486" viewBox="0 0 1024 486" font-family="DejaVu Sans, sans-serif" fill="#213446" role="img">
+<title>Skill difference from the control after 5,000 updates</title><desc>Dots show paired means. Lines show 95% intervals from resampling datasets. Values to the right of zero favor the challenger.</desc>
+<rect width="1024" height="486" rx="14" fill="#F8FAFC"/>
+<text x="32" y="38" text-anchor="start" font-size="23" font-weight="650">Skill difference from the control after 5,000 updates</text>
+<text x="32" y="64" text-anchor="start" font-size="14" font-weight="400">Dots show paired means. Lines show 95% intervals from resampling datasets. Values to the right of zero favor the challenger.</text>
+<rect x="34" y="84" width="16" height="16" rx="3" fill="#1D497F"/>
+<text x="58" y="97" text-anchor="start" font-size="15" font-weight="650">A   Control</text>
+<rect x="228" y="84" width="16" height="16" rx="3" fill="#CB5216"/>
+<text x="252" y="97" text-anchor="start" font-size="15" font-weight="650">B   Interleaved</text>
+<rect x="440" y="84" width="16" height="16" rx="3" fill="#007968"/>
+<text x="464" y="97" text-anchor="start" font-size="15" font-weight="650">C1   Latent rows</text>
+<rect x="681" y="84" width="16" height="16" rx="3" fill="#8750A1"/>
+<text x="705" y="97" text-anchor="start" font-size="15" font-weight="650">C2   Compressed context</text>
+<text x="32" y="130" text-anchor="start" font-size="14" font-weight="650">Task</text>
+<text x="152" y="130" text-anchor="start" font-size="14" font-weight="650">Arm</text>
+<text x="796" y="130" text-anchor="end" font-size="14" font-weight="650">Mean</text>
+<text x="990" y="130" text-anchor="end" font-size="14" font-weight="650">95% interval</text>
+<path d="M211.0 144V442" stroke="#D8DFE8"/>
+<text x="211.0" y="464" text-anchor="middle" font-size="12" font-weight="400">-0.08</text>
+<path d="M308.0 144V442" stroke="#D8DFE8"/>
+<text x="308.0" y="464" text-anchor="middle" font-size="12" font-weight="400">-0.06</text>
+<path d="M405.0 144V442" stroke="#D8DFE8"/>
+<text x="405.0" y="464" text-anchor="middle" font-size="12" font-weight="400">-0.04</text>
+<path d="M502.0 144V442" stroke="#D8DFE8"/>
+<text x="502.0" y="464" text-anchor="middle" font-size="12" font-weight="400">-0.02</text>
+<path d="M599.0 144V442" stroke="#D8DFE8"/>
+<text x="599.0" y="464" text-anchor="middle" font-size="12" font-weight="650">0</text>
+<path d="M696.0 144V442" stroke="#D8DFE8"/>
+<text x="696.0" y="464" text-anchor="middle" font-size="12" font-weight="400">+0.02</text>
+<path d="M599.0 144V442" stroke="#1D497F" stroke-width="1.6"/>
+<g id="contrasts">
+<path d="M32 141H990" stroke="#D8DFE8"/>
+<text x="32" y="184" text-anchor="start" font-size="14" font-weight="650">Overall</text>
+<g><title>overall · B   Interleaved</title>
+<text x="168" y="162" text-anchor="middle" font-size="14" font-weight="650">B</text>
+<path d="M575.8 157H629.8" stroke="#CB5216" stroke-width="3" stroke-linecap="round"/>
+<circle cx="602.7" cy="157" r="5" fill="#CB5216"/>
+<text x="796" y="162" text-anchor="end" font-size="14" font-weight="650">+0.0008</text>
+<text x="990" y="162" text-anchor="end" font-size="14" font-weight="400">[-0.0048, +0.0063]</text>
+</g>
+<g><title>overall · C1   Latent rows</title>
+<text x="168" y="184" text-anchor="middle" font-size="14" font-weight="650">C1</text>
+<path d="M565.7 179H607.0" stroke="#007968" stroke-width="3" stroke-linecap="round"/>
+<circle cx="585.9" cy="179" r="5" fill="#007968"/>
+<text x="796" y="184" text-anchor="end" font-size="14" font-weight="650">-0.0027</text>
+<text x="990" y="184" text-anchor="end" font-size="14" font-weight="400">[-0.0069, +0.0016]</text>
+</g>
+<g><title>overall · C2   Compressed context</title>
+<text x="168" y="206" text-anchor="middle" font-size="14" font-weight="650">C2</text>
+<path d="M415.4 201H528.0" stroke="#8750A1" stroke-width="3" stroke-linecap="round"/>
+<circle cx="482.4" cy="201" r="5" fill="#8750A1"/>
+<text x="796" y="206" text-anchor="end" font-size="14" font-weight="650">-0.0240</text>
+<text x="990" y="206" text-anchor="end" font-size="14" font-weight="400">[-0.0379, -0.0146]</text>
+</g>
+<path d="M32 217H990" stroke="#D8DFE8"/>
+<text x="32" y="260" text-anchor="start" font-size="14" font-weight="650">Binary</text>
+<g><title>binary · B   Interleaved</title>
+<text x="168" y="238" text-anchor="middle" font-size="14" font-weight="650">B</text>
+<path d="M592.5 233H643.3" stroke="#CB5216" stroke-width="3" stroke-linecap="round"/>
+<circle cx="616.5" cy="233" r="5" fill="#CB5216"/>
+<text x="796" y="238" text-anchor="end" font-size="14" font-weight="650">+0.0036</text>
+<text x="990" y="238" text-anchor="end" font-size="14" font-weight="400">[-0.0013, +0.0091]</text>
+</g>
+<g><title>binary · C1   Latent rows</title>
+<text x="168" y="260" text-anchor="middle" font-size="14" font-weight="650">C1</text>
+<path d="M579.5 255H617.1" stroke="#007968" stroke-width="3" stroke-linecap="round"/>
+<circle cx="598.1" cy="255" r="5" fill="#007968"/>
+<text x="796" y="260" text-anchor="end" font-size="14" font-weight="650">-0.0002</text>
+<text x="990" y="260" text-anchor="end" font-size="14" font-weight="400">[-0.0040, +0.0037]</text>
+</g>
+<g><title>binary · C2   Compressed context</title>
+<text x="168" y="282" text-anchor="middle" font-size="14" font-weight="650">C2</text>
+<path d="M529.3 277H584.4" stroke="#8750A1" stroke-width="3" stroke-linecap="round"/>
+<circle cx="557.3" cy="277" r="5" fill="#8750A1"/>
+<text x="796" y="282" text-anchor="end" font-size="14" font-weight="650">-0.0086</text>
+<text x="990" y="282" text-anchor="end" font-size="14" font-weight="400">[-0.0144, -0.0030]</text>
+</g>
+<path d="M32 293H990" stroke="#D8DFE8"/>
+<text x="32" y="336" text-anchor="start" font-size="14" font-weight="650">Multiclass</text>
+<g><title>multiclass · B   Interleaved</title>
+<text x="168" y="314" text-anchor="middle" font-size="14" font-weight="650">B</text>
+<path d="M525.1 309H659.1" stroke="#CB5216" stroke-width="3" stroke-linecap="round"/>
+<circle cx="592.4" cy="309" r="5" fill="#CB5216"/>
+<text x="796" y="314" text-anchor="end" font-size="14" font-weight="650">-0.0014</text>
+<text x="990" y="314" text-anchor="end" font-size="14" font-weight="400">[-0.0152, +0.0124]</text>
+</g>
+<g><title>multiclass · C1   Latent rows</title>
+<text x="168" y="336" text-anchor="middle" font-size="14" font-weight="650">C1</text>
+<path d="M545.7 331H638.6" stroke="#007968" stroke-width="3" stroke-linecap="round"/>
+<circle cx="588.3" cy="331" r="5" fill="#007968"/>
+<text x="796" y="336" text-anchor="end" font-size="14" font-weight="650">-0.0022</text>
+<text x="990" y="336" text-anchor="end" font-size="14" font-weight="400">[-0.0110, +0.0082]</text>
+</g>
+<g><title>multiclass · C2   Compressed context</title>
+<text x="168" y="358" text-anchor="middle" font-size="14" font-weight="650">C2</text>
+<path d="M241.5 353H527.4" stroke="#8750A1" stroke-width="3" stroke-linecap="round"/>
+<circle cx="424.4" cy="353" r="5" fill="#8750A1"/>
+<text x="796" y="358" text-anchor="end" font-size="14" font-weight="650">-0.0360</text>
+<text x="990" y="358" text-anchor="end" font-size="14" font-weight="400">[-0.0737, -0.0148]</text>
+</g>
+<path d="M32 369H990" stroke="#D8DFE8"/>
+<text x="32" y="412" text-anchor="start" font-size="14" font-weight="650">Regression</text>
+<g><title>regression · B   Interleaved</title>
+<text x="168" y="390" text-anchor="middle" font-size="14" font-weight="650">B</text>
+<path d="M563.6 385H637.4" stroke="#CB5216" stroke-width="3" stroke-linecap="round"/>
+<circle cx="599.3" cy="385" r="5" fill="#CB5216"/>
+<text x="796" y="390" text-anchor="end" font-size="14" font-weight="650">+0.0001</text>
+<text x="990" y="390" text-anchor="end" font-size="14" font-weight="400">[-0.0073, +0.0079]</text>
+</g>
+<g><title>regression · C1   Latent rows</title>
+<text x="168" y="412" text-anchor="middle" font-size="14" font-weight="650">C1</text>
+<path d="M534.9 407H601.2" stroke="#007968" stroke-width="3" stroke-linecap="round"/>
+<circle cx="571.2" cy="407" r="5" fill="#007968"/>
+<text x="796" y="412" text-anchor="end" font-size="14" font-weight="650">-0.0057</text>
+<text x="990" y="412" text-anchor="end" font-size="14" font-weight="400">[-0.0132, +0.0005]</text>
+</g>
+<g><title>regression · C2   Compressed context</title>
+<text x="168" y="434" text-anchor="middle" font-size="14" font-weight="650">C2</text>
+<path d="M405.9 429H519.8" stroke="#8750A1" stroke-width="3" stroke-linecap="round"/>
+<circle cx="465.3" cy="429" r="5" fill="#8750A1"/>
+<text x="796" y="434" text-anchor="end" font-size="14" font-weight="650">-0.0276</text>
+<text x="990" y="434" text-anchor="end" font-size="14" font-weight="400">[-0.0398, -0.0163]</text>
+</g>
+</g>
+</svg>

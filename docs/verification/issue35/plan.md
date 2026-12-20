@@ -103,4 +103,3 @@ A candidate must gain at least 0.01 mean Skill over A, lose no more than
 estimate qualifies. Keep contenders within 0.01 of the best for later
 confirmation, including A. No forced winner. Report calibration, interval
 coverage, slices and measured training cost independently of the ranking.
-

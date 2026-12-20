@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="486" viewBox="0 0 1024 486" font-family="DejaVu Sans, sans-serif" fill="#213446" role="img">
+<title>Calibration on the development panel</title><desc>Each dot represents one confidence bin. Larger dots carry more weight. The diagonal marks perfect calibration.</desc>
+<rect width="1024" height="486" rx="14" fill="#F8FAFC"/>
+<text x="32" y="38" text-anchor="start" font-size="23" font-weight="650">Calibration on the development panel</text>
+<text x="32" y="64" text-anchor="start" font-size="14" font-weight="400">Each dot represents one confidence bin. Larger dots carry more weight. The diagonal marks perfect calibration.</text>
+<rect x="34" y="84" width="16" height="16" rx="3" fill="#1D497F"/>
+<text x="58" y="97" text-anchor="start" font-size="15" font-weight="650">A   Control</text>
+<rect x="228" y="84" width="16" height="16" rx="3" fill="#CB5216"/>
+<text x="252" y="97" text-anchor="start" font-size="15" font-weight="650">B   Interleaved</text>
+<rect x="440" y="84" width="16" height="16" rx="3" fill="#007968"/>
+<text x="464" y="97" text-anchor="start" font-size="15" font-weight="650">C1   Latent rows</text>
+<rect x="681" y="84" width="16" height="16" rx="3" fill="#8750A1"/>
+<text x="705" y="97" text-anchor="start" font-size="15" font-weight="650">C2   Compressed context</text>
+<text x="77" y="137" text-anchor="start" font-size="17" font-weight="650">Binary</text>
+<text x="460" y="137" text-anchor="end" font-size="13" font-weight="400">Observed accuracy ↑</text>
+<path d="M77 161V421M77 421h385" fill="none" stroke="#D8DFE8"/>
+<text x="77" y="442" text-anchor="middle" font-size="12" font-weight="400">0%</text>
+<text x="67" y="425" text-anchor="end" font-size="12" font-weight="400">0%</text>
+<path d="M154 161V421M77 369h385" fill="none" stroke="#D8DFE8"/>
+<text x="154" y="442" text-anchor="middle" font-size="12" font-weight="400">20%</text>
+<text x="67" y="373" text-anchor="end" font-size="12" font-weight="400">20%</text>
+<path d="M231 161V421M77 317h385" fill="none" stroke="#D8DFE8"/>
+<text x="231" y="442" text-anchor="middle" font-size="12" font-weight="400">40%</text>
+<text x="67" y="321" text-anchor="end" font-size="12" font-weight="400">40%</text>
+<path d="M308 161V421M77 265h385" fill="none" stroke="#D8DFE8"/>
+<text x="308" y="442" text-anchor="middle" font-size="12" font-weight="400">60%</text>
+<text x="67" y="269" text-anchor="end" font-size="12" font-weight="400">60%</text>
+<path d="M385 161V421M77 213h385" fill="none" stroke="#D8DFE8"/>
+<text x="385" y="442" text-anchor="middle" font-size="12" font-weight="400">80%</text>
+<text x="67" y="217" text-anchor="end" font-size="12" font-weight="400">80%</text>
+<path d="M462 161V421M77 161h385" fill="none" stroke="#D8DFE8"/>
+<text x="462" y="442" text-anchor="middle" font-size="12" font-weight="400">100%</text>
+<text x="67" y="165" text-anchor="end" font-size="12" font-weight="400">100%</text>
+<path d="M77 421l385 -260" stroke="#74859B" stroke-dasharray="6 4"/>
+<text x="269" y="470" text-anchor="middle" font-size="14" font-weight="400">Mean confidence</text>
+<circle cx="444.3" cy="168.7" r="8.5" fill="#007968" fill-opacity=".57" stroke="#007968" stroke-width="1.3"/>
+<circle cx="444.5" cy="168.8" r="8.5" fill="#CB5216" fill-opacity=".57" stroke="#CB5216" stroke-width="1.3"/>
+<circle cx="444.6" cy="168.6" r="8.5" fill="#1D497F" fill-opacity=".57" stroke="#1D497F" stroke-width="1.3"/>
+<circle cx="443.6" cy="168.7" r="8.3" fill="#8750A1" fill-opacity=".57" stroke="#8750A1" stroke-width="1.3"/>
+<circle cx="407.4" cy="190.0" r="7.0" fill="#8750A1" fill-opacity=".57" stroke="#8750A1" stroke-width="1.3"/>
+<circle cx="407.8" cy="191.0" r="6.9" fill="#1D497F" fill-opacity=".57" stroke="#1D497F" stroke-width="1.3"/>
+<circle cx="407.4" cy="191.1" r="6.8" fill="#CB5216" fill-opacity=".57" stroke="#CB5216" stroke-width="1.3"/>
+<circle cx="408.0" cy="193.1" r="6.8" fill="#007968" fill-opacity=".57" stroke="#007968" stroke-width="1.3"/>
+<circle cx="367.6" cy="219.2" r="5.5" fill="#8750A1" fill-opacity=".57" stroke="#8750A1" stroke-width="1.3"/>
+<circle cx="367.3" cy="219.5" r="5.4" fill="#1D497F" fill-opacity=".57" stroke="#1D497F" stroke-width="1.3"/>
+<circle cx="288.0" cy="281.7" r="5.4" fill="#1D497F" fill-opacity=".57" stroke="#1D497F" stroke-width="1.3"/>
+<circle cx="288.3" cy="277.4" r="5.4" fill="#CB5216" fill-opacity=".57" stroke="#CB5216" stroke-width="1.3"/>
+<circle cx="367.5" cy="221.2" r="5.4" fill="#CB5216" fill-opacity=".57" stroke="#CB5216" stroke-width="1.3"/>
+<circle cx="288.4" cy="279.4" r="5.3" fill="#8750A1" fill-opacity=".57" stroke="#8750A1" stroke-width="1.3"/>
+<circle cx="367.0" cy="219.2" r="5.3" fill="#007968" fill-opacity=".57" stroke="#007968" stroke-width="1.3"/>
+<circle cx="288.7" cy="279.0" r="5.3" fill="#007968" fill-opacity=".57" stroke="#007968" stroke-width="1.3"/>
+<circle cx="326.9" cy="252.0" r="5.1" fill="#007968" fill-opacity=".57" stroke="#007968" stroke-width="1.3"/>
+<circle cx="326.8" cy="251.4" r="5.1" fill="#8750A1" fill-opacity=".57" stroke="#8750A1" stroke-width="1.3"/>
+<circle cx="326.9" cy="255.3" r="5.0" fill="#1D497F" fill-opacity=".57" stroke="#1D497F" stroke-width="1.3"/>
+<circle cx="327.4" cy="252.2" r="5.0" fill="#CB5216" fill-opacity=".57" stroke="#CB5216" stroke-width="1.3"/>
+<text x="576" y="137" text-anchor="start" font-size="17" font-weight="650">Multiclass</text>
+<text x="959" y="137" text-anchor="end" font-size="13" font-weight="400">Observed accuracy ↑</text>
+<path d="M576 161V421M576 421h385" fill="none" stroke="#D8DFE8"/>
+<text x="576" y="442" text-anchor="middle" font-size="12" font-weight="400">0%</text>
+<text x="566" y="425" text-anchor="end" font-size="12" font-weight="400">0%</text>
+<path d="M653 161V421M576 369h385" fill="none" stroke="#D8DFE8"/>
+<text x="653" y="442" text-anchor="middle" font-size="12" font-weight="400">20%</text>
+<text x="566" y="373" text-anchor="end" font-size="12" font-weight="400">20%</text>
+<path d="M730 161V421M576 317h385" fill="none" stroke="#D8DFE8"/>
+<text x="730" y="442" text-anchor="middle" font-size="12" font-weight="400">40%</text>
+<text x="566" y="321" text-anchor="end" font-size="12" font-weight="400">40%</text>
+<path d="M807 161V421M576 265h385" fill="none" stroke="#D8DFE8"/>
+<text x="807" y="442" text-anchor="middle" font-size="12" font-weight="400">60%</text>
+<text x="566" y="269" text-anchor="end" font-size="12" font-weight="400">60%</text>
+<path d="M884 161V421M576 213h385" fill="none" stroke="#D8DFE8"/>
+<text x="884" y="442" text-anchor="middle" font-size="12" font-weight="400">80%</text>
+<text x="566" y="217" text-anchor="end" font-size="12" font-weight="400">80%</text>
+<path d="M961 161V421M576 161h385" fill="none" stroke="#D8DFE8"/>
+<text x="961" y="442" text-anchor="middle" font-size="12" font-weight="400">100%</text>
+<text x="566" y="165" text-anchor="end" font-size="12" font-weight="400">100%</text>
+<path d="M576 421l385 -260" stroke="#74859B" stroke-dasharray="6 4"/>
+<text x="768" y="470" text-anchor="middle" font-size="14" font-weight="400">Mean confidence</text>
+<circle cx="951.7" cy="166.5" r="9.0" fill="#007968" fill-opacity=".57" stroke="#007968" stroke-width="1.3"/>
+<circle cx="951.4" cy="165.3" r="8.9" fill="#CB5216" fill-opacity=".57" stroke="#CB5216" stroke-width="1.3"/>
+<circle cx="951.4" cy="166.4" r="8.9" fill="#1D497F" fill-opacity=".57" stroke="#1D497F" stroke-width="1.3"/>
+<circle cx="950.7" cy="167.4" r="8.8" fill="#8750A1" fill-opacity=".57" stroke="#8750A1" stroke-width="1.3"/>
+<circle cx="904.6" cy="193.6" r="5.8" fill="#007968" fill-opacity=".57" stroke="#007968" stroke-width="1.3"/>
+<circle cx="904.6" cy="193.0" r="5.8" fill="#8750A1" fill-opacity=".57" stroke="#8750A1" stroke-width="1.3"/>
+<circle cx="905.0" cy="189.6" r="5.8" fill="#1D497F" fill-opacity=".57" stroke="#1D497F" stroke-width="1.3"/>
+<circle cx="904.5" cy="193.2" r="5.7" fill="#CB5216" fill-opacity=".57" stroke="#CB5216" stroke-width="1.3"/>
+<circle cx="826.9" cy="248.1" r="5.4" fill="#8750A1" fill-opacity=".57" stroke="#8750A1" stroke-width="1.3"/>
+<circle cx="865.3" cy="209.5" r="5.4" fill="#1D497F" fill-opacity=".57" stroke="#1D497F" stroke-width="1.3"/>
+<circle cx="865.1" cy="213.8" r="5.3" fill="#8750A1" fill-opacity=".57" stroke="#8750A1" stroke-width="1.3"/>
+<circle cx="825.4" cy="240.7" r="5.3" fill="#CB5216" fill-opacity=".57" stroke="#CB5216" stroke-width="1.3"/>
+<circle cx="826.6" cy="251.9" r="5.3" fill="#1D497F" fill-opacity=".57" stroke="#1D497F" stroke-width="1.3"/>
+<circle cx="865.9" cy="207.8" r="5.3" fill="#007968" fill-opacity=".57" stroke="#007968" stroke-width="1.3"/>
+<circle cx="826.4" cy="259.0" r="5.2" fill="#007968" fill-opacity=".57" stroke="#007968" stroke-width="1.3"/>
+<circle cx="865.5" cy="214.0" r="5.2" fill="#CB5216" fill-opacity=".57" stroke="#CB5216" stroke-width="1.3"/>
+<circle cx="787.7" cy="274.5" r="5.1" fill="#CB5216" fill-opacity=".57" stroke="#CB5216" stroke-width="1.3"/>
+<circle cx="788.5" cy="276.1" r="5.0" fill="#1D497F" fill-opacity=".57" stroke="#1D497F" stroke-width="1.3"/>
+<circle cx="787.5" cy="275.5" r="5.0" fill="#8750A1" fill-opacity=".57" stroke="#8750A1" stroke-width="1.3"/>
+<circle cx="787.8" cy="280.3" r="4.9" fill="#007968" fill-opacity=".57" stroke="#007968" stroke-width="1.3"/>
+<circle cx="751.7" cy="294.3" r="4.2" fill="#8750A1" fill-opacity=".57" stroke="#8750A1" stroke-width="1.3"/>
+<circle cx="751.2" cy="298.8" r="4.1" fill="#CB5216" fill-opacity=".57" stroke="#CB5216" stroke-width="1.3"/>
+<circle cx="752.1" cy="289.0" r="4.0" fill="#1D497F" fill-opacity=".57" stroke="#1D497F" stroke-width="1.3"/>
+<circle cx="752.1" cy="293.2" r="4.0" fill="#007968" fill-opacity=".57" stroke="#007968" stroke-width="1.3"/>
+<circle cx="719.3" cy="320.3" r="3.2" fill="#007968" fill-opacity=".57" stroke="#007968" stroke-width="1.3"/>
+<circle cx="718.9" cy="309.6" r="3.2" fill="#8750A1" fill-opacity=".57" stroke="#8750A1" stroke-width="1.3"/>
+<circle cx="720.3" cy="318.9" r="3.2" fill="#CB5216" fill-opacity=".57" stroke="#CB5216" stroke-width="1.3"/>
+<circle cx="716.1" cy="308.0" r="3.1" fill="#1D497F" fill-opacity=".57" stroke="#1D497F" stroke-width="1.3"/>
+<circle cx="670.4" cy="334.3" r="2.7" fill="#007968" fill-opacity=".57" stroke="#007968" stroke-width="1.3"/>
+<circle cx="683.5" cy="421.0" r="2.5" fill="#1D497F" fill-opacity=".57" stroke="#1D497F" stroke-width="1.3"/>
+<circle cx="680.0" cy="421.0" r="2.5" fill="#8750A1" fill-opacity=".57" stroke="#8750A1" stroke-width="1.3"/>
+<circle cx="675.3" cy="291.0" r="2.5" fill="#CB5216" fill-opacity=".57" stroke="#CB5216" stroke-width="1.3"/>
+</svg>

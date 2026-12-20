@@ -89,4 +89,4 @@ matched exposures, hardware and measured rates. [Spread](spread.csv)
 tracks the local development panels. [Checkpoint identities](identities.csv)
 bind the saved private predictions. The original snapshots, per-query
 evidence and anonymous diagnostic reductions are retained locally.
-No seed from this experiment enters the repaired comparison.
+The repaired comparison reuses both seeds and trains fresh checkpoints.
