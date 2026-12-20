@@ -153,7 +153,55 @@ def check_source(m, inputs, original, packet):
         raise ValueError("unmatched clock source")
 
 
-def study(audit, layout, early_cost, mid, end, out):
+def buffered(base, clocks, depths, pages):
+    """Match the same accepted work and producer demand at a different page count."""
+    if type(pages) is not int or pages not in (24, 32, 48):
+        raise ValueError("unpriced long-stage buffer")
+    capacity = later_wait.pool.configuration(base.phase).page_bytes * pages / (1 << 30)
+    key = ("stage", "workload", "workers", "target_pct", "service_stress")
+    invariant = (
+        "groups",
+        "tables",
+        "service_s",
+        "service_multiplier",
+        "worker_capacity",
+        "learner_s",
+        "demand",
+        "floor_pct",
+    )
+    paired = {
+        tuple(r[k] for k in key): r
+        for r in clocks
+        if r["target_pct"] and 0 < float(r["target_pct"]) < 30
+    }
+    selected = [r for r in depths if int(r["pages"]) == pages]
+    if len(paired) != 8 or len(selected) != 8:
+        raise ValueError("incomplete long-stage buffer replay")
+    for row in selected:
+        source = paired.pop(tuple(row[k] for k in key), None)
+        if (
+            source is None
+            or row["actual_wait_pct"]
+            or row["stage"] != base.stage
+            or int(row["workers"]) != base.workers
+            or float(row["buffer_gib"]) != capacity
+            or any(row[k] != source[k] for k in invariant)
+        ):
+            raise ValueError("unmatched buffer workload or hardware")
+        busy, elapsed = float(row["learner_s"]), float(row["elapsed_s"])
+        if not (
+            0 < busy <= elapsed < math.inf
+            and math.isclose(
+                queue_price.wait(busy, elapsed, 0), float(row["wait_pct"]), abs_tol=2e-6
+            )
+        ):
+            raise ValueError("inconsistent buffer clock")
+    return selected
+
+
+def study(audit, layout, early_cost, mid, end, out, *, pages=16):
+    if type(pages) is not int or pages not in (16, 24, 32, 48):
+        raise ValueError("unpriced long-stage buffer")
     stages, trials = window_budget.inputs(audit)
     windows = window_budget.inventory(layout)
     packets = {}
@@ -184,6 +232,8 @@ def study(audit, layout, early_cost, mid, end, out):
         if len(timings) != 25:
             raise ValueError("missing long-stage replay")
         check_source(m, inputs, timings[0], packets[m.phase])
+        if pages != 16:
+            timings = buffered(m, timings, read(m.stage, folder, "long-depth"), pages)
         mfu = 100 * m.tables * m.gflops * 1e9 / (demand.PEAK * m.seconds)
         for stress in tail:
             adjusted, loss = later(m, timings, mfu, stress)
@@ -191,6 +241,7 @@ def study(audit, layout, early_cost, mid, end, out):
             phases.append(
                 dict(
                     stage=m.stage,
+                    pages=pages,
                     mfu_pct=mfu,
                     stress=stress,
                     original_s=m.seconds,
@@ -204,7 +255,7 @@ def study(audit, layout, early_cost, mid, end, out):
         # B and C have two measured-service sensitivities. In both of the
         # extra CPU stresses use the slower one. Do not interpolate a run.
         stress = 1.2 if name in ("cpu10", "cpu20") else 1
-        key = dict(scenario=name, cores=cores)
+        key = dict(scenario=name, cores=cores, long_pages=pages)
         rows.extend(
             price(key, stages[0], pair["charged"], pair["warm"], tail[stress], trials, windows)
         )
@@ -218,4 +269,5 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     for name in ("audit", "layout", "early-cost", "mid", "end", "out"):
         p.add_argument("--" + name, type=Path, required=True)
+    p.add_argument("--pages", type=int, choices=(16, 24, 32, 48), default=16)
     study(**vars(p.parse_args()))

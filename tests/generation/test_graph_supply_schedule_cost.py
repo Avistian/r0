@@ -150,3 +150,59 @@ def test_clock_snapshot_cannot_be_substituted_for_another_live_trial(cost: Any) 
         cost.check_source(base, records, dict(first, tables="1200"), receipt)
     with pytest.raises(ValueError, match="source"):
         cost.check_source(base, records, first, dict(measurements_sha256="b" * 64))
+
+
+def test_a_deeper_buffer_changes_only_the_ordering_clock(cost: Any) -> None:
+    base = cost.window_budget.envelope.Measurement(
+        "long25", "B", 16, 24, 48, 2400, 300, 330, 18, 2100
+    )
+    rows = [
+        dict(
+            stage="B",
+            workers="16",
+            target_pct="16.5",
+            service_stress=factor,
+            workload=label,
+            actual_wait_pct="",
+            groups="80",
+            tables="2400",
+            learner_s="300",
+            service_s="3600",
+            worker_capacity="10.66666667",
+            demand="8",
+            floor_pct="0",
+            service_multiplier="1.1",
+            elapsed_s="325",
+            wait_pct="7.692307692",
+            startup_s="30",
+        )
+        for factor in ("1", "1.2")
+        for label in ("initial", "heavy", "tail", "measured")
+    ]
+    buffered = [
+        dict(r, pages="48", buffer_gib="4.875", elapsed_s="312.5", wait_pct="4", startup_s="40")
+        for r in rows
+    ]
+    clocks = cost.buffered(base, rows, buffered, 48)
+    priced, stalled = cost.later(base, clocks, 16.5, 1)
+    assert stalled == pytest.approx(4.96)
+    assert priced.seconds == pytest.approx(300 / 0.9504)
+    assert priced.packet_s - priced.seconds == pytest.approx(40)
+    for change in (
+        dict(stage="C"),
+        dict(workers="17"),
+        dict(pages="16"),
+        dict(buffer_gib="0"),
+        dict(actual_wait_pct="0.5"),
+        dict(tables="2399"),
+        dict(service_s="3000"),
+        dict(elapsed_s="300"),
+        dict(wait_pct="0"),
+        dict(service_stress="1.2"),
+    ):
+        with pytest.raises(ValueError, match="buffer"):
+            cost.buffered(base, rows, [dict(buffered[0], **change), *buffered[1:]], 48)
+    with pytest.raises(ValueError, match="buffer"):
+        cost.buffered(base, rows, buffered + buffered[:1], 48)
+    with pytest.raises(ValueError, match="buffer"):
+        cost.buffered(base, rows, buffered, 96)

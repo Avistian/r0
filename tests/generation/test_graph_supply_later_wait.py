@@ -120,4 +120,20 @@ def test_long_replay_clocks_survive_the_buffer_sweep(
     assert all(r["actual_wait_pct"] == "" for r in clocks[1:])
     assert {r["workload"] for r in clocks[1:]} == {"initial", "heavy", "tail", "measured"}
     assert {int(r["pages"]) for r in contents("sizing")} == {16}
-    assert {int(r["pages"]) for r in contents("buffer")} == {16, 24, 32, 48, 64}
+    sizes = {16, 24, 32, 48, 64, 96, 128}
+    assert {int(r["pages"]) for r in contents("buffer")} == sizes
+    paced = contents("depth")
+    assert len(paced) == len(sizes) * 4 * 2
+    assert {int(r["pages"]) for r in paced} == sizes
+    for row in paced:
+        assert row["workers"] == "60"
+        assert row["target_pct"] == "16"
+        assert row["actual_wait_pct"] == ""
+        assert float(row["buffer_gib"]) == pytest.approx(104 * int(row["pages"]) / 1024)
+        assert float(row["service_s"]) == pytest.approx(20 * float(row["service_stress"]))
+        if row["pages"] == "16":
+            assert {k: row[k] for k in clocks[0]} in clocks[1:]
+    with pytest.raises(ValueError, match="depth"):
+        list(estimate.replay("original", [trial], actual, pages=128))
+    with pytest.raises(ValueError, match="depth"):
+        list(estimate.replay("initial", [trial], actual, pages=0))

@@ -18,6 +18,8 @@ from graph_supply import variable_pool as pool
 
 from graph_supply_audit import contexts, later, queue_model, report, soak, variable, window_wait
 
+DEPTHS = (16, 24, 32, 48, 64, 96, 128)
+
 
 def minimum_factor(control, service, count):
     if not (
@@ -81,12 +83,13 @@ def reference(audit, path, phase):
     return rec, [queue_model.Trace(phase, case, groups, slots, gpu, events["live"][0])]
 
 
-def replay(label, traces, actual):
+def replay(label, traces, actual, *, pages=None):
     stage = actual["stage"]
     known = label == "original"
-    options = (
-        [(None, 1)] if known else [(u, s) for u in (actual["mfu_pct"], 30, 50) for s in (1, 1.2)]
-    )
+    if pages is not None and (known or type(pages) is not int or pages not in DEPTHS):
+        raise ValueError("invalid queue depth or altered historical replay")
+    targets = (actual["mfu_pct"], 30, 50) if pages is None else (actual["mfu_pct"],)
+    options = [(None, 1)] if known else [(u, s) for u in targets for s in (1, 1.2)]
     for target, extra in options:
         work = queue_model.Work(
             traces if known else [replace(t, gpu=window_wait.useful(t, target)) for t in traces]
@@ -94,7 +97,7 @@ def replay(label, traces, actual):
         case = work.case
         stretch = extra * minimum_factor(actual, work.service, work.count)
         result = work.estimate(
-            queue_model.Policy("long", case.pages),
+            queue_model.Policy("long", pages if pages is not None else case.pages),
             factor=stretch,
             workers=actual["workers"],
             prefill=True,
@@ -203,7 +206,7 @@ def preferred(rows):
 
 
 def grid(study, actual, *, pages=16):
-    if pages not in (16, 24, 32, 48, 64):
+    if type(pages) is not int or pages not in DEPTHS:
         raise ValueError("invalid queue depth")
     if not study:
         raise ValueError("empty comparison")
@@ -262,7 +265,13 @@ def run(audit, layout, out, reference_path, phase, workers, initial, heavy, tail
         clocks.extend(replay(mode, traces, actual))
     results = list(grid(trials, actual))
     choices = []
-    for pages in (16, 24, 32, 48, 64):
+    depths = []
+    size = pool.configuration(phase).page_bytes
+    for pages in DEPTHS:
+        # Preserve the measured worker count here, separate from the 30/50% sizing search.
+        for label, traces in trials.items():
+            for row in replay(label, traces, actual, pages=pages):
+                depths.append(dict(pages=pages, buffer_gib=pages * size / (1 << 30), **row))
         rows = results if pages == 16 else list(grid(trials, actual, pages=pages))
         for target in (30, 50):
             for stress in (1, 1.2):
@@ -278,6 +287,7 @@ def run(audit, layout, out, reference_path, phase, workers, initial, heavy, tail
     out.mkdir(exist_ok=False, parents=True)
     report._write(out, "long-wait", clocks)
     report._write(out, "long-sizing", results)
+    report._write(out, "long-depth", depths)
     report._write(out, "long-buffer", choices)
     report._write(out, "long-inputs", inputs)
 
