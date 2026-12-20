@@ -1,0 +1,62 @@
+"""Replay the network's final synthetic label intervention locally in CPU FP32."""
+
+import argparse
+import json
+from pathlib import Path
+
+import torch
+
+from r0.modules import model
+
+from . import audit, evaluate, frozen, stability, train
+
+
+def check(gpu, cpu, fingerprint, data):
+    if (
+        any(cpu[k] != gpu[k] for k in ("arm", "seed", "step", "method"))
+        or cpu["fingerprint"] != fingerprint
+        or cpu["data"] != data
+        or cpu["passed"] != stability.passes(cpu["metrics"])
+        or cpu["passed"] != gpu["passed"]
+        or not gpu["passed"]
+    ):
+        raise ValueError("unmatched or failed CPU confirmation")
+
+
+def replay(folder, cache, out):
+    torch.set_num_threads(1)
+    training, result, events = audit.receipt(folder)
+    recipe = train.Recipe.decode(training["packet"]["recipe"])
+    expected = [r for r in events if r["stage"] == "confirmation"]
+    if (
+        len(expected) != 1
+        or result["step"] != recipe.steps
+        or recipe.method not in stability.METHODS
+    ):
+        raise ValueError("expected a complete repaired cell")
+    net = evaluate.load(recipe, folder, recipe.steps)
+    meta = frozen.verify(cache)
+    data = frozen.read(cache / "ranks.bin", meta["data"], "cpu")
+    metrics = stability.assess(net, meta, data, confirm=True)
+    record = dict(
+        arm=recipe.arm,
+        seed=recipe.seed,
+        step=recipe.steps,
+        method=recipe.method,
+        fingerprint=model.weight_fingerprint(net),
+        data=meta["data"],
+        metrics=metrics,
+        passed=stability.passes(metrics),
+    )
+    out.parent.mkdir(parents=True, exist_ok=True)
+    with out.open("x") as stream:
+        json.dump(record, stream, allow_nan=False)
+    print(json.dumps(record))
+    check(expected[0], record, model.weight_fingerprint(net), training["packet"]["data"])
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    for key in ("folder", "cache", "out"):
+        parser.add_argument("--" + key, type=Path, required=True)
+    replay(**vars(parser.parse_args()))

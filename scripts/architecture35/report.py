@@ -4,7 +4,7 @@ import argparse
 import json
 from pathlib import Path
 
-from . import audit, budget, costs, diagnostics, evidence, frozen, rank, train
+from . import audit, budget, confirm, costs, diagnostics, evidence, frozen, plots, rank, train
 
 
 def order(jobs, horizon):
@@ -129,6 +129,14 @@ def results(out, root, survey, cells, tables):
     if method == "original":
         print("Original recipe excluded after label intervention. Reporting diagnostics only.")
     label = survey["profile"] if method == "original" else f"{survey['profile']}-{method}"
+    if checks:
+        local = []
+        for check in checks:
+            arm, seed = check["arm"], check["seed"]
+            cpu = audit.read(root / "confirm" / f"{label}-{arm}-{seed}.json")
+            confirm.check(check, cpu, cells[arm, seed]["fingerprints"][step], survey["data"])
+            local.append(cpu)
+        evidence.write_json(out / "cpu-confirmation.json", local)
     progress = {}
     identities = []
     variation = []
@@ -152,6 +160,7 @@ def results(out, root, survey, cells, tables):
         if ranking:
             evidence.write_json(out / "decision.json", ranking)
             evidence.write_json(out / "curves.json", diagnostics_data["curves"])
+            plots.render(out, diagnostics_data["curves"])
             evidence.write_json(out / "traces.json", diagnostics_data["traces"])
             evidence.write_json(
                 out / "metrics.json", {arm: evidence.metrics(arm, reports) for arm in train.ARMS}

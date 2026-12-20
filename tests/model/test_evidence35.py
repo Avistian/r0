@@ -227,3 +227,28 @@ def test_controlled_permutation_preserves_the_multiset(evidence: Any) -> None:
     assert torch.equal(torch.sort(y).values, torch.sort(shuffled).values)
     assert torch.equal(check.shuffle(y, 15), shuffled)
     assert not torch.equal(y, shuffled)
+
+
+def test_public_plots_distinguish_empty_bins_from_incorrect_predictions(
+    evidence: Any, tmp_path: Path
+) -> None:
+    from xml.etree import ElementTree
+
+    plots = import_module("architecture35.plots")
+    bins = [None] * 5 + [dict(confidence=0.56, accuracy=0.0, mass=1.0)] + [None] * 4
+    curves = dict.fromkeys(
+        evidence.train.ARMS, dict(binary=bins, multiclass=bins, regression=[1 / 12] * 12)
+    )
+    plots.render(tmp_path, curves)
+    calibration = ElementTree.parse(tmp_path / "calibration.svg")
+    assert len(calibration.findall(".//{*}circle")) == 8
+    residuals = ElementTree.parse(tmp_path / "residuals.svg")
+    assert len(residuals.findall(".//{*}g[@id='bins']/{*}rect")) == 48
+    with pytest.raises(ValueError, match="probability"):
+        plots.render(
+            tmp_path,
+            dict.fromkeys(
+                evidence.train.ARMS,
+                dict(binary=[None] * 10, multiclass=bins, regression=[1 / 12] * 12),
+            ),
+        )

@@ -9,7 +9,7 @@ from decimal import Decimal
 import numpy as np
 from mixture367.mixture_validation import relative_skill
 
-from . import audit, frozen, rank, stability, train
+from . import audit, confirm, frozen, rank, stability, train
 
 KEYS = tuple((arm, seed) for arm in train.ARMS for seed in frozen.SCHEDULES)
 ATTRIBUTES = ("categorical", "missing", "imbalanced")
@@ -174,12 +174,22 @@ def replay(folder):
         previous = rows
         tasks = [r["task"] for r in rows]
         scores[str(i)] = {a: rank.estimate(tasks, values[a])["overall"] for a in train.ARMS}
+    checks = audit.read(folder / "confirmation.json")
+    local = audit.read(folder / "cpu-confirmation.json")
+    with (folder / "identities.csv").open() as file:
+        identities = {
+            (r["arm"], int(r["seed"])): r["fingerprint"]
+            for r in csv.DictReader(file)
+            if int(r["step"]) == step
+        }
+    for gpu, cpu in zip(checks, local, strict=True):
+        confirm.check(gpu, cpu, identities[gpu["arm"], gpu["seed"]], qualified["data"])
     decision = rank.summarize(
         rows,
         values,
         peaks,
         method=qualified["method"],
-        checks=audit.read(folder / "confirmation.json"),
+        checks=checks,
     )
     if scores != audit.read(folder / "progress.json") or decision != audit.read(
         folder / "decision.json"

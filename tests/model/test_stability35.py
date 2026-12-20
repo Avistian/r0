@@ -145,3 +145,19 @@ def test_committed_repair_must_follow_pilot_priority_and_budget(stability: Any) 
     results[1]["metrics"]["regression"]["spread"] = 0.00005
     results[1]["passed"] = False
     assert stability.select(results) is None
+
+
+def test_consistent_confirmation_uses_the_same_checkpoint_and_data(stability: Any) -> None:
+    audit = import_module("architecture35.confirm")
+    gpu = dict(
+        seed=36701, arm="latent-row", method="scaled", step=5000, metrics=control(), passed=True
+    )
+    cpu = dict(gpu, fingerprint="exact", data="source")
+    audit.check(gpu, cpu, "exact", "source")
+    for field in ("arm", "seed", "step", "method", "fingerprint", "data", "passed"):
+        with pytest.raises(ValueError, match="confirmation"):
+            audit.check(gpu, dict(cpu, **{field: None}), "exact", "source")
+    cpu["metrics"] = control()
+    cpu["metrics"]["regression"]["spread"] = 0.00001
+    with pytest.raises(ValueError, match="confirmation"):
+        audit.check(gpu, cpu, "exact", "source")
