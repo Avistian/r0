@@ -165,3 +165,74 @@ def test_first_retry_page_crosses_process_boundary_for_serial_and_parallel_draws
         r["address"] == campaign.address(case.offset, case.count, r["slot"], r["attempt"], callback)
         for r in attempts
     )
+
+
+def test_after_overflow_another_worker_can_finish_the_suffix_on_the_original_page(
+    campaign: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import time
+    from multiprocessing import get_context
+    from types import SimpleNamespace
+
+    import numpy as np
+
+    pool = import_module("graph_supply.variable_pool")
+    case = pool.Extended(2, count=200, offset=campaign.start(0), recipe="C128M6", pages=2)
+    order = [s for s in range(200) if case.role(s)[2] == "rare"][:5]
+    slow = order[1]
+    group = pool.variable.Group(128, 4, tuple(reversed(order)))
+
+    def series(self: Any) -> list[Any]:
+        return [group]
+
+    monkeypatch.setattr(pool.Extended, "series", series)
+    released = get_context("fork").Event()
+
+    def draw(self: Any, job: Any, *, width: int) -> tuple[Any, dict[str, Any]]:
+        if job.slot == slow and job.address < case.offset + case.count * campaign.PAGE_STRIDE:
+            return None, dict(**vars(job), width=width, status="refused", reason="test")
+        if job.slot == order[2]:
+            released.set()
+        overlap = bool(job.slot == slow and released.wait(3))
+        data = SimpleNamespace(
+            values=np.full((128, width), job.slot, np.float32),
+            support=np.zeros(96, np.int64),
+            labels=np.ones(32, np.int64),
+            location=0.0,
+            scale=1.0,
+        )
+        return data, dict(**vars(job), width=width, status="accepted", overlap=overlap)
+
+    monkeypatch.setattr(pool.reuse.Producer, "__call__", draw)
+    log: list[dict[str, Any]] = []
+    with (
+        pool.backing(case) as f,
+        pool.Pages(case, f.fileno()) as pages,
+        pool.Farm(case, f.fileno(), log.append) as farm,
+    ):
+        stop = time.monotonic() + 30
+        while not farm.ready:
+            farm.poll(stop)
+        result = farm.take()
+        data = pages.read(group, result)
+        assert tuple(data.values[:, 0, 0].tolist()) == group.slots
+        del data
+        farm.release(0)
+        assert not farm.busy
+        assert farm.outcomes == dict(accepted=5, refused=16)
+    events = [r for r in log if r["section"] == "attempt"]
+    records = {r["slot"]: r for r in events if r["status"] == "accepted"}
+    grants = [r for r in log if r["section"] == "grant"]
+    assert records[slow]["overlap"]
+    assert records[slow]["worker"] != records[order[2]]["worker"]
+    assert records[order[3]]["origin"] == records[order[2]]["address"]
+    # Reconstruct the exact sequential jobs with the retained overflow grants.
+    overflow = campaign.verify(case, grants, events)
+    previous = None
+    for slot in order:
+        calls = [r for r in events if r["slot"] == slot]
+        for i, row in enumerate(calls):
+            job = pool.variable.issue(slot, 128, 200, case.offset, i, previous, overflow=overflow)
+            assert job.address == row["address"]
+            assert getattr(job, "origin", None) == row.get("origin")
+            previous = row if row["status"] == "accepted" else None

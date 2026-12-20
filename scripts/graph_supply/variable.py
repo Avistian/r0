@@ -151,7 +151,9 @@ def issue(slot, rows, count, offset, attempt, previous, *, role=strata.role, ove
     )
 
 
-def make(bundle, *, count, offset, emit, role=strata.role, overflow=None, observe=False):
+def make(
+    bundle, *, count, offset, emit, role=strata.role, overflow=None, observe=False, split=False
+):
     # A worker may keep a longer assignment when a refusal leaves unused
     # draws at the end of a block. Each distinct fit still emits at most four.
     if not 1 <= len(bundle.slots) <= MAX_BUNDLE:
@@ -191,6 +193,10 @@ def make(bundle, *, count, offset, emit, role=strata.role, overflow=None, observ
                 previous = None
             else:
                 raise RuntimeError(f"exhausted {LIMIT} proposals for slot {slot}")
+            # After an overflow the next slot cannot reuse this fit. The
+            # supervisor already gave it to a free worker at the first grant.
+            if split and offset >= campaign.FIRST and attempt >= campaign.ATTEMPTS:
+                break
         return results
     finally:
         produce.close()

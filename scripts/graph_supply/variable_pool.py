@@ -1,8 +1,6 @@
 """Bounded shared pages for three training stages, with one writer per table."""
 
-import mmap
 import multiprocessing as mp
-import os
 import resource
 import signal
 import tempfile
@@ -13,7 +11,6 @@ from dataclasses import dataclass, replace
 from functools import partial
 from multiprocessing.connection import wait
 
-import numpy as np
 import torch
 
 from . import (
@@ -27,9 +24,10 @@ from . import (
     strata,
     variable,
 )
-from .demand import context_size
+from .demand import context_size as context_size
 from .measure import _memory
-from .transport import Batch
+from .transport import Batch as Batch
+from .transport import Pages as Pages
 
 # At the resident memory limit, n*b*(4*f+8) is bounded by the
 # asymptote (70-0.38)*4/0.000017364, below 16 MiB including labels.
@@ -202,58 +200,6 @@ def backing(case):
         yield f
 
 
-class Pages:
-    def __init__(self, case, fd):
-        self.capacity = case.capacity
-        self.page_bytes = case.page_bytes
-        self.count = case.pages
-        if os.fstat(fd).st_size != self.count * self.page_bytes:
-            raise ValueError("incorrect staging file size")
-        self.memory = mmap.mmap(fd, self.count * self.page_bytes)
-
-    def __enter__(self):
-        return self
-
-    def __exit__(self, *args):
-        self.memory.close()
-
-    def views(self, page, n, f, b, classes):
-        if not 0 <= page < self.count:
-            raise ValueError("invalid page")
-        if not 1 <= b <= self.capacity(n, f) or b * n * (f * 4 + 8) > self.page_bytes:
-            raise ValueError("group exceeds page capacity")
-        prefix = context_size(n)
-        pos = page * self.page_bytes
-        dtype = np.int64 if classes else np.float32
-        x = np.ndarray((b, n, f), np.float32, self.memory, pos)
-        s = np.ndarray((b, prefix), dtype, self.memory, pos + x.nbytes)
-        y = np.ndarray((b, n - prefix), dtype, self.memory, pos + x.nbytes + s.nbytes)
-        return x, s, y
-
-    def read(self, group, job):
-        r = tuple(job["records"])
-        if (
-            tuple(item["slot"] for item in r) != group.slots
-            or len({bool(item["classes"]) for item in r}) != 1
-        ):
-            raise ValueError("incorrect classes or slots in input batch")
-        arrays = self.views(job["page"], group.rows, group.width, len(r), r[0]["classes"])
-        return Batch(*arrays, r)
-
-    def write(self, task, examples, records):
-        bundle = task.bundle
-        if tuple(r["slot"] for r in records) != bundle.slots:
-            raise ValueError("incomplete proposal bundle")
-        arrays = self.views(task.page, bundle.rows, bundle.width, task.size, records[0]["classes"])
-        for pos, example in zip(task.indices, examples, strict=True):
-            for dst, src in zip(
-                arrays, (example.values, example.support, example.labels), strict=True
-            ):
-                if dst[pos].shape != src.shape or dst.dtype != src.dtype:
-                    raise ValueError("invalid producer table layout")
-                np.copyto(dst[pos], src, casting="no")
-
-
 @dataclass(frozen=True)
 class Task:
     gid: int
@@ -262,6 +208,22 @@ class Task:
     indices: tuple[int, ...]
     bundle: variable.Group
     segment: int = 0
+
+    def portion(self, start, end=None):
+        slots = self.bundle.slots[start:end]
+        if not slots:
+            raise ValueError("empty task partition")
+        return replace(
+            self, bundle=replace(self.bundle, slots=slots), indices=self.indices[start:end]
+        )
+
+
+def split_enabled(case, make):
+    return (
+        make is variable.make
+        and case.recipe == observation.RECIPE
+        and case.offset >= campaign.FIRST
+    )
 
 
 def _generate(pipe, case, task, pages, make):
@@ -280,8 +242,16 @@ def _generate(pipe, case, task, pages, make):
         params["role"] = case.role
         if case.recipe == observation.RECIPE:
             params["observe"] = True
+        if split_enabled(case, make):
+            params["split"] = True
         params["overflow"] = partial(campaign.request, pipe)
     samples = make(task.bundle, **params)
+    if (
+        len(samples) < len(task.bundle.slots)
+        and params.get("split")
+        and accepted[-1]["attempt"] >= campaign.ATTEMPTS
+    ):
+        task = task.portion(0, len(samples))
     pages.write(task, samples, accepted)
     return _records(accepted, samples)
 
@@ -470,7 +440,20 @@ class Farm:
                 or (candidate and page != message.attempt // campaign.ATTEMPTS)
             ):
                 raise ValueError("unassigned address page")
-            pipe.send(ledger.grant(slot, page))
+            grant = ledger.grant(slot, page)
+            if (
+                page == 1
+                and not candidate
+                and slot != task.bundle.slots[-1]
+                and split_enabled(self.series.cases[task.segment], self.make)
+            ):
+                # Every overflow address exceeds every slot's initial address.
+                # A draw here cannot parent the next slot, even on success.
+                end = task.bundle.slots.index(slot) + 1
+                self.busy[pipe] = task.portion(0, end)
+                self.queue.appendleft(task.portion(end))
+                self._wake()
+            pipe.send(grant)
             return
         if event == "candidate" and candidate:
             del self.busy[pipe]
