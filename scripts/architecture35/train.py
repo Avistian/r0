@@ -38,6 +38,13 @@ class Recipe:
         ):
             raise ValueError("invalid paired training recipe")
 
+    @classmethod
+    def decode(cls, record):
+        recipe = cls(record["arm"], record["seed"], record["profile"], record["steps"])
+        if recipe.record() != record:
+            raise ValueError("changed recipe")
+        return recipe
+
     def record(self):
         return dict(
             **asdict(self),

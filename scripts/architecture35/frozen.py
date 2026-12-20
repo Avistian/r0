@@ -5,6 +5,7 @@ import hashlib
 import io
 import json
 import sys
+import tempfile
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
@@ -71,6 +72,10 @@ def verify(folder):
     return meta
 
 
+def ordered(meta, seed):
+    return [meta["entries"][i] for i in meta["orders"][str(seed)]]
+
+
 class Stream:
     """One-based random access makes segment boundaries independent of iteration state."""
 
@@ -79,7 +84,7 @@ class Stream:
             raise ValueError("unapproved seed")
         meta = verify(folder)
         self.seed = seed
-        self.entries = [meta["entries"][i] for i in meta["orders"][str(seed)]]
+        self.entries = ordered(meta, seed)
         self.data = read(folder / "ranks.bin", meta["data"], device)
 
     def batch(self, step):
@@ -152,10 +157,25 @@ def prepare(pool, out, *, workers=4):
     verify(out)
 
 
+def prepare_archive(archive, out, *, workers=4):
+    from mixture367 import typed_bundle
+
+    pins = json.loads(
+        (Path(__file__).parents[1] / "mixture367/search-repeat-pins.json").read_text()
+    )
+    if pins["index"] != INDEX:
+        raise ValueError("unapproved archive index")
+    with tempfile.TemporaryDirectory(dir=out.parent) as tmp:
+        pool = Path(tmp) / "inputs"
+        typed_bundle.stage(archive, pool, INDEX, pins["archive"])
+        prepare(pool, out, workers=workers)
+        (out / "archive.json").write_text(json.dumps(pins, sort_keys=True))
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("pool", type=Path)
+    parser.add_argument("archive", type=Path)
     parser.add_argument("out", type=Path)
     parser.add_argument("--workers", type=int, default=4)
     args = parser.parse_args()
-    prepare(args.pool, args.out, workers=args.workers)
+    prepare_archive(args.archive, args.out, workers=args.workers)

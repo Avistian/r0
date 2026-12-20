@@ -1,0 +1,230 @@
+"""Reconcile Modal evidence against the archived inputs before comparing architectures."""
+
+import json
+import math
+from collections import Counter
+from decimal import Decimal
+from pathlib import Path
+
+from graph_supply import step_training
+
+from . import budget, compute, frozen, screen, train
+
+
+def read(path):
+    return json.loads(path.read_text())
+
+
+def capacity(events, profile):
+    cells = {}
+    for e in events:
+        if e["stage"] not in ("capacity", "oom"):
+            continue
+        key = (e["arm"], e["rows"], e["classification"])
+        if key in cells:
+            raise ValueError("duplicate capacity matrix entry")
+        if e["stage"] == "oom":
+            cells[key] = None
+            continue
+        n = e["rows"]
+        flops = compute.forward(profile, e["arm"], n, 512, 3 * n // 4, e["classification"])
+        if (
+            e["features"] != 512
+            or e["context"] != 3 * n // 4
+            or e["forward_flops"] != flops
+            or not math.isclose(compute.rate(flops, e["training_s"]), e["mfu"])
+            or not all(
+                0 < e[k] < math.inf for k in ("peak_gib", "inference_peak_gib", "inference_s")
+            )
+        ):
+            raise ValueError("invalid MFU or allocation evidence")
+        cells[key] = max(e["peak_gib"], e["inference_peak_gib"])
+    if set(cells) != {(a, n, t) for a in train.ARMS for n in screen.HEIGHTS for t in (True, False)}:
+        raise ValueError("incomplete capacity matrix")
+    results = {}
+    for arm in train.ARMS:
+        values = [cells[arm, n, t] for n in screen.HEIGHTS for t in (True, False)]
+        results[arm] = None if None in values else max(values[-2:])
+    return results
+
+
+def receipt(folder, *, allow_partial=False):
+    reservation = read(folder / "reservation.json")
+    result = read(folder / "result.json")
+    events_path = folder / "events.jsonl"
+    if (
+        (result["exit_code"] != 0 and not allow_partial)
+        or frozen.sha(events_path) != result["files"]["events.jsonl"]
+        or result["app"] != read(folder / "app.json")["id"]
+        or result["call"] != read(folder / "call.json")["id"]
+        or reservation["resources"] != budget.resources(reservation["phase"])
+        or reservation["usd"] != str(budget.maximum(reservation["phase"]))
+    ):
+        raise ValueError("invalid or incomplete Modal result")
+    events = [json.loads(line) for line in events_path.read_text().splitlines()]
+    packet = reservation["packet"]
+    if result["exit_code"]:
+        # A returned partial segment contributes only its last durably checkpointed prefix.
+        if packet["phase"] != "train" or "state.pt" not in result["files"]:
+            raise ValueError("incomplete interrupted result")
+        last = [i for i, e in enumerate(events) if e["stage"] == "checkpoint"]
+        if not last or result["step"] != events[last[-1]]["step"]:
+            raise ValueError("missing resume checkpoint")
+        events = events[: last[-1] + 1]
+    if (
+        events[0]["stage"] != "setup"
+        or (not result["exit_code"] and events[-1]["stage"] != "complete")
+        or "A100" not in events[0]["gpu"]
+        or events[0]["source"] != packet["source"]
+        or events[0]["revision"] != packet["revision"]
+        or events[0]["profile"] != packet["profile"]
+        or events[1]["stage"] != "verified"
+        or events[1]["digest"] != packet["data"]
+        or packet["phase"] != reservation["phase"]
+    ):
+        raise ValueError("wrong hardware, source or input digest")
+    for e in events:
+        if e["stage"] == "dispatch":
+            step_training.verify(e["operators"])
+    return reservation, result, events
+
+
+def survey(folder):
+    reservation, result, events = receipt(folder)
+    packet = reservation["packet"]
+    if (
+        packet["phase"] != "survey"
+        or packet["cache"] != frozen.MANIFEST
+        or Counter(e["arm"] for e in events if e["stage"] == "dispatch")
+        != dict.fromkeys(train.ARMS, 2)
+    ):
+        raise ValueError("incomplete survey")
+    profile = packet["profile"]
+    peaks = capacity(events, profile)
+    timings = [e for e in events if e["stage"] == "timing"]
+    if [v["arm"] for v in timings] != list(train.ARMS):
+        raise ValueError("unmatched survey timings")
+    seconds = {v["arm"]: v["seconds_per_update"] for v in timings}
+    remaining = Decimal(50) - Decimal(reservation["screen_usd"])
+    steps = screen.horizon(seconds, remaining)
+    if profile == "paper" and steps < 5000:
+        steps = 0
+    return dict(
+        profile=profile,
+        steps=steps,
+        remaining_usd=str(remaining),
+        peaks=peaks,
+        revision=packet["revision"],
+        tree=packet["tree"],
+        data=packet["data"],
+        seconds=seconds,
+        timing=timings,
+        capacity=[e for e in events if e["stage"] in ("capacity", "oom")],
+        dispatch=[e for e in events if e["stage"] == "dispatch"],
+        app=result["app"],
+    )
+
+
+def qualify(survey_result, recipe, tree, data):
+    if (
+        survey_result["tree"] != tree
+        or survey_result["data"] != data
+        or survey_result["profile"] != recipe.profile
+        or survey_result["steps"] != recipe.steps
+        or (recipe.profile == "paper" and recipe.steps < 5000)
+    ):
+        raise ValueError("recipe does not match the hardware survey")
+
+
+def interval(recipe, entries, event, start):
+    position = event["step"]
+    if position <= start or event["updates"] != position - start or position > recipe.steps:
+        raise ValueError("missing or repeated updates")
+    flops = sum(
+        compute.forward(
+            recipe.profile, recipe.arm, frozen.CONTEXT + frozen.QUERIES, f, frozen.CONTEXT, bool(k)
+        )
+        for _, f, k in entries[start * frozen.BATCH : position * frozen.BATCH]
+    )
+    if (
+        flops != event["forward_flops"]
+        or not math.isclose(event["mfu"], compute.rate(flops, event["seconds"]))
+        or not math.isclose(event["tables_s"], (position - start) * frozen.BATCH / event["seconds"])
+    ):
+        raise ValueError("training counters disagree with frozen stream")
+    return position
+
+
+def cell(folders, recipe, meta, qualification):
+    """Trace each activated specialist through the exact sequence of updates and resumes."""
+    entries = frozen.ordered(meta, recipe.seed)
+    previous, cursor, total_flops, clock, worker = None, 0, 0, 0.0, 0.0
+    fingerprints = {}
+    checkpoints = {}
+    calls, training = [], []
+    for index, folder in enumerate(folders):
+        res, result, events = receipt(folder, allow_partial=index < len(folders) - 1)
+        packet = res["packet"]
+        qualify(qualification, recipe, packet["tree"], packet["data"])
+        opened = events[2]
+        if (
+            packet["survey"] != qualification["app"]
+            or packet["data"] != meta["data"]
+            or packet["recipe"] != recipe.record()
+            or packet["start"] != cursor
+            or packet["resume"] != previous
+            or opened["stage"] != "open"
+            or opened["step"] != cursor
+            or (cursor and opened["fingerprint"] != fingerprints[cursor])
+            or [e["arm"] for e in events if e["stage"] == "dispatch"] != [recipe.arm]
+        ):
+            raise ValueError("unmatched training continuation")
+        fingerprints[cursor] = opened["fingerprint"]
+        for e in events:
+            if e["stage"] == "training":
+                cursor = interval(recipe, entries, e, cursor)
+                clock += e["seconds"]
+                total_flops += e["forward_flops"]
+                training.append(e)
+            elif e["stage"] == "checkpoint":
+                if e["step"] != cursor:
+                    raise ValueError("wrong checkpoint step")
+                fingerprints[cursor] = e["fingerprint"]
+                checkpoints[cursor] = folder
+        if result["step"] != cursor or cursor not in fingerprints:
+            raise ValueError("missing last checkpoint")
+        previous = result["files"]["state.pt"]
+        worker += result["seconds"]
+        calls.append(result["app"])
+    if cursor != recipe.steps or cursor // 2 not in checkpoints:
+        raise ValueError("incomplete run")
+    counts = dict.fromkeys(train.tasks.TASKS, 0)
+    for i in range(0, cursor * frozen.BATCH, frozen.BATCH):
+        for kind in {bool(k) for _, _, k in entries[i : i + frozen.BATCH]}:
+            counts["classification" if kind else "regression"] += 1
+    if counts != [e["counts"] for e in events if e["stage"] == "checkpoint"][-1]:
+        raise ValueError("different trained specialist counts")
+    return dict(
+        fingerprints=fingerprints,
+        checkpoints=checkpoints,
+        calls=calls,
+        counts=counts,
+        updates=cursor,
+        worker_seconds=worker,
+        seconds=clock,
+        steps_per_s=cursor / clock,
+        tables_s=frozen.BATCH * cursor / clock,
+        peak_gib=max(e["peak_gib"] for e in training),
+        mfu=compute.rate(total_flops, clock),
+        forward_flops=total_flops,
+        log=training,
+    )
+
+
+if __name__ == "__main__":
+    import sys
+
+    report = survey(Path(sys.argv[1]))
+    print(
+        json.dumps({k: v for k, v in report.items() if k not in ("capacity", "timing", "dispatch")})
+    )

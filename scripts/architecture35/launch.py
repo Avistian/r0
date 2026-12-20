@@ -65,6 +65,21 @@ def request(profile, arm, seed, steps, start, resume):
     return dict(phase="train", profile=profile, recipe=recipe, start=start, resume=checkpoint)
 
 
+def bind_survey(payload, folder, ledgers):
+    from . import audit
+
+    if folder is None:
+        raise ValueError("training requires a survey")
+    plan = audit.survey(folder)
+    audit.qualify(plan, train.Recipe.decode(payload["recipe"]), payload["tree"], payload["data"])
+    reservation = audit.read(folder / "reservation.json")
+    if reservation not in [
+        json.loads(row) for row in (ledgers / budget.LEDGER).read_text().splitlines()
+    ]:
+        raise ValueError("survey is missing from this ledger")
+    payload["survey"] = plan["app"]
+
+
 def packet(work, cache, opts):
     def git(*args):
         return subprocess.check_output(["git", *args], cwd=ROOT, text=True).strip()
@@ -234,6 +249,7 @@ def main():
     parser.add_argument("--arm", choices=train.ARMS)
     parser.add_argument("--seed", type=int)
     parser.add_argument("--steps", type=int)
+    parser.add_argument("--survey", type=Path, help="qualifying survey required for training")
     parser.add_argument("--start", type=int, default=0)
     parser.add_argument("--resume", type=Path)
     parser.add_argument("--submit", action="store_true")
@@ -243,6 +259,19 @@ def main():
         work = Path(temp)
         payload = packet(work, args.cache, opts)
         phase = opts["phase"]
+        if phase == "train":
+            bind_survey(payload, args.survey, args.ledgers)
+            if args.resume:
+                from . import audit
+
+                prior, _, _ = audit.receipt(args.resume, allow_partial=True)
+                if (
+                    prior["packet"]["survey"] != payload["survey"]
+                    or prior["packet"]["tree"] != payload["tree"]
+                ):
+                    raise ValueError("resume from different source or survey")
+        elif args.survey is not None:
+            parser.error("--survey is for paired training only")
         preview = budget.reserve(args.ledgers, phase, payload, dry=True)
         if not args.submit:
             print(json.dumps(preview))

@@ -149,7 +149,12 @@ def encode_rows(
             last = schedule.pooled and i == len(net.row) - 1
             source = None if latent is None else torch.cat((tokens, x), dim=1)
             tokens = block(
-                tokens, source, pooled=last, packed=schedule.packed, bf16_grid=schedule.bf16_grid
+                tokens,
+                source,
+                pooled=last,
+                packed=schedule.packed,
+                bf16_grid=schedule.bf16_grid,
+                row_slots=0 if latent is None else latent.size(0),
             )
         return net.row_norm(tokens[:, :4]).flatten(1)
 

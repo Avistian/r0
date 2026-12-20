@@ -2,6 +2,7 @@
 
 from pathlib import Path
 
+import pytest
 import torch
 
 from r0.modules import model
@@ -95,7 +96,6 @@ def test_axial_artifact_cannot_be_relabelled_as_the_sequential_control(tmp_path:
     import json
 
     import numpy as np
-    import pytest
 
     config = model.TabICLv2Config("classification", "cpu", v2_layout=True, trunk="axial")
     net = model.TabICLv2(config, rng=torch.Generator().manual_seed(7))
@@ -118,7 +118,7 @@ def test_all_arms_can_optimize_both_tasks_with_the_guarded_precision_policy() ->
         for classification in (True, False):
             cfg = model.TabICLv2Config(
                 "classification" if classification else "regression",
-                "small",
+                "small" if trunk == "axial" else "cpu",
                 v2_layout=True,
                 trunk=trunk,
             )
@@ -179,3 +179,55 @@ def test_one_column_row_pair_matches_control_including_cls_routing() -> None:
         )
         results.append(net.forward_prepared_tables(x, y, schedule=schedule))
     torch.testing.assert_close(results[0], results[1])
+
+
+def test_tiling_and_recomputation_match_independent_full_attention_gradients() -> None:
+    x = torch.randn(2, 19, 7, generator=torch.Generator().manual_seed(33))
+    y = torch.arange(16).remainder(3).repeat(2, 1)
+    for trunk in ("tabicl", "axial", "latent-row", "induced-icl"):
+        config = model.TabICLv2Config("classification", "small", v2_layout=True, trunk=trunk)
+        net = model.TabICLv2(config, rng=torch.Generator().manual_seed(10))
+        schedule = model.TableSchedule(
+            4, 17, recompute=True, packed=True, pooled=True, compact_queries=True
+        )
+        tiled = net.forward_prepared_tables(x, y, schedule=schedule)
+        full = torch.cat(
+            [
+                net.forward_prepared_tables(
+                    x[i : i + 1], y[i : i + 1], schedule=model.TableSchedule(8, 24, recompute=False)
+                )
+                for i in range(len(x))
+            ]
+        )
+        torch.testing.assert_close(tiled, full, atol=1e-5, rtol=1e-4)
+        actual = torch.autograd.grad(tiled.square().mean(), list(net.parameters()))
+        reference = torch.autograd.grad(full.square().mean(), list(net.parameters()))
+        for a, b in zip(actual, reference, strict=True):
+            torch.testing.assert_close(a, b, atol=2e-6, rtol=1e-4)
+
+
+def test_extra_slots_preserve_the_rotated_cls_and_feature_keys(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from typing import Any
+
+    from torch.nn import functional as functional
+
+    actual: list[torch.Tensor] = []
+    sdpa = functional.scaled_dot_product_attention
+
+    def trace(q: torch.Tensor, k: torch.Tensor, v: torch.Tensor, **kwargs: Any) -> torch.Tensor:
+        if q.shape[0] == 19 and k.shape[-2] in (11, 23):
+            actual.append(k.detach().clone())
+        return sdpa(q, k, v, **kwargs)
+
+    monkeypatch.setattr(functional, "scaled_dot_product_attention", trace)
+    x = torch.randn(1, 19, 7, generator=torch.Generator().manual_seed(33))
+    y = torch.arange(16).remainder(3)[None]
+    for trunk in ("tabicl", "latent-row"):
+        config = model.TabICLv2Config("classification", "cpu", v2_layout=True, trunk=trunk)
+        net = model.TabICLv2(config, rng=torch.Generator().manual_seed(10))
+        net.forward_prepared_tables(x, y, schedule=model.TableSchedule(8, 24, recompute=False))
+    assert len(actual) == 2
+    torch.testing.assert_close(actual[0][:, :, :4], actual[1][:, :, :4])
+    torch.testing.assert_close(actual[0][:, :, 4:], actual[1][:, :, 16:])

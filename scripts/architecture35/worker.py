@@ -32,9 +32,8 @@ def log(file):
 
 
 def restore(plan):
-    data = plan["recipe"]
-    recipe = train.Recipe(data["arm"], data["seed"], data["profile"], data["steps"])
-    if recipe.record() != data or not 0 <= plan["start"] < recipe.steps:
+    recipe = train.Recipe.decode(plan["recipe"])
+    if not 0 <= plan["start"] < recipe.steps:
         raise ValueError("unapproved training configuration")
     run = train.Run(recipe, "cuda")
     if plan["start"]:
@@ -125,7 +124,7 @@ def main():
     if "A100" not in gpu or torch.cuda.get_device_properties(0).total_memory < 75 * 2**30:
         raise ValueError("unexpected GPU")
     torch.set_num_threads(1)
-    with (OUT / "events.jsonl").open("x") as file, step_training.flash():
+    with (OUT / "events.jsonl").open("x") as file, step_training.flash(), screen.compilation():
         emit = log(file)
         emit(
             stage="setup",

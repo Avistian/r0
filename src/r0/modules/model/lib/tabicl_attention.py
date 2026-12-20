@@ -45,12 +45,19 @@ class QueryScale(nn.Module):
         return query * base * (1 + self.gate(query).tanh())
 
 
-def rotate(x: torch.Tensor, *, v2_layout: bool = False) -> torch.Tensor:
+def rotate(x: torch.Tensor, *, v2_layout: bool = False, slots: int = 0) -> torch.Tensor:
     """Apply RoPE along the feature sequence including the four leading CLS positions."""
     dim = x.size(-1)
     base = 100000.0 if v2_layout else 10000.0
     frequency = base ** (-torch.arange(0, dim, 2, device=x.device).float() / dim)
-    phase = torch.outer(torch.arange(x.size(-2), device=x.device).float(), frequency)
+    position = torch.arange(x.size(-2), device=x.device).float()
+    if slots:
+        # CLS still uses 0..3 and the first feature still uses 4. Extra
+        # receivers sit at -slots..-1 on both sides of the attention map.
+        following = position - slots
+        suffix = torch.where(position < 4 + slots, following - 4, following)
+        position = torch.where(position < 4, position, suffix)
+    phase = torch.outer(position, frequency)
     sine, cosine = phase.sin().to(x.dtype), phase.cos().to(x.dtype)
     if v2_layout:
         # The published checkpoints pair the first half with the second half.
@@ -127,6 +134,7 @@ class Block(nn.Module):
         packed: bool = False,
         bf16_grid: bool = False,
         share_queries: bool = False,
+        row_slots: int = 0,
     ) -> torch.Tensor:
         normalized = _grid_norm(self.norm, x) if bf16_grid else self.norm(x)
         keys = normalized
@@ -148,7 +156,8 @@ class Block(nn.Module):
             queries, key, value = self.q(normalized), self.k(keys), self.v(keys)
         q, k, v = self.split(queries), self.split(key), self.split(value)
         if self.rotary:
-            q, k = rotate(q, v2_layout=self.v2_layout), rotate(k, v2_layout=self.v2_layout)
+            q = rotate(q, v2_layout=self.v2_layout, slots=0 if pooled else row_slots)
+            k = rotate(k, v2_layout=self.v2_layout, slots=row_slots)
         if self.scale is not None:
             q = self.scale(q, k.size(-2))
         if share_queries:

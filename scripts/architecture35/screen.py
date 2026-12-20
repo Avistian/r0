@@ -3,6 +3,7 @@
 import gc
 import math
 import time
+from contextlib import contextmanager
 from decimal import Decimal
 
 import torch
@@ -11,6 +12,19 @@ from graph_supply import step_training
 from . import budget, compute, frozen, train
 
 HEIGHTS = (4096, 10240)
+
+
+@contextmanager
+def compilation():
+    """Keep distinct alignment and specialist graphs bounded inside this worker."""
+    from torch._dynamo import config
+
+    torch.compiler.reset()
+    try:
+        with config.patch(recompile_limit=32):
+            yield
+    finally:
+        torch.compiler.reset()
 
 
 def horizon(seconds, remaining_usd):
@@ -58,6 +72,9 @@ def capacity_batch(rows, classification):
 def verify_dispatch(run, batch, emit):
     from torch.profiler import ProfilerActivity, profile
 
+    # Do not let previous models, activation checkpoints or inference consume
+    # the next arm's fullgraph slots. Inductor's on-disk kernel cache survives.
+    torch.compiler.reset()
     emit(stage="compiling", arm=run.recipe.arm)
     t0 = start()
     blocks = run.compile()

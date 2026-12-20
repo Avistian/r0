@@ -241,3 +241,33 @@ def test_one_update_matches_the_public_forward_and_per_specialist_gradients(
     state.update(batch)
     for observed, expected in zip(state.net.parameters(), oracle.parameters(), strict=True):
         torch.testing.assert_close(observed.grad, expected.grad, atol=1e-6, rtol=2e-5)
+
+
+def test_original_synthetic_archive_is_mandatory(frozen: Any, tmp_path: Path) -> None:
+    path = tmp_path / "replaced.zip"
+    path.write_bytes(b"fixture")
+    with pytest.raises(ValueError, match="archive"):
+        frozen.prepare_archive(path, tmp_path / "cache", workers=1)
+    assert not (tmp_path / "cache").exists()
+
+
+def test_a_survey_isolates_the_compiler_cache_and_preserves_every_width(frozen: Any) -> None:
+    screen = import_module("architecture35.screen")
+    step = import_module("graph_supply.step_training")
+    dynamo = import_module("torch._dynamo.config")
+    original = dynamo.recompile_limit
+    x = torch.randn(1, 21, 24, generator=torch.Generator().manual_seed(7))
+    y = torch.arange(16)[None].remainder(3)
+    with screen.compilation():
+        assert dynamo.recompile_limit == 32
+        for arm in screen.train.ARMS:
+            cfg = model.TabICLv2Config("classification", "small", v2_layout=True, trunk=arm)
+            net = model.TabICLv2(cfg, rng=torch.Generator().manual_seed(7))
+            schedule = screen.train.schedule(21)
+            expected = net.forward_prepared_tables(x, y, schedule=schedule)
+            step.compile_rows(net, backend="eager")
+            for width in (2, 3, 7, 8, 15, 16, 24):
+                output = net.forward_prepared_tables(x[:, :, :width], y, schedule=schedule)
+                assert torch.isfinite(output).all()
+            torch.testing.assert_close(output, expected)
+    assert dynamo.recompile_limit == original
