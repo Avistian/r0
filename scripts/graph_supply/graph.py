@@ -5,6 +5,9 @@ import sys
 import threading
 from contextlib import contextmanager
 from dataclasses import dataclass
+from importlib import import_module
+from pathlib import Path
+from types import ModuleType
 
 import numpy as np
 import torch
@@ -16,6 +19,12 @@ SLAB = 4096
 MECHANISMS = ("mlp", "tree", "gp", "disc", "em", "lin", "quad", "prod")
 _BUSY = threading.Lock()
 _PIN = None
+
+
+@dataclass(frozen=True)
+class _Prior:
+    root: Path
+    modules: tuple[ModuleType, ...]
 
 
 @dataclass(frozen=True)
@@ -66,7 +75,7 @@ def install(root):
 
     global _PIN
     root = root.resolve()
-    if root == _PIN:
+    if _PIN is not None and root == _PIN.root:
         return
     if "tabicl" in sys.modules or _PIN is not None:
         raise RuntimeError("graph workers require a fresh process")
@@ -77,7 +86,17 @@ def install(root):
     upstream.install(root)
     enable_simd()
     forest.install()
-    _PIN = root
+    # Resolve the sampler once from the source files verified by upstream.install.
+    # No later import elsewhere in the worker should gain access to these streams.
+    folder = root / "src/tabicl/prior/graph_lib"
+    modules = tuple(
+        import_module(f"tabicl.prior.graph_lib.{path.stem}")
+        for path in sorted(folder.glob("_*.py"))
+        if path.name != "__init__.py"
+    )
+    if not modules:
+        raise RuntimeError("missing pinned graph modules")
+    _PIN = _Prior(root, modules)
 
 
 @contextmanager
@@ -121,14 +140,9 @@ def seeded(seed):
     if not _BUSY.acquire(blocking=False):
         raise RuntimeError("one graph per process at a time")
     try:
-        # Resolve all of the graph modules before taking the binding snapshot.
-        from importlib import import_module
-
-        prefix = "tabicl.prior.graph_lib."
-        for name in ("_dataset", "_properties"):
-            import_module(prefix + name)
-        modules = [mod for name, mod in sys.modules.copy().items() if name.startswith(prefix)]
-        with random_streams(seed, modules) as rng, torch.no_grad():
+        if any(sys.modules.get(m.__name__) is not m for m in _PIN.modules):
+            raise RuntimeError("pinned graph module changed")
+        with random_streams(seed, _PIN.modules) as rng, torch.no_grad():
             yield rng
     finally:
         _BUSY.release()
