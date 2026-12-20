@@ -200,3 +200,31 @@ def test_full_windows_are_bound_to_the_masked_plan(study: Any) -> None:
         study.validate(records, 5, 96)
     with pytest.raises(ValueError, match="recipe"):
         study.validate(records, 5, 96, recipe="unmeasured")
+
+
+def test_case_screen_is_bound_to_its_own_plan_and_receipts(study: Any, tmp_path: Path) -> None:
+    layout = study.curriculum.Layout((49_057_200, 822_400, 120_400), 3670001)
+    records: list[dict[str, Any]] = []
+    opts = dict(recipe="C128M6", screened=True, measured=True)
+    for window in next(layout.chains(3)):
+        case = window.case(**opts)
+        records.append(
+            dict(
+                first=window.first,
+                workers=case.workers,
+                shape_sha256=window.identity(case.series(), **opts),
+            )
+        )
+    series = study.validate(records, 5, 96, **opts)
+    assert series.total == 120000
+    assert {case.quality_version for case in series.cases} == {"support-screen-367-v1"}
+    for keyword in ("screened", "measured"):
+        with pytest.raises(ValueError, match="unmatched input plan"):
+            study.validate(records, 5, 96, **dict(opts, **{keyword: False}))
+    for kind in ("attempt", "extra-attempt"):
+        trace = tmp_path / (kind + ".gz")
+        with gzip.open(trace, "xt") as stream:
+            print(json.dumps(dict(section=kind, gid=0, status="accepted")), file=stream)
+        with pytest.raises(ValueError, match="screen"):
+            study.audit(series, trace, tmp_path)
+    assert not (tmp_path / "cpu-supply.csv").exists()

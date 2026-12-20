@@ -73,7 +73,7 @@ def study():
 
 
 def outcome(r):
-    if r["quality_version"] != VERSION:
+    if r.get("quality_version") != VERSION:
         raise ValueError("unknown screen")
     raw = r["raw_status"]
     stage = r["screen"]

@@ -137,6 +137,18 @@ first-block checkpoints at 4,096 × 256 and 4,096 × 512. Partial batches
 retain their true dimensions. The historical defaults allow replay of the
 earlier shape and generation decisions.
 
+To check the first 120,000 positions on local CPUs, use the same pinned
+upstream package and the corresponding plan. The runner checks the versions
+in the plan and verifies the recorded outcomes for both regular and extra
+attempts. It keeps only digests of the delivered tensors.
+
+```sh
+python -BP -m graph_supply_audit.soak \
+  --windows docs/evidence/graph-supply/plan-1/windows.jsonl \
+  --window-recipe C128M6 --measured --screen --upstream "$UPSTREAM" \
+  --workers 5 --pages 96 --out docs/evidence/graph-supply/cpu-1
+```
+
 Use [a paired session](paired_session.py) for guarded training and pass
 it to [the calibrated consumer](variable_gpu.py) as `session`. Its window
 objects must be the same ones passed to the consumer. Supply a fixed
