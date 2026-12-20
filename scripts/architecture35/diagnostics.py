@@ -64,6 +64,33 @@ def extremes(rows, values, order):
     }
 
 
+def check_traces(rows, values, order, traces):
+    """Reconstruct the reported extremes and both errors using public squared sums."""
+    arm, candidates = extremes(rows, values, order)
+    if len(traces) != len(candidates):
+        raise ValueError("missing trace")
+    for (index, wanted), trace in zip(candidates.items(), traces, strict=True):
+        row = rows[index]
+        if trace != dict(wanted, per_seed=trace["per_seed"]) or [
+            e["seed"] for e in trace["per_seed"]
+        ] != list(frozen.SCHEDULES):
+            raise ValueError("unmatched trace or seed order")
+        for obs in trace["per_seed"]:
+            n = obs["queries"]
+            counts = [obs[name] for name in ("better", "worse", "equal")]
+            if (
+                n != row["queries"]
+                or any(type(v) is not int or v < 0 for v in counts)
+                or sum(counts) != n
+            ):
+                raise ValueError("invalid trace query counts")
+            for name, predictor in (("baseline", rank.CONTROL), ("contender", arm)):
+                error = float(row[f"{predictor}_{obs['seed']}"])
+                expected = error**2 if row["task"] == "regression" else error
+                if not math.isclose(obs[name + "_squared_sum"] / n, expected, rel_tol=1e-12):
+                    raise ValueError("trace reduction disagrees with error table")
+
+
 def bins(data):
     """Give each dataset and seed equal total mass within a task type."""
     if "residual" in data:

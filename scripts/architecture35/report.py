@@ -97,6 +97,7 @@ def training(cells):
                 views=cell["updates"] * frozen.BATCH,
                 **cell["counts"],
                 calls=len(cell["calls"]),
+                gpu="|".join(cell["devices"]),
                 forward_flops=cell["forward_flops"],
                 train_s=cell["seconds"],
                 worker_s=duration,

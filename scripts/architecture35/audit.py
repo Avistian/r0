@@ -231,7 +231,7 @@ def cell(folders, recipe, meta, qualification):
     previous, cursor, total_flops, clock, worker = None, 0, 0, 0.0, 0.0
     fingerprints = {}
     checkpoints = {}
-    calls, training = [], []
+    calls, training, devices = [], [], []
     for index, folder in enumerate(folders):
         res, result, events = receipt(folder, allow_partial=index < len(folders) - 1)
         packet = res["packet"]
@@ -268,6 +268,7 @@ def cell(folders, recipe, meta, qualification):
         previous = result["files"]["state.pt"]
         worker += result["seconds"]
         calls.append(result["app"])
+        devices.append(events[0]["gpu"])
     if cursor != recipe.steps or cursor // 2 not in checkpoints:
         raise ValueError("incomplete run")
     confirmation = None
@@ -294,6 +295,7 @@ def cell(folders, recipe, meta, qualification):
         checkpoints=checkpoints,
         confirmation=confirmation,
         calls=calls,
+        devices=devices,
         counts=counts,
         updates=cursor,
         worker_seconds=worker,

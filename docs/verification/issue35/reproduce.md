@@ -35,7 +35,8 @@ The three task types each get one third of the final score.
 
 Public replay checks the 48 paired error rows at every checkpoint, the
 two seed columns, the three task counts, the fixed baselines, the FLOP
-and allocation evidence, the intervals and selection rules. The public
+and allocation evidence, both synthetic confirmations per trained model,
+the repair rule, the intervals and selection rules. The public
 numbers alone cannot prove which examples a model saw. The private
 audit below checks model, split, source and query identities and the
 per-query reduction.
@@ -91,7 +92,8 @@ The only real data are the local development splits for scoring.
 | Seed 36702 schedule | `a234f6328dabc848bc14a3d4674d37049aceccfefd4e8b5835ded1189a6f853e` |
 | Derived manifest | `7716d29db4d4848cf49b87c9ff522b8d98cc1d8b8640fa62b51408c601b4e436` |
 | FP32 ranks and labels | `a8b267ec06cc1db0b9be29151239228bafd58706b125ea6c8e635af28da650e5` |
-| GPU source tree | `bef4558cb961cdc0bf25931d8d13e91640d54d7c558f54eddc55f904e52d9359` |
+| Original GPU source tree, excluded | `bef4558cb961cdc0bf25931d8d13e91640d54d7c558f54eddc55f904e52d9359` |
+| Repair pilot and training source tree | `4b097fdda59bcfb8e17bc1039dd73f95055ad82efab267810f5a15db4a066e62` |
 | Development identity and order | `c33b3b11489994550b9a98e31e3200829dd5a0554f9d88b958e4bb69f89eb965` |
 
 The source tree digest hashes the recursive Git tree listing of the
@@ -101,15 +103,21 @@ to a report. A change to the bundled tree requires requalification.
 
 ## 4. Inspect the Modal execution protocol
 
-These are the operator commands for this specific screen. A future paid
-run needs its own authorization. The current reservations remain charged
-against the existing cap. The launcher checks the pinned prior ledgers
-under `LEDGERS`. The unmodified commands below are previews.
+These are the operator commands for the [repair](repair-plan.md). A
+future paid run needs its own authorization. The current reservations
+remain charged against the existing cap. The launcher checks the pinned
+prior ledgers under `LEDGERS`. Each command below defaults to a local
+preview. Each subsequent step needs a verified result from the prior one.
 
 ```bash
+P=small
+PILOT="$LAB/cloud/stabilitySmall01"
+SURVEY="$LAB/cloud/resurveySmall01"
 python -m architecture35.launch --ledgers "$LEDGERS" --cache "$LAB/prepared" \
-  --profile small --out "$LAB/cloud/surveySmall04"
-python -m architecture35.audit "$LAB/cloud/surveySmall04"
+  --profile "$P" --stability-pilot --out "$PILOT"
+python -m architecture35.launch --ledgers "$LEDGERS" --cache "$LAB/prepared" \
+  --profile "$P" --pilot "$PILOT" --out "$SURVEY"
+python -m architecture35.audit "$SURVEY"
 ```
 
 For the authorized run, staging used
@@ -121,18 +129,18 @@ staged. A resumed worker also receives its own training checkpoint.
 Submitting requires adding `--receipt "$LAB/staged01.json" --submit`
 to a launcher preview. The audit command needs the returned survey.
 
-For an eligible survey, set `SURVEY` to its folder, `P` to the width,
-`STEPS` to its audited horizon and `STARTS` to a new CPU reconstruction
-folder. The reconstruction command also defaults to preview. Its
-`--submit` flag books the maximum price for a full survey and requests
-two CPU cores, 8 GiB and zero GPUs. It does not read the training rows.
+The pilot runs the two methods on the same first 1,500 updates. The
+launcher binds the qualifying survey to the pilot and training to the
+survey. Use the audited method and horizon for local scoring. Stop on
+a failed pilot or a zero horizon. Keep identical settings across seeds.
 
 ```bash
-python -m architecture35.initial --ledgers "$LEDGERS" --cache "$LAB/prepared" \
-  --survey "$SURVEY" --out "$STARTS"
+METHOD=muon
+STEPS=5000
+KEY="$P-$METHOD-$ARM-$SEED"
 python -m architecture35.launch --ledgers "$LEDGERS" --cache "$LAB/prepared" \
   --profile "$P" --survey "$SURVEY" --arm "$ARM" --seed "$SEED" --steps "$STEPS" \
-  --out "$LAB/cloud/$P-$ARM-$SEED-01"
+  --out "$LAB/cloud/$KEY-01"
 ```
 
 Use `tabicl`, `axial`, `latent-row` and `induced-icl`, each at seeds
@@ -149,19 +157,24 @@ weights or a different survey block the comparison.
 Use a separate CPU process per checkpoint. For a single unbroken run,
 `CELL` supplies all three checkpoints. For a resumed run, pass the
 first, midpoint and final folders to their corresponding commands.
-Only step zero needs `--starts`. Epoch selection and threshold fitting
-are outside this experiment.
+Use the last for both label controls. The first uses 48 new synthetic
+windows disjoint from the pilot sample and checks the GPU conclusion in
+FP32. The second repeats the original diagnostic on the pilot windows
+to trace variation inside the model. Only the first gates the comparison.
 
 ```bash
-CELL="$LAB/cloud/$P-$ARM-$SEED-01"
+CELL="$LAB/cloud/$KEY-01"
+mkdir -p "$LAB/reprobes"
+python -m architecture35.confirm --folder "$CELL" --cache "$LAB/prepared" \
+  --out "$LAB/confirm/$KEY.json"
+python -m architecture35.probe --folder "$CELL" --cache "$LAB/prepared" \
+  --out "$LAB/reprobes/$KEY.csv"
 for step in 0 $((STEPS / 2)) "$STEPS"; do
-  args=()
-  if [ "$step" = 0 ]; then args=(--starts "$STARTS"); fi
   CUDA_VISIBLE_DEVICES="" python -m architecture35.evaluate \
     --tables "$TABLES" --profile "$P" --arm "$ARM" --seed "$SEED" --steps "$STEPS" \
-    --step "$step" --folder "$CELL" "${args[@]}" \
-    --out "$LAB/eval/$P-$ARM-$SEED-$step"
+    --step "$step" --folder "$CELL" --method "$METHOD" --out "$LAB/eval/$KEY-$step"
 done
+# After all eight cells have passed both confirmations
 python -m architecture35.report build --root "$LAB" --survey "$SURVEY" \
   --ledgers "$LEDGERS" --tables "$TABLES" --out "$LAB/released/$P"
 python -m architecture35.costs --root "$LAB" --ledgers "$LEDGERS" --out "$LAB/costs"
@@ -169,9 +182,15 @@ python -m architecture35.costs --root "$LAB" --ledgers "$LEDGERS" --out "$LAB/co
 
 Add `--replay` to an evaluation command to read existing predictions and
 validate their scores without predicting again. Building the report
-replays every raw query file independently against local truth. A paired
-report requires all eight cells. A survey which cannot support the
-registered minimum only produces hardware evidence.
+checks every common weight at initialization and replays every raw query
+file independently against local truth. The original, excluded 7,500-step
+screen used `--method original`, a bare profile prefix in filenames and
+`--starts` at step zero only. The [CPU reconstruction](../../../scripts/architecture35/initial.py)
+for that screen used the training image to match the recorded starting
+hashes. The repaired worker stores its opening checkpoint directly.
+The report command only produces diagnostics for the excluded screen.
+A survey which cannot support the registered minimum only produces
+hardware evidence.
 
 The costs command is local by default. An authorized operator can request
 `--posted --staged "$LAB/staged01.json"` to match the billing report against

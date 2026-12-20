@@ -252,3 +252,84 @@ def test_public_plots_distinguish_empty_bins_from_incorrect_predictions(
                 dict(binary=[None] * 10, multiclass=bins, regression=[1 / 12] * 12),
             ),
         )
+
+
+@pytest.mark.parametrize("task", ["binary", "regression"])
+def test_query_traces_must_recover_every_seed_and_error(evidence: Any, task: str) -> None:
+    public = import_module("architecture35.diagnostics")
+    rows: list[dict[str, Any]] = []
+    changes = np.asarray([[0.2, -0.1], [0.1, -0.3]])
+    scores = {"tabicl": np.zeros_like(changes), "axial": changes}
+    order = ["axial", "tabicl"]
+    for _ in range(2):
+        data: dict[str, Any] = dict(task=task, queries=5)
+        for seed in evidence.frozen.SCHEDULES:
+            data[f"tabicl_{seed}"] = "0.4"
+            data[f"axial_{seed}"] = "0.3"
+        rows.append(data)
+    _, expected = public.extremes(rows, scores, order)
+    traces = list(expected.values())
+    power = 2 if task == "regression" else 1
+    for trace in traces:
+        for seed in evidence.frozen.SCHEDULES:
+            trace["per_seed"].append(
+                dict(
+                    seed=seed,
+                    queries=5,
+                    better=4,
+                    worse=1,
+                    equal=0,
+                    baseline_squared_sum=5 * 0.4**power,
+                    contender_squared_sum=5 * 0.3**power,
+                )
+            )
+    public.check_traces(rows, scores, order, traces)
+    with pytest.raises(ValueError, match="trace"):
+        public.check_traces(rows, scores, order, traces[:1])
+    record = traces[1]["per_seed"][0]
+    for key in ("seed", "queries", "better", "baseline_squared_sum", "contender_squared_sum"):
+        record[key] += 1
+        with pytest.raises(ValueError, match="trace"):
+            public.check_traces(rows, scores, order, traces)
+        record[key] -= 1
+
+
+def test_released_speed_and_mfu_use_paired_times_and_exposure(evidence: Any) -> None:
+    budget = evidence.audit.budget
+    rows: list[dict[str, str]] = []
+    for arm, seed in evidence.KEYS:
+        mfu = evidence.audit.compute.rate(1000000000, 1000)
+        rows.append(
+            dict(
+                arm=arm,
+                seed=str(seed),
+                views="20000",
+                steps="5000",
+                train_s="1000",
+                worker_s="1100",
+                gpu="NVIDIA A100-SXM4-80GB",
+                calls="1",
+                peak_gib="8",
+                tables_s="20",
+                mfu=str(mfu),
+                forward_flops="1000000000",
+                flags="below_floor below_target",
+                modeled_compute_usd=str(1100 * budget.COST),
+            )
+        )
+    evidence.check_training(rows, 5000)
+    for key in (
+        "views",
+        "steps",
+        "train_s",
+        "worker_s",
+        "tables_s",
+        "mfu",
+        "flags",
+        "gpu",
+        "peak_gib",
+    ):
+        with pytest.raises(ValueError, match="training"):
+            evidence.check_training([dict(rows[0], **{key: "0"}), *rows[1:]], 5000)
+    with pytest.raises(ValueError, match="training"):
+        evidence.check_training([rows[1], *rows[1:]], 5000)

@@ -9,7 +9,7 @@ from decimal import Decimal
 import numpy as np
 from mixture367.mixture_validation import relative_skill
 
-from . import audit, confirm, frozen, rank, stability, train
+from . import audit, budget, compute, confirm, diagnostics, frozen, rank, stability, train
 
 KEYS = tuple((arm, seed) for arm in train.ARMS for seed in frozen.SCHEDULES)
 ATTRIBUTES = ("categorical", "missing", "imbalanced")
@@ -137,6 +137,37 @@ def hardware(survey):
     return matrix
 
 
+def check_training(records, steps):
+    """Use total measured time including cold updates, never a cherry-picked interval."""
+    if [(r["arm"], int(r["seed"])) for r in records] != list(KEYS):
+        raise ValueError("missing or duplicate training row")
+    controls = {}
+    for r in records:
+        seconds = float(r["train_s"])
+        worker = float(r["worker_s"])
+        devices = r["gpu"].split("|")
+        if (
+            int(r["steps"]) != steps
+            or int(r["views"]) != steps * frozen.BATCH
+            or not 0 < seconds <= worker < math.inf
+            or not 0 < float(r["peak_gib"]) < math.inf
+            or len(devices) != int(r["calls"])
+            or not all("A100" in name for name in devices)
+            or int(r["forward_flops"]) <= 0
+        ):
+            raise ValueError("unmatched training exposure or resources")
+        mfu = compute.rate(int(r["forward_flops"]), seconds)
+        if r["arm"] == rank.CONTROL:
+            controls[r["seed"]] = mfu
+        if (
+            not math.isclose(mfu, float(r["mfu"]))
+            or not math.isclose(float(r["tables_s"]), steps * frozen.BATCH / seconds)
+            or not math.isclose(float(r["modeled_compute_usd"]), worker * float(budget.COST))
+            or r["flags"].split() != flags(mfu, controls[r["seed"]])
+        ):
+            raise ValueError("inconsistent training rate, flags or cost")
+
+
 def verify_method(qualified, pilot):
     selection = stability.select(pilot["outcomes"])
     if (
@@ -162,6 +193,14 @@ def replay(folder):
     step = qualified["steps"]
     if step not in train.HORIZONS:
         raise ValueError("no qualified training horizon")
+    with (folder / "training.csv").open() as file:
+        check_training(list(csv.DictReader(file)), step)
+    with (folder / "hardware.csv").open() as file:
+        expected = [
+            {k: "" if v is None else str(v) for k, v in row.items()} for row in hardware(qualified)
+        ]
+        if list(csv.DictReader(file)) != expected:
+            raise ValueError("unmatched hardware survey table")
     scores, previous = {}, []
     for i in (0, step // 2, step):
         rows, values = read_errors(folder / f"errors-{i}.csv")
@@ -191,6 +230,7 @@ def replay(folder):
         method=qualified["method"],
         checks=checks,
     )
+    diagnostics.check_traces(rows, values, decision["order"], audit.read(folder / "traces.json"))
     if scores != audit.read(folder / "progress.json") or decision != audit.read(
         folder / "decision.json"
     ):
