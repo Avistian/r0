@@ -1,6 +1,9 @@
 """Admitted, atomic matrix batches with source-order raw realizations."""
 
+from collections.abc import Callable
+from contextvars import ContextVar
 from dataclasses import dataclass
+from functools import wraps
 
 import numpy as np
 
@@ -180,7 +183,34 @@ class JointMatrixRealization:
         self.plan.validate(decisions)
 
     def materialize(self) -> tuple[Matrix, ...]:
+        pending = _pending.get()
+        if pending and (entry := pending.get(id(self))) is not None and entry[0] is self:
+            return entry[1]
         return tuple(m.materialize() for m in self.matrices)
+
+
+# A function builder asks for the same immutable output during its own
+# preflight, equation assembly and constructor checks. Only retain matrices
+# produced by this builder. Decoding or later replay starts with no entries.
+type _Materialized = tuple[Matrix, ...]
+type _Pending = dict[int, tuple[JointMatrixRealization, _Materialized]]
+_pending: ContextVar[_Pending | None] = ContextVar("pending_weights", default=None)
+
+
+def reuse_built_matrices[**P, T](fn: Callable[P, T]) -> Callable[P, T]:
+    """Share by identity within one synchronous construction, including rollback."""
+
+    @wraps(fn)
+    def construct(*args: P.args, **kwargs: P.kwargs) -> T:
+        cache: _Pending = {}
+        token = _pending.set(cache)
+        try:
+            return fn(*args, **kwargs)
+        finally:
+            cache.clear()
+            _pending.reset(token)
+
+    return construct
 
 
 def admit_matrix_realization(plan: JointMatrixPlan, limits: CausalLimits) -> dict[str, int]:
@@ -348,5 +378,8 @@ def materialize_joint_matrix(
             point_cloud=cloud,
         )
         result.validate(decisions)
-        result.materialize()
+        values = result.materialize()
+        pending = _pending.get()
+        if pending is not None and len(pending) < 16 and b * n * m <= 8192:
+            pending[id(result)] = (result, values)
         return result

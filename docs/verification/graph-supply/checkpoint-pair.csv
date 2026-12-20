@@ -1,0 +1,2 @@
+section,rows,width,batch,status,loss_ref,loss_test,relative_predictions,relative_gradients,peak_ref,peak_test,tables,classification,regression,tables_per_second,seconds,wait_s,wait_fraction,flops,tflops,mfu,meets_30,meets_50,allocated_gib,peak_gib,reserved_gib
+paired-checkpoint,4096,512,2,complete,2.286813378,2.286812305,0.003225548512,0.002715123431,39.64633894,66.69042349,12,12,0,1.691505541,7.094271763,0,0,187499058826752,26.42964142,0.08471038916,False,False,0.426533699,66.79316759,71.7734375

@@ -19,6 +19,7 @@ from .dataset_family import dataset_family_request
 from .mixture_table import Array, MixtureTable, observe
 from .online_stream import generate_requested_task
 from .production_components import production_family_components
+from .requests import RunRequest
 from .split_inventory import Raw, SplitInventory, build
 from .split_ranking import LIBRARY_SHA256
 from .split_requests import FAMILIES, RECIPE, SplitRequest, requests
@@ -80,9 +81,10 @@ class MixtureProposal:
         ]
         return entry
 
-    def raw(self, *, fp32: bool = False) -> p.TrainingTask:
+    def dataset_request(self, *, fp32: bool = False) -> RunRequest:
+        """Bind the scheduled task and source without materializing a table."""
         entry = self.component()
-        request = dataset_family_request(
+        return dataset_family_request(
             task=p.LinearRecipe(
                 version="linear-fp32-v1" if fp32 else "linear-v1",
                 task_type="regression"
@@ -105,6 +107,9 @@ class MixtureProposal:
             count=1,
             causal_limits=p.CausalLimits(**entry["causal_limits"]),
         )
+
+    def raw(self, *, fp32: bool = False) -> p.TrainingTask:
+        request = self.dataset_request(fp32=fp32)
         # Extend only immutable cost accounting over this one synchronous draw.
         # Generation, independent reconstruction and all custody checks still run.
         generate = generate_requested_task

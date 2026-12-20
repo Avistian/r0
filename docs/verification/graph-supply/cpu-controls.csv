@@ -1,0 +1,7 @@
+phase,host,mode,isa,status,reason,controls,seconds,match_avx2,match_avx512
+holdC,AVX512,native,AVX512,complete,,36,29.45858644,0,36
+holdC,AVX512,aten,AVX2,complete,,36,29.55804773,6,29
+holdC,AVX512,fixed,AVX2,complete,,36,31.06883345,14,20
+holdC2,AVX2,native,AVX2,complete,,36,39.06521403,36,0
+holdC2,AVX2,aten,AVX2,complete,,36,39.50132171,36,0
+holdC2,AVX2,fixed,AVX2,complete,,36,38.39104681,19,17

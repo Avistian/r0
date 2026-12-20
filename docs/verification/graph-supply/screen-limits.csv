@@ -1,0 +1,3 @@
+target_mfu_pct,workers,target_tables_s,allowed_service_s,observed_service_s,minimum_speedup,ideal_wait_pct,passes_capacity,zero_refusal_wait_pct,zero_refusal_possible,used_only_wait_pct,remove_refused_pct
+30,61,427.2121798,18036.15047,51046.58813,2.830237429,66.4339115,False,0,True,0,87.53771668
+50,61,712.0202996,10821.69028,51046.58813,4.717062381,79.8603469,False,22.91450719,False,22.91450719,106.6691617

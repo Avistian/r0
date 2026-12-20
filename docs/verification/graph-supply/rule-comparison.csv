@@ -1,0 +1,3 @@
+variant,version,supports,simple,confirmed,two_level,retained,not_scored,differences,decision_sha256,groups_sha256
+control,support-screen-367-v1,10000,363,334,72,6232,3333,0,2eb4cdd10889ea8e5cf029fb2c71c35d80ffa36aa7d2bdee1ce67f4670db5fb0,e8c4e5276dc84925e9c57e8d8efd2c8ca5e651d46ed65356e34e4c02ad136a64
+screened,support-screen-367-v1,10000,0,0,0,6667,3333,0,17cb9947f87a2dc6d9204ed4a910fdfa28e68945f5028afde92ed493f448868e,4ff1a6d28f0bdfc54aaa39ac11ffacaf8f4eab40da91a1d5884a7fc74f4f6794

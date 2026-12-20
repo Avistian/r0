@@ -70,7 +70,7 @@ def mixed_feature_draws(
     rows: int,
     features: int,
     rng: np.random.Generator,
-    capture: RawDrawLedger,
+    capture: RawDrawLedger | None,
 ) -> tuple[NDArray[np.float32 | np.float64], tuple[int, ...]]:
     dtype = np.float32 if plan.fp32 else np.float64
 

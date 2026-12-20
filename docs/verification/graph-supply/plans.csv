@@ -1,0 +1,11 @@
+usd,mode,slowdown_pct,reserved_usd,hours,tables,graphs,additional_draws,equal,scheduled_limit,within_budget,observed_wait_passed,wait_passed,mfu_passed,peak_passed,qualified,minimum_usd
+900,planning,0,90,142.7267393,47483600,35988120,8466675,3028805,47483600,False,True,True,False,True,False,948
+1250,planning,0,125,198.2315823,65949400,49983420,11759297,4206683,50000000,True,True,True,False,True,False,948
+900,planning,5,90,142.7267393,45222600,34274498,8063519,2884583,45222600,False,True,True,False,True,False,996
+1250,planning,5,125,198.2315823,62809000,47603300,11199334,4006366,50000000,True,True,True,False,True,False,996
+900,planning,10,90,142.7267393,43166800,32716341,7696994,2753465,43166800,False,True,True,False,True,False,1043
+1250,planning,10,125,198.2315823,59953800,45439304,10690247,3824249,50000000,True,True,True,False,True,False,1043
+900,planning,20,90,142.7267393,39569400,29989842,7055556,2524002,39569400,False,True,True,False,True,False,1137
+1250,planning,20,125,198.2315823,54957800,41652825,9799408,3505567,50000000,True,True,True,False,True,False,1137
+900,packet,0,90,142.7267393,39617000,29982257,7110780,2523963,39617000,False,True,True,False,True,False,1136
+1250,packet,0,125,198.2315823,55023800,41642171,9876114,3505515,50000000,True,True,True,False,True,False,1136

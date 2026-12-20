@@ -7,6 +7,7 @@ import math
 from pathlib import Path
 from statistics import fmean
 
+import course_supply
 import matched_catalog
 import review_model
 
@@ -249,6 +250,13 @@ def build(
         chapters.append(content(source / "runs.html.in"))
         scripts.append(content(source / "runs.js"))
         styles.append(content(source / "runs.css"))
+    data["supply"] = course_supply.load(folder.parents[1] / "graph-supply", data["files"])
+    chapters.extend(content(source / f"{name}.html.in") for name in ("generation", "throughput"))
+    styles.append(content(source / "supply.css"))
+    scripts.append(content(source / "supply.js"))
+    title = title.replace(
+        '<a href="#sources">', '<a href="#supply">Measure training speed ↓</a><a href="#sources">'
+    )
     chapters.append(content(source / "credits.html.in"))
     body = "\n".join([title, *chapters])
     replacements = {

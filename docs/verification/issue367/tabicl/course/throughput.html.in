@@ -1,0 +1,70 @@
+<section class="leaf supply" id="supply-shapes">
+<div class="kicker"><span>Systems lab · 5 of 8</span><span>Activation memory</span></div>
+<h2>Spend memory on useful work</h2>
+<p class="intro">Parameters explain very little of the peak here. Attention saves activations for many rows and columns. A batch that fits at one shape can exhaust the same GPU at another.</p>
+<div class="supply-controls">
+<label>Resident input shape<select id="supplyShape"></select></label>
+</div>
+<figure class="supply-memory" aria-live="polite">
+<figcaption><strong id="supplyBatch"></strong><span id="supplyPeak"></span></figcaption>
+<div class="supply-track" aria-hidden="true"><div id="supplyFill"></div><i></i></div>
+<div class="supply-scale" aria-hidden="true"><span>0 GiB</span><span>65–72 GiB target</span><span>80</span></div>
+<p id="supplyRecompute"></p>
+</figure>
+<p class="caption">These are the last timed resident steps for each shape. Try 52,717 × 11. Two tables fit below the target, but a third exceeds the calibrated safe envelope. Never invent work to fill spare memory.</p>
+<h3>Three controls for one optimizer update</h3>
+<dl class="terms">
+<dt>Microbatch</dt><dd>Use the shape lookup and its calibrated memory bound. Group compatible shapes, preserving the original row count, width, mask, class count and task for every table. Keep sampling varied shapes across groups.</dd>
+<dt>Recomputation</dt><dd>Save block inputs and repeat selected forward operations during backpropagation. Tile independent rows or columns without truncating the attention sequence. A large physical batch only helps when it creates more parallel work than it costs to recompute.</dd>
+<dt>Accumulation</dt><dd>Multiply each microbatch mean by its table count. Accumulate gradients, divide by the actual total and clip once. A tail of two tables after batches of eight must contribute 2/18 of the gradient.</dd>
+</dl>
+<p class="caption">Measure peak allocated GPU memory separately from reserved allocator space and host RAM. An earlier compiled pilot hit its 16 GiB host limit with only 2.2 GiB peak GPU allocation. Reducing the GPU batch alone would miss that failure.</p>
+</section>
+<section class="leaf supply" id="supply-feed">
+<div class="kicker"><span>Systems lab · 6 of 8</span><span>Feeding the learner</span></div>
+<h2>Separate bursts from a lasting shortage</h2>
+<p class="intro">Workers finish tables at different times. A queue can absorb a slow graph while another batch trains. It empties eventually if the learner consistently consumes more than the workers produce.</p>
+<h3>One container, bounded memory</h3>
+<ol class="supply-slabs">
+<li><strong>Give workers independent work</strong><p>Limit nested math-library threads and assign unique proposal addresses. Reserve overflow pages for retries. Detect a worker error or missing result. A failed slot keeps its own target.</p></li>
+<li><strong>Choose a ready batch</strong><p>Select from the current window without waiting for one straggler. Retain the delivery order, candidate addresses and hashes for exact replay. Match a finite inventory before allowing promotion. Charge slow, rejected and unused work to that window.</p></li>
+<li><strong>Pack by actual shape</strong><p>Bound one group by batch × rows × (4 × features + 8) bytes. Many small groups can share a fixed memory allowance. Use up to 128 logical queue positions in the long stages only when their physical storage fits. Delay reuse until copying finishes.</p></li>
+<li><strong>Overlap the transfer</strong><p>Move a ready group through page-locked host memory on a separate CUDA stream. While training the current batch, prepare the next one. Charge exposed waiting and unfinished transfers. Count the initial fill separately when pricing the run.</p></li>
+</ol>
+<div class="finding"><strong>A queue that looks healthy</strong><p id="supplyQueue"></p></div>
+<p class="caption">The variable run used 53 workers on 56 physical cores. The producer model estimated roughly 143 tables/s with 61 producers. At 30% MFU the same early-stage workload would need roughly 425 tables/s. Check sustained production at the new speed before scaling.</p>
+</section>
+<section class="leaf supply" id="supply-mfu">
+<div class="kicker"><span>Systems lab · 7 of 8</span><span>Throughput</span></div>
+<h2>Find the limiting operation</h2>
+<p class="intro">Model FLOP utilization (MFU) divides useful training operations by elapsed seconds and the A100’s dense BF16 peak of 312 trillion operations per second. Extra work from recomputation earns no credit.</p>
+<table class="numbers tight"><thead><tr><th>512 features</th><th>Tables/s</th><th>Input wait</th><th>MFU</th></tr></thead><tbody id="supplyStages"></tbody></table>
+<p class="caption" id="supplyGate"></p>
+<div class="supply-controls">
+<label>Target MFU for 4,096 × 512<select id="supplyTarget"><option value="10">10%</option><option value="30" selected>30%</option><option value="50">50%</option></select></label>
+</div>
+<div class="supply-budget" aria-live="polite">
+<div><span>Time available per table</span><b id="supplyLimit"></b></div>
+<div class="supply-track" aria-hidden="true"><div id="supplyAllowed"></div></div>
+<div><span>Flash attention alone</span><b>236 ms</b></div>
+<div class="supply-track" aria-hidden="true"><div id="supplyAttention"></div></div>
+<p id="supplyGap"></p>
+</div>
+<h3>What changed on the GPU?</h3>
+<p>Pack neighboring projections. In the last row layer, compute the four summary queries against all 516 keys and values. Test logits and gradients, including the last feature. On matched 4,096-row inputs, speed rose from 1.101 to 1.289 tables/s even as MFU fell from 6.54% to 6.46%. Counting fewer necessary operations explains the difference.</p>
+<p>The final harness compiles repeated row blocks on stable shapes, leaves the rest eager, keeps FP32 master parameters and uses BF16 operations. Check dispatch during warmup for the compiled forward and backward, Flash SDPA and fused AdamW. Restore both specialists after the resident sweep.</p>
+<p class="caption">The 236 ms is a separate forward-and-backward kernel measurement. It identifies a constraint for this implementation. It cannot establish an architectural limit for every tabular transformer.</p>
+</section>
+<section class="leaf supply" id="supply-safety">
+<div class="kicker"><span>Systems lab · 8 of 8</span><span>Release decision</span></div>
+<h2>Decide whether to start the next stage</h2>
+<p class="intro">Write the stop rules before the run. A low cost per table cannot compensate for a damaged training distribution or a lost validation gain.</p>
+<h3>Keep two independent health records</h3>
+<p>The classifier and regressor have separate weights, losses, optimizers and validation baselines. Evaluate both at step zero. Check each update for nonfinite values. After 20 updates per head, compare the loss and pre-clip gradient norm with a moving baseline. Flag a loss over 2× or a norm over 5×. Three flags in five stop the run. Keep flagged points out of the reference.</p>
+<p>At a safe window boundary, store both models and optimizers, the cursor, inventory identity, validation results, seeds and journal identity. Verify the input hashes before consuming a replay. Simulate losing the newest checkpoint, restore the previous pair and compare the regenerated suffix. Never promote a partial diagnostic.</p>
+<h3>Price every stage</h3>
+<p>Count 49,057,200, 822,400 and 120,400 accepted tables in the proposed schedule. The learner spends different amounts of time on each. Multiply billed seconds, including startup, refills and recovery, by the combined GPU, CPU and host-memory rate for that stage. Sum across stages and divide by 0.90 to reserve 10% of the gross budget.</p>
+<div class="finding"><strong>Worked decision</strong><p>A $1,250 limit leaves $1,125 before reserve, or $22.50 per million tables. At $900 the working allowance is $16.20 per million. Compare the weighted total with these limits, then test slower producers. Passing the cost check alone cannot authorize training.</p></div>
+<p>Require less than 5% input wait, at least 30% MFU, peak allocation at most 72 GiB, parity, exact recovery and an affordable forecast. At B and C require prior scores within 0.02. At C require at least 0.01 long-context gain. These are engineering thresholds. The measured MFU blocks this run.</p>
+<p class="caption">Check the <a href="https://modal.com/pricing">resource prices</a> and <a href="https://www.nvidia.com/en-us/data-center/a100/">A100 specifications</a> for your own host. The next exercise is to reduce attention time on matched shapes while keeping the same outputs and gradients.</p>
+</section>

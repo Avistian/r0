@@ -1,0 +1,65 @@
+rows,width,batch,clock,operator,calls,ms
+1024,64,44,host,aten::_local_scalar_dense,6,769.435205
+1024,64,44,host,aten::mm,356,12.016397
+1024,64,44,host,aten::copy_,1000,9.788505
+1024,64,44,host,aten::sum,244,7.672885
+1024,64,44,host,aten::addmm,162,4.873922
+1024,64,44,host,aten::empty_strided,993,3.383566
+1024,64,44,host,aten::_to_copy,906,2.714939
+1024,64,44,host,aten::mul,111,2.381483
+1024,64,44,host,autograd::engine::evaluate_function: ToCopyBackward0,436,2.223992
+1024,64,44,host,aten::add,76,2.171009
+1024,64,44,host,autograd::engine::evaluate_function: AddmmBackward0,154,1.926267
+1024,64,44,host,aten::_flash_attention_backward,21,1.916674
+1024,64,44,host,aten::empty,590,1.886467
+1024,64,44,host,aten::view,981,1.672819
+1024,64,44,host,aten::transpose,1241,1.642459
+1024,64,44,host,Optimizer.step#FusedAdamW.step,1,1.547854
+1024,64,44,host,## Call CompiledFxGraph f4uaewnnb3bnwiv2fq6rzacehv7oo7neullktnrzdqul6p3yqiem ##,2,1.416855
+1024,64,44,host,aten::t,834,1.247353
+1024,64,44,host,aten::embedding_dense_backward,2,1.24557
+1024,64,44,host,Optimizer.zero_grad#FusedAdamW.zero_grad,1,1.228
+1024,64,44,host,aten::linear,340,1.205941
+1024,64,44,host,aten::as_strided,1919,1.16559
+1024,64,44,host,AddmmBackward0,154,1.124486
+1024,64,44,host,autograd::engine::evaluate_function: torch::autograd::AccumulateGrad,474,1.062108
+1024,64,44,host,aten::native_layer_norm_backward,46,1.017057
+1024,64,44,host,aten::add_,99,1.011769
+1024,64,44,host,## Call CompiledFxGraph fklfuxsiwqy75yo6wlwnadtkzw2srd3ux3mc5ollr26ale3ivgwg ##,2,0.882092
+1024,64,44,host,aten::to,1383,0.819177
+1024,64,44,host,torch::autograd::AccumulateGrad,474,0.762799
+1024,64,44,host,aten::detach,474,0.761588
+1024,64,44,host,aten::native_layer_norm,46,0.752719
+1024,64,44,host,aten::gelu_backward,50,0.750397
+4096,512,1,host,aten::_local_scalar_dense,6,515.711476
+4096,512,1,host,aten::mm,356,8.590037
+4096,512,1,host,aten::copy_,1001,8.045166
+4096,512,1,host,aten::addmm,162,4.621748
+4096,512,1,host,aten::sum,222,4.518191
+4096,512,1,host,aten::empty_strided,993,3.127141
+4096,512,1,host,aten::_to_copy,906,2.572269
+4096,512,1,host,autograd::engine::evaluate_function: AddmmBackward0,154,1.72292
+4096,512,1,host,autograd::engine::evaluate_function: ToCopyBackward0,436,1.623828
+4096,512,1,host,aten::view,952,1.535198
+4096,512,1,host,aten::empty,549,1.385484
+4096,512,1,host,Optimizer.step#FusedAdamW.step,1,1.385012
+4096,512,1,host,aten::t,834,1.371111
+4096,512,1,host,## Call CompiledFxGraph f4uaewnnb3bnwiv2fq6rzacehv7oo7neullktnrzdqul6p3yqiem ##,2,1.368812
+4096,512,1,host,aten::mul,111,1.343033
+4096,512,1,host,aten::linear,340,1.170969
+4096,512,1,host,aten::transpose,1241,1.139704
+4096,512,1,host,AddmmBackward0,154,1.059115
+4096,512,1,host,aten::add,77,1.011408
+4096,512,1,host,aten::as_strided,1897,0.982474
+4096,512,1,host,## Call CompiledFxGraph fklfuxsiwqy75yo6wlwnadtkzw2srd3ux3mc5ollr26ale3ivgwg ##,2,0.866824
+4096,512,1,host,Optimizer.zero_grad#FusedAdamW.zero_grad,1,0.854334
+4096,512,1,host,aten::add_,98,0.852205
+4096,512,1,host,autograd::engine::evaluate_function: torch::autograd::AccumulateGrad,474,0.828344
+4096,512,1,host,aten::native_layer_norm,46,0.752173
+4096,512,1,host,torch::autograd::AccumulateGrad,474,0.714609
+4096,512,1,host,aten::gelu,50,0.712427
+4096,512,1,host,aten::native_layer_norm_backward,46,0.70921
+4096,512,1,host,autograd::engine::evaluate_function: NativeLayerNormBackward0,46,0.634325
+4096,512,1,host,aten::gelu_backward,50,0.618263
+4096,512,1,host,aten::to,1383,0.609715
+4096,512,1,host,aten::_foreach_norm,1,0.576619

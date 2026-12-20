@@ -1,0 +1,9 @@
+stage,pages,peak_plan_bytes,target_pct,service_stress,cores,worst,bound_pct,wait_pass
+C,96,4335198208,30,1,28,measured,1,True
+C,96,4335198208,30,1.2,36,measured,1,True
+C,96,4335198208,50,1,48,heavy,8.326894027,False
+C,96,4335198208,50,1.2,52,heavy,13.45827524,False
+C,128,4734312448,30,1,28,measured,1,True
+C,128,4734312448,30,1.2,36,measured,1,True
+C,128,4734312448,50,1,48,heavy,3.266031901,True
+C,128,4734312448,50,1.2,60,heavy,8.962011736,False

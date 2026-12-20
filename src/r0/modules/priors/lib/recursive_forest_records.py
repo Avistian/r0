@@ -5,6 +5,7 @@ from dataclasses import dataclass
 
 from r0.modules.priors.lib.causal_limits import CausalLimits
 from r0.modules.priors.lib.joint_function_admission import function_record_cost
+from r0.modules.priors.lib.recursive_forest_plan import LEGACY_RECORD, forest_version
 
 
 @dataclass(frozen=True, slots=True)
@@ -21,7 +22,7 @@ class RecursiveTreeNode:
     def __post_init__(self) -> None:
         if (
             type(self.feature) is not int
-            or not 0 <= self.feature < 256
+            or not 0 <= self.feature < 512
             or type(self.threshold) is not float
             or not math.isfinite(self.threshold)
             or type(self.interval) is not tuple
@@ -81,13 +82,11 @@ class RecursiveForest:
     output_width: int = 1
     classes: int = 0
     tie_break: str = "none"
-    version: str = "frozen-recursive-forest-v1"
+    version: str = LEGACY_RECORD
 
     def __post_init__(self) -> None:
         if (
-            self.version != "frozen-recursive-forest-v1"
-            or type(self.input_width) is not int
-            or not 1 <= self.input_width <= 256
+            self.version != forest_version(self.input_width)
             or type(self.output_width) is not int
             or not 1 <= self.output_width <= 32
             or type(self.classes) is not int

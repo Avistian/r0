@@ -1,0 +1,15 @@
+sampler,target,train_tables,held_out_tables,positive_fraction,balanced_accuracy
+independent,classification,320000,320000,0.6667,0.4900021208
+independent,binary given classification,213344,213344,0.5000749963,0.5014060054
+independent,high class count given classification,213344,213344,0.2500374981,0.5022163224
+independent,typed,320000,320000,0.35,0.4968434066
+independent,equal,320000,320000,0.065,0.4961719714
+independent,typed or equal among under 128,72400,62235,0.3977825982,0.4933167453
+independent,typed or equal among wide and short,30625,29315,0.3933481153,0.4891134742
+assigned,classification,290000,320000,0.6667,0.4887066304
+assigned,binary given classification,193343,213344,0.5000749963,0.6613533166
+assigned,high class count given classification,193343,213344,0.2500374981,0.5920985509
+assigned,typed,290000,320000,0.35,0.6757245879
+assigned,equal,290000,320000,0.065,0.6263507816
+assigned,typed or equal among under 128,60507,62235,0,
+assigned,typed or equal among wide and short,27649,29315,0,

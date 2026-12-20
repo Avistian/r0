@@ -1,0 +1,13 @@
+stage,role,attempts,comparable,both_refused,incomplete,failed,identical,median_reference_s,median_candidate_s,max_ks,max_target_ks,max_class_gap,baseline_pass,candidate_pass,flips,max_p_diff
+A,native,389,386,3,0,0,386,,,0,0,0,238,238,0,0
+A,typed,700,628,72,0,0,628,,,0,0,0,215,215,0,0
+A,history,391,371,20,0,0,371,,,0,0,0,321,321,0,0
+A,nine-wide,390,388,2,0,0,388,,,0,0,0,378,378,0,0
+B,native,84,81,3,0,0,81,,,0,0,0,53,53,0,0
+B,typed,150,136,14,0,0,136,,,0,0,0,61,61,0,0
+B,history,84,78,6,0,0,78,,,0,0,0,70,70,0,0
+B,nine-wide,82,76,6,0,0,76,,,0,0,0,73,73,0,0
+C,native,84,83,1,0,0,83,,,0,0,0,53,53,0,0
+C,typed,150,137,13,0,0,137,,,0,0,0,58,58,0,0
+C,history,84,77,7,0,0,77,,,0,0,0,71,71,0,0
+C,nine-wide,82,81,1,0,0,81,,,0,0,0,80,80,0,0

@@ -1,0 +1,2 @@
+section,slot,group,classes,rows,address,status,pvalue,new_pvalue,raw_pass,raw_ks,raw_class_gap,signal,new_signal,operation,new_operation,route_ok,fit_rows,columns,max_ks,target_ks,class_gap,failed_columns,original,optimized,identical,passed,wall,cpu,initial_kib,peak_kib
+capacity,8370,typed,9,4096,1010116515,ok,0,0,True,0,0,,,,,True,3072,512,0,0,0,0,True,True,True,True,33.93100139,33.44,849524,5605496

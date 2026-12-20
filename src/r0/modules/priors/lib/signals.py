@@ -70,7 +70,7 @@ def evaluate_signal(
 
 def evaluate_mechanism(card: dict[str, Any], inputs: torch.Tensor) -> torch.Tensor:
     def tensor(key: str) -> torch.Tensor:
-        return torch.tensor(card[key], dtype=inputs.dtype, device=inputs.device)
+        return torch.as_tensor(card[key], dtype=inputs.dtype, device=inputs.device)
 
     dtype = np.float32 if inputs.dtype == torch.float32 else np.float64
     version = card["version"]
@@ -160,10 +160,10 @@ def smooth_scores(
     weights: NDArray[np.float32 | np.float64],
     family: str,
 ) -> torch.Tensor:
-    direction_tensor = torch.tensor(directions, device=x.device)
-    center_tensor = torch.tensor(centers, device=x.device)
-    width_tensor = torch.tensor(widths, device=x.device)
-    weight_tensor = torch.tensor(weights, device=x.device)
+    direction_tensor = torch.as_tensor(directions, device=x.device)
+    center_tensor = torch.as_tensor(centers, device=x.device)
+    width_tensor = torch.as_tensor(widths, device=x.device)
+    weight_tensor = torch.as_tensor(weights, device=x.device)
     parts: list[torch.Tensor] = []
     for start in range(0, x.shape[0], 256):
         part = x[start : start + 256]
@@ -175,12 +175,34 @@ def smooth_scores(
     return torch.cat(parts)
 
 
+def component_parameters(component: dict[str, Any], inputs: torch.Tensor) -> dict[str, Any]:
+    """Decode saved coefficients once per call without changing the replay record."""
+    dtype = np.float32 if inputs.dtype == torch.float32 else np.float64
+    mechanism = component["mechanism"].copy()
+    for key in (
+        "weights",
+        "directions",
+        "widths",
+        "centers",
+        "linear_weights",
+        "frequencies",
+        "coefficients",
+        "phases",
+        "center",
+        "scale",
+    ):
+        if key in mechanism:
+            mechanism[key] = np.asarray(mechanism[key], dtype=dtype)
+    return {**component, "mechanism": mechanism}
+
+
 def composite_scores(card: dict[str, Any], inputs: torch.Tensor) -> torch.Tensor:
+    components = [component_parameters(c, inputs) for c in card["components"]]
     parts: list[torch.Tensor] = []
     for start in range(0, len(inputs), 256):
         part = inputs[start : start + 256]
         leaves: list[torch.Tensor] = []
-        for component in card["components"]:
+        for component in components:
             child = component_inputs(component, part)
             leaves.append(
                 multiply_signals(

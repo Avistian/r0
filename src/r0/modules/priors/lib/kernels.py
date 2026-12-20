@@ -112,6 +112,8 @@ def kernel_covariance[F: np.float32 | np.float64](
     support: NDArray[F],
     kernels: tuple[Kernel, ...],
     combine: str,
+    *,
+    pair_blocks: bool = False,
 ) -> tuple[NDArray[F], list[dict[str, object]]]:
     if len(support) <= 256:
         return _kernel_rows(support, kernels, combine, slice(None))
@@ -120,7 +122,16 @@ def kernel_covariance[F: np.float32 | np.float64](
     try:
         for start in range(0, len(support), 32):
             rows = slice(start, start + 32)
-            covariance[rows], cards = _kernel_rows(support, kernels, combine, rows)
+            if pair_blocks:
+                # Evaluate each unordered pair of blocks once. Preserve the
+                # two spectral phases separately, including roundoff around
+                # an integer cycle. Never mirror a finished spectral kernel.
+                end = start + 32
+                pair, cards = _kernel_rows(support[:end], kernels, combine, rows, paired=True)
+                covariance[rows, :end] = pair[0]
+                covariance[:start, rows] = pair[1, :, :start].T
+            else:
+                covariance[rows], cards = _kernel_rows(support, kernels, combine, rows)
     except ValueError:
         # Leave the exception handler before dense replay so its traceback no
         # longer retains block temporaries alongside the dense workspace.
@@ -137,6 +148,8 @@ def _kernel_rows[F: np.float32 | np.float64](
     kernels: tuple[Kernel, ...],
     combine: str,
     rows: slice,
+    *,
+    paired: bool = False,
 ) -> tuple[NDArray[F], list[dict[str, object]]]:
     """Use the original per-entry arithmetic with a smaller elementwise workspace."""
     left = support[rows]
@@ -146,10 +159,9 @@ def _kernel_rows[F: np.float32 | np.float64](
         weights /= weights.sum()
         if np.any(weights <= 0):
             raise ValueError("kernel weight normalization underflow; task was not retried")
-    covariance = (
-        np.zeros((len(left), len(support)), dtype=support.dtype)
-        if combine == "sum"
-        else np.ones((len(left), len(support)), dtype=support.dtype)
+    shape = (len(left), len(support))
+    covariance = np.full(
+        (2, *shape) if paired else shape, int(combine != "sum"), dtype=support.dtype
     )
     # Preserve the established stationary-only arithmetic. Variable amplitudes need
     # log products so later components can cancel earlier shrinking envelopes.
@@ -173,7 +185,7 @@ def _kernel_rows[F: np.float32 | np.float64](
             log_values, extra = _gibbs_log_covariance(support, kernel, axes, lengths, rows)
             values = np.exp(log_values)
         else:
-            distance = np.zeros_like(covariance)
+            distance = np.zeros(shape, dtype=support.dtype)
             with np.errstate(over="ignore", invalid="ignore", divide="ignore"):
                 for axis, length in zip(axes, lengths, strict=True):
                     difference = left[:, axis, None] - support[None, :, axis]
@@ -216,6 +228,10 @@ def _kernel_rows[F: np.float32 | np.float64](
                     values = np.exp(log_values)
             if isinstance(kernel, SpectralKernel):
                 frequencies = kernel.frequencies or (0.0,) * len(axes)
+                if paired:
+                    values = np.stack((values, values))
+                    if log_product is not None:
+                        log_values = np.stack((log_values, log_values))
                 for axis, frequency in zip(axes, frequencies, strict=True):
                     if frequency == 0:
                         continue
@@ -234,6 +250,8 @@ def _kernel_rows[F: np.float32 | np.float64](
                             "spectral phase exceeds the declared numerical limit; "
                             "task was not retried"
                         )
+                    if paired:
+                        cycles = np.stack((cycles, -cycles))
                     cosine = np.cos(2 * math.pi * np.remainder(cycles, 1))
                     values *= cosine
                     if log_product is not None:

@@ -83,6 +83,8 @@ from .lib.causal_sampling import sample_causal_recipe as sample_causal_recipe
 from .lib.compositions import Combination as Combination
 from .lib.compositions import CompositeRecipe as CompositeRecipe
 from .lib.compositions import FunctionComponent as FunctionComponent
+from .lib.compositions import composite_table as composite_table
+from .lib.direct_forest_recipe import direct_forest_stream as direct_forest_stream
 from .lib.distribution_edge_noise import (
     DistributionScaledEdgeRecipe as DistributionScaledEdgeRecipe,
 )
@@ -119,6 +121,9 @@ from .lib.functional_causal_evaluation import (
     evaluate_functional_prefix as evaluate_functional_prefix,
 )
 from .lib.functional_causal_evaluation import (
+    generate_functional_causal as generate_functional_causal,
+)
+from .lib.functional_causal_evaluation import (
     sample_functional_prefix as sample_functional_prefix,
 )
 from .lib.functional_prefix import FunctionalPrefix as FunctionalPrefix
@@ -141,6 +146,7 @@ from .lib.kernels import StationaryKernel as StationaryKernel
 from .lib.linear import LinearRecipe as LinearRecipe
 from .lib.linear import generate_linear as generate_linear
 from .lib.matrix_preference_prior import CausalMatrixPrior as CausalMatrixPrior
+from .lib.mixed_feature_population import mixed_feature_draws as mixed_feature_draws
 from .lib.native_domain_prior import AsymmetricNativeDomainPrior as AsymmetricNativeDomainPrior
 from .lib.native_graph_decoding import (
     native_domain_prior_from_dict as native_domain_prior_from_dict,
@@ -179,6 +185,7 @@ from .lib.prototype_root_api import *  # noqa: F403
 from .lib.quadratic import QuadraticRecipe as QuadraticRecipe
 from .lib.raw_draw_api import *  # noqa: F403
 from .lib.recipe_sampling import sample_recipe as sample_recipe
+from .lib.record_cost_scope import scoped_record_costs as scoped_record_costs
 from .lib.recursive_forest_api import *  # noqa: F403
 from .lib.recursive_population_api import *  # noqa: F403
 from .lib.recursive_population_graph_api import *  # noqa: F403
@@ -226,6 +233,7 @@ from .lib.source_root_api import *  # noqa: F403
 from .lib.structural_topology_api import *  # noqa: F403
 from .lib.tabicl_activation_api import *  # noqa: F403
 from .lib.tabicl_filter import filter_statistics as filter_statistics
+from .lib.tabicl_filter import filter_targets as filter_targets
 from .lib.task_descriptor_measurement import (
     MeasuredTaskSelection as MeasuredTaskSelection,
 )

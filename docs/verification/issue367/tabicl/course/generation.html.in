@@ -1,0 +1,56 @@
+<section class="leaf supply" id="supply">
+<div class="kicker"><span>Systems lab · 1 of 8</span><span>Follow one table</span></div>
+<h2>How much training fits in an hour?</h2>
+<p class="intro">Imagine you can double the speed of a generator. How much sooner will the learner finish? First establish which part of the system is waiting.</p>
+<ol class="supply-route" aria-label="From a sample request to a model update">
+<li><strong>Request</strong><small>Draw shape, task, source and stratum</small></li>
+<li><strong>Generate</strong><small>Fit a graph, emit rows and test signal</small></li>
+<li><strong>Stage</strong><small>Pack accepted tables and copy ahead</small></li>
+<li><strong>Learn</strong><small>Predict, backpropagate and update</small></li>
+</ol>
+<h3>Keep a record at each handoff</h3>
+<p>Start with 200 requested tables in the first stage. Rounding the selected mixture gives 187 graph tables and 13 Equal-weight tables. Keep the requested source and target stratum fixed when a candidate fails. Record its address, rejection reason and elapsed time. Otherwise the fastest families gain weight whenever the queue runs low.</p>
+<p>The long stages use graph tasks only. Their ceilings are 25,000 and 60,000 rows. The first stage stops at 4,096. All three allow up to 512 features. A separate test at each ceiling checks that the hardest shape can run. A second test samples the intended range of shapes to estimate cost.</p>
+<div class="finding"><strong>Count training tables and functions separately</strong>
+<p>In one measured run, <b id="supplyCount"></b>. The same graph can emit up to four disjoint draws with fresh row noise. Those draws still describe a related function. Keep them together when splitting sources for evaluation.</p></div>
+<p class="caption">This lab follows the engineering work after the mixture study. The earlier training results above used different shapes, software and schedules. The experiments below do not change the chosen recipe or measure its predictive quality at scale.</p>
+</section>
+<section class="leaf supply" id="supply-graph">
+<div class="kicker"><span>Systems lab · 2 of 8</span><span>Graph generation</span></div>
+<h2>Fit once, draw the rows in blocks</h2>
+<p class="intro">A 60,000 × 512 float32 matrix occupies 117.2 MiB. A single intermediate with one extra axis of length 64 could take 7.3 GiB. Keep the result and bound the intermediate.</p>
+<ol class="supply-slabs">
+<li><strong>Fit a mechanism</strong><p>Sample the directed graph and its parameters once. For a tall task, calibrate on an independent block of at most 4,096 rows. Freeze category cutoffs, scales and fitted node state. At 4,096 rows the native path keeps its original one-pass behavior.</p></li>
+<li><strong>Generate 14 full blocks and a tail</strong><p>Visit parents before their children. Use the same functions, with fresh row noise in each block. Write 14 × 4,096 + 2,656 = 60,000 rows. Refitting discretization for each block would change what category 2 means across the table.</p></li>
+<li><strong>Limit memory traffic</strong><p>Tile the tree gather over rows. Reuse an output buffer for parent projections in the original reduction order. Share distances for repeated inputs. Screen large distance searches cheaply and refine near ties with Torch. Keep class IDs as integers, values and regression targets in float32.</p></li>
+<li><strong>Screen eligible rows</strong><p>Check class support and aliases. Fit at most 25 depth-six ExtraTrees on up to 4,096 labeled rows. Score rows using trees that did not see them during fitting. Routing uses at most 2,048 rows. These caps govern the generator. Learner preprocessing can use its entire labeled context.</p></li>
+</ol>
+<div class="exercise"><strong>Spot the leak</strong><p>Why would a threshold fitted on 60,000 labels be unsafe even if it fit in memory? The last 12,000 labels are hidden queries in the largest training example. Their distribution would influence the input transformation.</p></div>
+</section>
+<section class="leaf supply" id="supply-profile">
+<div class="kicker"><span>Systems lab · 3 of 8</span><span>CPU profiling</span></div>
+<h2>Where does a second go?</h2>
+<p class="intro">Compare an isolated operation with the complete graph that uses it. The two measurements answer different questions. Peak resident memory includes the interpreter and imported libraries.</p>
+<div class="supply-controls">
+<label>Rows per table<select id="supplyRows"><option>4096</option><option>10000</option><option>10240</option><option>25000</option><option selected>60000</option></select></label>
+<label>Timed region<select id="supplyRegion"><option value="graph">Complete graph</option><option value="kernel">Isolated kernel</option><option value="filter">Filter or routing</option></select></label>
+</div>
+<p id="supplyRegionSummary" class="caption" aria-live="polite"></p>
+<table class="numbers tight supply-profile"><thead><tr><th>Operation</th><th>Median s</th><th>Peak MiB</th><th>Refused</th></tr></thead><tbody id="supplyTimings"></tbody></table>
+<p class="caption">All cases use 512 features. Each row summarizes four attempts in separate processes. The table shows high-water memory, not extra memory per worker. Sizes 10,000 and 10,240 are diagnostic points.</p>
+<h3>Charge the failures to the accepted tables</h3>
+<p>The full-width Equal-weight search admitted 2,655 of 11,983 attempts. We saw admissions for 46 of 48 families. The exact analytic Gaussian process stops at 1,024 rows. The graph Gaussian process uses a different construction. A separate 480-attempt test found three admissions for random Fourier features. Keep the earlier zero count with its sample size.</p>
+<p class="caption">To price an accepted table, divide all producer seconds, including refused attempts, by the number admitted. At zero admissions this quantity is undefined. Retain the refusal and the time spent.</p>
+</section>
+<section class="leaf supply" id="supply-parity">
+<div class="kicker"><span>Systems lab · 4 of 8</span><span>Distribution checks</span></div>
+<h2>A faster sampler can teach a different task</h2>
+<p class="intro">In version 6 a shortcut for fourth-power distances in the EM mechanism changed 168 columns on one graph. The original and the faster implementation both passed the tree filter.</p>
+<h3>Replay the same random choices</h3>
+<p>Pin the graph, random streams, row order and requested task. At 4,096 rows compare with the original sampler. At longer heights compare with an independent traversal of the original fitted operators under the same block policy. That comparison tests the extension. There was no native 60,000-row bank for this test.</p>
+<p>For each feature, compare the fractions of observations below or equal to every observed value. The largest absolute difference is its Kolmogorov–Smirnov distance. Reject if any column reaches 0.02. Check missingness elementwise, target distributions, class shares within one percentage point and each out-of-bag decision separately.</p>
+<div class="finding"><strong>What changed in graph-scm-fp32-4096-v7?</strong><p>We removed the fourth-power shortcut. The original counterexample had distance 1.0. The replacement passed the slow-case replay. <span id="supplyParity"></span></p></div>
+<h3>Look for shared mistakes</h3>
+<p>A regression route once returned a perfect score after invalid arithmetic. Both implementations agreed. The corrected screen refuses nonfinite intermediates, tracks the engine used and retains each failure. Dense tree fits preserve bootstrap and split randomness. Tied regression targets use the pinned estimator, and classifier routing uses scikit-learn.</p>
+<p class="caption">Matching these pairs gives implementation evidence on the sampled addresses. Separate checks still need to measure rare labels, categorical columns, missingness, diversity and performance on held-out tasks.</p>
+</section>

@@ -1,0 +1,9 @@
+population,metric,tables,times_0,times_1,times_2,times_3,times_4,affected,majority,mean_per_split
+blind,count,3334,2819,124,78,88,225,515,313,361
+blind,confirmed,3334,2886,85,68,79,216,448,295,330.5
+blind,null,3334,3334,0,0,0,0,0,0,0
+blind,two_level,3333,3261,0,0,0,72,72,72,72
+archived,count,3334,3288,30,12,3,1,46,4,16.75
+archived,confirmed,3334,3314,17,2,1,0,20,1,6
+archived,null,3334,3334,0,0,0,0,0,0,0
+archived,two_level,3333,3319,2,4,2,6,14,8,10

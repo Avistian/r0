@@ -1,0 +1,3 @@
+stage,classification,tables,steps,restart_tables,restart_steps,warnings,receipt,trajectory,weights_equal,optimizer_equal,health_equal,validation_equal
+A,True,1584,27,792,14,0,1dfeafcb5e3d918d15fcb865ab2bc1a540c5270873f18f9c7596e5683f78b93c,011df9d1fc81d5f0fba21bb40d101af8358605402b1aff4a587901cb492817cf,True,True,True,True
+A,False,816,20,408,10,0,1dfeafcb5e3d918d15fcb865ab2bc1a540c5270873f18f9c7596e5683f78b93c,011df9d1fc81d5f0fba21bb40d101af8358605402b1aff4a587901cb492817cf,True,True,True,True

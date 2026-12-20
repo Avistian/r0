@@ -27,7 +27,13 @@ class QueryScale(nn.Module):
             gate_out.bias.zero_()
 
     def forward(self, query: torch.Tensor, length: int) -> torch.Tensor:
-        length_feature = query.new_tensor([math.log(length)])
+        if torch.compiler.is_compiling():
+            # Keep the actual key length symbolic. Python math.log would guard
+            # on its value and force a new graph for every context length.
+            n = torch.scalar_tensor(length, dtype=torch.float64, device=query.device)
+            length_feature = n.log().to(query.dtype).view(1)
+        else:
+            length_feature = query.new_full((1,), math.log(length))
         base = self.base(length_feature).reshape(query.size(-3), 1, query.size(-1))
         return query * base * (1 + self.gate(query).tanh())
 
@@ -45,6 +51,22 @@ def rotate(x: torch.Tensor, *, v2_layout: bool = False) -> torch.Tensor:
         return torch.cat((left * cosine - right * sine, left * sine + right * cosine), -1)
     real, imag = x[..., ::2], x[..., 1::2]
     return torch.stack((real * cosine - imag * sine, real * sine + imag * cosine), -1).flatten(-2)
+
+
+def _grid_norm(layer: nn.Module, x: torch.Tensor) -> torch.Tensor:
+    """Keep the live grid in BF16 while leaving the optimizer's parameters in FP32."""
+    if not isinstance(layer, nn.LayerNorm) or x.dtype != torch.bfloat16:
+        raise ValueError("the low precision schedule requires BF16 LayerNorm operands")
+
+    # Native CUDA LayerNorm requires matching input and affine dtypes. The
+    # optimizer retains its original parameters through the differentiable casts.
+    def affine(value: torch.Tensor | None) -> torch.Tensor | None:
+        return None if value is None else value.to(x.dtype)
+
+    with torch.autocast(x.device.type, enabled=False):
+        return F.layer_norm(
+            x, layer.normalized_shape, affine(layer.weight), affine(layer.bias), layer.eps
+        )
 
 
 class Block(nn.Module):
@@ -81,20 +103,58 @@ class Block(nn.Module):
     def split(self, x: torch.Tensor) -> torch.Tensor:
         return x.reshape(*x.shape[:-1], self.heads, -1).transpose(-3, -2)
 
+    @staticmethod
+    def _project(x: torch.Tensor, *layers: Linear) -> tuple[torch.Tensor, ...]:
+        """One matrix multiply, keeping the optimizer's original parameter tensors."""
+        weight = torch.cat([layer.weight for layer in layers])
+        bias = torch.cat([layer.bias for layer in layers])
+        return F.linear(x, weight, bias).chunk(len(layers), dim=-1)
+
     def forward(
-        self, x: torch.Tensor, source: torch.Tensor | None = None, *, context: int | None = None
+        self,
+        x: torch.Tensor,
+        source: torch.Tensor | None = None,
+        *,
+        context: int | None = None,
+        pooled: bool = False,
+        packed: bool = False,
+        bf16_grid: bool = False,
+        share_queries: bool = False,
     ) -> torch.Tensor:
-        normalized = self.norm(x)
-        keys = normalized if source is None else self.norm(source)
+        normalized = _grid_norm(self.norm, x) if bf16_grid else self.norm(x)
+        keys = normalized
+        if source is not None:
+            keys = _grid_norm(self.norm, source) if bf16_grid else self.norm(source)
         if context is not None:
             keys = keys[..., :context, :]
-        q, k, v = self.split(self.q(normalized)), self.split(self.k(keys)), self.split(self.v(keys))
+        if pooled:
+            # Only the last row block can discard the other receivers. Keys,
+            # values and the RoPE coordinates of the leading CLS tokens stay put.
+            normalized = normalized[..., :4, :]
+            x = x[..., :4, :]
+        if packed and keys is normalized:
+            queries, key, value = self._project(normalized, self.q, self.k, self.v)
+        elif packed:
+            queries = self.q(normalized)
+            key, value = self._project(keys, self.k, self.v)
+        else:
+            queries, key, value = self.q(normalized), self.k(keys), self.v(keys)
+        q, k, v = self.split(queries), self.split(key), self.split(value)
         if self.rotary:
             q, k = rotate(q, v2_layout=self.v2_layout), rotate(k, v2_layout=self.v2_layout)
         if self.scale is not None:
             q = self.scale(q, k.size(-2))
+        if share_queries:
+            # The inducing vectors, projection and length scale do not depend
+            # on a column. The attention output and residual MLP still do.
+            if source is None or q.size(0) != 1:
+                raise ValueError("expected one common set of inducing queries")
+            q = q.expand(k.size(0), -1, -1, -1)
         value = F.scaled_dot_product_attention(q, k, v)
         x = x + self.out(value.transpose(-3, -2).flatten(-2))
+        if bf16_grid:
+            z = _grid_norm(self.ff[0], x)
+            return x + self.ff[3](self.ff[2](self.ff[1](z)))
         return x + self.ff(x)
 
 
@@ -107,7 +167,24 @@ class InducedColumn(nn.Module):
         self.summarize = Block(width, heads, bias, rng, scalable=True)
         self.broadcast = Block(width, heads, bias, rng)
 
-    def forward(self, columns: torch.Tensor, context: int) -> torch.Tensor:
-        queries = self.inducing.expand(columns.size(0), -1, -1)
-        summary = self.summarize(queries, columns[:, :context])
-        return self.broadcast(columns, summary)
+    def forward(
+        self,
+        columns: torch.Tensor,
+        context: int,
+        *,
+        packed: bool = False,
+        bf16_grid: bool = False,
+        share_queries: bool = False,
+    ) -> torch.Tensor:
+        inducing = self.inducing.to(torch.bfloat16) if bf16_grid else self.inducing
+        queries = (
+            inducing.unsqueeze(0) if share_queries else inducing.expand(columns.size(0), -1, -1)
+        )
+        summary = self.summarize(
+            queries,
+            columns[:, :context],
+            packed=packed,
+            bf16_grid=bf16_grid,
+            share_queries=share_queries,
+        )
+        return self.broadcast(columns, summary, packed=packed, bf16_grid=bf16_grid)

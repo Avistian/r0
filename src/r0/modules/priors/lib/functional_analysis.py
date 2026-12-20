@@ -1,7 +1,7 @@
 """Conservative channel ancestry and population-moment certificates for frozen DAGs."""
 
 import math
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from functools import reduce
 from typing import TYPE_CHECKING
@@ -50,11 +50,26 @@ class ChannelCertificate:
 
 def _sum(channels: list[ChannelCertificate]) -> ChannelCertificate:
     return ChannelCertificate(
-        frozenset[tuple[int, int]]().union(*(c.sources for c in channels)),
+        frozenset[tuple[int, int]]().union(*dict.fromkeys(c.sources for c in channels)),
         min((c.order for c in channels), default=math.inf),
         all(c.bounded for c in channels),
         all(c.bounded or c.exponential_moments for c in channels),
     )
+
+
+def _linear_certificates(
+    rows: Iterable[tuple[float, ...]], inputs: list[ChannelCertificate]
+) -> list[ChannelCertificate]:
+    # Only the support of a weight row affects this conservative bound.
+    # Reuse equal supports locally, never across graphs or input sets.
+    by_mask: dict[bytes, ChannelCertificate] = {}
+    output: list[ChannelCertificate] = []
+    for row in rows:
+        mask = bytes(w != 0 for w in row)
+        if mask not in by_mask:
+            by_mask[mask] = _sum([x for x, active in zip(inputs, mask, strict=True) if active])
+        output.append(by_mask[mask])
+    return output
 
 
 def _product(left: ChannelCertificate, right: ChannelCertificate) -> ChannelCertificate:
@@ -243,23 +258,26 @@ def function_certificates(
         ).sources
         return [ChannelCertificate(sources) for _ in function.outputs]
     if type(function) is FrozenLinearFunction:
-        return [
-            _sum([c for c, weight in zip(inputs, row, strict=True) if weight != 0])
-            for row in function.matrix
-        ]
+        return _linear_certificates(function.matrix, inputs)
     if type(function) is FrozenQuadraticFunction:
         augmented = [inputs[i] for i in function.indices] + [ChannelCertificate()]
-        return [
-            _sum(
-                [
-                    _product(augmented[i], augmented[j])
-                    for i, row in enumerate(matrix)
-                    for j, weight in enumerate(row)
-                    if weight != 0
-                ]
-            )
-            for matrix in function.matrices
-        ]
+        # Reuse active ordered products within this form (at most 21 × 21).
+        terms: dict[int, ChannelCertificate] = {}
+        sums: dict[bytes, ChannelCertificate] = {}
+
+        def term(k: int) -> ChannelCertificate:
+            if k not in terms:
+                i, j = divmod(k, len(augmented))
+                terms[k] = _product(augmented[i], augmented[j])
+            return terms[k]
+
+        out: list[ChannelCertificate] = []
+        for matrix in function.matrices:
+            mask = bytes(w != 0 for row in matrix for w in row)
+            if mask not in sums:
+                sums[mask] = _sum([term(k) for k, active in enumerate(mask) if active])
+            out.append(sums[mask])
+        return out
     if isinstance(function, (FrozenProductFunction, FrozenKumoProductFunction)):
         return [
             _product(a, b)
@@ -292,20 +310,11 @@ def function_certificates(
             for j in range(function.output_width)
         ]
     if type(function) is FrozenRFFFunction:
-        return [
-            ChannelCertificate(
-                _sum(
-                    [
-                        inputs[i]
-                        for k, row in enumerate(function.coefficients)
-                        if row[j] != 0
-                        for i, frequencies in enumerate(function.frequencies)
-                        if frequencies[k] != 0
-                    ]
-                ).sources
-            )
-            for j in range(function.output_width)
-        ]
+        # Propagate through the two support matrices, avoiding enumeration
+        # of every input × frequency × output path. Cosines are bounded.
+        basis = _linear_certificates(zip(*function.frequencies, strict=True), inputs)
+        mixed = _linear_certificates(zip(*function.coefficients, strict=True), basis)
+        return [ChannelCertificate(c.sources) for c in mixed]
     assert isinstance(function, FrozenDiscretizationFunction | FrozenEMFunction)
     sources = _sum(inputs).sources
     return [

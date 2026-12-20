@@ -1,5 +1,10 @@
 # Instructor guide • Choosing synthetic data for a tabular transformer
 
+After the mixture decision, run the [systems lab](optimization.md).
+The reader includes all eight sections and the full-width CPU profiles.
+Use it to check whether the selected population can reach the learner
+at the intended training rate without changing its composition.
+
 **Two practical sessions, 30 and 75 minutes.** Students should know how
 to read NumPy arrays and calculate an average. No model training or
 network access is needed for either exercise.

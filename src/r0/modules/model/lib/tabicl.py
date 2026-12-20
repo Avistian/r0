@@ -16,6 +16,7 @@ from .preprocessing import Packed, pack
 from .tabicl_attention import Block, InducedColumn
 from .tabicl_readout import SymmetricReadout, frequency_rank
 from .tabicl_relative import RelativeBias
+from .tabicl_schedule import TableSchedule, encode_context, encode_rows
 from .tabicl_support import SupportEmbedding
 
 
@@ -262,10 +263,10 @@ class TabICLv2(nn.Module):
         rows, pooled, _ = self._encode(p, layers)
         return rows if pooled is None else rows[p.view.context_count :]
 
-    def _table_rows(self, columns: torch.Tensor) -> torch.Tensor:
+    def _table_rows(self, columns: torch.Tensor, row_tokens: int) -> torch.Tensor:
         """Only batch row attention over tables of the same width, with no padding."""
         widths, rows = columns.shape[:2]
-        chunk = max(1, 16384 // (widths + 4))
+        chunk = max(1, row_tokens // (widths + 4))
         outputs = [
             self.row_norm(self._row_tokens(x)[:, :4]).flatten(1)
             for x in torch.split(columns.transpose(0, 1), chunk)
@@ -291,9 +292,70 @@ class TabICLv2(nn.Module):
         ):
             raise ValueError("incompatible task or row split in table batch")
         packed = [pack(v, self.packing, self.cls.device) for v in views]
-        widths = [len(v.features) for v in views]
-        groups = torch.cat([self._groups(self._values(p)) for p in packed], 1)
+        values = [self._values(p) for p in packed]
         targets = torch.stack([p.targets for p in packed])
+        raw = self._table_logits(values, targets, layers)
+        return tuple(self._decode(p, x) for p, x in zip(packed, raw, strict=True))
+
+    def forward_prepared_tables(
+        self,
+        values: torch.Tensor,
+        support: torch.Tensor,
+        *,
+        row_tokens: int = 16384,
+        schedule: TableSchedule | None = None,
+    ) -> torch.Tensor:
+        """Consume v2 rank inputs [batch, rows, columns] and support [batch, context].
+
+        Return raw logits or quantiles for the loss. Integer labels select the
+        classification head. Float32 labels are already context-normalized.
+        Only the loss function needs query targets and the regression scale.
+        The row token budget only affects how many independent rows run together.
+        """
+        if (
+            not self.config.v2_layout
+            or type(row_tokens) is not int
+            or row_tokens < 1
+            or values.ndim != 3
+            or support.ndim != 2
+            or values.shape[0] != support.shape[0]
+            or values.shape[0] == 0
+            or not 1 <= values.shape[2] <= 512
+            or not 0 < support.shape[1] < values.shape[1]
+            or values.dtype != torch.float32
+            or support.dtype not in (torch.int64, torch.float32)
+            or support.device != values.device
+            or values.device != self.cls.device
+        ):
+            raise ValueError("invalid prepared v2 table batch")
+        classification = support.dtype == torch.int64
+        layers = self.classification if classification else self.regression
+        if layers is None:
+            raise ValueError("missing task head for prepared tables")
+        if classification and bool(((support < 0) | (support >= 10)).any()):
+            raise ValueError("invalid prepared class")
+        targets = support if classification else support.unsqueeze(-1)
+        if schedule is not None:
+            if row_tokens != 16384:
+                raise ValueError("select one prepared table schedule")
+            groups = self._groups(values.flatten(0, 1)).reshape(*values.shape, 3)
+            rows = encode_rows(self, groups, layers.early(targets), schedule)
+            return self._finish_rows(
+                rows, targets, layers, compact_queries=schedule.compact_queries
+            )
+        return self._table_logits(values.unbind(), targets, layers, row_tokens=row_tokens)
+
+    def _table_logits(
+        self,
+        values: Sequence[torch.Tensor],
+        targets: torch.Tensor,
+        layers: TaskLayers,
+        *,
+        row_tokens: int = 16384,
+    ) -> torch.Tensor:
+        n, c = values[0].shape[0], targets.shape[1]
+        widths = [v.shape[1] for v in values]
+        groups = torch.cat([self._groups(v) for v in values], 1)
         labels = layers.early(targets)
         cells = self.group(groups)
         support = torch.cat(
@@ -316,15 +378,27 @@ class TabICLv2(nn.Module):
         for indices in by_width.values():
             items = [pieces[i] for i in indices]
             merged = items[0] if len(items) == 1 else torch.cat(items, dim=1)
-            encoded.update(zip(indices, torch.split(self._table_rows(merged), n), strict=True))
-        rows = torch.stack([encoded[i] for i in range(len(views))])
+            encoded.update(
+                zip(indices, torch.split(self._table_rows(merged, row_tokens), n), strict=True)
+            )
+        rows = torch.stack([encoded[i] for i in range(len(values))])
+        return self._finish_rows(rows, targets, layers)
+
+    def _finish_rows(
+        self,
+        rows: torch.Tensor,
+        targets: torch.Tensor,
+        layers: TaskLayers,
+        *,
+        compact_queries: bool = False,
+    ) -> torch.Tensor:
+        c = targets.size(1)
         rows = torch.cat((rows[:, :c] + layers.late(targets), rows[:, c:]), dim=1)
-        for block in self.icl:
-            rows = block(rows, context=c)
-        raw = layers.head(self.final_norm(rows[:, c:])).float()
+        predictions = encode_context(self, rows, c, compact_queries=compact_queries)
+        raw = layers.head(self.final_norm(predictions)).float()
         if not bool(torch.isfinite(raw).all()):
             raise ValueError("nonfinite TabICLv2 output")
-        return tuple(self._decode(p, x) for p, x in zip(packed, raw, strict=True))
+        return raw
 
     def forward(self, view: PredictorView | CompactPredictorView) -> Prediction:
         p = pack(view, self.packing, self.cls.device, all_categories=self.support is not None)

@@ -37,6 +37,7 @@ from r0.modules.priors.lib.joint_function_plans import JointFunctionPlan
 from r0.modules.priors.lib.joint_matrix_realization import (
     JointMatrixRealization,
     materialize_joint_matrix,
+    reuse_built_matrices,
 )
 from r0.modules.priors.lib.joint_mlp_realization import (
     JointMLPFunctionRealization,
@@ -214,6 +215,7 @@ class JointProductFunctionRealization:
         self.right.validate(decisions)
 
 
+@reuse_built_matrices
 def materialize_joint_function(
     plan: JointFunctionPlan,
     decisions: JointSamplingRecord,

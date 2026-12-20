@@ -1,0 +1,2 @@
+{"slot": 5, "status": "ok", "shape": [4096, 512], "query_outputs": [1024, 10], "exact": true, "categories": 128, "address": 1000100005, "classes": 2, "wall": 17.589471004001098, "cpu": 15.988159999999999, "initial_kib": 282008, "peak_kib": 2027212}
+{"slot": 32, "status": "ok", "shape": [4096, 512], "query_outputs": [1024, 999], "exact": true, "categories": 121, "address": 1000100031, "classes": 0, "wall": 18.106435605994193, "cpu": 16.4254191, "initial_kib": 282008, "peak_kib": 2038744}

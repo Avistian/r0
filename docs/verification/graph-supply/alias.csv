@@ -1,0 +1,2 @@
+section,slot,group,classes,rows,address,status,before,after,columns,max_ks,target_ks,class_gap,failed_columns,original,optimized,identical,passed,wall,cpu,initial_kib,peak_kib
+admission,5053,typed,2,4096,1010109767,ok,"{'reason': None, 'copies': []}","{'reason': None, 'copies': []}",512,0,0,0,0,True,True,True,True,21.54644645,21.21,849616,2139136

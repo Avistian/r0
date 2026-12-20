@@ -10,9 +10,10 @@ from torch.utils.checkpoint import checkpoint
 class Recompute(nn.Module):
     """Checkpoint an entire stack on independent columns or on an existing row chunk."""
 
-    def __init__(self, layers):
+    def __init__(self, layers, columns_per_chunk=8):
         super().__init__()
         self.layers = layers
+        self.columns_per_chunk = columns_per_chunk
 
     def forward(self, inputs, *args):
         def stack(x):
@@ -23,16 +24,21 @@ class Recompute(nn.Module):
         if not args:  # Row attention is already chunked along rows.
             return checkpoint(stack, inputs, use_reentrant=False)
         return torch.cat(
-            [checkpoint(stack, chunk, use_reentrant=False) for chunk in inputs.split(8, dim=0)]
+            [
+                checkpoint(stack, chunk, use_reentrant=False)
+                for chunk in inputs.split(self.columns_per_chunk, dim=0)
+            ]
         )
 
 
 @contextmanager
-def recompute(net):
+def recompute(net, *, columns_per_chunk=8):
     """Wrap one single-threaded training pass. Always restore the original state-dict layout."""
+    if type(columns_per_chunk) is not int or columns_per_chunk < 1:
+        raise ValueError("positive column tile required")
     columns, rows = net.column, net.row
     try:
-        net.column = nn.ModuleList([Recompute(columns)])
+        net.column = nn.ModuleList([Recompute(columns, columns_per_chunk)])
         net.row = nn.ModuleList([Recompute(rows)])
         yield
     finally:

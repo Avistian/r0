@@ -1,0 +1,11 @@
+group,tables,same_draw,matching_scores,matching_challenge,different_scores_same_draw
+all,10000,8956,8956,9486,0
+binary,3334,2434,2434,2892,0
+equal,650,619,619,646,0
+fresh,2171,1531,1531,1815,0
+history,1952,1941,1941,1941,0
+multiclass,3333,3261,3261,3333,0
+native,1946,1912,1912,1912,0
+nine-wide,1952,1931,1931,1931,0
+regression,3333,3261,3261,3261,0
+supplement,1329,1022,1022,1241,0
