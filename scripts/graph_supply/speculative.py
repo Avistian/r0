@@ -56,7 +56,10 @@ class Probe:
         )
         if job.group != "equal":
             raise ValueError("parallel trials require independent Equal-weight addresses")
-        data, row = plan.produce(job, width=group.width)
+        if hasattr(case, "quality_version"):
+            data, row = plan.produce(job, width=group.width, screened=True)
+        else:
+            data, row = plan.produce(job, width=group.width)
         return dict(attempt=self.attempt, **row), data
 
 

@@ -39,7 +39,9 @@ class Window:
     def end(self):
         return self.first + self.count
 
-    def case(self, *, recipe="C1024", balanced=False, measured=False):
+    def case(self, *, recipe="C1024", balanced=False, measured=False, screened=False):
+        if type(screened) is not bool or screened and recipe != observation.RECIPE:
+            raise ValueError("invalid support screen recipe")
         if type(measured) is not bool:
             raise ValueError("invalid measured batch policy")
         if type(balanced) is not bool:
@@ -52,6 +54,8 @@ class Window:
             base = replace(variable_pool.cases("linked")[0], count=base.count, recipe=recipe)
         if balanced and self.stage != "A":
             base = variable_pool.BalancedTall(**asdict(base))
+        if screened and self.stage == "A":
+            base = variable_pool.Screened(**asdict(base))
         if measured:
             base = measured_batches.apply(base)
         offset = campaign.start(self.first)
@@ -66,9 +70,9 @@ class Window:
             raise ValueError("invalid curriculum window")
         return replace(base, count=self.count, seed=self.seed, offset=offset)
 
-    def identity(self, groups, *, recipe="C1024", balanced=False, measured=False):
+    def identity(self, groups, *, recipe="C1024", balanced=False, measured=False, screened=False):
         """Hash the plan before generation. Actual input digests are separate."""
-        case = self.case(recipe=recipe, balanced=balanced, measured=measured)
+        case = self.case(recipe=recipe, balanced=balanced, measured=measured, screened=screened)
         if sorted(s for g in groups for s in g.slots) != list(range(self.count)):
             raise ValueError("incomplete or overlapping table slots")
         shape = hashlib.sha256(

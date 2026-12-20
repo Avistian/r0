@@ -130,3 +130,73 @@ def test_reject_shortcut_check_outside_masked_dimensions(study: Any) -> None:
     for n in (64, 4097):
         with pytest.raises(ValueError, match="support screen"):
             study.plan.produce(study.plan.Job(2, "native", 2, n, 99), width=2, screened=True)
+
+
+@pytest.mark.parametrize("measured", [False, True])
+def test_training_window_commits_to_the_screen_across_normal_and_speculative_calls(
+    monkeypatch: pytest.MonkeyPatch, study: Any, measured: bool
+) -> None:
+    from dataclasses import asdict, replace
+    from types import SimpleNamespace
+    from unittest.mock import Mock
+
+    windows = import_module("graph_supply.curriculum")
+    pool = windows.variable_pool
+    audit = import_module("graph_supply_audit.curriculum")
+    layout = windows.Layout((49_057_200, 822_400, 120_400), 3670001)
+    w = next(layout.windows())
+    case = w.case(recipe="C128M6", screened=True, measured=measured)
+    base = w.case(recipe="C128M6", measured=measured)
+    assert case.series() == base.series()
+    assert case.page_bytes == base.page_bytes
+    assert asdict(case)["quality_version"] == study.VERSION
+    with pytest.raises(ValueError, match="support screen"):
+        replace(case, quality_version="guessed")
+    with pytest.raises(ValueError, match="support screen"):
+        w.case(recipe="C128", screened=True)
+    with pytest.raises(ValueError, match="support screen"):
+        w.case(recipe="C128M6", screened=1)
+    masked = audit.measure(w, recipe="C128M6", screened=True, measured=measured)
+    original = audit.measure(w, recipe="C128M6", measured=measured)
+    assert masked.pop("shape_sha256") != original.pop("shape_sha256")
+    assert masked == original
+    later = layout.at(49_057_200)
+    assert later.case(recipe="C128M6", balanced=True, screened=True) == later.case(
+        recipe="C128M6", balanced=True
+    )
+
+    slot = next(s for s in range(200) if case.role(s)[0] == "equal" and case.role(s)[1] > 2)
+    task = SimpleNamespace(bundle=pool.variable.Group(128, 256, (slot,)))
+
+    def refuse(q: Any) -> None:
+        raise study.plan.graph.Refused("controlled rejection")
+
+    monkeypatch.setattr(study.plan.equal, "raw", refuse)
+    row, data = pool.speculative.Probe(task, 0).execute(case)
+    assert data is None
+    assert study.outcome(row) == "raw"
+    assert row["reason"] == "controlled rejection"
+
+    # A worker must release the rejected fit and advance this slot's address.
+    worker = pool.variable_worker
+    pipe = Mock()
+    monkeypatch.setattr(worker.signal, "alarm", Mock())
+    calls: list[tuple[int, bool, bool]] = []
+
+    def mock_producer(job: Any, *, width: int, **kw: Any) -> Any:
+        calls.append((job.address, kw["screened"], kw["observe"]))
+        result = SimpleNamespace(location=0, scale=1) if len(calls) > 1 else None
+        return result, dict(
+            status="accepted" if result else "refused",
+            slot=slot,
+            address=job.address,
+            classes=job.classes,
+        )
+
+    monkeypatch.setattr(pool.plan, "produce", mock_producer)
+    records = worker.generate(pipe, case, task, Mock(), pool.variable.make)
+    assert len(records) == 1
+    assert pipe.send.call_count == 2
+    assert [entry[1:] for entry in calls] == [(True, True), (True, True)]
+    assert calls[0][0] != calls[1][0]
+    assert records[0]["address"] == calls[1][0]

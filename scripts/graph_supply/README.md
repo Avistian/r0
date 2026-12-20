@@ -120,12 +120,17 @@ a learner.
 python -BP -m graph_supply_audit.curriculum \
   --inventory docs/verification/graph-supply/inventory.csv \
   --out docs/evidence/graph-supply/plan-1 --seed 3670001 \
-  --recipe C128M6 --balanced --measured --chain-width 3 --later-width 3
+  --recipe C128M6 --balanced --measured --screen --chain-width 3 --later-width 3
 ```
 
 The same training cases are available from
 [`Window.case`](curriculum.py) with `recipe="C128M6", balanced=True,
-measured=True`. The masked recipe applies to A. The balance option
+measured=True, screened=True`. The masked recipe applies to A. The
+[optional support check](support_screen.py) excludes binary shortcuts
+and two-level regression targets after ordinary admission in A. It reads
+only the labeled prefix. A rejection releases the previous fit, records
+the reason and requires another proposal for the same slot. Exclude
+`--screen` for the masked control. The balance option
 requires the typed binary minority share on the two graph-only stages.
 The [measured batch option](measured_batches.py) uses the tested
 first-block checkpoints at 4,096 × 256 and 4,096 × 512. Partial batches

@@ -40,6 +40,10 @@ class Early(_Batches, pool.Extended):
         return variable.grouped(self.recipe, self.count, self.seed, 4096, self.role, self.capacity)
 
 
+class Screened(Early, pool.Screened):
+    pass
+
+
 class Late(_Batches, pool.Tall):
     pass
 
@@ -53,6 +57,8 @@ def apply(case):
         return Balanced(**asdict(case))
     if isinstance(case, pool.Tall):
         return Late(**asdict(case))
+    if isinstance(case, pool.Screened):
+        return Screened(**asdict(case))
     if isinstance(case, pool.Extended):
         return Early(**asdict(case))
     raise ValueError("unexpected training window")

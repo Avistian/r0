@@ -21,6 +21,7 @@ from . import (
     speculative,
     step_schedule,
     strata,
+    support_screen,
     variable,
     variable_worker,
 )
@@ -108,6 +109,18 @@ class WideFirst(Buffered):
 @dataclass(frozen=True)
 class Extended(WideFirst):
     bundle_size: int = 16
+
+
+@dataclass(frozen=True)
+class Screened(Extended):
+    """Keep admission and packing unchanged, then check only the labeled prefix."""
+
+    quality_version: str = support_screen.VERSION
+
+    def __post_init__(self):
+        super().__post_init__()
+        if self.recipe != observation.RECIPE or self.quality_version != support_screen.VERSION:
+            raise ValueError("invalid support screen")
 
 
 @dataclass(frozen=True)

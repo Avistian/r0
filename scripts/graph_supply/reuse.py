@@ -13,8 +13,10 @@ DRAWS = 4
 class Producer:
     """Hold only the current fit, releasing it on a refusal or a different request."""
 
-    def __init__(self, *, observe=False):
+    def __init__(self, *, observe=False, screened=False):
         self.produce = partial(plan.produce, observe=True) if observe else plan.produce
+        if screened:
+            self.produce = partial(self.produce, screened=True)
         self.stack = ExitStack()
         self.request = self.emit = None
         self.part = 0

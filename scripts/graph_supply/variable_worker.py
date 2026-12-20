@@ -33,6 +33,8 @@ def generate(pipe, case, task, pages, make):
         params["role"] = case.role
         if case.recipe == observation.RECIPE:
             params["observe"] = True
+            if hasattr(case, "quality_version"):
+                params["screened"] = True
         if split_enabled(case, make):
             params["split"] = True
         params["overflow"] = partial(campaign.request, pipe)

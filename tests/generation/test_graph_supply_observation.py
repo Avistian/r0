@@ -169,12 +169,12 @@ def test_delivery_screens_the_selected_presentation_again(
     assert calls[1] > 0
 
 
-@pytest.mark.parametrize("observed", [True, False])
+@pytest.mark.parametrize(("observed", "screened"), [(True, False), (False, False), (True, True)])
 def test_worker_uses_the_selected_recipe_for_all_typed_draws(
-    obs: Any, monkeypatch: pytest.MonkeyPatch, observed: bool
+    obs: Any, monkeypatch: pytest.MonkeyPatch, observed: bool, screened: bool
 ) -> None:
     from contextlib import nullcontext
-    from dataclasses import replace
+    from dataclasses import asdict, replace
     from types import SimpleNamespace
     from unittest.mock import Mock
 
@@ -182,7 +182,9 @@ def test_worker_uses_the_selected_recipe_for_all_typed_draws(
     case = pool.cases("linked")[0]
     if observed:
         case = replace(case, recipe=obs.RECIPE)
-    seen: list[tuple[int, bool]] = []
+    if screened:
+        case = pool.Screened(**asdict(case))
+    seen: list[tuple[int, bool, bool]] = []
     slots = tuple(i for i in range(200) if case.role(i) == ("typed", 2, "rare"))[:4]
 
     def produce(job: Any, *, width: int, observe: bool = False, **kwargs: Any) -> Any:
@@ -190,7 +192,7 @@ def test_worker_uses_the_selected_recipe_for_all_typed_draws(
             getattr(job, "origin", job.address), job.rows, (0,) * width, 2
         )
         kwargs["sample"](request, screen=None, inspect_target=None, stats={})
-        seen.append((getattr(job, "part", 0), observe))
+        seen.append((getattr(job, "part", 0), observe, kwargs.get("screened", False)))
         return SimpleNamespace(location=0, scale=1), dict(job.__dict__, status="accepted")
 
     monkeypatch.setattr(pool.plan.graph, "fitted", Mock(return_value=nullcontext(Mock())))
@@ -202,7 +204,7 @@ def test_worker_uses_the_selected_recipe_for_all_typed_draws(
     records = worker.generate(Mock(), case, task, pages, pool.variable.make)
     assert [r["slot"] for r in records] == list(slots)
     assert [r["slot"] for r in pages.write.call_args.args[2]] == list(slots)
-    assert seen == [(i, observed) for i in range(4)]
+    assert seen == [(i, observed, screened) for i in range(4)]
 
 
 def test_supplementary_mode_is_pinned_to_the_source_request(

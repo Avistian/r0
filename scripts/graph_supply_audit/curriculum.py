@@ -57,14 +57,19 @@ def validate(rows, seed):
         raise ValueError("invalid curriculum inventory") from exc
 
 
-def measure(window, *, recipe="C1024", balanced=False, measured=False):
-    return measure_chain((window,), recipe=recipe, balanced=balanced, measured=measured)[0]
+def measure(window, *, recipe="C1024", balanced=False, measured=False, screened=False):
+    return measure_chain(
+        (window,), recipe=recipe, balanced=balanced, measured=measured, screened=screened
+    )[0]
 
 
-def measure_chain(windows, *, recipe, balanced=False, measured=False):
+def measure_chain(windows, *, recipe, balanced=False, measured=False, screened=False):
     """Expand the feeder's actual series, preserving window and group boundaries."""
     series = relay.Series(
-        tuple(w.case(recipe=recipe, balanced=balanced, measured=measured) for w in windows)
+        tuple(
+            w.case(recipe=recipe, balanced=balanced, measured=measured, screened=screened)
+            for w in windows
+        )
     )
     begin = 0
     results = []
@@ -81,6 +86,7 @@ def _measure(window, case, groups, recipe):
         recipe=recipe,
         balanced=isinstance(case, variable_pool.BalancedTall),
         measured=hasattr(case, "batch_version"),
+        screened=isinstance(case, variable_pool.Screened),
     )
     cap = getattr(case, "cap", 4096)
     role = case.role
@@ -204,6 +210,7 @@ def build(
     *,
     balanced=False,
     measured=False,
+    screened=False,
 ):
     if not 1 <= jobs <= 64:
         raise ValueError("worker count outside 1..64")
@@ -213,7 +220,9 @@ def build(
     chains = list(layout.chains(chain_width, later_width=later_width))
     rows = []
     with ProcessPoolExecutor(max_workers=jobs) as pool, (out / "windows.jsonl").open("x") as log:
-        measure_one = partial(measure_chain, recipe=recipe, balanced=balanced, measured=measured)
+        measure_one = partial(
+            measure_chain, recipe=recipe, balanced=balanced, measured=measured, screened=screened
+        )
         for i, part in enumerate(pool.map(measure_one, chains), 1):
             rows.extend(part)
             for record in part:
@@ -229,6 +238,10 @@ def build(
         row["recipe"] = recipe if row["stage"] == "A" else "C"
         if measured:
             row["batch_version"] = curriculum.measured_batches.VERSION
+        if screened:
+            row["quality_version"] = (
+                variable_pool.Screened.quality_version if row["stage"] == "A" else "off"
+            )
         if balanced:
             row["balance_version"] = (
                 "stage-a" if row["stage"] == "A" else variable_pool.BalancedTall.balance_version
@@ -255,6 +268,11 @@ if __name__ == "__main__":
         action="store_true",
         help="Use measured first-block sizes and 17 MiB Stage A pages",
     )
+    parser.add_argument(
+        "--screen",
+        action="store_true",
+        help="Exclude simple binary and two-level regression supports in C128M6",
+    )
     args = parser.parse_args()
     build(
         args.inventory,
@@ -266,4 +284,5 @@ if __name__ == "__main__":
         args.later_width,
         balanced=args.balanced,
         measured=args.measured,
+        screened=args.screen,
     )
