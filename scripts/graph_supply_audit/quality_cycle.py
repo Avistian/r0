@@ -45,7 +45,7 @@ def samples(folder, receipt, batch, accepted):
         yield int(slot), x, y, kinds.tolist()
 
 
-def bank(root, item, support, slot):
+def archived(root, item):
     row, arm, selected, changed = item
     name = row["identity"] + ".npz"
     path = root / ("context-redraw-v2" if changed else "bank") / arm / "ready" / name
@@ -55,7 +55,6 @@ def bank(root, item, support, slot):
         raise ValueError("wrong archived presentation")
     values, labels, cats, k = observation.decode(observation.verified(path, row["sha256"]))
     x = values[: len(labels)]
-    full = selected["quality"]
     if (
         k != selected["classes"]
         or sum(cats) != selected["categorical"]
@@ -63,6 +62,13 @@ def bank(root, item, support, slot):
         or bool(np.isnan(x).any()) != bool(selected["support_missing"])
     ):
         raise ValueError("archived support mismatch")
+    return x, labels, cats, k
+
+
+def bank(root, item, support, slot):
+    row, _, selected, _ = item
+    x, labels, cats, k = archived(root, item)
+    full = selected["quality"]
     saved = dict(
         both_useful=full["both_useful"],
         both_hard=full["both_hard"],
@@ -81,7 +87,7 @@ def bank(root, item, support, slot):
     return saved, shortened
 
 
-def compare(root, folder, trace, *, count=10000):
+def pairs(root, folder, trace, *, count=10000):
     receipt = json.loads((folder / "receipt.json").read_bytes())
     groups = folder / "groups.jsonl"
     if receipt != dict(tables=count, trace=contexts.digest(trace), groups=contexts.digest(groups)):
@@ -110,24 +116,35 @@ def compare(root, folder, trace, *, count=10000):
             original = pairs[slot]
             if original[2]["classes"] != k:
                 raise ValueError("mismatched target type")
-            saved, matched = bank(root, original, len(y), slot)
-            key = hashlib.sha256(f"signal-v1:{slot}:{job['address']}".encode()).hexdigest()
-            fresh = quality.measure(x, y, k, categories, support=len(y), key=key, slot=slot)
-            yield dict(
-                slot=slot,
-                arm=job.get("mask_group", job["group"]),
-                source=original[1],
-                archived_id=original[0]["identity"],
-                address=job["address"],
-                rows=job["rows"],
-                classes=k,
-                support=len(y),
-                saved=saved,
-                matched=matched,
-                fresh=fresh,
-            )
+            yield slot, x, y, categories, job, original
     if updates or seen != set(accepted) or len(seen) != count:
         raise ValueError("missing samples")
+
+
+def key(slot, address):
+    return hashlib.sha256(f"signal-v1:{slot}:{address}".encode()).hexdigest()
+
+
+def compare(root, folder, trace):
+    for slot, x, y, categories, job, original in pairs(root, folder, trace):
+        k = job["classes"]
+        saved, matched = bank(root, original, len(y), slot)
+        fresh = quality.measure(
+            x, y, k, categories, support=len(y), key=key(slot, job["address"]), slot=slot
+        )
+        yield dict(
+            slot=slot,
+            arm=job.get("mask_group", job["group"]),
+            source=original[1],
+            archived_id=original[0]["identity"],
+            address=job["address"],
+            rows=job["rows"],
+            classes=k,
+            support=len(y),
+            saved=saved,
+            matched=matched,
+            fresh=fresh,
+        )
 
 
 def stats(rows):
