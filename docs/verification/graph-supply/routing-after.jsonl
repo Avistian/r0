@@ -1,0 +1,2 @@
+{"gid": 533, "address": 4208124130, "attempt": 0, "status": "refused", "reason": "routing error arithmetic overflow", "version": "graph-supply-routing-fp32-v2", "score": null, "warnings": [], "digest": null}
+{"gid": 533, "address": 4208124131, "attempt": 1, "status": "accepted", "reason": null, "version": "graph-supply-routing-fp32-v2", "score": 0.9972155094146729, "warnings": [], "digest": "dbdeeb92d3a091fd2438c38ced4e547766c353cf002ab92112d40fa164f109b3"}

@@ -1,0 +1,14 @@
+case,operator,calls,ms
+large-tiles,aten::_flash_attention_backward,87,205.589065
+large-tiles,aten::native_layer_norm,430,150.422622
+large-tiles,aten::_flash_attention_forward,162,145.10746
+large-tiles,aten::copy_,4269,144.974109
+large-tiles,aten::addmm,1155,83.517141
+large-tiles,aten::mm,1361,78.35095
+large-tiles,aten::native_layer_norm_backward,232,72.779329
+large-tiles,aten::sum,981,62.021254
+large-tiles,aten::add,1212,56.706974
+large-tiles,aten::mul,1428,55.080465
+large-tiles,aten::add_,2495,52.691029
+large-tiles,aten::cat,297,44.805129
+large-tiles,aten::bmm,405,23.835216

@@ -1,0 +1,16 @@
+left,right,compared,changed_decision,changed_reason,both_accepted,changed_bytes
+holdC/native,holdC/aten,36,6,7,7,7
+holdC/native,holdC/fixed,36,14,16,3,3
+holdC/native,holdC2/native,36,36,36,0,0
+holdC/native,holdC2/aten,36,36,36,0,0
+holdC/native,holdC2/fixed,36,19,19,2,2
+holdC/aten,holdC/fixed,36,10,10,4,4
+holdC/aten,holdC2/native,36,30,30,2,2
+holdC/aten,holdC2/aten,36,30,30,2,2
+holdC/aten,holdC2/fixed,36,13,13,4,4
+holdC/fixed,holdC2/native,36,22,22,6,6
+holdC/fixed,holdC2/aten,36,22,22,6,6
+holdC/fixed,holdC2/fixed,36,5,5,8,8
+holdC2/native,holdC2/aten,36,0,0,25,0
+holdC2/native,holdC2/fixed,36,17,17,10,4
+holdC2/aten,holdC2/fixed,36,17,17,10,4

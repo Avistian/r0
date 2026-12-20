@@ -1,0 +1,5 @@
+workload,sha256,balance
+measured,81e2397ef28f363f66e398f3ad46fadba7bb4d8f379d6c194f24e620fedbc1c3,natural
+initial,8c5b31cc753437b8cd79360114e586fb21bbd66fd61d6ce662d7adec554a57b2,graph-supply-long-balance-v1
+heavy,00f100bab44163c816169577c50ae54818ec6b35bcf68ebbb7e1bc526df7b074,graph-supply-long-balance-v1
+tail,c3264b1b4586dcfc1b8f4f3e846a38f822c001b415e69d0328434ca996a3e5bc,graph-supply-long-balance-v1

@@ -1,0 +1,2 @@
+phase,steps,seconds,peak_gib,tables,mfu_pct,passes,oom,cold_s
+sweep,26,129.8575409,71.84571457,1234,11.30515422,False,0,89.82532157

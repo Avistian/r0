@@ -1,0 +1,2 @@
+status,completed_groups,address,reason,phase,revision,app,call,payload_sha256,measurements_sha256,usd_reserved,gross_usd,actual_usd,wall_s,platform,isa,affinity,torch,sklearn,numpy
+REJECT,0,1010109767,target_copy,candidate,75f801c3ab99dbb992b29b8eb31e0176f39e035d,ap-ciVCggMgfIR1t0UaKb7PuI,fc-01MA7VMP33GAGJTS9D5AW792VD,d53d20fbed798194b2791f5186efcc39da88bcb32b3759d88857a54ea0cab37f,0279f0c8ef69c30f47721bb066bb07596f0200832b42090b05dd6100a387a2ad,1.66919208,295.19976864,NOT_MEASURED,26.14106742,x86_64,AVX512,8,2.15.0+cu132,1.9.1,2.5.5

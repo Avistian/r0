@@ -1,0 +1,7 @@
+phase,history,possible,permutations,all_counts_match,changed_types,changed_vocabularies,mixed_types
+packed24,1952,0,0,True,0,0,0
+streamL,1952,0,0,True,0,0,0
+streamC,1952,8,1,True,0,0,0
+long25,504,5,0,True,0,0,0
+long60,252,0,0,True,0,0,0
+holdC,7808,7,3,True,0,0,0

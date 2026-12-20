@@ -1,0 +1,5 @@
+{"task": "classification", "params": 27552250, "bytes": 110209000, "task_counts": {"classification": 542602}}
+{"task": "regression", "params": 28544983, "bytes": 114179932, "task_counts": {"regression": 1550567}}
+{"task": "shared", "params": 29102817, "bytes": 116411268, "task_counts": {"classification": 542602, "regression": 1550567}}
+{"step": 1, "classification": true, "shape": [2, 16, 10], "loss": 2.5194334983825684, "norm": 13.372004508972168, "trunk_changed": true, "absent_head_unchanged": true}
+{"step": 2, "classification": false, "shape": [2, 16, 999], "loss": 0.5567744374275208, "norm": 0.19017429649829865, "trunk_changed": true, "absent_head_unchanged": true}

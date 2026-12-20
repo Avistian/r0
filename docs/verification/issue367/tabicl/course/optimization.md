@@ -182,7 +182,7 @@ gross budget by dividing the subtotal by 0.90. A $1,250 cap permits
 $22.50 per million tables before reserve. A $900 cap permits $16.20.
 For a matched-load sensitivity analysis, repeat with 10% and 20% slower
 producer service and re-evaluate wait. Inspect the
-[decision and its supporting cases](../../../graph-supply/index.md).
+[decision and its supporting cases](../../../graph-supply/decision.md).
 
 An acceptable answer names the workload, distinguishes measurements from
 simulations, counts functions and draws, reports the worst wait, checks
@@ -198,3 +198,45 @@ input digests, optimizer state and validation. Worker completion can interleave
 across windows. Each window must preserve its own grant order. See
 [the safeguards](../../../graph-supply/stability.md) and
 [the input audit](../../../graph-supply/receipts.md).
+
+## Optional extension · What changes the bill?
+
+Give the class the three rows in the
+[revised forecast](../../../graph-supply/decision.md). Cover the totals
+and ask which of the following changes they would keep.
+
+1. **Check the denominator.** At 25k the original sampler put only
+   30.81% of typed binary tasks in the required minority range. After
+   assigning this requirement to slots, the corresponding value was
+   56.94%. Have learners find the 41,220 refusals in the
+   [service ledger](../../../graph-supply/matched-service.csv).
+   Dropping these timings would understate worker time by 67.13%.
+2. **Fit more jobs in the same bytes.** Draw 128 empty boxes. Filling
+   each with 104 MiB requires 13 GiB. Most groups need much less. Give
+   every box a small common region and give each oversized group its
+   own region. Try each distinct aligned payload as the common size,
+   including zero. The [largest B file](../../../graph-supply/staging-peaks.csv)
+   used 2.97 GiB. Ask why this number alone cannot predict process RSS.
+3. **Change the order of work.** A 6,558 × 318 rare task required 32
+   proposals. Let it start earlier based only on its declared width and
+   balance requirement. Each worker must still attempt proposals in
+   order. With 56 cores the [queue replay](../../../graph-supply/priority-cost.csv)
+   estimates a fall from 4.97% to 2.04% wait. Real workers may win
+   different overflow addresses, so record the grants as well as seeds.
+4. **Compare the clocks.** A 20% increase in billed duration raises
+   the fixed allocation from $1,134 to $1,356. A learner taking 20%
+   longer per step may need fewer producers. The
+   [resized alternative](../../../graph-supply/packed-combined-hosts.csv)
+   comes to $1,245. Ask what must be measured before deciding to
+   release CPU cores. Now slow the workers too and recover $1,366.
+5. **Account for reuse.** In [48 compatible groups](../../../graph-supply/draws.md)
+   the same 145 slots cost 880 CPU seconds with independent fits and
+   380 with up to four draws. The second sample contains only 57 fits.
+   Ask why multiplying the entire training bill by 380/880 would be
+   misleading. Require a learning-quality comparison before extending
+   this optimization to either long stage.
+
+Finish by asking which result would change the decision to launch.
+The answer needs both a measured improvement to learner compute and a
+live check on the revised input distribution. A simulated saving cannot
+establish either one.

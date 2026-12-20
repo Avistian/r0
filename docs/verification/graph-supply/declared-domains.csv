@@ -1,0 +1,2 @@
+version,families,different,attempts,both_generated,raw_changed,status_changed,dispositions_changed,previous,current,flips,before_sha256,after_sha256
+equal-weight-512-fp32-v6,48,0,288,232,0,0,0,94,94,0,c28399a21af90a178c37080724c7ff4e582328b89a28bc48cb163e22014cbd27,6998d1d9da144d61d405bbe0fa36c518b627d2003b0f45c45f2bd34c22594d0c

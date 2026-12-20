@@ -1,0 +1,2 @@
+version,sha256,attempts,comparable,both_refused,incomplete,failed,identical,median_reference_s,median_candidate_s,max_ks,max_target_ks,max_class_gap,baseline_pass,candidate_pass,flips,max_p_diff
+graph-scm-fp32-4096-v7,edc5be4a0d04dd31cec510f309c2978fb0e327cce4d862a6217e58a51f13de47,2670,2522,148,0,278,2244,,,0,0.9914893617,0.8530097993,1677,1671,14,1

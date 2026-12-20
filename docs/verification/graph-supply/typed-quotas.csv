@@ -1,0 +1,3 @@
+stage,version,windows,tables,classification,regression,binary,typed_binary,rare,other,largest_prefix_gap,ordered_roles_sha256
+B,graph-supply-long-balance-v1,343,822400,555120,267280,289896,259056,147530,111526,0.70508475,6804491e9498479ea0c238c142606f1c898f0f4794c00b36badcbbc220612335
+C,graph-supply-long-balance-v1,101,120400,81270,39130,42441,37926,21599,16327,0.50847458,8f21dc9aed071025dc1525af7604126cdb8120cd0405d5881f7e5d6d0c90798d

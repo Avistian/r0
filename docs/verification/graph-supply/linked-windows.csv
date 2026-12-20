@@ -1,0 +1,3 @@
+window,seed,offset,recipe,tables,groups,steps,equal,distinct_graphs,reused,max_uses,extra_accepted,extra_refused,extra_cpu_s,refused,grant_pages,ready_at_dispatch,next_ready_before_last,seconds,tables_s,first_wait_s,wait_pct,cpu_s,proposal_wall_s
+0,36750,2155883648,C128,10000,84,44,650,7460,1890,4,6,48,35.29,16647,375,3367,2000,90.49689072,110.501034,0.018908627,0.04863436926,3251.25,3352.430649
+1,36751,2156303648,C128,2000,20,10,130,1493,377,4,2,19,4.52,3107,65,2000,0,17.88441392,111.8292167,0.000199297,0.02980171464,636.24,652.2584819

@@ -1,0 +1,443 @@
+study,reason,count
+BInitial,affine_recode,61
+BInitial,class_recode,95
+BInitial,constant features,46
+BInitial,constant_target,6668
+BInitial,filter error arithmetic overflow,2
+BInitial,minority below 10,29
+BInitial,minority below 11,26
+BInitial,minority below 12,7
+BInitial,minority below 13,4
+BInitial,minority below 14,23
+BInitial,minority below 16,59
+BInitial,minority below 17,5
+BInitial,minority below 18,29
+BInitial,minority below 19,25
+BInitial,minority below 20,21
+BInitial,minority below 21,21
+BInitial,minority below 22,17
+BInitial,minority below 23,38
+BInitial,minority below 24,14
+BInitial,minority below 25,12
+BInitial,minority below 26,22
+BInitial,minority below 27,48
+BInitial,minority below 28,16
+BInitial,minority below 30,13
+BInitial,minority below 31,5
+BInitial,minority below 32,6
+BInitial,minority below 33,9
+BInitial,minority below 34,7
+BInitial,minority below 35,8
+BInitial,minority below 37,4
+BInitial,minority below 39,12
+BInitial,minority below 4,61
+BInitial,minority below 42,8
+BInitial,minority below 43,338
+BInitial,minority below 6,34
+BInitial,minority below 9,29
+BInitial,minority outside other stratum,927
+BInitial,minority outside rare stratum,4860
+BInitial,missing_context_class,1352
+BInitial,narrow history operation outside the width-512 schedule,60
+BInitial,nonfinite context target,46
+BInitial,nonfinite graph rows 0..1014,1
+BInitial,nonfinite graph rows 0..1038,3
+BInitial,nonfinite graph rows 0..1047,13
+BInitial,nonfinite graph rows 0..1109,7
+BInitial,nonfinite graph rows 0..1191,1
+BInitial,nonfinite graph rows 0..1215,19
+BInitial,nonfinite graph rows 0..1235,7
+BInitial,nonfinite graph rows 0..1254,1
+BInitial,nonfinite graph rows 0..1300,12
+BInitial,nonfinite graph rows 0..1302,6
+BInitial,nonfinite graph rows 0..1390,1
+BInitial,nonfinite graph rows 0..1393,13
+BInitial,nonfinite graph rows 0..1425,2
+BInitial,nonfinite graph rows 0..1622,1
+BInitial,nonfinite graph rows 0..1624,2
+BInitial,nonfinite graph rows 0..1660,1
+BInitial,nonfinite graph rows 0..1672,3
+BInitial,nonfinite graph rows 0..1696,8
+BInitial,nonfinite graph rows 0..1700,3
+BInitial,nonfinite graph rows 0..1719,6
+BInitial,nonfinite graph rows 0..1940,6
+BInitial,nonfinite graph rows 0..1966,4
+BInitial,nonfinite graph rows 0..1980,7
+BInitial,nonfinite graph rows 0..1994,3
+BInitial,nonfinite graph rows 0..2003,2
+BInitial,nonfinite graph rows 0..2010,3
+BInitial,nonfinite graph rows 0..2137,1
+BInitial,nonfinite graph rows 0..2204,7
+BInitial,nonfinite graph rows 0..2313,3
+BInitial,nonfinite graph rows 0..2355,10
+BInitial,nonfinite graph rows 0..2382,7
+BInitial,nonfinite graph rows 0..2458,6
+BInitial,nonfinite graph rows 0..2470,5
+BInitial,nonfinite graph rows 0..2625,1
+BInitial,nonfinite graph rows 0..2642,1
+BInitial,nonfinite graph rows 0..2643,8
+BInitial,nonfinite graph rows 0..2661,1
+BInitial,nonfinite graph rows 0..2703,4
+BInitial,nonfinite graph rows 0..2793,3
+BInitial,nonfinite graph rows 0..2798,2
+BInitial,nonfinite graph rows 0..2807,2
+BInitial,nonfinite graph rows 0..2825,1
+BInitial,nonfinite graph rows 0..2837,2
+BInitial,nonfinite graph rows 0..2844,4
+BInitial,nonfinite graph rows 0..2893,6
+BInitial,nonfinite graph rows 0..2897,1
+BInitial,nonfinite graph rows 0..2906,2
+BInitial,nonfinite graph rows 0..3066,3
+BInitial,nonfinite graph rows 0..3101,1
+BInitial,nonfinite graph rows 0..3128,4
+BInitial,nonfinite graph rows 0..3159,1
+BInitial,nonfinite graph rows 0..3213,1
+BInitial,nonfinite graph rows 0..3289,5
+BInitial,nonfinite graph rows 0..3318,2
+BInitial,nonfinite graph rows 0..3381,5
+BInitial,nonfinite graph rows 0..3392,8
+BInitial,nonfinite graph rows 0..3441,3
+BInitial,nonfinite graph rows 0..3469,3
+BInitial,nonfinite graph rows 0..3487,1
+BInitial,nonfinite graph rows 0..3540,3
+BInitial,nonfinite graph rows 0..3597,2
+BInitial,nonfinite graph rows 0..3806,2
+BInitial,nonfinite graph rows 0..3936,1
+BInitial,nonfinite graph rows 0..4041,1
+BInitial,nonfinite graph rows 0..4071,7
+BInitial,nonfinite graph rows 0..4095,441
+BInitial,nonfinite graph rows 0..435,37
+BInitial,nonfinite graph rows 0..517,1
+BInitial,nonfinite graph rows 0..692,10
+BInitial,nonfinite graph rows 0..697,1
+BInitial,nonfinite graph rows 0..703,6
+BInitial,nonfinite graph rows 0..732,5
+BInitial,nonfinite graph rows 0..768,4
+BInitial,nonfinite graph rows 0..972,1
+BInitial,nonfinite graph rows 4096..6629,1
+BInitial,nonfinite graph rows 4096..8191,3
+BInitial,nonfinite graph rows 8192..12287,1
+BInitial,routing error arithmetic overflow,1
+BInitial,target_copy,97
+BInitial,unpredictable,2419
+BHeavy,affine_recode,59
+BHeavy,class_recode,114
+BHeavy,constant features,45
+BHeavy,constant_target,6722
+BHeavy,filter error arithmetic overflow,4
+BHeavy,minority below 10,29
+BHeavy,minority below 11,11
+BHeavy,minority below 12,24
+BHeavy,minority below 13,15
+BHeavy,minority below 14,11
+BHeavy,minority below 15,2
+BHeavy,minority below 18,35
+BHeavy,minority below 19,20
+BHeavy,minority below 20,7
+BHeavy,minority below 22,13
+BHeavy,minority below 23,16
+BHeavy,minority below 24,12
+BHeavy,minority below 25,6
+BHeavy,minority below 26,27
+BHeavy,minority below 27,11
+BHeavy,minority below 28,7
+BHeavy,minority below 29,1
+BHeavy,minority below 30,5
+BHeavy,minority below 31,30
+BHeavy,minority below 32,24
+BHeavy,minority below 34,19
+BHeavy,minority below 35,8
+BHeavy,minority below 36,1
+BHeavy,minority below 38,5
+BHeavy,minority below 41,8
+BHeavy,minority below 42,10
+BHeavy,minority below 43,401
+BHeavy,minority below 5,44
+BHeavy,minority below 6,18
+BHeavy,minority below 7,21
+BHeavy,minority below 8,64
+BHeavy,minority below 9,64
+BHeavy,minority outside other stratum,874
+BHeavy,minority outside rare stratum,4917
+BHeavy,missing_context_class,1324
+BHeavy,narrow history operation outside the width-512 schedule,69
+BHeavy,nonfinite context target,52
+BHeavy,nonfinite graph rows 0..1017,1
+BHeavy,nonfinite graph rows 0..1018,7
+BHeavy,nonfinite graph rows 0..1034,11
+BHeavy,nonfinite graph rows 0..1037,2
+BHeavy,nonfinite graph rows 0..1088,9
+BHeavy,nonfinite graph rows 0..1115,10
+BHeavy,nonfinite graph rows 0..1118,6
+BHeavy,nonfinite graph rows 0..1145,11
+BHeavy,nonfinite graph rows 0..1219,2
+BHeavy,nonfinite graph rows 0..1228,6
+BHeavy,nonfinite graph rows 0..1259,6
+BHeavy,nonfinite graph rows 0..1322,2
+BHeavy,nonfinite graph rows 0..1341,6
+BHeavy,nonfinite graph rows 0..1366,8
+BHeavy,nonfinite graph rows 0..1434,3
+BHeavy,nonfinite graph rows 0..1533,5
+BHeavy,nonfinite graph rows 0..1569,1
+BHeavy,nonfinite graph rows 0..1578,7
+BHeavy,nonfinite graph rows 0..1667,2
+BHeavy,nonfinite graph rows 0..1754,2
+BHeavy,nonfinite graph rows 0..1775,9
+BHeavy,nonfinite graph rows 0..1962,1
+BHeavy,nonfinite graph rows 0..2179,6
+BHeavy,nonfinite graph rows 0..2195,9
+BHeavy,nonfinite graph rows 0..2316,2
+BHeavy,nonfinite graph rows 0..2344,8
+BHeavy,nonfinite graph rows 0..2425,1
+BHeavy,nonfinite graph rows 0..2533,4
+BHeavy,nonfinite graph rows 0..2549,2
+BHeavy,nonfinite graph rows 0..2698,3
+BHeavy,nonfinite graph rows 0..2759,2
+BHeavy,nonfinite graph rows 0..2855,3
+BHeavy,nonfinite graph rows 0..2925,2
+BHeavy,nonfinite graph rows 0..2959,4
+BHeavy,nonfinite graph rows 0..3007,3
+BHeavy,nonfinite graph rows 0..3151,2
+BHeavy,nonfinite graph rows 0..3216,4
+BHeavy,nonfinite graph rows 0..3226,4
+BHeavy,nonfinite graph rows 0..3238,1
+BHeavy,nonfinite graph rows 0..3247,2
+BHeavy,nonfinite graph rows 0..3295,2
+BHeavy,nonfinite graph rows 0..3356,1
+BHeavy,nonfinite graph rows 0..3410,1
+BHeavy,nonfinite graph rows 0..3438,1
+BHeavy,nonfinite graph rows 0..3452,6
+BHeavy,nonfinite graph rows 0..3477,2
+BHeavy,nonfinite graph rows 0..3800,3
+BHeavy,nonfinite graph rows 0..3846,3
+BHeavy,nonfinite graph rows 0..3892,3
+BHeavy,nonfinite graph rows 0..3897,7
+BHeavy,nonfinite graph rows 0..3948,2
+BHeavy,nonfinite graph rows 0..3982,3
+BHeavy,nonfinite graph rows 0..404,4
+BHeavy,nonfinite graph rows 0..4060,3
+BHeavy,nonfinite graph rows 0..4095,491
+BHeavy,nonfinite graph rows 0..529,27
+BHeavy,nonfinite graph rows 0..563,12
+BHeavy,nonfinite graph rows 0..734,10
+BHeavy,nonfinite graph rows 0..751,4
+BHeavy,nonfinite graph rows 0..859,7
+BHeavy,nonfinite graph rows 0..895,20
+BHeavy,nonfinite graph rows 0..926,7
+BHeavy,nonfinite graph rows 0..931,16
+BHeavy,nonfinite graph rows 0..982,15
+BHeavy,nonfinite graph rows 0..995,2
+BHeavy,nonfinite graph rows 4096..4174,1
+BHeavy,nonfinite graph rows 4096..8191,6
+BHeavy,nonfinite graph rows 8192..12287,1
+BHeavy,routing error arithmetic overflow,1
+BHeavy,target_copy,84
+BHeavy,unpredictable,2360
+BTail,affine_recode,30
+BTail,class_recode,28
+BTail,constant features,8
+BTail,constant_target,1570
+BTail,filter error arithmetic overflow,1
+BTail,minority below 11,33
+BTail,minority below 14,18
+BTail,minority below 17,23
+BTail,minority below 22,7
+BTail,minority below 25,3
+BTail,minority below 27,9
+BTail,minority below 35,7
+BTail,minority below 39,15
+BTail,minority below 4,23
+BTail,minority below 41,5
+BTail,minority below 43,64
+BTail,minority below 6,8
+BTail,minority below 9,10
+BTail,minority outside other stratum,199
+BTail,minority outside rare stratum,1181
+BTail,missing_context_class,351
+BTail,narrow history operation outside the width-512 schedule,15
+BTail,nonfinite context target,17
+BTail,nonfinite graph rows 0..1152,2
+BTail,nonfinite graph rows 0..1303,10
+BTail,nonfinite graph rows 0..1395,13
+BTail,nonfinite graph rows 0..1403,1
+BTail,nonfinite graph rows 0..1677,10
+BTail,nonfinite graph rows 0..1769,4
+BTail,nonfinite graph rows 0..2063,12
+BTail,nonfinite graph rows 0..2701,5
+BTail,nonfinite graph rows 0..2853,1
+BTail,nonfinite graph rows 0..3074,1
+BTail,nonfinite graph rows 0..3134,5
+BTail,nonfinite graph rows 0..3404,3
+BTail,nonfinite graph rows 0..3960,1
+BTail,nonfinite graph rows 0..4095,104
+BTail,nonfinite graph rows 0..421,25
+BTail,nonfinite graph rows 0..649,1
+BTail,nonfinite graph rows 0..654,2
+BTail,nonfinite graph rows 4096..6714,1
+BTail,nonfinite graph rows 4096..6886,1
+BTail,nonfinite graph rows 4096..8191,1
+BTail,target_copy,17
+BTail,unpredictable,582
+CInitial,affine_recode,34
+CInitial,class_recode,63
+CInitial,constant features,33
+CInitial,constant_target,3469
+CInitial,filter error arithmetic overflow,2
+CInitial,minority below 10,13
+CInitial,minority below 12,14
+CInitial,minority below 15,2
+CInitial,minority below 17,3
+CInitial,minority below 19,5
+CInitial,minority below 20,10
+CInitial,minority below 21,21
+CInitial,minority below 22,12
+CInitial,minority below 23,4
+CInitial,minority below 24,6
+CInitial,minority below 26,7
+CInitial,minority below 27,10
+CInitial,minority below 28,31
+CInitial,minority below 29,5
+CInitial,minority below 36,9
+CInitial,minority below 38,4
+CInitial,minority below 39,1
+CInitial,minority below 4,52
+CInitial,minority below 41,7
+CInitial,minority below 42,6
+CInitial,minority below 43,241
+CInitial,minority below 8,40
+CInitial,minority outside other stratum,452
+CInitial,minority outside rare stratum,2532
+CInitial,missing_context_class,730
+CInitial,narrow history operation outside the width-512 schedule,38
+CInitial,nonfinite context target,28
+CInitial,nonfinite graph rows 0..1016,3
+CInitial,nonfinite graph rows 0..1178,4
+CInitial,nonfinite graph rows 0..1252,12
+CInitial,nonfinite graph rows 0..1270,3
+CInitial,nonfinite graph rows 0..1316,3
+CInitial,nonfinite graph rows 0..1520,8
+CInitial,nonfinite graph rows 0..1531,1
+CInitial,nonfinite graph rows 0..2147,2
+CInitial,nonfinite graph rows 0..2151,1
+CInitial,nonfinite graph rows 0..2329,11
+CInitial,nonfinite graph rows 0..2540,8
+CInitial,nonfinite graph rows 0..2558,5
+CInitial,nonfinite graph rows 0..2593,9
+CInitial,nonfinite graph rows 0..2596,2
+CInitial,nonfinite graph rows 0..2782,5
+CInitial,nonfinite graph rows 0..2916,1
+CInitial,nonfinite graph rows 0..2957,2
+CInitial,nonfinite graph rows 0..3318,4
+CInitial,nonfinite graph rows 0..3332,7
+CInitial,nonfinite graph rows 0..3429,6
+CInitial,nonfinite graph rows 0..3481,5
+CInitial,nonfinite graph rows 0..3573,5
+CInitial,nonfinite graph rows 0..3661,2
+CInitial,nonfinite graph rows 0..3833,1
+CInitial,nonfinite graph rows 0..4039,1
+CInitial,nonfinite graph rows 0..4095,273
+CInitial,nonfinite graph rows 0..422,14
+CInitial,nonfinite graph rows 0..457,5
+CInitial,nonfinite graph rows 0..484,24
+CInitial,nonfinite graph rows 0..733,1
+CInitial,nonfinite graph rows 0..961,13
+CInitial,nonfinite graph rows 12288..16383,1
+CInitial,nonfinite graph rows 24576..28671,1
+CInitial,nonfinite graph rows 4096..8191,1
+CInitial,nonfinite graph rows 8192..12287,1
+CInitial,target_copy,38
+CInitial,unpredictable,1152
+CHeavy,affine_recode,39
+CHeavy,class_recode,42
+CHeavy,constant features,36
+CHeavy,constant_target,3565
+CHeavy,minority below 12,3
+CHeavy,minority below 15,35
+CHeavy,minority below 16,14
+CHeavy,minority below 17,2
+CHeavy,minority below 19,10
+CHeavy,minority below 20,5
+CHeavy,minority below 21,17
+CHeavy,minority below 22,11
+CHeavy,minority below 24,3
+CHeavy,minority below 27,22
+CHeavy,minority below 31,15
+CHeavy,minority below 36,3
+CHeavy,minority below 37,6
+CHeavy,minority below 39,1
+CHeavy,minority below 40,15
+CHeavy,minority below 43,227
+CHeavy,minority below 5,46
+CHeavy,minority below 7,2
+CHeavy,minority below 8,23
+CHeavy,minority below 9,9
+CHeavy,minority outside other stratum,477
+CHeavy,minority outside rare stratum,2592
+CHeavy,missing_context_class,690
+CHeavy,narrow history operation outside the width-512 schedule,26
+CHeavy,nonfinite context target,25
+CHeavy,nonfinite graph rows 0..1034,2
+CHeavy,nonfinite graph rows 0..1089,5
+CHeavy,nonfinite graph rows 0..1476,2
+CHeavy,nonfinite graph rows 0..1556,1
+CHeavy,nonfinite graph rows 0..1836,3
+CHeavy,nonfinite graph rows 0..1877,6
+CHeavy,nonfinite graph rows 0..2006,10
+CHeavy,nonfinite graph rows 0..2069,2
+CHeavy,nonfinite graph rows 0..2427,2
+CHeavy,nonfinite graph rows 0..2601,7
+CHeavy,nonfinite graph rows 0..2607,4
+CHeavy,nonfinite graph rows 0..2693,3
+CHeavy,nonfinite graph rows 0..2816,4
+CHeavy,nonfinite graph rows 0..2986,2
+CHeavy,nonfinite graph rows 0..3314,1
+CHeavy,nonfinite graph rows 0..3360,7
+CHeavy,nonfinite graph rows 0..3406,2
+CHeavy,nonfinite graph rows 0..3851,8
+CHeavy,nonfinite graph rows 0..3927,2
+CHeavy,nonfinite graph rows 0..4095,279
+CHeavy,nonfinite graph rows 0..539,25
+CHeavy,nonfinite graph rows 0..564,12
+CHeavy,nonfinite graph rows 0..669,3
+CHeavy,nonfinite graph rows 0..762,1
+CHeavy,nonfinite graph rows 0..777,2
+CHeavy,nonfinite graph rows 0..919,2
+CHeavy,nonfinite graph rows 0..988,12
+CHeavy,nonfinite graph rows 28672..32767,1
+CHeavy,nonfinite graph rows 4096..8191,1
+CHeavy,target_copy,39
+CHeavy,unpredictable,1209
+CTail,affine_recode,15
+CTail,class_recode,26
+CTail,constant features,10
+CTail,constant_target,1498
+CTail,minority below 15,13
+CTail,minority below 16,10
+CTail,minority below 17,1
+CTail,minority below 18,1
+CTail,minority below 21,17
+CTail,minority below 24,12
+CTail,minority below 27,10
+CTail,minority below 43,98
+CTail,minority below 5,27
+CTail,minority outside other stratum,180
+CTail,minority outside rare stratum,1120
+CTail,missing_context_class,327
+CTail,narrow history operation outside the width-512 schedule,28
+CTail,nonfinite context target,12
+CTail,nonfinite graph rows 0..1271,2
+CTail,nonfinite graph rows 0..1323,4
+CTail,nonfinite graph rows 0..1853,8
+CTail,nonfinite graph rows 0..1946,6
+CTail,nonfinite graph rows 0..2125,1
+CTail,nonfinite graph rows 0..2591,1
+CTail,nonfinite graph rows 0..2607,5
+CTail,nonfinite graph rows 0..2952,5
+CTail,nonfinite graph rows 0..3420,3
+CTail,nonfinite graph rows 0..4095,132
+CTail,nonfinite graph rows 0..535,16
+CTail,nonfinite graph rows 0..935,4
+CTail,nonfinite graph rows 4096..8191,1
+CTail,routing error arithmetic overflow,1
+CTail,target_copy,11
+CTail,unpredictable,472

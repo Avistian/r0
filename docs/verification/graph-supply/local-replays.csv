@@ -1,0 +1,4 @@
+slot,group,address,rows,classes,outcome,wall_s,peak_kib,refusal,max_ks,class_gap,identical,baseline_pass,candidate_pass
+4,history,1000140004,60000,0,comparable,577.8672288,984008,,0,0,True,True,True
+11,typed,1000140011,60000,2,comparable,391.6253191,1284996,,0,0,True,True,True
+19,native,1000140019,60000,0,both_refused,39.97761323,473888,nonfinite graph,,,,,

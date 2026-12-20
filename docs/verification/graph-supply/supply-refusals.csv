@@ -1,0 +1,179 @@
+section,rows,status,reason,count
+10000-mfu30,10000,refused,affine_recode,3
+10000-mfu30,10000,refused,class_recode,1
+10000-mfu30,10000,refused,constant features,1
+10000-mfu30,10000,refused,constant_target,54
+10000-mfu30,10000,refused,missing_context_class,18
+10000-mfu30,10000,refused,nonfinite context target,2
+10000-mfu30,10000,refused,nonfinite graph rows 0..4095,14
+10000-mfu30,10000,refused,target_copy,4
+10000-mfu30,10000,refused,unpredictable,33
+10000-mfu40,10000,refused,affine_recode,5
+10000-mfu40,10000,refused,class_recode,1
+10000-mfu40,10000,refused,constant features,2
+10000-mfu40,10000,refused,constant_target,52
+10000-mfu40,10000,refused,missing_context_class,48
+10000-mfu40,10000,refused,nonfinite context target,4
+10000-mfu40,10000,refused,nonfinite graph rows 0..4095,29
+10000-mfu40,10000,refused,nonfinite graph rows 4096..8191,1
+10000-mfu40,10000,refused,target_copy,1
+10000-mfu40,10000,refused,unpredictable,39
+10000-mfu50,10000,refused,affine_recode,1
+10000-mfu50,10000,refused,class_recode,3
+10000-mfu50,10000,refused,constant features,2
+10000-mfu50,10000,refused,constant_target,126
+10000-mfu50,10000,refused,missing_context_class,55
+10000-mfu50,10000,refused,narrow history operation outside the width-512 schedule,1
+10000-mfu50,10000,refused,nonfinite context target,1
+10000-mfu50,10000,refused,nonfinite graph rows 0..4095,47
+10000-mfu50,10000,refused,target_copy,10
+10000-mfu50,10000,refused,unpredictable,84
+10240-mfu30,10240,refused,affine_recode,3
+10240-mfu30,10240,refused,constant_target,46
+10240-mfu30,10240,refused,missing_context_class,19
+10240-mfu30,10240,refused,narrow history operation outside the width-512 schedule,4
+10240-mfu30,10240,refused,nonfinite graph rows 0..4095,25
+10240-mfu30,10240,refused,target_copy,1
+10240-mfu30,10240,refused,unpredictable,33
+10240-mfu40,10240,refused,affine_recode,4
+10240-mfu40,10240,refused,class_recode,4
+10240-mfu40,10240,refused,constant_target,62
+10240-mfu40,10240,refused,missing_context_class,13
+10240-mfu40,10240,refused,narrow history operation outside the width-512 schedule,1
+10240-mfu40,10240,refused,nonfinite context target,4
+10240-mfu40,10240,refused,nonfinite graph rows 0..4095,17
+10240-mfu40,10240,refused,target_copy,2
+10240-mfu40,10240,refused,unpredictable,39
+10240-mfu50,10240,refused,affine_recode,4
+10240-mfu50,10240,refused,class_recode,5
+10240-mfu50,10240,refused,constant features,3
+10240-mfu50,10240,refused,constant_target,129
+10240-mfu50,10240,refused,missing_context_class,51
+10240-mfu50,10240,refused,narrow history operation outside the width-512 schedule,1
+10240-mfu50,10240,refused,nonfinite context target,4
+10240-mfu50,10240,refused,nonfinite graph rows 0..4095,32
+10240-mfu50,10240,refused,target_copy,6
+10240-mfu50,10240,refused,unpredictable,90
+25000-mfu30,25000,refused,affine_recode,1
+25000-mfu30,25000,refused,class_recode,1
+25000-mfu30,25000,refused,constant_target,50
+25000-mfu30,25000,refused,missing_context_class,6
+25000-mfu30,25000,refused,nonfinite context target,2
+25000-mfu30,25000,refused,nonfinite graph rows 0..4095,15
+25000-mfu30,25000,refused,target_copy,1
+25000-mfu30,25000,refused,unpredictable,27
+25000-mfu40,25000,refused,class_recode,2
+25000-mfu40,25000,refused,constant features,1
+25000-mfu40,25000,refused,constant_target,50
+25000-mfu40,25000,refused,missing_context_class,17
+25000-mfu40,25000,refused,narrow history operation outside the width-512 schedule,1
+25000-mfu40,25000,refused,nonfinite context target,1
+25000-mfu40,25000,refused,nonfinite graph rows 0..4095,22
+25000-mfu40,25000,refused,nonfinite graph rows 16384..20479,1
+25000-mfu40,25000,refused,target_copy,3
+25000-mfu40,25000,refused,unpredictable,21
+25000-mfu50,25000,refused,affine_recode,4
+25000-mfu50,25000,refused,class_recode,3
+25000-mfu50,25000,refused,constant_target,83
+25000-mfu50,25000,refused,missing_context_class,47
+25000-mfu50,25000,refused,nonfinite context target,8
+25000-mfu50,25000,refused,nonfinite graph rows 0..4095,30
+25000-mfu50,25000,refused,target_copy,5
+25000-mfu50,25000,refused,unpredictable,59
+4096-mfu30,4096,refused,GenerationResourceError aggregate graph construction parameter or working memory limit exceeded,10
+4096-mfu30,4096,refused,GenerationResourceError raw draw retained record limit exceeded,2
+4096-mfu30,4096,refused,NumericalGenerationError nonfinite relu_power activation output; task was not retried,1
+4096-mfu30,4096,refused,NumericalGenerationError nonfinite square activation output; task was not retried,1
+4096-mfu30,4096,refused,ValueError causal total channel limit exceeded,1
+4096-mfu30,4096,refused,ValueError estimated causal working memory exceeds declared limit,1
+4096-mfu30,4096,refused,ValueError exact GP reference tasks support at most 1024 rows,1
+4096-mfu30,4096,refused,ValueError parameter preference draw limit exceeded,1
+4096-mfu30,4096,refused,affine_recode,3
+4096-mfu30,4096,refused,class_recode,3
+4096-mfu30,4096,refused,constant features,2
+4096-mfu30,4096,refused,constant_target,167
+4096-mfu30,4096,refused,missing_context_class,34
+4096-mfu30,4096,refused,narrow history operation outside the width-512 schedule,8
+4096-mfu30,4096,refused,nonfinite graph rows 0..4095,50
+4096-mfu30,4096,refused,target_copy,8
+4096-mfu30,4096,refused,unpredictable,208
+4096-mfu40,4096,memory,RuntimeError [enforce fail at alloc_cpu.cpp:127] err == 0. DefaultCPUAllocator: can't allocate memory: you tried to allocate 524009472 bytes. Error code 12 (Cannot allocate memory),1
+4096-mfu40,4096,refused,GenerationResourceError aggregate graph construction parameter or working memory limit exceeded,6
+4096-mfu40,4096,refused,GenerationResourceError raw draw retained record limit exceeded,3
+4096-mfu40,4096,refused,NumericalGenerationError nonfinite signed_power activation output; task was not retried,1
+4096-mfu40,4096,refused,ValueError causal node channel limit exceeded,1
+4096-mfu40,4096,refused,ValueError causal total channel limit exceeded,1
+4096-mfu40,4096,refused,ValueError exact GP reference tasks support at most 1024 rows,5
+4096-mfu40,4096,refused,ValueError parameter preference draw limit exceeded,1
+4096-mfu40,4096,refused,affine_recode,4
+4096-mfu40,4096,refused,class_recode,3
+4096-mfu40,4096,refused,constant features,2
+4096-mfu40,4096,refused,constant_target,162
+4096-mfu40,4096,refused,missing_context_class,43
+4096-mfu40,4096,refused,narrow history operation outside the width-512 schedule,4
+4096-mfu40,4096,refused,nonfinite graph rows 0..4095,44
+4096-mfu40,4096,refused,target_copy,12
+4096-mfu40,4096,refused,unpredictable,175
+4096-mfu50,4096,memory,RuntimeError [enforce fail at alloc_cpu.cpp:127] err == 0. DefaultCPUAllocator: can't allocate memory: you tried to allocate 1164312576 bytes. Error code 12 (Cannot allocate memory),1
+4096-mfu50,4096,memory,RuntimeError [enforce fail at alloc_cpu.cpp:127] err == 0. DefaultCPUAllocator: can't allocate memory: you tried to allocate 493731840 bytes. Error code 12 (Cannot allocate memory),1
+4096-mfu50,4096,memory,RuntimeError [enforce fail at alloc_cpu.cpp:127] err == 0. DefaultCPUAllocator: can't allocate memory: you tried to allocate 499236864 bytes. Error code 12 (Cannot allocate memory),1
+4096-mfu50,4096,memory,RuntimeError [enforce fail at alloc_cpu.cpp:127] err == 0. DefaultCPUAllocator: can't allocate memory: you tried to allocate 507150336 bytes. Error code 12 (Cannot allocate memory),1
+4096-mfu50,4096,memory,RuntimeError [enforce fail at alloc_cpu.cpp:127] err == 0. DefaultCPUAllocator: can't allocate memory: you tried to allocate 517472256 bytes. Error code 12 (Cannot allocate memory),1
+4096-mfu50,4096,memory,RuntimeError [enforce fail at alloc_cpu.cpp:127] err == 0. DefaultCPUAllocator: can't allocate memory: you tried to allocate 642367488 bytes. Error code 12 (Cannot allocate memory),2
+4096-mfu50,4096,memory,RuntimeError [enforce fail at alloc_cpu.cpp:127] err == 0. DefaultCPUAllocator: can't allocate memory: you tried to allocate 684343296 bytes. Error code 12 (Cannot allocate memory),1
+4096-mfu50,4096,memory,RuntimeError [enforce fail at alloc_cpu.cpp:127] err == 0. DefaultCPUAllocator: can't allocate memory: you tried to allocate 690192384 bytes. Error code 12 (Cannot allocate memory),1
+4096-mfu50,4096,memory,RuntimeError [enforce fail at alloc_cpu.cpp:127] err == 0. DefaultCPUAllocator: can't allocate memory: you tried to allocate 731136000 bytes. Error code 12 (Cannot allocate memory),1
+4096-mfu50,4096,memory,RuntimeError [enforce fail at alloc_cpu.cpp:127] err == 0. DefaultCPUAllocator: can't allocate memory: you tried to allocate 755220480 bytes. Error code 12 (Cannot allocate memory),1
+4096-mfu50,4096,refused,GenerationResourceError aggregate graph construction parameter or working memory limit exceeded,311
+4096-mfu50,4096,refused,GenerationResourceError raw draw retained record limit exceeded,95
+4096-mfu50,4096,refused,MomentCertificationError functional normalization requires certified finite output second moments,4
+4096-mfu50,4096,refused,NumericalGenerationError nonfinite exp activation output; task was not retried,2
+4096-mfu50,4096,refused,NumericalGenerationError nonfinite relu_power activation output; task was not retried,9
+4096-mfu50,4096,refused,NumericalGenerationError nonfinite signed_power activation output; task was not retried,27
+4096-mfu50,4096,refused,NumericalGenerationError nonfinite square activation output; task was not retried,11
+4096-mfu50,4096,refused,ValueError I2 geometry runtime aggregate limits exceeded,2
+4096-mfu50,4096,refused,ValueError aggregate product parameter limit exceeded,2
+4096-mfu50,4096,refused,ValueError causal node channel limit exceeded,4
+4096-mfu50,4096,refused,ValueError causal parameter limit exceeded,3
+4096-mfu50,4096,refused,ValueError causal total channel limit exceeded,47
+4096-mfu50,4096,refused,ValueError estimated causal working memory exceeds declared limit,4
+4096-mfu50,4096,refused,ValueError exact GP reference tasks support at most 1024 rows,76
+4096-mfu50,4096,refused,ValueError nonfinite calibrated activation stage; task was not retried,1
+4096-mfu50,4096,refused,ValueError nonfinite frozen function output; evaluation was not retried,4
+4096-mfu50,4096,refused,ValueError parameter preference draw limit exceeded,42
+4096-mfu50,4096,refused,affine_recode,115
+4096-mfu50,4096,refused,class_recode,175
+4096-mfu50,4096,refused,constant features,46
+4096-mfu50,4096,refused,constant_target,6032
+4096-mfu50,4096,refused,filter error arithmetic overflow,1
+4096-mfu50,4096,refused,missing_context_class,1524
+4096-mfu50,4096,refused,narrow history operation outside the width-512 schedule,110
+4096-mfu50,4096,refused,nonfinite context target,67
+4096-mfu50,4096,refused,nonfinite graph rows 0..4095,1597
+4096-mfu50,4096,refused,target_copy,417
+4096-mfu50,4096,refused,unpredictable,6790
+4096-mfu50,4096,timeout,worker exit -14,1
+60000-mfu30,60000,refused,affine_recode,1
+60000-mfu30,60000,refused,constant_target,30
+60000-mfu30,60000,refused,missing_context_class,34
+60000-mfu30,60000,refused,nonfinite graph rows 0..4095,12
+60000-mfu30,60000,refused,nonfinite graph rows 12288..16383,1
+60000-mfu30,60000,refused,nonfinite graph rows 8192..12287,1
+60000-mfu30,60000,refused,target_copy,1
+60000-mfu30,60000,refused,unpredictable,21
+60000-mfu40,60000,refused,affine_recode,1
+60000-mfu40,60000,refused,constant_target,29
+60000-mfu40,60000,refused,missing_context_class,15
+60000-mfu40,60000,refused,narrow history operation outside the width-512 schedule,2
+60000-mfu40,60000,refused,nonfinite context target,3
+60000-mfu40,60000,refused,nonfinite graph rows 0..4095,14
+60000-mfu40,60000,refused,target_copy,1
+60000-mfu40,60000,refused,unpredictable,19
+60000-mfu50,60000,refused,affine_recode,3
+60000-mfu50,60000,refused,constant_target,51
+60000-mfu50,60000,refused,missing_context_class,19
+60000-mfu50,60000,refused,narrow history operation outside the width-512 schedule,2
+60000-mfu50,60000,refused,nonfinite context target,3
+60000-mfu50,60000,refused,nonfinite graph rows 0..4095,27
+60000-mfu50,60000,refused,target_copy,3
+60000-mfu50,60000,refused,unpredictable,29

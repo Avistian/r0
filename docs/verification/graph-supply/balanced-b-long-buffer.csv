@@ -1,0 +1,13 @@
+stage,target_pct,service_stress,workloads,pages,buffer_gib,supported,wait_pass,viable,workers,cores,worst_trace,bound_pct
+B,30,1,4,16,1.625,True,False,False,60,64,tail,38.4838333
+B,30,1.2,4,16,1.625,True,False,False,60,64,tail,47.37292362
+B,50,1,4,16,1.625,True,False,False,60,64,tail,60.99145635
+B,50,1.2,4,16,1.625,True,False,False,60,64,tail,67.49343686
+B,30,1,4,48,4.875,True,False,False,60,64,heavy,25.77619555
+B,30,1.2,4,48,4.875,True,False,False,60,64,heavy,31.05787935
+B,50,1,4,48,4.875,True,False,False,60,64,heavy,42.96607916
+B,50,1.2,4,48,4.875,True,False,False,60,64,tail,52.54580667
+B,30,1,4,64,6.5,True,False,False,60,64,heavy,24.28847018
+B,30,1.2,4,64,6.5,True,False,False,60,64,heavy,29.8464066
+B,50,1,4,64,6.5,True,False,False,60,64,tail,41.95769186
+B,50,1.2,4,64,6.5,True,False,False,60,64,tail,51.91083102

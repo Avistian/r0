@@ -1,0 +1,3 @@
+head,tables,updates,repeated,replay_steps,initial,final,state_equal,events_equal,groups,grants,input_sha256,journal_sha256
+classification,1584,17,792,9,0.1006184295,0.3205836713,True,True,45,158,1dfeafcb5e3d918d15fcb865ab2bc1a540c5270873f18f9c7596e5683f78b93c,090154a985d3102f68b9e8af8cc91e6d70c43b79de2511bd5225f9b8beb3577e
+regression,816,15,408,7,0.6306647658,0.669917345,True,True,45,158,1dfeafcb5e3d918d15fcb865ab2bc1a540c5270873f18f9c7596e5683f78b93c,090154a985d3102f68b9e8af8cc91e6d70c43b79de2511bd5225f9b8beb3577e

@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:">
+<title>50 million tables · A100 training budget</title>
+<style>
+:root{
+ color-scheme:light dark;
+ --paper:light-dark(#f7f6f1,#151c20);
+ --fg:light-dark(#142b36,#f1f3f1);
+ --sub:light-dark(#4a5e66,#b9c9d1);
+ --card:light-dark(#fff,#202a30);
+ --rule:light-dark(#d0d9d8,#47565f);
+ --quiet:light-dark(#e8edeb,#304047);
+ --a:light-dark(#207775,#59c9bb);
+ --b:light-dark(#4a62af,#a1aef6);
+ --c:light-dark(#c97729,#fac27b);
+ --ok:light-dark(#076158,#7ce1cf);
+ --bad:light-dark(#a63826,#ff9e87);
+ --em:light-dark(#825113,#fcc381);
+}
+*{box-sizing:border-box}
+body{margin:0;color:var(--fg);background:var(--paper);font:16px/1.48 system-ui,sans-serif}
+main{width:min(980px,100%);margin:auto;padding:28px clamp(14px,4vw,36px) 48px}
+h1,h2,h3,p{margin:0}h1{font:500 clamp(31px,5vw,54px)/1.07 Georgia,serif;letter-spacing:-.03em}
+h2{font-size:clamp(20px,3vw,26px);font-weight:620;letter-spacing:-.025em}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:center;margin-bottom:16px}
+.kicker,legend{font-size:12px;text-transform:uppercase;letter-spacing:.11em;color:var(--sub);font-weight:660}
+.status{color:var(--bad);font-size:14px;font-weight:650}
+p{max-width:76ch}p.lead{margin-top:12px;font-size:17px}
+.panel{padding:clamp(14px,3vw,25px);background:var(--card);border-radius:16px;margin-top:24px}
+.controls{display:flex;flex-wrap:wrap;gap:18px 26px;margin-top:14px}
+fieldset{display:flex;border:0;padding:0;gap:4px;margin:0;min-width:0}
+legend{margin-bottom:5px;padding:0}
+label{display:flex;align-items:center;gap:5px;padding:7px 10px;min-height:44px;background:var(--quiet);border-radius:7px;font-size:15px}
+input{margin:0;accent-color:var(--a)}
+label:has(input:checked){box-shadow:0 0 0 2px var(--a) inset;font-weight:700}
+.num,table,button,output{font-variant-numeric:tabular-nums}
+.controls .num{margin-left:auto;align-self:end}
+#estimate{font-weight:600;letter-spacing:-.04em;font-size:35px;line-height:1.04}
+#margin{font-size:14px;font-weight:650}
+.good{color:var(--ok)}.over{color:var(--bad)}
+.key{margin:22px 0 8px;display:flex;gap:8px 18px;font-size:13px;flex-wrap:wrap;color:var(--sub)}
+.key span{display:inline-flex;align-items:center;gap:5px}
+i{display:inline-block;width:11px;height:11px;border-radius:2px}
+.a{background:var(--a)}.b{background:var(--b)}.c{background:var(--c)}
+.key .limit{flex-grow:1;justify-content:flex-end;font-weight:650}
+.limit::before{content:"";height:13px;border-left:2px dashed var(--fg)}
+#bars{display:grid;gap:5px}
+button{color:inherit;font:inherit;font-variant-numeric:tabular-nums;display:grid;grid-template-columns:162px 1fr 83px;gap:9px;text-align:left;background:none;border:0;border-radius:8px;align-items:center;width:100%;padding:9px;min-height:51px;cursor:pointer}
+button[aria-pressed=true]{background:color-mix(in srgb,var(--a) 10%,var(--card));box-shadow:inset 3px 0 0 var(--a)}
+button:hover{background:var(--quiet)}
+button .name{display:block;font-size:14px}
+button[aria-pressed=true] .name{font-weight:680}
+button .name small{display:block;color:var(--sub);font-size:13px;font-weight:400}
+button .total{text-align:right;font-size:16px;font-weight:660}
+.track{display:flex;position:relative;height:22px;gap:0;background:var(--quiet)}
+.track::after{content:"";position:absolute;top:-5px;bottom:-5px;left:var(--threshold);border-left:2px dashed var(--fg)}
+.track span{display:block}
+small,.fine{font-size:14px;line-height:1.45;color:var(--sub)}
+.fine{margin-top:9px}
+.details{margin-top:18px;padding-top:16px;border-top:1px solid var(--rule)}
+.details p{margin-bottom:6px;max-width:none}
+details{margin-top:16px}summary{cursor:pointer;font-size:15px;font-weight:650}
+a{color:var(--ok);text-underline-offset:3px}
+section{margin-top:30px}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.split section{margin-top:20px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+caption{text-align:left;font-weight:650;margin-bottom:6px}
+th,td{text-align:right;padding:8px 1px;border-bottom:1px solid var(--rule)}
+th{font-size:13px;color:var(--sub);font-weight:550}
+th:first-child,td:first-child{text-align:left}
+tbody th{font-weight:450;font-size:15px;color:var(--fg)}
+footer{margin-top:30px;border-top:1px solid var(--rule);padding-top:16px;font-size:14px;color:var(--sub)}
+@media(max-width:740px){
+ .split{grid-template-columns:1fr;gap:3px}
+ button{grid-template-columns:1fr auto;gap:5px 8px}
+ button .name small{display:inline;margin-left:6px}
+ .track{grid-row:2;grid-column:1/3;height:17px}
+ .controls .num{margin:0;width:100%;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+ .key .limit{justify-content:flex-start}
+ .key{gap:7px 12px}
+ #estimate{font-size:30px}
+}
+@media(max-width:390px){button .name small{display:block;margin-left:0}label{padding:6px 8px}}
+@media print{body{background:white;color:black}.panel{break-inside:avoid}*{print-color-adjust:exact}button{break-inside:avoid}}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <span class="kicker">r0 / Synthetic pretraining &nbsp; · &nbsp; #367</span>
+ <span class="status">Hold full training · MFU below 30%</span>
+</header>
+<h1>Earlier cost experiment</h1><p>This scenario predates the corrected binary quotas. <a href="training-budget.html">Open the current 50M forecast</a>.</p>
+<p class="lead">One A100, three stages, two specialists. The plan counts 50 million accepted tables across both models. Each draw uses disjoint rows, with up to four draws per graph.</p>
+<div class="panel">
+ <h2>Estimated cost of 50M accepted tables</h2>
+ <p class="fine">All options use the same sizes and missing-value policy. Redraws also replace unusually easy binary tasks and regression tasks with at most two target values. That extra screening cost 7.24% more CPU time in a local trial.</p>
+ <div class="controls">
+  <fieldset>
+   <legend>Spending limit</legend>
+   <label><input type="radio" name="limit" value="900">$900</label>
+   <label><input type="radio" name="limit" value="1250" checked>$1,250</label>
+  </fieldset>
+  <fieldset>
+   <legend>Extra training time</legend>
+   <label><input type="radio" name="duration" value="0">0%</label>
+   <label><input type="radio" name="duration" value="10">10%</label>
+   <label><input type="radio" name="duration" value="20" checked>20%</label>
+  </fieldset>
+  <div class="num" aria-live="polite">
+   <div id="estimate"></div>
+   <div id="margin"></div>
+  </div>
+ </div>
+ <div class="key">
+   <span><i class="a"></i>A · up to 4,096</span>
+   <span><i class="b"></i>B · up to 25k</span>
+   <span><i class="c"></i>C · up to 60k</span>
+   <span class="limit" id="line"></span>
+ </div>
+ <div id="bars" role="group" aria-label="Inspect a Stage A configuration"></div>
+ <div class="details num" aria-live="polite">
+   <p id="choice"></p>
+   <p id="parts" class="fine"></p>
+   <p id="pace"></p>
+   <p id="supply" class="fine"></p>
+ </div>
+ <p class="fine">All estimates include a 10% reserve. The earlier unmasked 56-core trial covered 12,000 tables. The proposed three-window refill, revised masks and additional screening have no live A100 measurement.</p>
+ <details>
+  <summary>How the forecast works</summary>
+  <p class="fine">A window contains up to 40,000 tables in Stage A, 2,400 in B and 1,200 in C. Linking three A windows means one refill for up to 120,000 tables. B and C keep 24 cores and refill every window. All stages keep 48 GiB of host memory.</p>
+  <p class="fine">For each of 1,671 windows we charge the largest increase in operations, cells or microbatches per table relative to the measured stage sample. Easier windows get no discount. The clock includes startup, input stalls, refills and six-hour session limits. The control adds time to active work across all stages. The scenarios show sensitivity to explicit changes in duration.</p>
+  <p class="fine">The minimum Stage A pace first sets aside the later stages and contingency. It counts only recoverable tables and includes all paid time. See <a href="window-stress.csv">mask costs</a>, <a href="redraw-price.csv">redraw costs</a>, <a href="signal.md">quality checks</a> and <a href="window-pricing.md">calculation</a>.</p>
+ </details>
+ <noscript>Enable local JavaScript to inspect the scenarios, or open the linked cost table.</noscript>
+</div>
+<section>
+ <div class="kicker">Measured / one A100 80 GB</div>
+ <h2>Inputs arrived on time. Training missed the compute target.</h2>
+ <p class="fine">Each stage caps width at 512 features. The full-width test used the maximum height throughout. The variable tests sampled many shorter, narrower tables. Compare the same type of interval across stages.</p>
+ <div class="split">
+  <section>
+   <table>
+    <caption>Full width · one 962-second run</caption>
+    <thead><tr><th>Stage</th><th>MFU</th><th>Input wait</th><th>Peak GiB</th></tr></thead>
+    <tbody id="live"></tbody>
+   </table>
+  </section>
+  <section>
+   <table>
+    <caption>Variable sizes · separate trials</caption>
+    <thead><tr><th>Stage</th><th>MFU</th><th>Input wait</th><th>Tables/s</th></tr></thead>
+    <tbody id="variable"></tbody>
+   </table>
+  </section>
+ </div>
+ <p class="fine">Model FLOP utilization (MFU) measures useful model work divided by elapsed time and the GPU's dense BF16 peak. At full width it reached 9.56% overall, with 0.053% input wait. The requirements are at least 30% MFU and less than 5% input wait. The resident synthetic test reached 9.40% in 121 seconds.</p>
+ <details>
+  <summary>Why a larger buffer cannot close the gap</summary>
+  <p class="fine">At 4,096 × 512 the entire table has about 167 ms at 30% MFU. An isolated measurement took about 236 ms just for the current forward and backward attention calls. A 30% learner would also consume about 425 variable Stage A tables/s. With 61 generators and three coordinating cores, the mean production cost per table must fall by more than a factor of 2.2.</p>
+  <p class="fine"><a href="gate-live.csv">Full width</a> · <a href="linked-summary.csv">Variable A</a> · <a href="variable.csv">Variable B and C</a> · <a href="sdpa.csv">Attention timing</a> · <a href="qualification.md">Test design</a></p>
+ </details>
+</section>
+<section>
+ <div class="kicker">Planned / three stages</div>
+ <h2>What counts as a training table?</h2>
+ <p class="fine">Stage A assigns 93.5% to graph SCM and 6.5% to Equal-weight. Both longer stages use graph SCM only. A refusal earns no credit. A disjoint draw can count as a new training table while sharing an underlying graph.</p>
+ <table>
+  <thead><tr><th>Stage</th><th>Tables</th><th>Above 4,096</th><th>Above 25,000</th></tr></thead>
+  <tbody id="plan"></tbody>
+ </table>
+ <p class="fine">Only 1,498 planned tables have 512 columns. The variable schedule must still be checked for training quality. These costs do not describe 50 million maximum-size tables.</p>
+</section>
+<footer>Local study · No training submission or billing access. <a href="README.md">Study guide</a> · <a href="schedule-masked.csv">Inventory</a> · <a href="files.csv">Evidence digests</a></footer>
+</main>
+<script id="data" type="application/json">
+{"plan":[["A",49057200,0,0],["B",822400,358389,0],["C",120400,63487,21029]],"live":[["A",8.461204066,0.03013992955,67.23891973],["B",8.508586359,0.03714561473,68.33740568],["C",11.31507025,0.08500905468,68.02561808]],"variable":[["A",8.492510297,0.04552672084,110.7202025],["B",16.46580007,0.2103882874,8.036106],["C",24.5538081,0.1779430008,2.756827606]],"scenarios":[[56,"refill",0,190.3376489,887.6864708,165.0132284,70.98270203,1123.682401,97.45886654,130.2897395,85.31811644],[56,"refill",10,207.3206906,966.7550826,179.6822666,77.47067228,1223.908021,89.48793633,134.5777597,87.13619718],[56,"refill",20,224.3038118,1045.823694,194.1732092,84.1371098,1324.134013,82.72227694,139.1577179,89.0334836],[56,"triple-A",0,180.2144875,823.4181637,165.0132284,70.98270203,1059.414094,105.0655925,130.2897395,85.31811644],[56,"triple-A",10,197.1975292,902.4867755,179.6822666,77.47067228,1159.639714,95.86059279,134.5777597,87.13619718],[56,"triple-A",20,214.218321,981.7945441,194.1732092,84.1371098,1260.104863,88.1171298,139.1577179,89.0334836],[48,"refill",0,191.6605852,836.9169026,165.0132284,70.98270203,1072.912833,96.54540209,121.6867224,79.68457061],[48,"refill",10,208.8135911,911.7724152,179.6822666,77.47067228,1168.925354,88.61913076,125.691605,81.38260367],[48,"refill",20,225.8913354,986.1811972,194.1732092,84.1371098,1264.491516,81.93269058,129.9691492,83.15461248],[48,"triple-A",0,181.5374239,776.8922248,165.0132284,70.98270203,1012.888155,104.0047465,121.6867224,79.68457061],[48,"triple-A",10,198.6527592,851.5243721,179.6822666,77.47067228,1108.677311,94.8892146,125.691605,81.38260367],[48,"triple-A",20,215.8058446,926.3798846,194.1732092,84.1371098,1204.690204,87.22175451,129.9691492,83.15461248],[48,"redraw",0,190.66697,831.0253004,165.0132284,70.98270203,1067.021231,97.22986634,121.68672,79.68457061,102.1566131,7.734441667],[48,"redraw",10,208.68772,911.0260822,179.6822666,77.47067228,1168.179021,88.69172953,125.6916,81.38260367,102.1566131,7.734441667],[48,"redraw",20,226.74623,991.2502292,194.1732092,84.1371098,1269.560548,81.51370511,129.96915,83.15461248,102.1566131,7.734441667],[52,"redraw",0,180.21449,796.2330583,165.0132284,70.98270203,1032.228989,105.0655925,125.98823,82.50134352,111.2372009,0.0],[52,"redraw",10,197.19753,872.6912243,179.6822666,77.47067228,1129.844163,95.86059279,130.13468,84.25940042,111.2372009,0.0],[52,"redraw",20,214.21832,949.3806512,194.1732092,84.1371098,1227.69097,88.1171298,134.56343,86.09404804,111.2372009,0.0],[56,"redraw",0,180.21449,823.4181637,165.0132284,70.98270203,1059.414094,105.0655925,130.28974,85.31811644,120.3177887,0.0],[56,"redraw",10,197.19753,902.4867755,179.6822666,77.47067228,1159.639714,95.86059279,134.57776,87.13619718,120.3177887,0.0],[56,"redraw",20,214.21832,981.7945441,194.1732092,84.1371098,1260.104863,88.1171298,139.15772,89.0334836,120.3177887,0.0]]}
+</script>
+<script>
+"use strict"
+const $ = id => document.getElementById(id)
+const data = JSON.parse($("data").textContent)
+const money = x => x.toLocaleString("en-US",{style:"currency",currency:"USD",maximumFractionDigits:0})
+const number = x => x.toLocaleString("en-US")
+const fixed = x => x.toFixed(1)
+const options = [[48,"redraw"],[52,"redraw"],[56,"redraw"],[48,"triple-A"],[48,"refill"],[56,"triple-A"],[56,"refill"]]
+let selected = 1
+const buttons = options.map(([cores,mode],i)=>{
+ const btn=document.createElement("button")
+ btn.type="button"
+ btn.innerHTML='<span class="name">'+cores+' cores<small>'+(mode==="redraw"?"3 windows · redraws":mode==="refill"?"Every A window":"Three A windows")+'</small></span><span class="track" aria-hidden="true"><span class="a"></span><span class="b"></span><span class="c"></span></span><span class="total"></span>'
+ btn.addEventListener("click",()=>{selected=i; render()})
+ $("bars").append(btn)
+ return btn
+})
+function render(){
+ const budget=Number(document.querySelector('input[name="limit"]:checked').value)
+ const slow=Number(document.querySelector('input[name="duration"]:checked').value)
+ const max=Math.max(1400,Math.ceil(Math.max(...data.scenarios.map(v=>v[7]))/100)*100)
+ $("bars").style.setProperty("--threshold",100*budget/max+"%")
+ $("line").textContent=money(budget)+" limit"
+ options.forEach(([cores,mode],i)=>{
+  const row=data.scenarios.find(v=>v[0]===cores && v[1]===mode && v[2]===slow)
+  const [,,,hours,a,b,c,cost,rate,r900,r1250]=row
+  const allowed=budget===900?r900:r1250
+  const u=buttons[i]
+  u.setAttribute("aria-pressed",i===selected?"true":"false")
+  const total=u.querySelector(".total")
+  total.textContent=money(cost)
+  total.className="total "+(cost<=budget?"good":"over")
+  const cadence=mode==="redraw"?"three windows with redraws":mode==="refill"?"one window per refill":"three windows per refill"
+  u.setAttribute("aria-label",cores+" Stage A cores, "+cadence+", "+money(cost)+", "+(cost<=budget?"within budget":"over budget"))
+  u.querySelectorAll(".track span").forEach((el,k)=>el.style.width=100*[a,b,c][k]/max+"%")
+  if(i===selected){
+   $("estimate").textContent=money(cost)
+   $("margin").className=cost<=budget?"good":"over"
+   $("margin").textContent=money(Math.abs(budget-cost))+(cost<=budget?" left":" over")
+   $("choice").textContent=cores+" Stage A cores, "+cadence+" · "+fixed(hours)+" paid hours"
+   $("parts").textContent="Stage A "+money(a)+"  ·  Stage B "+money(b)+"  ·  Stage C "+money(c)+"  ·  Rounded independently"
+   $("pace").textContent="Stage A needs "+fixed(allowed)+" tables/s across all paid time. This scenario projects "+fixed(rate)+" tables/s."
+   $("supply").textContent=mode==="redraw"?"Estimated maximum supply is "+fixed(row[11])+" tables/s, before stalls. The earlier A100 used 110.7 tables/s."+(row[12]>=5?" Even perfect balancing leaves at least "+fixed(row[12])+"% wait at that speed.":" A live run must still verify input wait."):"This option leaves the excess easy tasks in the mix."
+  }
+ })
+}
+for (const el of document.querySelectorAll("input")) el.addEventListener("change",render)
+function appendRows(id,rows){
+ for(const [stage,...values] of rows){
+   const tr=document.createElement("tr")
+   const head=document.createElement("th")
+   head.scope="row"
+   head.textContent=stage
+   tr.append(head)
+   for(const v of values){
+    const cell=document.createElement("td")
+    cell.textContent=v
+    tr.append(cell)
+   }
+   $(id).append(tr)
+ }
+}
+for(const k of ["live","variable"])appendRows(k,data[k].map(([stage,mfu,wait,v])=>[stage,mfu.toFixed(2)+"%",wait.toFixed(3)+"%",v.toFixed(2)]))
+appendRows("plan",data.plan.map(([stage,...v])=>[stage,...v.map(number)]))
+render()
+</script>
+</body>
+</html>
