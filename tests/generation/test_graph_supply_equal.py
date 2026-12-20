@@ -152,3 +152,41 @@ def test_composition_stream_replays_the_archived_input_target_and_split(
     np.testing.assert_array_equal(x, original.inputs[order].numpy())
     np.testing.assert_array_equal(y, original.targets[order].numpy())
     assert codes == (0,) * 8
+
+
+def test_declared_equal_domains_never_depend_on_a_query_value(equal: Any) -> None:
+    from types import SimpleNamespace
+    from unittest.mock import Mock
+
+    import numpy as np
+    import torch
+
+    source = import_module("graph_supply.source")
+    table = SimpleNamespace(
+        context_indices=torch.arange(4),
+        query_indices=torch.arange(4, 6),
+        inputs=torch.tensor(
+            [[0.0, 2.0], [1.0, 3.0], [0.0, 4.0], [1.0, 5.0], [2.0, 6.0], [2.0, 7.0]]
+        ),
+        targets=torch.tensor([0, 1, 1, 0, 1, 0]),
+        feature_schema=(
+            SimpleNamespace(kind="categorical", vocabulary=("a", "b", "c", "d")),
+            SimpleNamespace(kind="continuous", vocabulary=()),
+        ),
+    )
+    q = SimpleNamespace(
+        family="test", raw=Mock(return_value=table), rows=6, context=4, width=2, classes=2
+    )
+    first, labels, levels = equal.raw(q)
+    assert levels == (4, 0)
+    actual = source.prepare(first, labels, levels, q.classes, q.context)
+    table.inputs[-1, 0] = 3
+    changed, target, kinds = equal.raw(q)
+    assert kinds == levels
+    other = source.prepare(changed, target, kinds, q.classes, q.context)
+    np.testing.assert_array_equal(actual.values, other.values)
+    np.testing.assert_array_equal(actual.support, other.support)
+    table.inputs[-1, 0] = 4
+    invalid, y, domains = equal.raw(q)
+    with pytest.raises(ValueError, match="categorical code"):
+        source.prepare(invalid, y, domains, q.classes, q.context)

@@ -212,10 +212,7 @@ def raw(q):
     ):
         raise ValueError("incorrect Equal-weight shape or precision")
     levels = (
-        tuple(
-            int(np.nanmax(c)) + 1 if f.kind in ("categorical", "ordinal", "binary") else 0
-            for f, c in zip(table.feature_schema, x.T, strict=True)
-        )
+        tuple(len(f.vocabulary) for f in table.feature_schema)
         if table.feature_schema
         else (0,) * q.width
     )
