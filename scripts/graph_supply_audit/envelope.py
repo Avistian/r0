@@ -17,13 +17,14 @@ from . import exposure, report, training_cost
 
 PHASES = ("contextA", "contextA2", "long25", "long60")
 BASE_MODES = ("steady", "refill", "pair-A", "triple-A")
-MODES = (*BASE_MODES, "triple-all")
+LINKED_WIDTHS = {"triple-all": 3, "6-3-3": 6, "12-3-3": 12}
+MODES = (*BASE_MODES, *LINKED_WIDTHS)
 
 
 def chain_width(stage, mode):
     """Later windows stay independent unless explicitly linked."""
-    if mode == "triple-all":
-        return 3
+    if mode in LINKED_WIDTHS:
+        return LINKED_WIDTHS[mode] if stage == "A" else 3
     if stage == "A":
         return {"pair-A": 2, "triple-A": 3}.get(mode, 1)
     return 1

@@ -154,7 +154,7 @@ def test_price_and_layout_use_same_worker_plan_and_same_slots(curriculum: Any) -
 def test_stage_chains_are_a_partition_even_after_interruption(curriculum: Any) -> None:
     layout = curriculum.Layout((49_057_200, 822_400, 120_400), seed=3670001)
     ordered = list(layout.windows())
-    for width in (1, 2, 3):
+    for width in (1, 2, 3, 6, 12):
         joined = list(layout.chains(width))
         assert [x for group in joined for x in group] == ordered
         assert all(len({x.stage for x in group}) == 1 for group in joined)
@@ -166,7 +166,7 @@ def test_stage_chains_are_a_partition_even_after_interruption(curriculum: Any) -
             assert resumed == [
                 tuple(x for x in g if x.first >= cursor) for g in joined if g[-1].first >= cursor
             ]
-    for bad in (0, -1, True, 4):
+    for bad in (0, -1, True, 4, 13):
         with pytest.raises(ValueError, match="chain"):
             list(layout.chains(bad))
     with pytest.raises(ValueError, match="start of a window"):
@@ -222,3 +222,22 @@ def test_long_chain_preserves_individual_plan_receipts(curriculum: Any) -> None:
         assert audit.measure_chain(rows, recipe="C128M6") == [
             audit.measure(w, recipe="C128M6") for w in rows
         ]
+
+
+@pytest.mark.parametrize(("width", "expected"), [(6, 205), (12, 103)])
+def test_longer_refills_keep_existing_stage_boundaries_and_interior_cursors(
+    curriculum: Any, width: int, expected: int
+) -> None:
+    layout = curriculum.Layout((49_057_200, 822_400, 120_400), seed=3670001)
+    groups = list(layout.chains(width, later_width=3))
+    assert len(groups) == expected + 115 + 34
+    assert [w for group in groups for w in group] == list(layout.windows())
+    assert [w.count for w in groups[expected - 1]] == [40000, 40000, 17200]
+    assert [w.stage for w in groups[expected]] == ["B"] * 3
+    assert groups[-1][-1].end == 50_000_000
+    for pos in (1, width - 1, width, width + 1, expected * width - width):
+        cursor = 40000 * pos
+        block = next(layout.chains(width, later_width=3, cursor=cursor))
+        assert block == groups[pos // width][pos % width :]
+    with pytest.raises(ValueError, match="chain"):
+        list(layout.chains(3, later_width=width))

@@ -256,8 +256,8 @@ if __name__ == "__main__":
     parser.add_argument("--seed", type=int, required=True)
     parser.add_argument("--jobs", type=int, default=1)
     parser.add_argument("--recipe", choices=("C1024", "C128", observation.RECIPE), default="C1024")
-    parser.add_argument("--chain-width", type=int, choices=(1, 2, 3), default=1)
-    parser.add_argument("--later-width", type=int, choices=(1, 2, 3), default=1)
+    parser.add_argument("--chain-width", type=int, choices=curriculum.EARLY_WIDTHS, default=1)
+    parser.add_argument("--later-width", type=int, choices=curriculum.LATER_WIDTHS, default=1)
     parser.add_argument(
         "--balanced",
         action="store_true",

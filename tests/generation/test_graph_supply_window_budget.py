@@ -77,16 +77,16 @@ def test_different_schedule_is_rejected_before_projection(study: Any, tmp_path: 
 
 
 @pytest.mark.parametrize("stage", ["A", "B", "C"])
-@pytest.mark.parametrize("mode", ["refill", "pair-A", "triple-A", "triple-all"])
+@pytest.mark.parametrize("mode", ["refill", "pair-A", "triple-A", "triple-all", "6-3-3", "12-3-3"])
 def test_joint_refill_choice_uses_same_session_bound_as_the_planner(
     study: Any, stage: str, mode: str
 ) -> None:
     base = dict(tables=10000, groups=100, cells=1000000, flops=1200000000000000)
     m = study.envelope.Measurement("example", stage, 8, 12, 48, 10000, 100, 140, 180, 120)
     count = 7
-    span = 3 if mode == "triple-all" else 1
+    span = 3 if mode in ("triple-all", "6-3-3", "12-3-3") else 1
     if stage == "A":
-        span = {"triple-A": 3, "pair-A": 2}.get(mode, span)
+        span = {"triple-A": 3, "pair-A": 2, "6-3-3": 6, "12-3-3": 12}.get(mode, span)
     expected = ((count - 1) // span) * 40
     direct = study.envelope.price(m, count * 10000, 120, mode=mode, slowdown=0)
     actual = study.estimate(m, base, [base] * count, mode=mode, slowdown=0)
@@ -105,3 +105,15 @@ def test_chained_later_stages_cannot_exceed_the_session_limit(study: Any, stage:
     assert tim["sessions"] == 2
     with pytest.raises(ValueError, match="session"):
         study.estimate(m, base, [base] * 3, mode="triple-all", slowdown=0.2)
+
+
+def test_longest_a_refill_retains_billed_startups_and_cannot_cross_six_hours(study: Any) -> None:
+    base = dict(tables=40000, groups=300, cells=600_000_000, flops=10**16)
+    m = study.envelope.Measurement("A", "A", 51, 54, 48, 40000, 1700, 1750, 100, 250)
+    result = study.estimate(m, base, [base] * 25, mode="12-3-3", slowdown=0)
+    assert result["sessions"] == 3
+    assert result["setup_s"] == 3 * 180
+    assert result["refill_s"] == 0
+    assert result["work_s"] == pytest.approx(25 * 1700, abs=1e-8)
+    with pytest.raises(ValueError, match="session"):
+        study.estimate(m, base, [base] * 12, mode="12-3-3", slowdown=0.1)

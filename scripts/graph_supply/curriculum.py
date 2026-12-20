@@ -21,6 +21,10 @@ from . import (
 )
 
 VERSION = "graph-supply-windows-v1"
+# Longer refills join complete triples only in Stage A. A saved cursor
+# still identifies a single original window, even midway through a refill.
+LATER_WIDTHS = (1, 2, 3)
+EARLY_WIDTHS = (*LATER_WIDTHS, 6, 12)
 # Window lengths follow the measured cases. The last window in each
 # stage ends on a 200-slot boundary. A non-final A window spans four
 # complete cycles of the classifier, regression and source inventory.
@@ -141,8 +145,8 @@ class Layout:
 
     def chains(self, width, *, cursor=0, later_width=1):
         """Refill at fixed, stage-local boundaries, even after an interruption."""
-        for n in (width, later_width):
-            if type(n) is not int or not 1 <= n <= 3:
+        for n, supported in ((width, EARLY_WIDTHS), (later_width, LATER_WIDTHS)):
+            if type(n) is not int or n not in supported:
                 raise ValueError("invalid chain width")
         self.at(cursor)
         for stage, windows in groupby(self.windows(), key=attrgetter("stage")):

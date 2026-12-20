@@ -137,6 +137,13 @@ first-block checkpoints at 4,096 × 256 and 4,096 × 512. Partial batches
 retain their true dimensions. The historical defaults allow replay of the
 earlier shape and generation decisions.
 
+For a refill sensitivity test, set `--chain-width` to 6 or 12. This
+changes the number of consecutive Stage A windows per worker pool.
+It preserves the staging page limit, original window boundaries, optimizer
+flushes and checkpoint cursors. The six-hour price model must still
+accommodate the whole chain plus setup in one session. B and C retain
+their own limit of three windows.
+
 To check the first 120,000 positions on local CPUs, use the same pinned
 upstream package and the corresponding plan. The runner checks the versions
 in the plan and verifies the recorded outcomes for both regular and extra
