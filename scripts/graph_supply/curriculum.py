@@ -38,13 +38,17 @@ class Window:
     def end(self):
         return self.first + self.count
 
-    def case(self, *, recipe="C1024"):
+    def case(self, *, recipe="C1024", balanced=False):
+        if type(balanced) is not bool:
+            raise ValueError("invalid binary balance policy")
         if recipe not in ("C1024", "C128", observation.RECIPE):
             raise ValueError("unrecognized height recipe")
         base = variable_pool.configuration(_PHASE[self.stage])
         if self.stage == "A" and recipe in ("C128", observation.RECIPE):
             # Use the measured 53 producers, while retaining the 40k planning window.
             base = replace(variable_pool.cases("linked")[0], count=base.count, recipe=recipe)
+        if balanced and self.stage != "A":
+            base = variable_pool.BalancedTall(**asdict(base))
         offset = campaign.start(self.first)
         campaign.start(self.end)
         if (
@@ -57,12 +61,12 @@ class Window:
             raise ValueError("invalid curriculum window")
         return replace(base, count=self.count, seed=self.seed, offset=offset)
 
-    def identity(self, groups, *, recipe="C1024"):
+    def identity(self, groups, *, recipe="C1024", balanced=False):
         """Hash the plan before generation. Actual input digests are separate."""
-        case = self.case(recipe=recipe)
+        case = self.case(recipe=recipe, balanced=balanced)
         if sorted(s for g in groups for s in g.slots) != list(range(self.count)):
             raise ValueError("incomplete or overlapping table slots")
-        return hashlib.sha256(
+        shape = hashlib.sha256(
             json.dumps(
                 dict(
                     versions=(
@@ -84,6 +88,16 @@ class Window:
                 sort_keys=True,
                 separators=(",", ":"),
             ).encode()
+        ).hexdigest()
+        if not isinstance(case, variable_pool.BalancedTall):
+            return shape
+        # The role assignment is additional to the historical shape commitment.
+        role = case.role
+        bound = dict(
+            shape=shape, version=case.balance_version, roles=[role(i) for i in range(case.count)]
+        )
+        return hashlib.sha256(
+            json.dumps(bound, sort_keys=True, separators=(",", ":")).encode()
         ).hexdigest()
 
 

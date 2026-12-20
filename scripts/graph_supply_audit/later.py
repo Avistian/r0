@@ -3,7 +3,7 @@
 import argparse
 import hashlib
 import json
-from dataclasses import asdict, replace
+from dataclasses import replace
 from pathlib import Path
 
 from graph_supply import graph, relay, variable_pool
@@ -33,19 +33,19 @@ def series(records, stage, workers, *, balanced=False):
     windows = [layout.at(r["first"]) for r in records]
     if any(w.stage != stage for w in windows):
         raise ValueError("mixed later stage chain")
-    original = [w.case(recipe="C128M6") for w in windows]
+    original = [w.case(recipe="C128M6", balanced=balanced) for w in windows]
     if type(workers) is not int or not 1 <= workers <= original[0].workers:
         raise ValueError("invalid worker count for long windows")
     for record, w in zip(records, windows, strict=True):
         if curriculum.measure(w, recipe="C128M6") != record:
             raise ValueError("wrong long-stage shape or version")
-    if balanced:
-        original = [variable_pool.BalancedTall(**asdict(c)) for c in original]
     return relay.Series([replace(c, workers=workers) for c in original])
 
 
 def bind_balance(case, record):
     """Keep the original shape digest and bind the additional per-slot constraint."""
+    if not isinstance(case, variable_pool.BalancedTall):
+        raise ValueError("unbalanced training case")
     role = case.role
     roles = [role(i) for i in range(case.count)]
     key = dict(shape=record["shape_sha256"], version=case.balance_version, roles=roles)

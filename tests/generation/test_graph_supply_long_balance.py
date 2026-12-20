@@ -164,3 +164,32 @@ def test_balanced_clocks_require_the_new_policy_on_all_local_inputs(
     inputs[-1]["balance"] = "natural"
     with pytest.raises(ValueError, match="source"):
         cost.check_source(base, inputs, clock, receipt, balanced=True)
+
+
+@pytest.mark.parametrize(("stage", "first"), [("B", 49057200), ("C", 49879600)])
+def test_balanced_training_and_later_replays_share_exactly_one_bound_input_identity(
+    stage: str,
+    first: int,
+    study: Any,
+) -> None:
+    layout = study.Layout((49_057_200, 822_400, 120_400), 3670001)
+    w = layout.at(first)
+    baseline = study.curriculum.measure(w, recipe="C128M6")
+    current = w.case(recipe="C128M6", balanced=True)
+    assert current.stage == stage
+    assert isinstance(current, study.variable_pool.BalancedTall)
+    expected = study.bind_balance(current, baseline)
+    assert expected["rare"] > 0
+    assert (
+        w.identity(current.series(), recipe="C128M6", balanced=True) == expected["balance_sha256"]
+    )
+    assert current.series() == w.case(recipe="C128M6").series()
+    measured = study.curriculum.measure(w, recipe="C128M6", balanced=True)
+    assert measured == baseline | dict(
+        rare=expected["rare"], shape_sha256=expected["balance_sha256"]
+    )
+    assert w.identity(current.series(), recipe="C128M6") != measured["shape_sha256"]
+    a = layout.at(0)
+    assert a.case(recipe="C128M6", balanced=True) == a.case(recipe="C128M6")
+    with pytest.raises(ValueError, match="balance"):
+        w.case(recipe="C128M6", balanced=1)

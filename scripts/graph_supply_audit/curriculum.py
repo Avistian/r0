@@ -12,7 +12,7 @@ from concurrent.futures import ProcessPoolExecutor
 from functools import partial
 from pathlib import Path
 
-from graph_supply import campaign, curriculum, demand, observation, relay, strata
+from graph_supply import campaign, curriculum, demand, observation, relay, strata, variable_pool
 
 from . import report
 
@@ -57,13 +57,13 @@ def validate(rows, seed):
         raise ValueError("invalid curriculum inventory") from exc
 
 
-def measure(window, *, recipe="C1024"):
-    return measure_chain((window,), recipe=recipe)[0]
+def measure(window, *, recipe="C1024", balanced=False):
+    return measure_chain((window,), recipe=recipe, balanced=balanced)[0]
 
 
-def measure_chain(windows, *, recipe):
+def measure_chain(windows, *, recipe, balanced=False):
     """Expand the feeder's actual series, preserving window and group boundaries."""
-    series = relay.Series(tuple(w.case(recipe=recipe) for w in windows))
+    series = relay.Series(tuple(w.case(recipe=recipe, balanced=balanced) for w in windows))
     begin = 0
     results = []
     for window, case, end in zip(windows, series.cases, series.ends, strict=True):
@@ -74,7 +74,9 @@ def measure_chain(windows, *, recipe):
 
 def _measure(window, case, groups, recipe):
     """Independently check the transfer and model envelopes."""
-    shape_sha256 = window.identity(groups, recipe=recipe)
+    shape_sha256 = window.identity(
+        groups, recipe=recipe, balanced=isinstance(case, variable_pool.BalancedTall)
+    )
     cap = getattr(case, "cap", 4096)
     role = case.role
     roles = [role(i) for i in range(case.count)]
@@ -182,7 +184,7 @@ def summarize(layout, rows):
     return result
 
 
-def build(path, out, seed, jobs, recipe="C1024", chain_width=1, later_width=1):
+def build(path, out, seed, jobs, recipe="C1024", chain_width=1, later_width=1, *, balanced=False):
     if not 1 <= jobs <= 64:
         raise ValueError("worker count outside 1..64")
     with path.open() as stream:
@@ -191,7 +193,7 @@ def build(path, out, seed, jobs, recipe="C1024", chain_width=1, later_width=1):
     chains = list(layout.chains(chain_width, later_width=later_width))
     rows = []
     with ProcessPoolExecutor(max_workers=jobs) as pool, (out / "windows.jsonl").open("x") as log:
-        measure_one = partial(measure_chain, recipe=recipe)
+        measure_one = partial(measure_chain, recipe=recipe, balanced=balanced)
         for i, part in enumerate(pool.map(measure_one, chains), 1):
             rows.extend(part)
             for record in part:
@@ -205,6 +207,10 @@ def build(path, out, seed, jobs, recipe="C1024", chain_width=1, later_width=1):
     result = summarize(layout, rows)
     for row in result:
         row["recipe"] = recipe if row["stage"] == "A" else "C"
+        if balanced:
+            row["balance_version"] = (
+                "stage-a" if row["stage"] == "A" else variable_pool.BalancedTall.balance_version
+            )
     report._write(out, "schedule", result)
 
 
@@ -217,6 +223,11 @@ if __name__ == "__main__":
     parser.add_argument("--recipe", choices=("C1024", "C128", observation.RECIPE), default="C1024")
     parser.add_argument("--chain-width", type=int, choices=(1, 2, 3), default=1)
     parser.add_argument("--later-width", type=int, choices=(1, 2, 3), default=1)
+    parser.add_argument(
+        "--balanced",
+        action="store_true",
+        help="Require the same share of minority tasks in all stages",
+    )
     args = parser.parse_args()
     build(
         args.inventory,
@@ -226,4 +237,5 @@ if __name__ == "__main__":
         args.recipe,
         args.chain_width,
         args.later_width,
+        balanced=args.balanced,
     )
