@@ -1,0 +1,244 @@
+"""Dry by default. Book one authorized, single-use A100 container for the frozen #35 screen."""
+
+import argparse
+import hashlib
+import json
+import os
+import subprocess
+import tempfile
+import time
+from pathlib import Path
+
+from . import budget, frozen, train
+
+ROOT = Path(__file__).resolve().parents[2]
+ENVIRONMENT = "r0-367"
+PAYLOAD = (
+    "src/r0/__init__.py",
+    "src/r0/modules/__init__.py",
+    "src/r0/modules/episodes",
+    "src/r0/modules/model",
+    "scripts/graph_supply/__init__.py",
+    "scripts/graph_supply/demand.py",
+    "scripts/graph_supply/learner.py",
+    "scripts/graph_supply/step_training.py",
+    "scripts/mixture367/tabicl_specialists.py",
+    *(
+        f"scripts/architecture35/{file}.py"
+        for file in (
+            "__init__",
+            "budget",
+            "compute",
+            "frozen",
+            "screen",
+            "train",
+            "worker",
+            "launch",
+        )
+    ),
+)
+FILES = {"events.jsonl": 8 << 20, "state.pt": 800 << 20, "midpoint.pt": 260 << 20}
+
+
+def request(profile, arm, seed, steps, start, resume):
+    if profile not in train.PROFILES:
+        raise ValueError("unapproved profile")
+    if arm is None:
+        if any(value is not None for value in (seed, steps, resume)) or start:
+            raise ValueError("a survey takes only the model profile")
+        return dict(phase="survey", profile=profile, cache=frozen.MANIFEST)
+    recipe = train.Recipe(arm, seed, profile, steps).record()
+    if not 0 <= start < steps or bool(start) != (resume is not None):
+        raise ValueError("missing or unexpected resume checkpoint")
+    checkpoint = None
+    if resume:
+        meta = json.loads((resume / "reservation.json").read_text())
+        result = json.loads((resume / "result.json").read_text())
+        checkpoint = result["files"]["state.pt"]
+        if (
+            meta["packet"]["recipe"] != recipe
+            or result["step"] != start
+            or checkpoint != frozen.sha(resume / "state.pt")
+        ):
+            raise ValueError("resume receipt, cursor or digest mismatch")
+    return dict(phase="train", profile=profile, recipe=recipe, start=start, resume=checkpoint)
+
+
+def packet(work, cache, opts):
+    def git(*args):
+        return subprocess.check_output(["git", *args], cwd=ROOT, text=True).strip()
+
+    if git("status", "--porcelain", "--", *PAYLOAD):
+        raise ValueError("commit the exact accelerator source before packing")
+    meta = frozen.verify(cache)
+    if frozen.sha(cache / "ranks.bin") != meta["data"]:
+        raise ValueError("unapproved synthetic payload")
+    revision = git("rev-parse", "HEAD")
+    source = work / "r0.tar"
+    git("archive", "--output", str(source), revision, *PAYLOAD)
+    tree = hashlib.sha256(git("ls-tree", "-r", revision, "--", *PAYLOAD).encode()).hexdigest()
+    return dict(**opts, revision=revision, tree=tree, source=frozen.sha(source), data=meta["data"])
+
+
+def remote_body():
+    # Keep the bootstrap independent of the archive until its digest is checked.
+    def worker(lease, evidence, reservation):
+        import hashlib
+        import json
+        import os
+        import signal
+        import subprocess
+        import sys
+        import tarfile
+        import time
+        from pathlib import Path
+
+        if not lease.put("started", True, skip_if_exists=True):
+            raise RuntimeError("packet already started, refusing automatic replay")
+        t0 = time.monotonic()
+        limit = reservation["resources"]["timeout"]
+        plan = dict(reservation["packet"], stop_at=t0 + limit - 95)
+        source = Path("/packet/r0.tar")
+        if hashlib.sha256(source.read_bytes()).hexdigest() != plan["source"]:
+            raise ValueError("different source archive")
+        with tarfile.open(source) as archive:
+            archive.extractall("/opt/r0", filter="data")
+        try:
+            with subprocess.Popen(
+                [sys.executable, "-BPu", "-m", "architecture35.worker", json.dumps(plan)],
+                cwd="/opt/r0",
+                start_new_session=True,
+            ) as child:
+                try:
+                    code = child.wait(timeout=limit - 50)
+                except subprocess.TimeoutExpired:
+                    os.killpg(child.pid, signal.SIGKILL)
+                    child.wait()
+                    code = 124
+        finally:
+            evidence.commit()
+        files = {}
+        for name in ("events.jsonl", "state.pt", "midpoint.pt"):
+            path = Path("/results") / name
+            if path.is_file():
+                with path.open("rb") as stream:
+                    files[name] = hashlib.file_digest(stream, "sha256").hexdigest()
+        return dict(exit_code=code, seconds=time.monotonic() - t0, files=files)
+
+    return worker
+
+
+def image(modal, work, cache, resume):
+    from graph_supply.gpu_budget import environment
+
+    result = (
+        modal.Image.debian_slim(python_version="3.12")
+        .apt_install("gcc", "libc6-dev", "libgomp1", "g++")
+        .uv_pip_install("torch==2.15.0", "numpy==2.5.5")
+        .env(environment(compile_graphs=True))
+        .add_local_file(work / "r0.tar", "/packet/r0.tar")
+        .add_local_file(cache / "cache.json", "/packet/cache.json")
+        .add_local_file(cache / "ranks.bin", "/packet/ranks.bin")
+    )
+    if resume:
+        result = result.add_local_file(resume / "state.pt", "/packet/resume.pt")
+    return result
+
+
+def download(evidence, folder, files):
+    for name, digest in files.items():
+        size = FILES[name]
+        path = folder / name
+        for attempt in range(3):
+            try:
+                with path.with_suffix(".partial").open("wb") as stream:
+                    for part in evidence.read_file(name):
+                        if stream.tell() + len(part) > size:
+                            raise ValueError("oversized evidence")
+                        stream.write(part)
+                if frozen.sha(path.with_suffix(".partial")) != digest:
+                    raise ValueError("different evidence digest")
+                path.with_suffix(".partial").replace(path)
+                break
+            except Exception:
+                if attempt == 2:
+                    raise
+                time.sleep(2**attempt)
+
+
+def submit(args, work, plan):
+    from mixture367.probe_provider import wait_for_result
+
+    os.environ["MODAL_IMAGE_BUILDER_VERSION"] = "2025.06"
+    import modal
+
+    app = modal.App("r0-architecture-35", include_source=False)
+    options = dict(plan["resources"])
+    for key in ("cpu", "memory"):
+        options[key] = tuple(options[key])
+    with modal.Volume.ephemeral(environment_name=ENVIRONMENT) as evidence:
+        runner = app.function(
+            name="screen",
+            image=image(modal, work, args.cache, args.resume),
+            volumes={"/results": evidence},
+            serialized=True,
+            include_source=False,
+            **options,
+        )(remote_body())
+        with (
+            modal.enable_output(),
+            app.run(environment_name=ENVIRONMENT),
+            modal.Dict.ephemeral(environment_name=ENVIRONMENT) as lease,
+        ):
+            (args.out / "app.json").write_text(json.dumps(dict(id=app.app_id)))
+            call = runner.spawn(lease, evidence, plan)
+            (args.out / "call.json").write_text(json.dumps(dict(id=call.object_id)))
+            result = wait_for_result(
+                call, modal.exception.ConnectionError, time.monotonic() + options["timeout"] + 900
+            )
+        result.update(app=app.app_id, call=call.object_id, actual_usd="NOT_MEASURED")
+        download(evidence, args.out, result["files"])
+    if "events.jsonl" in result["files"]:
+        events = [json.loads(line) for line in (args.out / "events.jsonl").read_text().splitlines()]
+        steps = [e["step"] for e in events if e["stage"] == "checkpoint"]
+        if steps:
+            result["step"] = max(steps)
+    (args.out / "result.json").write_text(json.dumps(result, indent=2))
+    print(json.dumps(result), flush=True)
+    return result["exit_code"]
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--ledgers", type=Path, required=True)
+    parser.add_argument("--cache", type=Path, required=True)
+    parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--profile", choices=train.PROFILES, required=True)
+    parser.add_argument("--arm", choices=train.ARMS)
+    parser.add_argument("--seed", type=int)
+    parser.add_argument("--steps", type=int)
+    parser.add_argument("--start", type=int, default=0)
+    parser.add_argument("--resume", type=Path)
+    parser.add_argument("--submit", action="store_true")
+    args = parser.parse_args()
+    opts = request(args.profile, args.arm, args.seed, args.steps, args.start, args.resume)
+    with tempfile.TemporaryDirectory() as temp:
+        work = Path(temp)
+        payload = packet(work, args.cache, opts)
+        phase = opts["phase"]
+        preview = budget.reserve(args.ledgers, phase, payload, dry=True)
+        if not args.submit:
+            print(json.dumps(preview))
+            return 0
+        from mixture367.modal_reference import personal_account
+
+        personal_account("pszar92")
+        args.out.mkdir(parents=True, exist_ok=False)
+        plan = budget.reserve(args.ledgers, phase, payload)
+        (args.out / "reservation.json").write_text(json.dumps(plan, indent=2))
+        print(json.dumps(plan), flush=True)
+        return submit(args, work, plan)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

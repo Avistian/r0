@@ -1,0 +1,146 @@
+"""Run one pre-booked synthetic-only survey or resumable training segment on an A100."""
+
+import json
+import sys
+import time
+from pathlib import Path
+
+import torch
+from graph_supply import step_training
+
+from r0.modules import model
+
+from . import compute, frozen, screen, train
+
+SOURCE = Path("/packet")
+OUT = Path("/results")
+
+
+def log(file):
+    t0 = time.monotonic()
+
+    def emit(**values):
+        file.write(
+            json.dumps(dict(elapsed=time.monotonic() - t0, **values), allow_nan=False) + "\n"
+        )
+        file.flush()
+        print(" ".join(f"{key}={value}" for key, value in values.items()), flush=True)
+
+    return emit
+
+
+def restore(plan):
+    data = plan["recipe"]
+    recipe = train.Recipe(data["arm"], data["seed"], data["profile"], data["steps"])
+    if recipe.record() != data or not 0 <= plan["start"] < recipe.steps:
+        raise ValueError("unapproved training configuration")
+    run = train.Run(recipe, "cuda")
+    if plan["start"]:
+        path = SOURCE / "resume.pt"
+        if frozen.sha(path) != plan["resume"]:
+            raise ValueError("resume content differs from reservation")
+        run.resume(path, plan["start"])
+    return run
+
+
+def snapshot(run, emit):
+    weights = model.weight_fingerprint(run.net)
+    run.save(OUT / "state.pt")
+    if run.step == run.recipe.steps // 2:
+        torch.save(
+            dict(weights=run.net.state_dict(), step=run.step, recipe=run.recipe.record()),
+            OUT / "midpoint.pt",
+        )
+    emit(stage="checkpoint", step=run.step, fingerprint=weights, counts=run.counts)
+
+
+def segment(plan, emit):
+    from torch.profiler import ProfilerActivity, profile
+
+    run = restore(plan)
+    recipe = run.recipe
+    emit(
+        stage="open",
+        arm=recipe.arm,
+        seed=recipe.seed,
+        step=run.step,
+        fingerprint=model.weight_fingerprint(run.net),
+        counts=run.counts,
+    )
+    stream = frozen.Stream(SOURCE, recipe.seed, "cuda")
+    emit(stage="compiling", arm=recipe.arm, blocks=run.compile())
+    stop_at = plan["stop_at"]
+    t0 = screen.start()
+    start = run.step
+    flops = 0
+    totals = {}
+    while run.step < recipe.steps:
+        batch = stream.batch(run.step + 1)
+        if run.step == min(recipe.steps - 1, plan["start"] + 1):
+            with profile(activities=[ProfilerActivity.CPU]) as trace:
+                values = run.update(batch)
+                torch.cuda.synchronize()
+            screen.verify_trace(trace, emit, recipe.arm)
+        else:
+            values = run.update(batch)
+        flops += screen.batch_flops(recipe, batch)
+        for key in ("cross_entropy", "pinball"):
+            if key in values:
+                totals.setdefault(key, []).append(values[key])
+        if run.step == plan["start"] + 1:
+            emit(stage="first_update", seconds=screen.stop(t0), **values, **screen.memory())
+
+        ending = run.step == recipe.steps or time.monotonic() >= stop_at
+        save = ending or run.step % 1000 == 0 or run.step == recipe.steps // 2
+        if save or run.step % 100 == 0 or run.step in (2, 10, 25, 50):
+            seconds = screen.stop(t0)
+            emit(
+                stage="training",
+                step=run.step,
+                updates=run.step - start,
+                seconds=seconds,
+                mfu=compute.rate(flops, seconds),
+                forward_flops=flops,
+                tables_s=(run.step - start) * frozen.BATCH / seconds,
+                grad_norm=values["grad_norm"],
+                lr=values["lr"],
+                **screen.memory(),
+                **{k: sum(v) / len(v) for k, v in totals.items()},
+            )
+            if save:
+                snapshot(run, emit)
+            if ending:
+                return
+            t0 = screen.start()
+            start = run.step
+            flops = 0
+            totals = {}
+
+
+def main():
+    plan = json.loads(sys.argv[1])
+    gpu = torch.cuda.get_device_name()
+    if "A100" not in gpu or torch.cuda.get_device_properties(0).total_memory < 75 * 2**30:
+        raise ValueError("unexpected GPU")
+    torch.set_num_threads(1)
+    with (OUT / "events.jsonl").open("x") as file, step_training.flash():
+        emit = log(file)
+        emit(
+            stage="setup",
+            gpu=gpu,
+            profile=plan["profile"],
+            torch=torch.__version__,
+            revision=plan["revision"],
+            source=plan["source"],
+        )
+        if plan["phase"] == "survey":
+            screen.survey(plan["profile"], SOURCE, emit)
+        elif plan["phase"] == "train":
+            segment(plan, emit)
+        else:
+            raise ValueError("unknown phase")
+        emit(stage="complete")
+
+
+if __name__ == "__main__":
+    main()
