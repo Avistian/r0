@@ -5,6 +5,34 @@ from dataclasses import dataclass
 from . import plan, strata, variable
 
 
+def scheduling_weight(bundle, role):
+    # Start expensive roles first within a page. Every slot must complete.
+    kind, _, balance = role(bundle.slots[0])
+    return (
+        {"equal": 5, "typed": 2}.get(kind, 1) * len(bundle.slots) * (2 if balance == "rare" else 1)
+    )
+
+
+def prime(queue, counts, target):
+    """Move a bounded initial prefix ahead of early searches on later pages.
+
+    Work already assigned to parallel search stays there. All other tasks
+    keep their original order within either side of the partition.
+    """
+    if not target:
+        return
+    total = 0
+    boundary = 0
+    for n in counts:
+        total += n
+        boundary += 1
+        if total >= target:
+            break
+    ordered = sorted(queue, key=lambda t: t.gid >= boundary)
+    queue.clear()
+    queue.extend(ordered)
+
+
 def difficult(bundle):
     name, k, _ = strata.role(bundle.slots[0])
     return (

@@ -76,3 +76,72 @@ def test_extra_lookahead_prepares_a_tail_earlier_without_changing_work(model: An
     assert (small["peak_in_flight"], large["peak_in_flight"]) == (1, 4)
     assert large["reference_service_s"] == small["reference_service_s"] == 22
     assert large["modeled_wait_pct"] < small["modeled_wait_pct"]
+
+
+def test_measured_warmup_and_real_prefill_are_both_required(model: Any) -> None:
+    first = example(model, (1, 10))
+    second = example(model, (0.2, 0.2))
+    case = model.Work([first, second])
+    plan = model.Policy("pre", 4)
+    # First two pages cover two tables. A third, rounded down, is one.
+    waiting = case.estimate(plan, startup=False, prefill=True)
+    assert waiting["first_ready_s"] == 1.0
+    assert waiting["fill_tables"] == 1
+    assert waiting["fill_s"] == 1.0
+    assert waiting["startup_seconds"] == 1.0
+    assert waiting["modeled_s"] == 24.0
+    assert waiting["modeled_wait_pct"] == pytest.approx(400 / 24)
+    slow_device = replace(first, recorded=dict(cold_s=18.0, wait_fraction=0))
+    warm = model.Work([slow_device, second]).estimate(plan, prefill=True)
+    assert warm["fill_s"] == 1.0
+    assert warm["startup_seconds"] == 15.0
+    assert warm["modeled_wait_pct"] == 0
+
+
+def test_preparing_a_prefix_serves_a_real_page_before_a_future_slow_task(
+    model: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    trial = example(model, (1, 50))
+    work = model.Work([trial])
+
+    def latter(task: Any, policy: Any) -> bool:
+        return bool(task.gid)
+
+    monkeypatch.setattr(work, "urgent", latter)
+    plan = model.Policy("early", 2)
+    a = work.estimate(plan, startup=False, prefill=True, workers=1)
+    b = work.estimate(replace(plan, prime=1), startup=False, prefill=True, workers=1)
+    assert a["fill_s"] == 50
+    assert b["fill_s"] == 1
+    assert a["service_s"] == b["service_s"] == 51
+    assert a["modeled_s"] + a["startup_seconds"] == 60
+    assert b["modeled_s"] + b["startup_seconds"] == 56
+    with pytest.raises(ValueError, match="invalid simulated"):
+        work.estimate(replace(plan, prime=-1))
+
+
+@pytest.mark.parametrize(("recipe", "first_gid"), [("C128", 1), ("C128M6", 0)])
+def test_only_the_observation_trial_prioritizes_its_first_input(
+    model: Any, recipe: str, first_gid: int, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from unittest.mock import Mock
+
+    pool = model.pool
+    case = replace(pool.cases("linked")[0], count=200, workers=1, pages=2, prefill=1, recipe=recipe)
+    ordinary = next(s for s in range(200) if case.role(s)[0] == "native")
+    priority = next(s for s in range(200) if case.role(s)[2] == "rare")
+    first = pool.variable.Group(128, 2, (ordinary,))
+    later = pool.variable.Group(128, 128, (priority,))
+
+    def inventory(instance: Any) -> list[Any]:
+        return [first, later]
+
+    monkeypatch.setattr(pool.Extended, "series", inventory)
+    process = Mock()
+    parent = Mock()
+    process.Pipe.return_value = (parent, Mock())
+    monkeypatch.setattr(pool.mp, "get_context", Mock(return_value=process))
+    farm = pool.Farm(case, -1, Mock())
+    with farm:
+        assert parent.send.call_args.args[0].gid == first_gid
+        assert [r.gid for r in farm.queue] == [1 - first_gid]

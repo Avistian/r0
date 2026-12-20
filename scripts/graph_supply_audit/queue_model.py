@@ -28,6 +28,7 @@ class Policy:
     wide: int = 0
     last: int = 0
     rare: int = 0
+    prime: int = 0
 
 
 @lru_cache(maxsize=200_000)
@@ -122,7 +123,7 @@ class Work:
                 tasks = []
                 for b in sorted(
                     s.case.bundles(g),
-                    key=lambda b: pool.scheduling_weight(b, s.case.role),
+                    key=lambda b: speculative.scheduling_weight(b, s.case.role),
                     reverse=True,
                 ):
                     i = len(self.tasks)
@@ -156,12 +157,24 @@ class Work:
             and (task.gid >= len(self.tasks) - policy.last or b.width >= policy.rare)
         )
 
-    def estimate(self, policy, *, factor=1.0, startup=True, workers=None, chain=1, gpu_factor=1.0):
+    def estimate(
+        self,
+        policy,
+        *,
+        factor=1.0,
+        startup=True,
+        workers=None,
+        chain=1,
+        gpu_factor=1.0,
+        prefill=False,
+    ):
         workers = self.case.workers if workers is None else workers
         if not (
             0 < factor < math.inf
             and 0 < gpu_factor < math.inf
             and policy.pages >= 1
+            and type(policy.prime) is int
+            and policy.prime >= 0
             and type(chain) is int
             and chain >= 1
             and type(workers) is int
@@ -212,8 +225,13 @@ class Work:
         for i in range(policy.pages):
             admit(i)
 
+        initial = [t[0].size for t in self.tasks[: min(boundaries[0], policy.pages)]]
+        speculative.prime(todo, initial, policy.prime)
+        fill_tables = min(case.prefill, max(1, sum(initial) // 3)) if prefill else 0
+        remaining = fill_tables
+        first_ready = fill_time = None
         while completed < len(self.tasks):
-            dispatchable = ready and ready[0] < boundaries[segment]
+            dispatchable = not remaining and ready and ready[0] < boundaries[segment]
             if dispatchable and want <= now:
                 gid = heapq.heappop(ready)
                 if now - want > worst:
@@ -241,7 +259,12 @@ class Work:
                 break
             if completed == boundaries[segment]:
                 segment += 1
-            if ready and ready[0] < boundaries[segment] and (not active or want <= active[0][0]):
+            if (
+                not remaining
+                and ready
+                and ready[0] < boundaries[segment]
+                and (not active or want <= active[0][0])
+            ):
                 now = want
                 continue
             if not active:
@@ -256,7 +279,20 @@ class Work:
             left[current.gid] -= 1
             if not left[current.gid]:
                 heapq.heappush(ready, current.gid)
+                if current.gid < boundaries[0]:
+                    if first_ready is None:
+                        first_ready = now
+                    if remaining:
+                        remaining = max(0, remaining - current.size)
+                        if not remaining:
+                            fill_time = now
+                            begin = want = max(want, now)
         elapsed = free - begin
+        details = (
+            dict(first_ready_s=first_ready, fill_s=fill_time, fill_tables=fill_tables)
+            if prefill
+            else {}
+        )
         cpu_floor = max(service, self.service * factor) / case.workers
         return dict(
             phase=self.phase,
@@ -282,6 +318,7 @@ class Work:
             chain=chain,
             gpu_factor=gpu_factor,
             reference_service_s=self.service * factor,
+            **details,
         )
 
 

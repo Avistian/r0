@@ -326,14 +326,6 @@ def _worker(pipe, sources, fd, make):
             pipe.send(("complete", (result, resource.getrusage(resource.RUSAGE_SELF).ru_maxrss)))
 
 
-def scheduling_weight(bundle, role):
-    # Start expensive roles first within a page. Every slot must complete.
-    kind, _, balance = role(bundle.slots[0])
-    return (
-        {"equal": 5, "typed": 2}.get(kind, 1) * len(bundle.slots) * (2 if balance == "rare" else 1)
-    )
-
-
 class Farm:
     """One bounded page per active group. Acknowledgment follows full H2D."""
 
@@ -382,7 +374,7 @@ class Farm:
         role = source.role
         for b in sorted(
             source.bundles(group),
-            key=lambda job: scheduling_weight(job, role),
+            key=lambda job: speculative.scheduling_weight(job, role),
             reverse=True,
         ):
             task = Task(gid, page, len(pos), tuple(pos[s] for s in b.slots), b, index)
@@ -425,7 +417,11 @@ class Farm:
         try:
             for page in range(self.case.pages):
                 self._open(page)
-            if self.case.calibrated and not self.board:
+            if self.board and self.case.recipe == observation.RECIPE:
+                end = min(self.next, self.series.ends[0])
+                counts = (len(g.slots) for g in self.groups[:end])
+                speculative.prime(self.queue, counts, self.case.prefill)
+            elif self.case.calibrated and not self.board:
                 self._ahead()
             for i in range(self.case.workers):
                 parent, child = ctx.Pipe()
