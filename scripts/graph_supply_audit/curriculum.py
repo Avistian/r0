@@ -182,13 +182,13 @@ def summarize(layout, rows):
     return result
 
 
-def build(path, out, seed, jobs, recipe="C1024", chain_width=1):
+def build(path, out, seed, jobs, recipe="C1024", chain_width=1, later_width=1):
     if not 1 <= jobs <= 64:
         raise ValueError("worker count outside 1..64")
     with path.open() as stream:
         layout = validate(list(csv.DictReader(stream)), seed)
     out.mkdir(exist_ok=False, parents=True)
-    chains = list(layout.chains(chain_width))
+    chains = list(layout.chains(chain_width, later_width=later_width))
     rows = []
     with ProcessPoolExecutor(max_workers=jobs) as pool, (out / "windows.jsonl").open("x") as log:
         measure_one = partial(measure_chain, recipe=recipe)
@@ -216,5 +216,14 @@ if __name__ == "__main__":
     parser.add_argument("--jobs", type=int, default=1)
     parser.add_argument("--recipe", choices=("C1024", "C128", observation.RECIPE), default="C1024")
     parser.add_argument("--chain-width", type=int, choices=(1, 2, 3), default=1)
+    parser.add_argument("--later-width", type=int, choices=(1, 2, 3), default=1)
     args = parser.parse_args()
-    build(args.inventory, args.out, args.seed, args.jobs, args.recipe, args.chain_width)
+    build(
+        args.inventory,
+        args.out,
+        args.seed,
+        args.jobs,
+        args.recipe,
+        args.chain_width,
+        args.later_width,
+    )

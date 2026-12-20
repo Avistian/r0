@@ -16,7 +16,17 @@ from graph_supply import campaign, demand, variable_pool
 from . import exposure, report, training_cost
 
 PHASES = ("contextA", "contextA2", "long25", "long60")
-MODES = ("steady", "refill", "pair-A", "triple-A")
+BASE_MODES = ("steady", "refill", "pair-A", "triple-A")
+MODES = (*BASE_MODES, "triple-all")
+
+
+def chain_width(stage, mode):
+    """Later windows stay independent unless explicitly linked."""
+    if mode == "triple-all":
+        return 3
+    if stage == "A":
+        return {"pair-A": 2, "triple-A": 3}.get(mode, 1)
+    return 1
 
 
 @dataclass(frozen=True)
@@ -107,9 +117,7 @@ def price(m, tables, gflops, *, mode, slowdown, span=None):
     # Charge all work including stalls. An initially full buffer cannot give
     # a sustained rate above the workers' observed service capacity.
     unit = max(m.seconds / m.tables, 1 / m.ceiling) * max(1.0, gflops / m.gflops) * (1 + slowdown)
-    size = span
-    if m.stage == "A":
-        size *= {"pair-A": 2, "triple-A": 3}.get(mode, 1)
+    size = span * chain_width(m.stage, mode)
     intervals = (min(tables - first, size) * unit for first in range(0, tables, size))
     sessions, setup_s, refill_s = account(m, intervals, mode=mode)
     windows = (tables + span - 1) // span
@@ -148,7 +156,7 @@ def minimum_rate(m, tables, available, *, mode, span):
     # Invert the cost function with speed measured in delivered tables per
     # wall second. The explicit test for a 6-hour breach is independent of
     # the measured learner speed and is monotone under increasing rates.
-    parts = {"pair-A": 2, "triple-A": 3}.get(mode, 1)
+    parts = chain_width(m.stage, mode)
     room = training_cost.WINDOW - max(180.0, cold)
     if room <= 0:
         raise ValueError("no available session time")
@@ -275,7 +283,7 @@ def build(root, schedule, out, *, linked=False):
             for target in (0.30, 0.50):
                 demand_rows.append(demand_row(m, per_table, target))
             expected = exposure.expected(spec.recipe, exposure.CAPS[stage]) / 1e9
-            for mode in MODES:
+            for mode in BASE_MODES:
                 for slowdown in (0, 0.05, 0.10, 0.20):
                     cost = price(
                         m, tables, max(expected, per_table), mode=mode, slowdown=slowdown, span=span
@@ -285,7 +293,7 @@ def build(root, schedule, out, *, linked=False):
                     rows.append(cost)
     totals = []
     limits = []
-    for mode in MODES:
+    for mode in BASE_MODES:
         for margin in (0, 5, 10, 20):
             phases = [r for r in rows if r["mode"] == mode and r["slowdown_pct"] == margin]
             worst = [

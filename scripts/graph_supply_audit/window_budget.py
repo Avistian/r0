@@ -54,7 +54,7 @@ def estimate(m, trial, windows, *, mode, slowdown):
     unit = max(m.seconds / m.tables, 1 / m.ceiling) * (1 + slowdown)
     weights = [relative(w, trial) for w in windows]
     durations = [w["tables"] * v * unit for w, v in zip(windows, weights, strict=True)]
-    span = 3 if mode == "triple-A" and m.stage == "A" else 1
+    span = envelope.chain_width(m.stage, mode)
     chains = (sum(durations[i : i + span]) for i in range(0, len(windows), span))
     sessions, startup, refill = envelope.account(m, chains, mode=mode)
     work_s = sum(durations)

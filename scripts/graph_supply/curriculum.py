@@ -3,6 +3,8 @@
 import hashlib
 import json
 from dataclasses import asdict, dataclass, replace
+from itertools import batched, groupby
+from operator import attrgetter
 
 from . import (
     campaign,
@@ -112,23 +114,18 @@ class Layout:
                 first = window.end
                 index += 1
 
-    def chains(self, width, *, cursor=0):
-        """Keep interruptions from changing the next planned refill or stage cut."""
-        if type(width) is not int or not 1 <= width <= 3:
-            raise ValueError("invalid Stage A chain width")
+    def chains(self, width, *, cursor=0, later_width=1):
+        """Refill at fixed, stage-local boundaries, even after an interruption."""
+        for n in (width, later_width):
+            if type(n) is not int or not 1 <= n <= 3:
+                raise ValueError("invalid chain width")
         self.at(cursor)
-        pending = []
-        for window in self.windows():
-            if window.first < cursor:
-                continue
-            pending.append(window)
-            if (
-                window.stage != "A"
-                or (window.index + 1) % width == 0
-                or window.end == self.counts[0]
-            ):
-                yield tuple(pending)
-                pending.clear()
+        for stage, windows in groupby(self.windows(), key=attrgetter("stage")):
+            for chain in batched(windows, width if stage == "A" else later_width):
+                # Slice the first surviving chain only after fixing the refill
+                # points. Resuming must never change a later boundary.
+                if chain[-1].first >= cursor:
+                    yield tuple(w for w in chain if w.first >= cursor)
 
     def at(self, cursor):
         """Resume only from a committed window boundary, without replaying earlier RNG."""

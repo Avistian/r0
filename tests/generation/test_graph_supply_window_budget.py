@@ -74,3 +74,34 @@ def test_different_schedule_is_rejected_before_projection(study: Any, tmp_path: 
     (tmp_path / "windows.jsonl").write_text("{}\n")
     with pytest.raises(ValueError, match="plan digest"):
         study.inventory(tmp_path)
+
+
+@pytest.mark.parametrize("stage", ["A", "B", "C"])
+@pytest.mark.parametrize("mode", ["refill", "pair-A", "triple-A", "triple-all"])
+def test_joint_refill_choice_uses_same_session_bound_as_the_planner(
+    study: Any, stage: str, mode: str
+) -> None:
+    base = dict(tables=10000, groups=100, cells=1000000, flops=1200000000000000)
+    m = study.envelope.Measurement("example", stage, 8, 12, 48, 10000, 100, 140, 180, 120)
+    count = 7
+    span = 3 if mode == "triple-all" else 1
+    if stage == "A":
+        span = {"triple-A": 3, "pair-A": 2}.get(mode, span)
+    expected = ((count - 1) // span) * 40
+    direct = study.envelope.price(m, count * 10000, 120, mode=mode, slowdown=0)
+    actual = study.estimate(m, base, [base] * count, mode=mode, slowdown=0)
+    assert actual["refill_s"] == direct["refill_s"] == expected
+    assert actual["sessions"] == direct["sessions"] == 1
+    assert actual["work_s"] == 700
+    assert actual["price"] == pytest.approx(direct["price"])
+
+
+@pytest.mark.parametrize("stage", ["B", "C"])
+def test_chained_later_stages_cannot_exceed_the_session_limit(study: Any, stage: str) -> None:
+    base = dict(tables=10000, groups=100, cells=1000000, flops=1200000000000000)
+    m = study.envelope.Measurement("test", stage, 8, 12, 48, 10000, 6000, 6040, 10, 120)
+    tim = study.estimate(m, base, [base] * 6, mode="triple-all", slowdown=0)
+    assert tim["refill_s"] == 0
+    assert tim["sessions"] == 2
+    with pytest.raises(ValueError, match="session"):
+        study.estimate(m, base, [base] * 3, mode="triple-all", slowdown=0.2)

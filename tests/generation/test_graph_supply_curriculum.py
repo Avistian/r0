@@ -190,3 +190,35 @@ def test_audit_measures_the_actual_linked_plan_without_reordering(curriculum: An
         audit.measure_chain(chain[::-1], recipe="C128")
     with pytest.raises(ValueError, match="ordered inventory"):
         audit.summarize(layout, records)
+
+
+def test_long_chains_align_to_each_stage_even_after_a_resume(curriculum: Any) -> None:
+    layout = curriculum.Layout((49_057_200, 822_400, 120_400), seed=3670001)
+    groups = list(layout.chains(3, later_width=3))
+    assert len(groups) == 409 + 115 + 34
+    assert [w for block in groups for w in block] == list(layout.windows())
+    assert all(len({w.stage for w in block}) == 1 for block in groups)
+    assert [w.count for w in groups[523]] == [1600]
+    assert [w.count for w in groups[524]] == [1200] * 3
+    assert [w.count for w in groups[-1]] == [1200, 400]
+    for width in (1, 2, 3):
+        parts = list(layout.chains(2, later_width=width))
+        for cursor in (49_059_600, 49_878_000, 49_880_800, 49_999_600):
+            actual = list(layout.chains(2, cursor=cursor, later_width=width))
+            assert actual == [
+                tuple(w for w in g if w.first >= cursor) for g in parts if g[-1].first >= cursor
+            ]
+    for bad in (0, 4, True, 1.0):
+        with pytest.raises(ValueError, match="chain"):
+            list(layout.chains(1, later_width=bad))
+
+
+def test_long_chain_preserves_individual_plan_receipts(curriculum: Any) -> None:
+    audit = import_module("graph_supply_audit.curriculum")
+    layout = curriculum.Layout((49_057_200, 822_400, 120_400), seed=3670001)
+    for position in (49_057_200, 49_879_600):
+        rows = next(layout.chains(3, later_width=3, cursor=position))
+        assert len(rows) == 3
+        assert audit.measure_chain(rows, recipe="C128M6") == [
+            audit.measure(w, recipe="C128M6") for w in rows
+        ]
