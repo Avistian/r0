@@ -24,12 +24,13 @@ from r0.modules.model.lib.preprocessing import pack_input as pack_input
 from r0.modules.model.lib.preprocessing import pack_targets as pack_targets
 from r0.modules.model.lib.shape_windows import shape_microbatches as shape_microbatches
 from r0.modules.model.lib.tabicl import TabICLv2 as TabICLv2
-from r0.modules.model.lib.tabicl import TabICLv2Config as TabICLv2Config
+from r0.modules.model.lib.tabicl import rank_values as rank_values
 from r0.modules.model.lib.tabicl import tabicl_loss as tabicl_loss
 from r0.modules.model.lib.tabicl_attention import QueryScale as QueryScale
 from r0.modules.model.lib.tabicl_attention import rotate as rotate
 from r0.modules.model.lib.tabicl_bundle import load_tabicl as load_tabicl
 from r0.modules.model.lib.tabicl_bundle import save_tabicl as save_tabicl
+from r0.modules.model.lib.tabicl_config import TabICLv2Config as TabICLv2Config
 from r0.modules.model.lib.tabicl_pairs import partners as partners
 from r0.modules.model.lib.tabicl_relative import compatibility as compatibility
 from r0.modules.model.lib.tabicl_schedule import TableSchedule as TableSchedule

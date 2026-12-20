@@ -1,8 +1,6 @@
 """Single-network TabICLv2 backbone. See https://arxiv.org/abs/2602.11139."""
 
 from collections.abc import Sequence
-from dataclasses import dataclass
-from typing import Literal
 
 import torch
 from torch import nn
@@ -13,80 +11,26 @@ from r0.modules.episodes import CompactPredictorView, PredictorView, Target
 from .contracts import LearnerConfig, Prediction
 from .layers import Linear, parameter
 from .preprocessing import Packed, pack
-from .tabicl_attention import Block, InducedColumn
+from .tabicl_attention import Block, InducedColumn, QueryScale
+from .tabicl_config import TabICLv2Config, TaskLayers
 from .tabicl_readout import SymmetricReadout, frequency_rank
 from .tabicl_relative import RelativeBias
 from .tabicl_schedule import TableSchedule, encode_context, encode_rows
 from .tabicl_support import SupportEmbedding
 
 
-@dataclass(frozen=True)
-class TabICLv2Config:
-    """A fixed three-stage architecture at four scales."""
-
-    task: Literal["classification", "regression", "shared"] = "shared"
-    profile: Literal["paper", "medium", "small", "cpu"] = "paper"
-
-    encoding: Literal[
-        "rank", "support", "pairs", "symmetric", "equivariant", "equivariant-pairs", "relative"
-    ] = "rank"
-    v2_layout: bool = False
-
-    def __post_init__(self) -> None:
-        if type(self.v2_layout) is not bool or (self.v2_layout and self.encoding != "rank"):
-            raise ValueError("the released layout requires the original feature path")
-        if self.encoding not in (
-            "rank",
-            "support",
-            "pairs",
-            "symmetric",
-            "equivariant",
-            "equivariant-pairs",
-            "relative",
-        ):
-            raise ValueError("unknown feature encoding")
-        if self.task not in ("classification", "regression", "shared") or self.profile not in (
-            "paper",
-            "medium",
-            "small",
-            "cpu",
-        ):
-            raise ValueError("unknown TabICLv2 task or profile")
-
-    @property
-    def dimensions(self) -> tuple[int, int, int, int, int, int]:
-        # Cell width, heads, inducing states, column layers, row layers, ICL layers.
-        return {
-            "cpu": (16, 2, 8, 1, 1, 2),
-            "small": (48, 4, 32, 2, 2, 4),
-            "medium": (80, 8, 64, 2, 2, 8),
-            "paper": (128, 8, 128, 3, 3, 12),
-        }[self.profile]
-
-
-class LabelProjection(Linear):
-    """A lookup with an additional shared bias, including for the ICL target embedding."""
-
-    def forward(self, x: torch.Tensor) -> torch.Tensor:
-        return F.embedding(x, self.weight.T) + self.bias
-
-
-class TaskLayers(nn.Module):
-    def __init__(
-        self, d: int, regression: bool, rng: torch.Generator, *, v2_layout: bool = False
-    ) -> None:
-        super().__init__()
-        inputs, outputs = (1, 999) if regression else (10, 10)
-        if regression:
-            self.early: nn.Module = Linear(inputs, d, rng)
-            self.late: nn.Module = Linear(inputs, 4 * d, rng)
-        elif v2_layout:
-            self.early = LabelProjection(inputs, d, rng)
-            self.late = LabelProjection(inputs, 4 * d, rng)
-        else:
-            self.early = nn.Embedding(inputs, d, _weight=parameter((inputs, d), rng, 0.2))
-            self.late = nn.Embedding(inputs, 4 * d, _weight=parameter((inputs, 4 * d), rng, 0.2))
-        self.head = nn.Sequential(Linear(4 * d, 8 * d, rng), nn.GELU(), Linear(8 * d, outputs, rng))
+def rank_values(p: Packed) -> torch.Tensor:
+    """Prepare a v2 rank-encoded input from context statistics and unlabeled query features."""
+    c = p.view.context_count
+    # Context-ranked categorical codes are standardized only on observed context.
+    # Missing, rare and unseen categories use the neutral value.
+    observed = p.category >= 3
+    codes = p.category.float()
+    count = observed[:c].sum(0).clamp_min(1)
+    center = (codes[:c] * observed[:c]).sum(0) / count
+    diff = (codes - center) * observed
+    std = (diff[:c].square().sum(0) / count).clamp_min(1e-6).sqrt()
+    return torch.where(p.kinds == 3, diff / std, p.numeric).clamp(-10, 10)
 
 
 class TabICLv2(nn.Module):
@@ -136,6 +80,18 @@ class TabICLv2(nn.Module):
         self.relative = RelativeBias(d, heads, rng) if config.encoding == "relative" else None
         if config.v2_layout:
             self._initialize_v2(rng)
+        # Draw new parameters last so the two heads and common projections
+        # receive exactly the same random initialization in each contender.
+        self.row_memory = parameter((12, d), rng) if config.trunk == "latent-row" else None
+        self.context_memory = (
+            parameter((config.context_slots, 4 * d), rng) if config.trunk == "induced-icl" else None
+        )
+
+    def use_fp32_query_scaling(self) -> None:
+        """Keep both QASSMax MLPs in FP32 under mixed precision training."""
+        for layer in self.modules():
+            if isinstance(layer, QueryScale):
+                layer.fp32 = True
 
     @torch.no_grad()
     def _initialize_v2(self, rng: torch.Generator) -> None:
@@ -164,16 +120,7 @@ class TabICLv2(nn.Module):
         if self.support is not None:
             # Nominal columns have no numeric magnitude or lexical ordering.
             return p.numeric.clamp(-10, 10)
-        c = p.view.context_count
-        # Context-ranked categorical codes are standardized only on observed context.
-        # Missing, rare and unseen categories use the neutral value.
-        observed = p.category >= 3
-        codes = p.category.float()
-        count = observed[:c].sum(0).clamp_min(1)
-        center = (codes[:c] * observed[:c]).sum(0) / count
-        diff = (codes - center) * observed
-        std = (diff[:c].square().sum(0) / count).clamp_min(1e-6).sqrt()
-        return torch.where(p.kinds == 3, diff / std, p.numeric).clamp(-10, 10)
+        return rank_values(p)
 
     def _cpu_columns(self, groups: torch.Tensor, labels: torch.Tensor) -> torch.Tensor:
         """Evaluate independent columns in small batches without storing all activations."""
@@ -204,6 +151,10 @@ class TabICLv2(nn.Module):
     ) -> tuple[torch.Tensor, torch.Tensor | None, torch.Tensor | None]:
         c = p.view.context_count
         values = self._values(p)
+        if self.config.trunk != "tabicl":
+            y = p.targets.unsqueeze(0)
+            rows = self._scheduled(values, y, layers, 16384)
+            return self._queries(rows, y, layers, False)[0], None, None
         symmetric = self.readout is not None
         if symmetric:
             grouped = torch.stack((values, values.abs(), values.clamp(-1, 1)), dim=-1)
@@ -353,6 +304,14 @@ class TabICLv2(nn.Module):
         *,
         row_tokens: int = 16384,
     ) -> torch.Tensor:
+        if self.config.trunk != "tabicl":
+            rows = torch.cat(
+                [
+                    self._scheduled(x, y.unsqueeze(0), layers, row_tokens)
+                    for x, y in zip(values, targets, strict=True)
+                ]
+            )
+            return self._finish_rows(rows, targets, layers)
         n, c = values[0].shape[0], targets.shape[1]
         widths = [v.shape[1] for v in values]
         groups = torch.cat([self._groups(v) for v in values], 1)
@@ -384,6 +343,19 @@ class TabICLv2(nn.Module):
         rows = torch.stack([encoded[i] for i in range(len(values))])
         return self._finish_rows(rows, targets, layers)
 
+    def _scheduled(
+        self, x: torch.Tensor, targets: torch.Tensor, layers: TaskLayers, budget: int
+    ) -> torch.Tensor:
+        tiles = TableSchedule(64, max(1, budget // (x.size(1) + 4)), recompute=False, pooled=True)
+        return encode_rows(self, self._groups(x).unsqueeze(0), layers.early(targets), tiles)
+
+    def _queries(
+        self, rows: torch.Tensor, targets: torch.Tensor, layers: TaskLayers, compact: bool
+    ) -> torch.Tensor:
+        c = targets.size(1)
+        rows = torch.cat((rows[:, :c] + layers.late(targets), rows[:, c:]), dim=1)
+        return self.final_norm(encode_context(self, rows, c, compact_queries=compact))
+
     def _finish_rows(
         self,
         rows: torch.Tensor,
@@ -392,10 +364,7 @@ class TabICLv2(nn.Module):
         *,
         compact_queries: bool = False,
     ) -> torch.Tensor:
-        c = targets.size(1)
-        rows = torch.cat((rows[:, :c] + layers.late(targets), rows[:, c:]), dim=1)
-        predictions = encode_context(self, rows, c, compact_queries=compact_queries)
-        raw = layers.head(self.final_norm(predictions)).float()
+        raw = layers.head(self._queries(rows, targets, layers, compact_queries)).float()
         if not bool(torch.isfinite(raw).all()):
             raise ValueError("nonfinite TabICLv2 output")
         return raw

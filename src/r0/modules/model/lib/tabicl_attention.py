@@ -19,6 +19,7 @@ class QueryScale(nn.Module):
         gate_in, gate_out = Linear(dim, 64, rng), Linear(64, dim, rng)
         self.base = nn.Sequential(first, nn.GELU(), last)
         self.gate = nn.Sequential(gate_in, nn.GELU(), gate_out)
+        self.fp32 = False
         # Start near ordinary attention while retaining a nonzero length gradient.
         with torch.no_grad():
             last.weight.mul_(0.025)
@@ -27,6 +28,12 @@ class QueryScale(nn.Module):
             gate_out.bias.zero_()
 
     def forward(self, query: torch.Tensor, length: int) -> torch.Tensor:
+        if self.fp32:
+            with torch.autocast(query.device.type, enabled=False):
+                return self._scale(query.float(), length).to(query.dtype)
+        return self._scale(query, length)
+
+    def _scale(self, query: torch.Tensor, length: int) -> torch.Tensor:
         if torch.compiler.is_compiling():
             # Keep the actual key length symbolic. Python math.log would guard
             # on its value and force a new graph for every context length.
