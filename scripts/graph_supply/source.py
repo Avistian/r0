@@ -12,8 +12,8 @@ from r0.modules.episodes import CompactPredictorView, Feature
 from r0.modules.generation import mixture_numeric
 from r0.modules.model import TabICLv2, TabICLv2Config, pack
 
+from .forest import SIGNAL_VERSION, backend, gate
 from .forest import VERSION as FILTER_VERSION
-from .forest import backend, gate
 from .forest import signal as _signal
 from .graph import SLAB, Refused
 
@@ -124,6 +124,7 @@ def routing_score(x, y, classes, context, stats):
     if not 3 <= n <= min(len(x), len(y)):
         raise ValueError("incomplete routing support")
     x, y = x[:n], y[:n]
+    stats["signal_version"] = SIGNAL_VERSION
     stats["routing_engine"] = "sklearn-classifier" if classes else backend(y, False)
     start = time.monotonic()
     stats["routing_rows"] = min(2048, 2 * n // 3)

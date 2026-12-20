@@ -107,6 +107,7 @@ def audit(series, trace, out):
     for r in soak.stream(trace):
         if r["section"] not in ("attempt", "extra-attempt"):
             continue
+        soak.check_routing(r)
         row = totals[series.index(r["gid"])]
         row["proposals"] += 1
         key = outcome(r)

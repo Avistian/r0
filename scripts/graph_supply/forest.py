@@ -15,6 +15,7 @@ from r0.modules.priors import (
 )
 
 VERSION = "graph-supply-oob-fp32-v2"
+SIGNAL_VERSION = "graph-supply-routing-fp32-v2"
 
 
 @lru_cache(maxsize=1)
@@ -123,6 +124,20 @@ def backend(y, classification):
 
 
 def signal(pair, *, train, context, fp32):
+    """Refuse overflow on both backends before finite loss / inf can look perfect."""
+    from .graph import Refused
+
+    with np.errstate(over="raise", invalid="raise", divide="raise"):
+        try:
+            result = _checked_signal(pair, train=train, context=context, fp32=fp32)
+        except FloatingPointError as exc:
+            raise Refused("routing error arithmetic overflow") from exc
+    if not np.isfinite(result[1]):
+        raise Refused("nonfinite routing score")
+    return result
+
+
+def _checked_signal(pair, *, train, context, fp32):
     from r0.modules.generation import mixture_numeric
     from r0.modules.generation import routing_signal as _signal
 

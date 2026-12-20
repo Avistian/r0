@@ -99,3 +99,33 @@ def test_outlier_that_only_overflows_the_bootstrap_is_refused(
         pytest.raises(ValueError, match="filter error arithmetic overflow"),
     ):
         forest.gate(x, y, False, fp32=True)
+
+
+@pytest.mark.parametrize("dense", [True, False])
+def test_overflowed_routing_baseline_cannot_earn_perfect_signal(forest: Any, dense: bool) -> None:
+    forest.install()
+    source = import_module("graph_supply.source")
+    control = import_module("graph_supply.scheduled")
+    graph = import_module("graph_supply.graph")
+    signs = np.tile(np.array([1.0, -1.0], np.float32), 48)
+    x = signs[:, None]
+    y = signs * np.float32(4e18)
+    y[64:] *= np.float32(0.9)
+    if dense:
+        y += np.arange(len(y), dtype=np.float32) * np.float32(1e14)
+    assert forest.backend(y, False) == ("dense" if dense else "sklearn-tied")
+    # All labels and individual squared errors are representable. Only
+    # their sum overflows. Finite loss divided by infinity used to score 1.
+    err = (y[64:] - y[:64].mean()) ** 2
+    assert np.isfinite(err).all()
+    assert err.sum(dtype=np.float64) > np.finfo(np.float32).max
+    for evaluate in (source.routing_score, control._reference_score):
+        stats: dict[str, Any] = {}
+        with (
+            np.errstate(all="ignore"),
+            pytest.raises(graph.Refused, match="routing error arithmetic overflow"),
+        ):
+            evaluate(x, y, 0, len(y), stats)
+        assert "signal" not in stats
+    with pytest.raises(graph.Refused, match="routing error arithmetic overflow"):
+        forest.signal((0, (x, y)), train=64, context=96, fp32=True)

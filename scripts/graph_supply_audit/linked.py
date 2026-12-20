@@ -29,7 +29,10 @@ def observations(source, accepted, attempts):
     if source.recipe != observation.RECIPE:
         check(not any("observation" in r for r in attempts), "unexpected masked proposal")
         return {}
-    from .soak import mask_census
+    from .soak import check_routing, mask_census
+
+    for r in attempts:
+        check_routing(r)
 
     check(
         all(r.get("filter_version") == forest.VERSION for r in accepted.values()),
@@ -124,7 +127,8 @@ def results(events, packet, *, phase="linked"):
     if spec.recipe == observation.RECIPE:
         check(
             cfg.get("observation_version") == observation.VERSION
-            and cfg.get("filter_version") == forest.VERSION,
+            and cfg.get("filter_version") == forest.VERSION
+            and cfg.get("signal_version") == forest.SIGNAL_VERSION,
             "masked source versions",
         )
     stats = delivery._one(events, "live")

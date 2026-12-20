@@ -15,7 +15,7 @@ from collections import Counter
 from dataclasses import replace
 from pathlib import Path
 
-from graph_supply import campaign, curriculum, graph, host_memory, input_replay, relay
+from graph_supply import campaign, curriculum, forest, graph, host_memory, input_replay, relay
 from graph_supply import observation as obs
 from graph_supply import variable_pool as pool
 
@@ -63,6 +63,15 @@ def grant_index(row, segments):
     if type(index) is not int or not 0 <= index < segments:
         raise ValueError("invalid grant segment")
     return index
+
+
+def check_routing(r):
+    """Reject pre-guard scores in new measurements, including rejected proposals."""
+    if (
+        any(k in r for k in ("routing_engine", "routing_rows", "signal", "signal_version"))
+        and r.get("signal_version") != forest.SIGNAL_VERSION
+    ):
+        raise ValueError("unrecognized routing score in observation")
 
 
 def check_observation(r):

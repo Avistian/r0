@@ -171,6 +171,7 @@ def local(audit, layout, stage, mode, workers, src, actual):
                 raise ValueError("unmatched CPU delivery receipt")
     for r in soak.stream(path):
         if r["section"] == "attempt":
+            soak.check_routing(r)
             turns[series.index(r["gid"])].append(r)
         if r["section"] == "extra-attempt":
             raise ValueError("unexpected speculative work")

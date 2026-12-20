@@ -18,7 +18,7 @@ from graph_supply.curriculum import Layout
 
 from . import curriculum, envelope, mask_projection, report, training_cost, worker_cost
 
-PLAN = "75d4c8dce7114f9a5b35ab2985dd819740e0eebdb997bef6d44f8a92c6220df0"
+PLAN = "181b19ee8b37511531c4d5ffb5aae333104152efa980fc37637f82662081a05a"
 WORK = ("tables", "groups", "cells", "flops")
 
 

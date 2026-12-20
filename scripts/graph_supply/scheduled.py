@@ -29,9 +29,13 @@ def _reference_score(x, y, classes, n, stats):
     # 2048-row training fold on a shorter context leaves no holdout, so the
     # reference would return a degenerate score without fitting any trees.
     train = 2048 * min(n, 3072) // 3072
-    _, score = routing_signal(
-        (int(bool(classes)), (x[:n], y[:n])), train=train, context=n, fp32=True
-    )
+    with np.errstate(over="raise", invalid="raise", divide="raise"):
+        try:
+            _, score = routing_signal(
+                (int(bool(classes)), (x[:n], y[:n])), train=train, context=n, fp32=True
+            )
+        except FloatingPointError as exc:
+            raise graph.Refused("routing error arithmetic overflow") from exc
     if not np.isfinite(score):
         raise graph.Refused("nonfinite routing score")
     stats["signal"] = score

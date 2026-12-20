@@ -73,6 +73,7 @@ class Window:
                         forest.VERSION,
                         reuse.VERSION,
                         routing.VERSION,
+                        forest.SIGNAL_VERSION,
                         input_replay.VERSION,
                         *((observation.VERSION,) if case.recipe == observation.RECIPE else ()),
                     ),
