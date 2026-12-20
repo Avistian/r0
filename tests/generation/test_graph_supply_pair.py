@@ -68,6 +68,37 @@ def test_resume_carries_both_specialists_and_independent_step_clocks(
         pair.resume_pair(tmp_path, new(pair)[0], plans)
     assert pair.resume_pair(tmp_path, new(pair)[0], plans, previous=True) == 8
 
+    # A previous checkpoint must be usable as the parent of the next save.
+    replacement, _ = new(pair)
+    old_index = (tmp_path / "latest.json").read_bytes()
+    assert pair.resume_pair(tmp_path, replacement, plans, previous=True) == 8
+    assert (tmp_path / "latest.json").read_bytes() == old_index
+    advance(replacement, 1)
+    with pytest.raises(ValueError, match="digest"):
+        pair.save_pair(tmp_path, w, plans)
+    new_entry = pair.save_pair(tmp_path, replacement, plans)
+    assert new_entry["cursor"] == 16
+    assert target.read_bytes() == b"interrupted write"
+    assert pair.latest(tmp_path, previous=True)[1] == first
+    next_run, _ = new(pair)
+    assert pair.resume_pair(tmp_path, next_run, plans) == 16
+    for head in w:
+        torch.testing.assert_close(
+            w[head].trainer.net.state_dict(),
+            next_run[head].trainer.net.state_dict(),
+            rtol=0,
+            atol=0,
+        )
+        torch.testing.assert_close(
+            w[head].trainer.optimizer.state_dict(),
+            next_run[head].trainer.optimizer.state_dict(),
+            rtol=0,
+            atol=0,
+        )
+    advance(replacement, 2)
+    assert pair.save_pair(tmp_path, replacement, plans)["cursor"] == 24
+    assert pair.latest(tmp_path, previous=True)[1] == new_entry
+
 
 def test_reject_incomplete_or_misaligned_specialists(tmp_path: Path, pair: Any) -> None:
     w, plans = new(pair)

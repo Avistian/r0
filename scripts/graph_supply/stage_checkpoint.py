@@ -12,6 +12,8 @@ import torch
 
 from . import stability
 
+_NAMES = tuple(f"stage-{i}.pt" for i in range(3))
+
 
 def _digest(path):
     if path.is_symlink() or not path.is_file():
@@ -26,7 +28,7 @@ def latest(root, *, previous=False):
         raise ValueError("invalid stage checkpoint index")
     head = json.loads(index.read_bytes())
     entry = head["previous" if previous else "current"]
-    if not entry or entry["name"] not in ("stage-0.pt", "stage-1.pt", "stage-2.pt"):
+    if not entry or entry["name"] not in _NAMES:
         raise ValueError("no requested stage checkpoint")
     path = root / entry["name"]
     if _digest(path) != entry["sha256"]:
@@ -80,7 +82,7 @@ def save(root, model, watch, plan, *, step, cursor):
     if getattr(model, "pending", 0):
         raise ValueError("unfinished gradient window")
     return _commit(
-        root, dict(identity=identity, step=step, cursor=cursor, **_snapshot(model, watch))
+        root, dict(identity=identity, step=step, cursor=cursor, **_snapshot(model, watch)), (model,)
     )
 
 
@@ -93,26 +95,54 @@ def _snapshot(model, watch):
     )
 
 
-def _commit(root, state):
+def _parent(root, trainers):
+    """Only explicit restoration of this exact index may replace a damaged head.
+
+    Keep both named files untouched until the repaired manifest is durable.
+    A healthy head retains its ordinary progress check.
+    """
+    index = root / "latest.json"
+    tags = {getattr(t, "recovery_index", None) for t in trainers}
+    if len(tags) != 1:
+        raise ValueError("inconsistent checkpoint recovery")
+    tag = tags.pop()
+    if tag is not None and _digest(index) != tag:
+        raise ValueError("checkpoint index changed since recovery")
+    if not index.exists():
+        if any(root.glob("stage-*.pt")):
+            raise ValueError("unrecognized previous stage files")
+        return None, set()
+    head = json.loads(index.read_bytes())
+    current, previous = head["current"], head["previous"]
+    names = {e["name"] for e in (current, previous) if e}
+    if not current or not names <= set(_NAMES) or len(names) != 1 + bool(previous):
+        raise ValueError("invalid checkpoint slots")
+    if tag is not None:
+        _, recovered = latest(root, previous=True)
+        if current["identity"] != recovered["identity"]:
+            raise ValueError("checkpoint recovery identity changed")
+        path = root / current["name"]
+        if path.is_symlink():
+            raise ValueError("invalid stage checkpoint file")
+        if not path.exists() or _digest(path) != current["sha256"]:
+            return recovered, names
+        return current, names
+    return latest(root)[1], names
+
+
+def _commit(root, state, trainers):
     _check_finite(state)
     identity, step, cursor = state["identity"], state["step"], state["cursor"]
     root.mkdir(exist_ok=True, parents=True)
     index = root / "latest.json"
     if root.is_symlink() or index.is_symlink():
         raise ValueError("invalid checkpoint root")
-    active = None
-    occupied = set()
-    if index.exists():
-        _, active = latest(root)
-        if active["identity"] != identity or step <= active["step"] or cursor <= active["cursor"]:
-            raise ValueError("checkpoint identity changed or progress reversed")
-        occupied.add(active["name"])
-        before = json.loads(index.read_bytes())["previous"]
-        if before:
-            occupied.add(before["name"])
-    elif any(root.glob("stage-*.pt")):
-        raise ValueError("unrecognized previous stage files")
-    name = next(f"stage-{i}.pt" for i in range(3) if f"stage-{i}.pt" not in occupied)
+    active, occupied = _parent(root, trainers)
+    if active and (
+        active["identity"] != identity or step <= active["step"] or cursor <= active["cursor"]
+    ):
+        raise ValueError("checkpoint identity changed or progress reversed")
+    name = next(n for n in _NAMES if n not in occupied)
     with tempfile.TemporaryDirectory(dir=root) as work:
         new = Path(work) / name
         with new.open("xb") as file:
@@ -129,6 +159,8 @@ def _commit(root, state):
         _sync(root)
         manifest.replace(index)
         _sync(root)
+    for trainer in trainers:
+        trainer.recovery_index = None
     return entry
 
 
@@ -151,10 +183,12 @@ def _load(root, *, previous):
 
 def resume(root, model, plan, *, previous=False):
     """Same stage only. Input order is determined by the plan and the next cursor."""
+    recovery = _digest(root / "latest.json") if previous else None
     state = _load(root, previous=previous)
     if state["identity"] != _identity(model, plan):
         raise ValueError("resume identity mismatch")
     _restore(model, state)
+    model.recovery_index = recovery
     return state["step"], state["cursor"]
 
 
@@ -258,13 +292,18 @@ def save_pair(root, windows, plans):
             raise ValueError("halted specialist")
         states[name] = dict(step=w.step, tables=w.tables, **_snapshot(t, t.watch))
     step, cursor = _pair_progress(identity, states)
-    return _commit(root, dict(identity=identity, step=step, cursor=cursor, heads=states))
+    return _commit(
+        root,
+        dict(identity=identity, step=step, cursor=cursor, heads=states),
+        tuple(w.trainer for w in windows.values()),
+    )
 
 
 def resume_pair(root, windows, plans, *, previous=False):
     """Resume both specialists into fresh windows or raise before starting further work."""
     identity = _pair_identity(windows, plans)
     _fresh(windows)
+    recovery = _digest(root / "latest.json") if previous else None
     state = _load(root, previous=previous)
     if state["identity"] != identity or _pair_progress(identity, state["heads"]) != (
         state["step"],
@@ -274,6 +313,7 @@ def resume_pair(root, windows, plans, *, previous=False):
     for k, name in _HEADS.items():
         saved = state["heads"][name]
         _restore(windows[k].trainer, saved)
+        windows[k].trainer.recovery_index = recovery
         windows[k].step = saved["step"]
         windows[k].tables = saved["tables"]
     return state["cursor"]
@@ -322,7 +362,9 @@ class Session:
     supply the step at cursor from its pinned plan. Higher scores are better.
     """
 
-    def __init__(self, root, model, plan, validate, *, resume_run=False, clock=time.monotonic):
+    def __init__(
+        self, root, model, plan, validate, *, resume_run=False, previous=False, clock=time.monotonic
+    ):
         self.model = model
         self.root = root
         self.plan = plan
@@ -334,11 +376,13 @@ class Session:
         root.mkdir(parents=True, exist_ok=True)
         if root.is_symlink() or (root / "events.jsonl").is_symlink():
             raise ValueError("invalid stage folder")
+        if type(previous) is not bool or previous and not resume_run:
+            raise ValueError("previous checkpoint requires explicit resume")
         if resume_run:
-            self.step, self.cursor = resume(root, model, plan)
+            self.step, self.cursor = resume(root, model, plan, previous=previous)
             if not self.model.reference:
                 raise ValueError("missing validation baseline")
-            self._log("restored")
+            self._log("restored", previous=previous)
         else:
             if any(root.iterdir()):
                 raise ValueError("fresh stage requires an empty directory")

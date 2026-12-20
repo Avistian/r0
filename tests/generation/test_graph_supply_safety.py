@@ -239,3 +239,49 @@ def test_audit_head_specific_gradient_windows_and_stop_before_third_spike(
     rows[3]["optimizer_step"] = 9
     with pytest.raises(ValueError, match="clock"):
         audit.replay(rows, "trial")
+
+
+def test_resume_previous_keeps_the_last_good_checkpoint_after_the_next_save(
+    tmp_path: Path, risk: Any
+) -> None:
+    ck = import_module("graph_supply.stage_checkpoint")
+    recovery = import_module("graph_supply_audit.recovery")
+    plan = dict(stage="B", version="v7", seed=37, offset=300, steps=4)
+
+    def model() -> Any:
+        return risk.make("B", True, device=torch.device("cpu"), profile="cpu", steps=4)
+
+    def validate(step: int) -> dict[str, float]:
+        return {"held_out": 0.55}
+
+    now = [0.0]
+    control = ck.Session(tmp_path, model(), plan, validate, clock=lambda: now[0])
+    batch, _ = recovery.episode(0)
+    now[0] = 1800
+    control.train(batch)
+    # A previous read cannot overtake the current generation or silently
+    # select a different plan after the index changes.
+    stale = model()
+    assert ck.resume(tmp_path, stale, plan, previous=True) == (0, 0)
+    with pytest.raises(ValueError, match="progress"):
+        ck.save(tmp_path, stale, stale.watch, plan, step=1, cursor=2)
+    now[0] += 1800
+    control.train(batch)
+    with pytest.raises(ValueError, match="changed"):
+        ck.save(tmp_path, stale, stale.watch, plan, step=3, cursor=6)
+    latest = ck.latest(tmp_path)[0]
+    latest.unlink()
+    with pytest.raises(ValueError, match="checkpoint"):
+        ck.Session(tmp_path, model(), plan, validate, resume_run=True)
+    again = ck.Session(
+        tmp_path, model(), plan, validate, resume_run=True, previous=True, clock=lambda: now[0]
+    )
+    assert (again.step, again.cursor) == (1, 2)
+    now[0] += 1800
+    again.train(batch)
+    assert ck.latest(tmp_path)[1]["step"] == 2
+    assert ck.latest(tmp_path, previous=True)[1]["step"] == 1
+    assert '"previous": true' in (tmp_path / "events.jsonl").read_text()
+    torch.testing.assert_close(
+        control.model.net.state_dict(), again.model.net.state_dict(), rtol=0, atol=0
+    )
