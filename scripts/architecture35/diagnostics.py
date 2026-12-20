@@ -74,7 +74,7 @@ def bins(data):
 def describe(reports, files, tables, values, ranking):
     """Keep row keys, labels, logits and raw query outputs in the private run folder."""
     exemplar = reports[rank.CONTROL, min(frozen.SCHEDULES)]["rows"]
-    challenger, traces = extremes(exemplar, values, ranking["order"])
+    challenger, traces = extremes(exemplar, values, ranking["order"]) if ranking else (None, {})
     raw = {
         key: queries.read(files[key], report["model"], report["private_sha256"])
         for key, report in reports.items()
@@ -87,6 +87,8 @@ def describe(reports, files, tables, values, ranking):
             for arm in train.ARMS:
                 row = reports[arm, seed]["rows"][i]
                 sample = verify(table, raw[arm, seed][i], row)
+                if ranking is None:
+                    continue
                 groups[arm, row["task"]].append(bins(sample))
                 samples[arm] = sample["squared"]
             if i in traces:
@@ -102,6 +104,8 @@ def describe(reports, files, tables, values, ranking):
                         equal=int((b == a).sum()),
                     )
                 )
+    if ranking is None:
+        return None
     curves = {}
     for (arm, task), data in groups.items():
         avg = np.mean(data, axis=0)

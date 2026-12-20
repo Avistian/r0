@@ -63,6 +63,14 @@ def receipt(folder, *, allow_partial=False):
         raise ValueError("invalid or incomplete Modal result")
     events = [json.loads(line) for line in events_path.read_text().splitlines()]
     packet = reservation["packet"]
+    if packet["phase"] == "train":
+        state = folder / "state.pt"
+        if not state.is_file() or frozen.sha(state) != result["files"].get(state.name):
+            raise ValueError("missing or different saved state")
+        if "midpoint.pt" in result["files"]:
+            mid = folder / "midpoint.pt"
+            if not mid.is_file() or frozen.sha(mid) != result["files"][mid.name]:
+                raise ValueError("missing or different midpoint state")
     if result["exit_code"]:
         # A returned partial segment contributes only its last durably checkpointed prefix.
         if packet["phase"] != "train" or "state.pt" not in result["files"]:
@@ -121,6 +129,9 @@ def survey(folder):
         timing=timings,
         capacity=[e for e in events if e["stage"] in ("capacity", "oom")],
         dispatch=[e for e in events if e["stage"] == "dispatch"],
+        parameters={e["arm"]: e["parameters"] for e in events if e["stage"] == "capacity_start"},
+        gpu=events[0]["gpu"],
+        torch=events[0]["torch"],
         app=result["app"],
     )
 
@@ -174,6 +185,8 @@ def cell(folders, recipe, meta, qualification):
             or packet["start"] != cursor
             or packet["resume"] != previous
             or opened["stage"] != "open"
+            or opened["arm"] != recipe.arm
+            or opened["seed"] != recipe.seed
             or opened["step"] != cursor
             or (cursor and opened["fingerprint"] != fingerprints[cursor])
             or [e["arm"] for e in events if e["stage"] == "dispatch"] != [recipe.arm]
@@ -191,7 +204,7 @@ def cell(folders, recipe, meta, qualification):
                     raise ValueError("wrong checkpoint step")
                 fingerprints[cursor] = e["fingerprint"]
                 checkpoints[cursor] = folder
-        if result["step"] != cursor or cursor not in fingerprints:
+        if result["step"] != cursor or cursor not in checkpoints or cursor <= opened["step"]:
             raise ValueError("missing last checkpoint")
         previous = result["files"]["state.pt"]
         worker += result["seconds"]

@@ -1,0 +1,202 @@
+"""Reconcile the paired #35 cells. Only anonymous numeric evidence leaves the run folder."""
+
+import argparse
+import json
+from pathlib import Path
+
+from . import audit, budget, diagnostics, evidence, frozen, rank, train
+
+
+def order(jobs, horizon):
+    """Trace a single terminal checkpoint backwards through hashes and exact update cursors."""
+    candidates = [job for job in jobs if job[3] == horizon and job[5] == 0]
+    if len(candidates) != 1:
+        raise ValueError("missing or ambiguous terminal result")
+    chain = []
+    while True:
+        folder, start, previous, end, _, _ = candidates[0]
+        if not 0 <= start < end or bool(start) != bool(previous):
+            raise ValueError("invalid checkpoint range")
+        chain.append(folder)
+        if not start:
+            return chain[::-1]
+        candidates = [job for job in jobs if job[3] == start and job[4] == previous]
+        if len(candidates) != 1:
+            raise ValueError("missing or ambiguous previous checkpoint")
+
+
+def segments(cloud, survey, recipe, ledger):
+    jobs = []
+    for path in cloud.glob("*/reservation.json"):
+        reservation = audit.read(path)
+        packet = reservation["packet"]
+        folder = path.parent
+        if (
+            packet.get("survey") != survey["app"]
+            or packet.get("recipe") != recipe.record()
+            or not (folder / "result.json").exists()
+        ):
+            continue
+        if reservation not in ledger:
+            raise ValueError("unaccounted job")
+        result = audit.read(folder / "result.json")
+        if "state.pt" in result["files"] and "step" in result:
+            jobs.append(
+                (
+                    folder,
+                    packet["start"],
+                    packet["resume"],
+                    result["step"],
+                    result["files"]["state.pt"],
+                    result["exit_code"],
+                )
+            )
+    return order(jobs, recipe.steps)
+
+
+def runs(root, survey, ledger):
+    meta = frozen.verify(root / "prepared")
+    if frozen.sha(root / "prepared/ranks.bin") != survey["data"]:
+        raise ValueError("unmatched data archive")
+    all_cells = {}
+    for arm, seed in evidence.KEYS:
+        recipe = train.Recipe(arm, seed, survey["profile"], survey["steps"])
+        paths = segments(root / "cloud", survey, recipe, ledger)
+        all_cells[arm, seed] = audit.cell(paths, recipe, meta, survey)
+    return all_cells
+
+
+def training(cells):
+    records = []
+    for (arm, seed), cell in cells.items():
+        control = cells[rank.CONTROL, seed]
+        duration = cell["worker_seconds"]
+        records.append(
+            dict(
+                arm=arm,
+                seed=seed,
+                steps=cell["updates"],
+                views=cell["updates"] * frozen.BATCH,
+                **cell["counts"],
+                calls=len(cell["calls"]),
+                forward_flops=cell["forward_flops"],
+                train_s=cell["seconds"],
+                worker_s=duration,
+                tables_s=cell["tables_s"],
+                peak_gib=cell["peak_gib"],
+                mfu=cell["mfu"],
+                flags=" ".join(evidence.flags(cell["mfu"], control["mfu"])),
+                modeled_compute_usd=duration * float(budget.COST),
+            )
+        )
+    return records
+
+
+def evaluations(base, profile, step):
+    dirs = {key: base / f"{profile}-{key[0]}-{key[1]}-{step}" for key in evidence.KEYS}
+    reports = {key: audit.read(folder / "metrics.json") for key, folder in dirs.items()}
+    files = {key: folder / "queries.json" for key, folder in dirs.items()}
+    return reports, files
+
+
+def snapshots(reports, files, step):
+    rows = []
+    for (arm, seed), item in reports.items():
+        times = item["predict_and_score_s"]
+        if len(times) != 48 or not all(0 < t < float("inf") for t in times):
+            raise ValueError("invalid development timings")
+        rows.append(
+            dict(
+                arm=arm,
+                seed=seed,
+                step=step,
+                fingerprint=item["model"]["fingerprint"],
+                queries_sha256=item["private_sha256"],
+                scores_sha256=frozen.sha(files[arm, seed].with_name("metrics.json")),
+                prediction_and_score_s=sum(times),
+            )
+        )
+    return rows
+
+
+def results(out, root, survey, cells, tables):
+    step = survey["steps"]
+    progress = {}
+    identities = []
+    for checkpoint in (0, step // 2, step):
+        reports, files = evaluations(root / "eval", survey["profile"], checkpoint)
+        rows, values = rank.matched(reports, survey, cells, step=checkpoint)
+        evidence.write_errors(out / f"errors-{checkpoint}.csv", reports)
+        tasks = [r["task"] for r in rows]
+        progress[str(checkpoint)] = {
+            arm: rank.estimate(tasks, values[arm])["overall"] for arm in train.ARMS
+        }
+        identities.extend(snapshots(reports, files, checkpoint))
+        final = checkpoint == step
+        ranking = rank.summarize(rows, values, survey["peaks"]) if final else None
+        diagnostics_data = diagnostics.describe(reports, files, tables, values, ranking)
+        if final:
+            evidence.write_json(out / "decision.json", ranking)
+            evidence.write_json(out / "curves.json", diagnostics_data["curves"])
+            evidence.write_json(out / "traces.json", diagnostics_data["traces"])
+            evidence.write_json(
+                out / "metrics.json", {arm: evidence.metrics(arm, reports) for arm in train.ARMS}
+            )
+        print(f"verified {len(files) * len(rows)} raw query sets at step {checkpoint}", flush=True)
+    evidence.write_json(out / "progress.json", progress)
+    evidence.write_csv(out / "identities.csv", identities)
+
+
+def qualification(out, folder):
+    survey = audit.survey(folder)
+    evidence.write_json(out / "survey.json", survey)
+    evidence.write_csv(out / "hardware.csv", evidence.hardware(survey))
+    return survey
+
+
+def build(root, folder, ledgers, tables, out):
+    import torch
+
+    torch.set_num_threads(1)
+    ledger = [json.loads(row) for row in (ledgers / budget.LEDGER).read_text().splitlines()]
+    if audit.read(folder / "reservation.json") not in ledger:
+        raise ValueError("unaccounted hardware survey")
+    out.mkdir(parents=True, exist_ok=False)
+    survey = qualification(out, folder)
+    if not survey["steps"]:
+        print("No qualifying training horizon. Only hardware results are available.")
+        return
+    cells = runs(root, survey, ledger)
+    evidence.write_csv(out / "training.csv", training(cells))
+    results(out, root, survey, cells, tables)
+    return evidence.replay(out)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    commands = parser.add_subparsers(dest="command", required=True)
+    release = commands.add_parser("build")
+    for key in ("root", "survey", "ledgers", "tables", "out"):
+        release.add_argument("--" + key, type=Path, required=True)
+    commands.add_parser("verify").add_argument("folder", type=Path)
+    args = parser.parse_args()
+    if args.command == "build":
+        result = build(args.root, args.survey, args.ledgers, args.tables, args.out)
+    else:
+        result = evidence.replay(args.folder)
+    if result:
+        scores, decision = result
+        print(
+            json.dumps(
+                dict(
+                    progress=scores,
+                    eligible=decision["eligible"],
+                    retain=decision["within_one_point"],
+                ),
+                indent=2,
+            )
+        )
+
+
+if __name__ == "__main__":
+    main()

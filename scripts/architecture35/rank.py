@@ -41,6 +41,8 @@ def estimate(tasks, values):
         overall=float(per_seed.mean()),
         by_task=per_task,
         per_seed=per_seed.tolist(),
+        seed_reversal=bool(per_seed[0] * per_seed[1] < 0),
+        opposite_datasets=int((values[0] * values[1] < 0).sum()),
         ci95=np.quantile(draws, [0.025, 0.975]).tolist(),
         family_ci=np.quantile(draws, [tail, 1 - tail]).tolist(),
         task_ci95=intervals,

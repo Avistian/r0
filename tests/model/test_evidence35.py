@@ -1,0 +1,154 @@
+"""Results must reproduce the registered comparison from anonymized paired observations."""
+
+import csv
+from importlib import import_module
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+import pytest
+
+
+@pytest.fixture
+def evidence(architecture35_scripts: None) -> Any:
+    return import_module("architecture35.evidence")
+
+
+def test_only_paired_errors_leave_the_private_folder(evidence: Any, tmp_path: Path) -> None:
+    reports = {}
+    for i, arm in enumerate(evidence.train.ARMS):
+        for j, seed in enumerate(evidence.frozen.SCHEDULES):
+            reports[arm, seed] = {
+                "rows": [
+                    dict(
+                        did="hidden",
+                        source_sha256="secret",
+                        query_ids=["private"],
+                        task=task,
+                        categorical=k % 2 == 0,
+                        missing=k % 3 == 0,
+                        imbalanced=task == "binary" and k < 16,
+                        features=k + 1,
+                        context=32,
+                        queries=16,
+                        simple=1,
+                        error=(1 + i + j) / 10,
+                    )
+                    for k, task in enumerate(
+                        ["binary"] * 29 + ["multiclass"] * 7 + ["regression"] * 12
+                    )
+                ]
+            }
+    path = tmp_path / "final.csv"
+    evidence.write_errors(path, reports)
+    assert all(v not in path.read_text() for v in ("private", "secret", "hidden"))
+    rows, values = evidence.read_errors(path)
+    assert len(rows) == 48
+    assert all(a.shape == (2, 48) for a in values.values())
+    assert np.allclose(values["axial"][1], (1 - 0.3) / (1 + 0.3))
+    with path.open() as file:
+        raw = list(csv.reader(file))
+    raw[-1] = raw[1]
+    with path.open("w") as file:
+        csv.writer(file).writerows(raw)
+    with pytest.raises(ValueError, match="order"):
+        evidence.read_errors(path)
+
+
+def test_architecture_speed_flags_do_not_change_selection(evidence: Any) -> None:
+    assert evidence.flags(0.35, 0.40) == ["below_control", "below_target"]
+    assert evidence.flags(0.10, 0.10) == ["below_floor", "below_target"]
+    assert evidence.flags(0.50, 0.35) == []
+    with pytest.raises(ValueError, match="utilization"):
+        evidence.flags(float("nan"), 0.4)
+
+
+def test_contrasts_disclose_seed_reversals(evidence: Any) -> None:
+    tasks = ["binary"] * 29 + ["multiclass"] * 7 + ["regression"] * 12
+    scores = np.stack((np.full(48, -0.02), np.full(48, 0.04)))
+    summary = evidence.rank.estimate(tasks, scores)
+    assert summary["seed_reversal"] is True
+    assert summary["opposite_datasets"] == 48
+    assert summary["overall"] == pytest.approx(0.01)
+
+
+def test_interrupted_worker_only_contributes_its_durable_prefix(
+    evidence: Any, tmp_path: Path
+) -> None:
+    import json
+
+    audit = evidence.audit
+    plan = dict(phase="train", source="src", revision="rev", data="abc", profile="small")
+    reservation = dict(
+        phase="train",
+        resources=audit.budget.resources("train"),
+        usd=str(audit.budget.maximum("train")),
+        packet=plan,
+    )
+    events = [
+        dict(stage="setup", gpu="A100", source="src", revision="rev", profile="small"),
+        dict(stage="verified", digest="abc"),
+        dict(stage="open", step=0),
+        dict(stage="training", step=1000),
+        dict(stage="checkpoint", step=1000),
+        dict(stage="training", step=1010),
+    ]
+    state = tmp_path / "state.pt"
+    state.write_bytes(b"persisted")
+    log = tmp_path / "events.jsonl"
+    log.write_text("".join(json.dumps(e) + "\n" for e in events))
+    result = dict(
+        files={f.name: evidence.frozen.sha(f) for f in (state, log)},
+        app="one",
+        call="only",
+        step=1000,
+        exit_code=124,
+    )
+    for name, value in (
+        ("app", dict(id="one")),
+        ("call", dict(id="only")),
+        ("reservation", reservation),
+        ("result", result),
+    ):
+        evidence.write_json(tmp_path / f"{name}.json", value)
+    with pytest.raises(ValueError, match="incomplete"):
+        audit.receipt(tmp_path)
+    assert audit.receipt(tmp_path, allow_partial=True)[2] == events[:-1]
+    state.write_bytes(b"corrupt")
+    with pytest.raises(ValueError, match="state"):
+        audit.receipt(tmp_path, allow_partial=True)
+
+
+def test_published_selection_cannot_choose_between_duplicate_terminal_jobs(evidence: Any) -> None:
+    report = import_module("architecture35.report")
+    jobs = [
+        (Path("a"), 0, None, 1000, "sha1", 124),
+        (Path("b"), 1000, "sha1", 2500, "sha2", 0),
+    ]
+    assert report.order(jobs, 2500) == [Path("a"), Path("b")]
+    with pytest.raises(ValueError, match="checkpoint"):
+        report.order(jobs[1:], 2500)
+    with pytest.raises(ValueError, match="terminal"):
+        report.order([*jobs, jobs[1]], 2500)
+
+
+def test_every_reserved_attempt_counts_even_without_a_result(evidence: Any, tmp_path: Path) -> None:
+    costs = import_module("architecture35.costs")
+    budget = evidence.audit.budget
+    entries: list[dict[str, Any]] = []
+    for label, phase in (("interrupt", "survey"), ("train", "train")):
+        folder = tmp_path / "cloud" / label
+        folder.mkdir(parents=True)
+        packet = dict(profile="small", phase=phase, source="x", tree="y", revision="z")
+        reservation = budget.next_record(entries, phase, packet)
+        entries.append(reservation)
+        evidence.write_json(folder / "reservation.json", reservation)
+    rows = costs.entries(tmp_path, entries)
+    assert rows[-1]["screen_usd"] == str(budget.maximum("survey") + budget.maximum("train"))
+    assert [r["status"] for r in rows] == ["NO_RESULT", "NO_RESULT"]
+    assert rows[0]["worker_seconds"] is None
+    tampered = [dict(entries[0], usd="0"), entries[1]]
+    with pytest.raises(ValueError, match="ledger"):
+        costs.entries(tmp_path, tampered)
+    with pytest.raises(ValueError, match="ledger"):
+        costs.entries(tmp_path, entries[1:])
