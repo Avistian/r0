@@ -38,8 +38,8 @@ def inspect(sources, *, replay=None, out=None):
     future = {}
     begun = {}
     with (
-        pool.backing(case) as f,
-        pool.Pages(case, f.fileno()) as pages,
+        pool.backing(case, series=series) as f,
+        pool.Pages(case, f.fileno(), series=series) as pages,
         pool.Farm(
             case,
             f.fileno(),

@@ -353,7 +353,7 @@ def _compiled(case, fd, pipe, series):
         )
         windows[head] = learner.Window(engine, initial=2)
     torch.cuda.reset_peak_memory_stats()
-    with Pages(case, fd) as pages, step_training.flash():
+    with Pages(case, fd, series=series) as pages, step_training.flash():
         pipe.send(("ready", notes))
         consume(case, pages, pipe, device, windows, series=series)
     if any(w.pending for w in windows.values()):
@@ -420,7 +420,7 @@ def run(phase, emit):
         )
     )
     print(f"stage=setup phase={phase} workers={case.workers} tables={series.total}", flush=True)
-    with backing(case) as f:
+    with backing(case, series=series) as f:
         parent, child = Pipe()
         cmd = [
             sys.executable,

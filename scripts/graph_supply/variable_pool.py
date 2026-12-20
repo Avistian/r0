@@ -19,6 +19,7 @@ from . import (
     relay,
     reuse,
     speculative,
+    staging,
     step_schedule,
     strata,
     support_screen,
@@ -28,6 +29,7 @@ from . import (
 from .demand import context_size as context_size
 from .transport import Batch as Batch
 from .transport import Pages as Pages
+from .variable_worker import Task as Task
 
 # At the resident memory limit, n*b*(4*f+8) is bounded by the
 # asymptote (70-0.38)*4/0.000017364, below 16 MiB including labels.
@@ -258,42 +260,26 @@ def configuration(phase):
 
 
 def supports_pages(case, pages):
-    """Keep deployment limits identical in delivery and queue projections."""
+    """Unconditional depth limit. Deeper long queues require an exact chain."""
     limit = 96 if isinstance(case, Extended) and case.page_bytes in (PAGE, MEASURED_PAGE) else 64
     return type(pages) is int and 2 <= pages <= limit
 
 
-def check_resources(case, spares=0):
+def check_resources(case, spares=0, *, series=None):
     variable_worker.check_allocation(case, spares)
-    if not supports_pages(case, case.pages):
-        raise ValueError("invalid number of staging pages")
+    if supports_pages(case, case.pages):
+        return None
+    if isinstance(case, Tall) and type(case.pages) is int and case.pages > 64:
+        return staging.layout(case, series)
+    raise ValueError("invalid number of staging pages")
 
 
 @contextmanager
-def backing(case):
-    if not supports_pages(case, case.pages):
-        raise ValueError("invalid number of staging pages")
+def backing(case, *, series=None):
+    layout = check_resources(case, series=series)
     with tempfile.TemporaryFile() as f:
-        f.truncate(case.pages * case.page_bytes)
+        f.truncate(layout.size if layout else case.pages * case.page_bytes)
         yield f
-
-
-@dataclass(frozen=True)
-class Task:
-    gid: int
-    page: int
-    size: int
-    indices: tuple[int, ...]
-    bundle: variable.Group
-    segment: int = 0
-
-    def portion(self, start, end=None):
-        slots = self.bundle.slots[start:end]
-        if not slots:
-            raise ValueError("empty task partition")
-        return replace(
-            self, bundle=replace(self.bundle, slots=slots), indices=self.indices[start:end]
-        )
 
 
 class Farm:
@@ -311,7 +297,7 @@ class Farm:
         series=None,
         spares=0,
     ):
-        check_resources(case, spares)
+        check_resources(case, spares, series=series)
         if spares and not isinstance(case, Tall):
             raise ValueError("spare cores are reserved for long-stage distances")
         self.team = distances.Team(case.workers, spares) if spares else None
@@ -421,7 +407,7 @@ class Farm:
                 parent, child = ctx.Pipe()
                 p = ctx.Process(
                     target=variable_worker.run,
-                    args=(child, self.series.cases, self.fd, self.make, self.team, i),
+                    args=(child, self.series, self.fd, self.make, self.team, i),
                 )
                 p.start()
                 child.close()
@@ -518,7 +504,7 @@ class Farm:
             raise RuntimeError(f"exhausted {search.limit} proposals for slot {record['slot']}")
         accepted = [search.results[search.first][1]]
         samples = [search.winner]
-        with Pages(self.case, self.fd) as pages:
+        with Pages(self.case, self.fd, series=self.series) as pages:
             pages.write(task, samples, accepted)
         self._save(task, variable_worker.records(accepted, samples), peak)
 

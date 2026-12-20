@@ -116,7 +116,7 @@ class Inventory:
         self.boundary(cursor)
         begin = 0
         for case, end in zip(series.cases, series.ends, strict=True):
-            variable_pool.check_resources(case)
+            variable_pool.check_resources(case, series=series)
             if cursor not in self._entries:
                 raise ValueError("unexpected window after input inventory")
             w, mark = self._entries[cursor]

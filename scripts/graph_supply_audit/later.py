@@ -69,12 +69,37 @@ def selected(layout, audit, stage, mode, workers, *, balanced=False):
 
 
 def run(
-    upstream, layout, audit, stage, mode, workers, out, *, spares=0, repeat=None, balanced=False
+    upstream,
+    layout,
+    audit,
+    stage,
+    mode,
+    workers,
+    out,
+    *,
+    spares=0,
+    repeat=None,
+    balanced=False,
+    pages=None,
 ):
     chosen, records = selected(layout, audit, stage, mode, workers, balanced=balanced)
+    if pages is not None:
+        chosen = relay.Series([replace(c, pages=pages) for c in chosen.cases])
+        first = chosen.cases[0]
+        plan = variable_pool.check_resources(first, spares, series=chosen)
+        sizes = dict(
+            stage=stage,
+            pages=pages,
+            groups=len(chosen.groups),
+            bytes=plan.size if plan else pages * first.page_bytes,
+            stride=plan.stride if plan else first.page_bytes,
+            private=sum(v is not None for v in plan.offsets) if plan else 0,
+        )
     graph.install(upstream)
     out.mkdir(parents=True, exist_ok=False)
     report._write(out, "long-plan", records)
+    if pages is not None:
+        report._write(out, "long-staging", [sizes])
     path = out / "supply.jsonl.gz"
     helpers = soak.supply(chosen, path, spares=spares, original=repeat)
     soak.audit(chosen, path, out)
@@ -89,6 +114,7 @@ if __name__ == "__main__":
     for name in ("upstream", "layout", "audit", "out"):
         p.add_argument("--" + name, type=Path, required=True)
     p.add_argument("--stage", choices=("B", "C"), required=True)
+    p.add_argument("--pages", type=int, help="Override queue depth within the stage byte limit")
     p.add_argument("--mode", choices=("initial", "heavy", "tail"), required=True)
     p.add_argument("--workers", type=int, required=True)
     p.add_argument("--spares", type=int, default=0, choices=range(5))

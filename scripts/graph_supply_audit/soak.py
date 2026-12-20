@@ -259,8 +259,8 @@ def supply(series, path, *, original=None, spares=0):
         start = time.monotonic()
         touched = Counter()
         with (
-            pool.backing(source) as backing,
-            pool.Pages(source, backing.fileno()) as pages,
+            pool.backing(source, series=series) as backing,
+            pool.Pages(source, backing.fileno(), series=series) as pages,
             pool.Farm(
                 source,
                 backing.fileno(),

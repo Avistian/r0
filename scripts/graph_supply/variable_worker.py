@@ -2,11 +2,30 @@
 
 import resource
 import signal
+from dataclasses import dataclass, replace
 from functools import partial
 
 from . import campaign, distances, observation, speculative, variable
 from .measure import _memory
 from .transport import Pages
+
+
+@dataclass(frozen=True)
+class Task:
+    gid: int
+    page: int
+    size: int
+    indices: tuple[int, ...]
+    bundle: variable.Group
+    segment: int = 0
+
+    def portion(self, start, end=None):
+        slots = self.bundle.slots[start:end]
+        if not slots:
+            raise ValueError("empty task partition")
+        return replace(
+            self, bundle=replace(self.bundle, slots=slots), indices=self.indices[start:end]
+        )
 
 
 def check_allocation(case, spares=0):
@@ -74,11 +93,12 @@ def records(accepted, samples):
     ]
 
 
-def run(pipe, sources, fd, make, team, worker):
+def run(pipe, series, fd, make, team, worker):
+    sources = series.cases
     case = sources[0]
     signal.signal(signal.SIGALRM, signal.SIG_DFL)
     signal.signal(signal.SIGTERM, signal.SIG_DFL)
-    with Pages(case, fd) as pages, distances.helping(team, worker):
+    with Pages(case, fd, series=series) as pages, distances.helping(team, worker):
         limit = _memory()[0] + (case.memory << 20)
         resource.setrlimit(resource.RLIMIT_AS, (limit, limit))
         while (task := pipe.recv()) is not None:

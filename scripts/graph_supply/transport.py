@@ -6,6 +6,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
+from . import staging
 from .demand import context_size
 
 
@@ -92,13 +93,15 @@ class Slots:
 
 
 class Pages:
-    def __init__(self, case, fd):
+    def __init__(self, case, fd, *, series=None):
         self.capacity = case.capacity
         self.page_bytes = case.page_bytes
         self.count = case.pages
-        if os.fstat(fd).st_size != self.count * self.page_bytes:
+        self.layout = staging.layout(case, series)
+        size = self.layout.size if self.layout else self.count * self.page_bytes
+        if os.fstat(fd).st_size != size:
             raise ValueError("incorrect staging file size")
-        self.memory = mmap.mmap(fd, self.count * self.page_bytes)
+        self.memory = mmap.mmap(fd, size)
 
     def __enter__(self):
         return self
@@ -106,13 +109,13 @@ class Pages:
     def __exit__(self, *args):
         self.memory.close()
 
-    def views(self, page, n, f, b, classes):
+    def views(self, page, n, f, b, classes, *, gid=None):
         if not 0 <= page < self.count:
             raise ValueError("invalid page")
         if not 1 <= b <= self.capacity(n, f) or b * n * (f * 4 + 8) > self.page_bytes:
             raise ValueError("group exceeds page capacity")
         prefix = context_size(n)
-        pos = page * self.page_bytes
+        pos = self.layout.position(page, gid, n, f, b) if self.layout else page * self.page_bytes
         dtype = np.int64 if classes else np.float32
         x = np.ndarray((b, n, f), np.float32, self.memory, pos)
         s = np.ndarray((b, prefix), dtype, self.memory, pos + x.nbytes)
@@ -126,14 +129,23 @@ class Pages:
             or len({bool(item["classes"]) for item in r}) != 1
         ):
             raise ValueError("incorrect classes or slots in input batch")
-        arrays = self.views(job["page"], group.rows, group.width, len(r), r[0]["classes"])
+        arrays = self.views(
+            job["page"], group.rows, group.width, len(r), r[0]["classes"], gid=job.get("gid")
+        )
         return Batch(*arrays, r)
 
     def write(self, task, examples, records):
         bundle = task.bundle
         if tuple(r["slot"] for r in records) != bundle.slots:
             raise ValueError("incomplete proposal bundle")
-        arrays = self.views(task.page, bundle.rows, bundle.width, task.size, records[0]["classes"])
+        arrays = self.views(
+            task.page,
+            bundle.rows,
+            bundle.width,
+            task.size,
+            records[0]["classes"],
+            gid=task.gid if self.layout else None,
+        )
         for pos, example in zip(task.indices, examples, strict=True):
             for dst, src in zip(
                 arrays, (example.values, example.support, example.labels), strict=True
