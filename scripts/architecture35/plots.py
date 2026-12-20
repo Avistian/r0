@@ -130,6 +130,78 @@ def residuals(curves):
     return "\n".join(items)
 
 
+def effects(decision):
+    """Keep the average and each task on one Skill scale with paired percentile intervals."""
+    data = []
+    for group, task in enumerate(("overall", "binary", "multiclass", "regression")):
+        for i, arm in enumerate(list(ARMS)[1:]):
+            effect = decision["cells"][arm]["vs_control"]
+            if group:
+                delta, interval = effect["by_task"][task], effect["task_ci95"][task]
+            else:
+                delta, interval = effect["overall"], effect["ci95"]
+            lo, hi = interval
+            if not (math.isfinite(delta) and -math.inf < lo <= hi < math.inf):
+                raise ValueError("invalid paired interval")
+            data.append((task, arm, 157 + group * 76 + 22 * i, delta, lo, hi))
+
+    values = [x for row in data for x in row[-3:]]
+    low, high = min(-1, math.floor(100 * min(values))), max(1, math.ceil(100 * max(values)))
+    stride = math.ceil((high - low) / 6)
+    left = math.floor(low / stride) * stride
+    right = math.ceil(high / stride) * stride
+
+    def position(value):
+        return round(211 + 485 * (100 * value - left) / (right - left), 1)
+
+    items = frame(
+        "Skill difference from the control after 5,000 updates",
+        "Dots show paired means. Lines show 95% intervals from resampling datasets. "
+        "Values to the right of zero favor the challenger.",
+    )
+    items.extend(
+        [
+            text(32, 130, "Task", bold=True),
+            text(152, 130, "Arm", bold=True),
+            text(796, 130, "Mean", anchor="end", bold=True),
+            text(990, 130, "95% interval", anchor="end", bold=True),
+        ]
+    )
+    for i in range(left, right + 1, stride):
+        value = i / 100
+        x = position(value)
+        items.extend(
+            [
+                f'<path d="M{x} 144V442" stroke="#D8DFE8"/>',
+                text(x, 464, f"{value:+.2f}" if i else "0", 12, anchor="middle", bold=not i),
+            ]
+        )
+    items.append(f'<path d="M{position(0)} 144V442" stroke="#1D497F" stroke-width="1.6"/>')
+    items.append('<g id="contrasts">')
+    for task, arm, y, delta, lo, hi in data:
+        label, color = ARMS[arm]
+        if arm == "axial":
+            items.extend(
+                [
+                    f'<path d="M32 {y - 16}H990" stroke="#D8DFE8"/>',
+                    text(32, y + 27, task.capitalize(), bold=True),
+                ]
+            )
+        items.extend(
+            [
+                f"<g><title>{task} · {label}</title>",
+                text(168, y + 5, label.split()[0], anchor="middle", bold=True),
+                f'<path d="M{position(lo)} {y}H{position(hi)}" stroke="{color}" '
+                'stroke-width="3" stroke-linecap="round"/>',
+                f'<circle cx="{position(delta)}" cy="{y}" r="5" fill="{color}"/>',
+                text(796, y + 5, f"{delta:+.4f}", anchor="end", bold=True),
+                text(990, y + 5, f"[{lo:+.4f}, {hi:+.4f}]", anchor="end"),
+                "</g>",
+            ]
+        )
+    return "\n".join([*items, "</g>", "</svg>", ""])
+
+
 def render(out, curves):
     for name, plot in (("calibration", calibration), ("residuals", residuals)):
         (out / f"{name}.svg").write_text(plot(curves))

@@ -113,6 +113,40 @@ def variation_summary(numbers):
     }
 
 
+def minority(context, truth, record):
+    """Distinguish a flat score from a score that rarely wins the default argmax."""
+    from sklearn.metrics import average_precision_score, roc_auc_score
+
+    classes = record["classes"]
+    counts = [context.count(k) for k in classes]
+    if len(classes) != 2 or not 0 < min(counts) < 0.2 * len(context) or set(truth) != set(classes):
+        raise ValueError("expected an imbalanced binary context and minority examples in queries")
+    index = int(np.argmin(counts))
+    y = np.asarray(truth) == classes[index]
+    probabilities = np.asarray(record["values"])
+    calls = probabilities.argmax(axis=1) == index
+    score = probabilities[:, index]
+    return dict(
+        prevalence=float(y.mean()),
+        predicted_rate=float(calls.mean()),
+        recall=float(calls[y].mean()),
+        majority_recall=float((~calls[~y]).mean()),
+        roc_auc=float(roc_auc_score(y, score)),
+        average_precision=float(average_precision_score(y, score)),
+    )
+
+
+def minority_summary(rows):
+    if len(rows) != 16:
+        raise ValueError("missing imbalanced binary datasets")
+    return dict(
+        datasets=len(rows),
+        **{key: float(np.mean([r[key] for r in rows])) for key in rows[0]},
+        no_predictions=sum(r["predicted_rate"] == 0 for r in rows),
+        no_hits=sum(r["recall"] == 0 for r in rows),
+    )
+
+
 def describe(reports, files, tables, values, ranking):
     """Keep row keys, labels, logits and raw query outputs in the private run folder."""
     exemplar = reports[rank.CONTROL, min(frozen.SCHEDULES)]["rows"]
@@ -123,6 +157,7 @@ def describe(reports, files, tables, values, ranking):
     }
     groups = {(a, t): [] for a in train.ARMS for t in rank.TASKS}
     variation = {(a, s, t): [] for a, s in reports for t in rank.TASKS}
+    imbalanced = {key: [] for key in reports}
     for i, spec in enumerate(comparison.arena_panel(evaluate.PANEL)):
         table = comparison.arena_table(tables, spec)
         for seed in frozen.SCHEDULES:
@@ -131,6 +166,10 @@ def describe(reports, files, tables, values, ranking):
                 row = reports[arm, seed]["rows"][i]
                 sample = verify(table, raw[arm, seed][i], row)
                 variation[arm, seed, row["task"]].append(sample["spread"])
+                if row.get("imbalanced"):
+                    e = table.episode
+                    stats = minority(e.context_targets, e.query_targets, raw[arm, seed][i])
+                    imbalanced[arm, seed].append(stats)
                 if ranking is None:
                     continue
                 groups[arm, row["task"]].append(bins(sample))
@@ -152,8 +191,9 @@ def describe(reports, files, tables, values, ranking):
         dict(arm=a, seed=s, task=t, **variation_summary(numbers))
         for (a, s, t), numbers in variation.items()
     ]
+    rare = [dict(arm=a, seed=s, **minority_summary(v)) for (a, s), v in imbalanced.items()]
     if ranking is None:
-        return dict(spread=spread)
+        return dict(spread=spread, minority=rare)
     curves = {}
     for (arm, task), data in groups.items():
         avg = np.mean(data, axis=0)
@@ -163,4 +203,4 @@ def describe(reports, files, tables, values, ranking):
             curves.setdefault(arm, {})[task] = [
                 dict(mass=m, confidence=c / m, accuracy=a / m) if m else None for m, c, a in avg.T
             ]
-    return dict(traces=list(traces.values()), curves=curves, spread=spread)
+    return dict(traces=list(traces.values()), curves=curves, spread=spread, minority=rare)

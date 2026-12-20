@@ -159,6 +159,7 @@ def results(out, root, survey, cells, tables):
     progress = {}
     identities = []
     variation = []
+    minority = []
     for checkpoint in (0, step // 2, step):
         reports, files = evaluations(root / "eval", label, checkpoint)
         rows, values = rank.matched(reports, survey, cells, step=checkpoint)
@@ -176,8 +177,10 @@ def results(out, root, survey, cells, tables):
         )
         diagnostics_data = diagnostics.describe(reports, files, tables, values, ranking)
         variation.extend(dict(step=checkpoint, **r) for r in diagnostics_data["spread"])
+        minority.extend(dict(step=checkpoint, **r) for r in diagnostics_data["minority"])
         if ranking:
             evidence.write_json(out / "decision.json", ranking)
+            (out / "effects.svg").write_text(plots.effects(ranking))
             evidence.write_json(out / "curves.json", diagnostics_data["curves"])
             plots.render(out, diagnostics_data["curves"])
             evidence.write_json(out / "traces.json", diagnostics_data["traces"])
@@ -188,6 +191,7 @@ def results(out, root, survey, cells, tables):
     evidence.write_json(out / "progress.json", progress)
     evidence.write_csv(out / "identities.csv", identities)
     evidence.write_csv(out / "spread.csv", variation)
+    evidence.write_csv(out / "minority.csv", minority)
 
 
 def qualification(out, folder):

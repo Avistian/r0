@@ -373,6 +373,29 @@ def test_median_response_does_not_hide_flat_datasets(evidence: Any) -> None:
         diagnostic.variation_summary([float("nan"), 0.3])
 
 
+def test_rare_class_rank_can_improve_without_any_minority_calls(evidence: Any) -> None:
+    diagnostic = import_module("architecture35.diagnostics")
+    # First label is rare in the context. Query frequencies reverse that order.
+    context = ["x"] + ["y"] * 9
+    truth = ["x", "x", "y"]
+    record = dict(classes=["x", "y"], values=[[0.4, 0.6], [0.3, 0.7], [0.1, 0.9]])
+    row = diagnostic.minority(context, truth, record)
+    assert row["prevalence"] == pytest.approx(2 / 3)
+    assert row["roc_auc"] == row["average_precision"] == 1
+    assert row["predicted_rate"] == row["recall"] == 0
+    assert row["majority_recall"] == 1
+    tied = dict(classes=["y", "x"], values=[[0.5, 0.5]] * 3)
+    row = diagnostic.minority(context, truth, tied)
+    assert row["roc_auc"] == 0.5
+    assert row["average_precision"] == pytest.approx(2 / 3)
+    assert row["predicted_rate"] == 0
+    for bad in (["x", "y"], ["x"] * 2 + ["y"] * 8):
+        with pytest.raises(ValueError, match="minority"):
+            diagnostic.minority(bad, truth, record)
+    with pytest.raises(ValueError, match="minority"):
+        diagnostic.minority(context, ["x"] * 3, record)
+
+
 def test_intervention_plot_keeps_both_seeds_and_true_errors(evidence: Any) -> None:
     from xml.etree import ElementTree
 
