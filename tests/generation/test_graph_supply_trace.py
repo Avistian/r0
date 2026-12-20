@@ -168,3 +168,30 @@ def test_released_work_runs_only_after_the_first_page_and_is_still_charged(model
     single = experiment.estimate(new, startup=False, workers=1)
     assert single["modeled_s"] == 53
     assert single["service_s"] == 51
+
+
+@pytest.mark.parametrize("phase", ["long25", "long60"])
+def test_graph_only_replay_has_no_equal_weight_lanes(model: Any, phase: str) -> None:
+    case = replace(model.pool.configuration(phase), workers=3, count=1)
+    group = import_module("graph_supply.variable").Group
+    a = model.pool.configuration("contextA")
+    slot = next(i for i in range(1000) if a.role(i)[0] == "equal" and a.role(i)[1] > 2)
+    assert case.role(slot)[0] != "equal"
+    bundle = group(400, 512, (slot,))
+    assert model.speculative.difficult(bundle)
+    # This slot needs several ordinary rejection attempts. Stage A speculation
+    # would start late addresses at the same time and undercharge the tail.
+    proposals = {
+        i: dict(
+            slot=slot,
+            attempt=i,
+            wall=1,
+            reason=None if i == 7 else "unpredictable",
+            status="accepted" if i == 7 else "refused",
+        )
+        for i in range(8)
+    }
+    t = model.Trace(phase, case, [bundle], {slot: proposals}, [1.0], dict(cold_s=0))
+    result = model.Work([t]).estimate(model.Policy("long", 16), startup=False)
+    assert result["service_s"] == 8
+    assert result["modeled_s"] == 9

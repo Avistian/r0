@@ -240,7 +240,9 @@ class Work:
             active_tables += self.tasks[i][0].size
             peak = max(peak, active_tables)
             for t in self.tasks[i]:
-                if board.add(t):
+                # Only Stage A has Equal-weight slots. Match Farm._open even
+                # when a later stage uses the same slot number for a graph.
+                if case.stage == "A" and board.add(t):
                     # Only allow retained, actually observed attempts.
                     board.open[t].first = len(self.timeline(t))
                 elif self.urgent(t, policy):
