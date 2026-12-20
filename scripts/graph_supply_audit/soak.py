@@ -9,13 +9,24 @@ import argparse
 import gzip
 import hashlib
 import json
+import math
 import os
 import time
 from collections import Counter
 from dataclasses import replace
 from pathlib import Path
 
-from graph_supply import campaign, curriculum, forest, graph, host_memory, input_replay, relay
+from graph_supply import (
+    campaign,
+    curriculum,
+    demand,
+    forest,
+    graph,
+    host_memory,
+    input_replay,
+    relay,
+    routing,
+)
 from graph_supply import observation as obs
 from graph_supply import variable_pool as pool
 
@@ -67,12 +78,30 @@ def grant_index(row, segments):
 
 
 def check_routing(r):
-    """Reject pre-guard scores in new measurements, including rejected proposals."""
+    """Derive the required score from the slot even when all routing fields are lost."""
     if (
         any(k in r for k in ("routing_engine", "routing_rows", "signal", "signal_version"))
         and r.get("signal_version") != forest.SIGNAL_VERSION
     ):
         raise ValueError("unrecognized routing score in observation")
+    if "accepted" not in (r["status"], r.get("raw_status")):
+        return
+    expected = r["group"] == "nine-wide" or "cutoff" in r
+    if r["group"] == "history" and r.get("classes"):
+        from mixture367.pilot_response import GRAPH
+
+        expected |= routing.history_family(r["address"])[0] == GRAPH
+    if expected:
+        fit = min(4096, demand.context_size(r["rows"]))
+        engines = ("sklearn-classifier",) if r["classes"] else ("dense", "sklearn-tied")
+        if (
+            r.get("signal_version") != forest.SIGNAL_VERSION
+            or r.get("routing_rows") != min(2048, 2 * fit // 3)
+            or r.get("routing_engine") not in engines
+            or type(r.get("signal")) not in (float, int)
+            or not math.isfinite(r["signal"])
+        ):
+            raise ValueError("missing or invalid routing evidence in observation")
 
 
 def check_observation(r):
@@ -202,6 +231,8 @@ def compare(original, repeated):
     given, inputs, results, unused = records(repeated)
     if grants != given or groups != inputs or not groups:
         raise ValueError("different source addresses or prepared batches")
+    if list(groups) != list(inputs):
+        raise ValueError("different batch delivery order")
     if attempts != results or not attempts:
         raise ValueError("different proposal outcomes")
     return dict(
@@ -219,7 +250,7 @@ def compare(original, repeated):
 
 def supply(series, path, *, original=None, spares=0):
     source = series.cases[0]
-    grants, groups = ([], {}) if original is None else records(original)[:2]
+    tape = None if original is None else series.replay(stream(original))
     with gzip.open(path, "xt", compresslevel=1) as log:
 
         def emit(row):
@@ -235,7 +266,7 @@ def supply(series, path, *, original=None, spares=0):
                 backing.fileno(),
                 emit,
                 series=series,
-                replay=grants,
+                replay=() if tape is None else tape.grants,
                 strict_replay=original is not None,
                 spares=spares,
             ) as farm,
@@ -243,7 +274,10 @@ def supply(series, path, *, original=None, spares=0):
             last = pending = start
             total = 0
             for pos in range(len(series.groups)):
-                while (gid := series.pick(pos, farm.ready)) is None:
+                while True:
+                    gid = series.pick(pos, farm.ready) if tape is None else tape.order[pos]
+                    if gid is not None and gid in farm.ready:
+                        break
                     farm.poll(start + 28800)
                     now = time.monotonic()
                     if now - max(last, pending) >= 30:
@@ -268,7 +302,7 @@ def supply(series, path, *, original=None, spares=0):
                         slots=g.slots,
                         addresses=[r["address"] for r in raw.records],
                         input_sha256=input_replay.digest(
-                            raw, expected=groups[gid][0] if original is not None else None
+                            raw, expected=tape.expected(gid) if tape is not None else None
                         ),
                         elapsed=time.monotonic() - start,
                     )
@@ -343,8 +377,8 @@ def audit(series, path, out):
                     raise ValueError("unexpected supply event")
         if isinstance(case, pool.Screened):
             for attempt in attempts + extras:
-                check_routing(attempt)
                 variable.screen_outcome(attempt)
+                check_routing(attempt)
         tape = input_replay.Schedule(case, receipt)
         overflow = campaign.verify(case, tape.grants, attempts + extras)
         accepted, results = variable.inventory(

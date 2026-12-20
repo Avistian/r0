@@ -4,9 +4,9 @@ import math
 import statistics
 from collections import defaultdict
 
-from graph_supply import gpu_budget, modal_a100, regional
+from graph_supply import gpu_budget, regional
 
-from . import delivery, receipt, sweep
+from . import a100_receipt, delivery, sweep
 from .clocks import check
 from .report import _write
 
@@ -114,9 +114,7 @@ def results(groups):
 
 
 def rejected(root, out):
-    info, events, _ = receipt.packet(
-        root, "regional", gpu_budget, modal_a100.PAYLOAD, expected_exit=1
-    )
+    info, events = a100_receipt.packet(root, "regional", expected_exit=1)
     groups = defaultdict(list)
     for r in events:
         groups[r["section"]].append(r)
@@ -132,9 +130,7 @@ def rejected(root, out):
 
 
 def rejected_pair(root, out):
-    info, events, _ = receipt.packet(
-        root, "candidate", gpu_budget, modal_a100.PAYLOAD, expected_exit=1
-    )
+    info, events = a100_receipt.packet(root, "candidate", expected_exit=1)
     draws = [r for r in events if r["section"] == "proposal"]
     check(
         [(r["address"], r["status"]) for r in draws]

@@ -169,6 +169,12 @@ def test_repeat_preserves_actual_refusals_and_batches_but_allows_other_workers(
     result = study.compare(first, ok)
     assert result["tables"] == 1
     assert result["proposals"] == 2
+    next_batch = dict(batch, gid=1, slots=[2], addresses=[93])
+    with pytest.raises(ValueError, match="order"):
+        study.compare(
+            write(tmp_path / "ordered.gz", [attempt, used, batch, next_batch]),
+            write(tmp_path / "reversed.gz", [attempt, used, next_batch, batch]),
+        )
     with pytest.raises(ValueError, match="proposal outcomes"):
         study.compare(
             first, write(tmp_path / "reject.gz", [dict(attempt, pvalue=0.13), used, batch])

@@ -111,6 +111,8 @@ def test_all_screened_attempts_include_a_disposition_even_when_superseded(gpu: A
         filter_version=gpu.forest.VERSION,
     )
     keep = dict(skip, status="accepted", screen="retained", group="typed")
+    for field in ("reason", "confirmation", "shuffled"):
+        keep.pop(field)
     goals = study.policies(case, [raw, keep], [skip])
     assert goals["screen_simple"] == 1
     assert goals["screen_two_level"] == 0
@@ -140,6 +142,7 @@ def test_balanced_diagnostic_requires_routing_filter_and_fresh_graph_proof(
         rows=case.cap,
         filter_version=gpu.forest.VERSION,
         signal_version=gpu.forest.SIGNAL_VERSION,
+        routing_engine="dense",
         routing_rows=2048,
         signal=0.5,
     )

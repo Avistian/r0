@@ -263,6 +263,12 @@ def supports_pages(case, pages):
     return type(pages) is int and 2 <= pages <= limit
 
 
+def check_resources(case, spares=0):
+    variable_worker.check_allocation(case, spares)
+    if not supports_pages(case, case.pages):
+        raise ValueError("invalid number of staging pages")
+
+
 @contextmanager
 def backing(case):
     if not supports_pages(case, case.pages):
@@ -305,8 +311,7 @@ class Farm:
         series=None,
         spares=0,
     ):
-        if type(spares) is not int:
-            raise ValueError("invalid CPU allocation")
+        check_resources(case, spares)
         if spares and not isinstance(case, Tall):
             raise ValueError("spare cores are reserved for long-stage distances")
         self.team = distances.Team(case.workers, spares) if spares else None

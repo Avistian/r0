@@ -27,8 +27,18 @@ def screen_outcome(r):
     raw = r["raw_status"]
     stage = r["screen"]
     k = r["classes"]
+    reason = r.get("reason")
+    if r["status"] == "accepted" and reason is not None:
+        raise ValueError("screen admission carries a refusal")
     if raw == "refused":
-        if stage != "not_scored" or r["status"] != "refused" or not r["reason"]:
+        if (
+            stage != "not_scored"
+            or r["status"] != "refused"
+            or not isinstance(reason, str)
+            or not reason.strip()
+            or reason.startswith("screen_")
+            or any(field in r for field in ("shortcut_s", "confirmation", "shuffled"))
+        ):
             raise ValueError("changed original refusal")
         return "raw"
     if raw != "accepted" or r["oob"] != "accepted":

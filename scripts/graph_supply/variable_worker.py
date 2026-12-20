@@ -9,6 +9,18 @@ from .measure import _memory
 from .transport import Pages
 
 
+def check_allocation(case, spares=0):
+    """Reserve support cores even when every generator runs single-threaded."""
+    support = 3 if case.stage == "A" else 4
+    if (
+        type(case.workers) is not int
+        or type(spares) is not int
+        or not 0 <= spares <= 4
+        or not 1 <= case.workers <= 64 - support - spares
+    ):
+        raise ValueError("invalid CPU allocation")
+
+
 def split_enabled(case, make):
     return (
         make is variable.make

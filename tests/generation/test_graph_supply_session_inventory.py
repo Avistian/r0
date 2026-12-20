@@ -54,6 +54,10 @@ def test_calibrated_campaign_refuses_unbound_optimizer_before_loading_any_page(
     with pytest.raises(ValueError, match="inventory"):
         m.variable_gpu.consume(case, None, None, torch.device("cpu"), run.windows, session=run)
     consume.assert_not_called()
+    legacy = import_module("graph_supply.variable_pool").configuration("packed24")
+    with pytest.raises(ValueError, match="inventory"):
+        m.variable_gpu.consume(legacy, None, None, torch.device("cpu"), run.windows, session=run)
+    consume.assert_not_called()
 
 
 def staged(m: Any, stage: str = "A") -> Any:
@@ -86,6 +90,17 @@ def test_cursor_is_stage_local_and_only_resources_can_change(modules: Any, stage
     inventory.verify(0, series(cases))
     inventory.verify(200, series(cases[1:]))
     inventory.verify(400, series(cases[-1:]))
+    pool = import_module("graph_supply.variable_pool")
+    cap = 61 if stage == "A" else 60
+    inventory.verify(0, series([replace(cases[0], workers=cap)]))
+    for bad_allocation in (0, True, cap + 1, 65):
+        broken = replace(cases[0], workers=bad_allocation)
+        with pytest.raises(ValueError, match="CPU allocation"):
+            inventory.verify(0, series([broken]))
+        with pytest.raises(ValueError, match="CPU allocation"):
+            pool.Farm(broken, -1, Mock())
+    with pytest.raises(ValueError, match="staging pages"):
+        inventory.verify(0, series([replace(cases[0], pages=1024)]))
     for consumed, bad in (
         (0, cases[1:]),
         (200, cases),

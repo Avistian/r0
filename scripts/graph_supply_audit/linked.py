@@ -1,6 +1,5 @@
 """Audit one continuous learner interval across separately addressed windows."""
 
-import math
 from collections import Counter
 from dataclasses import asdict
 
@@ -62,15 +61,6 @@ def policies(source, attempts, extras):
         check_routing(r)
         if r.get("oob") is not None or r["status"] == "accepted":
             check(r.get("filter_version") == forest.VERSION, "proposal filter version")
-        if r["status"] == "accepted" and (r["group"] == "nine-wide" or "cutoff" in r):
-            fit = min(4096, demand.context_size(r["rows"]))
-            check(
-                r.get("routing_rows") == min(2048, 2 * fit // 3)
-                and r.get("signal_version") == forest.SIGNAL_VERSION
-                and type(r.get("signal")) in (float, int)
-                and math.isfinite(r["signal"]),
-                "routing evidence",
-            )
         if early:
             outcome = variable.screen_outcome(r)
             counts[outcome] += 1

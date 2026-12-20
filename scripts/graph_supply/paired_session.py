@@ -107,7 +107,9 @@ class Session:
         self._check()
         if self.inventory is not None:
             self.inventory.verify(self.cursor, series)
-        elif series.cases[0].offset >= campaign.FIRST:
+        elif series.cases[0].offset >= campaign.FIRST or any(
+            p["offset"] >= campaign.FIRST for p in self.plans.values()
+        ):
             raise ValueError("campaign training requires a stage input inventory")
 
     def add(self, batch, *, last, **options):

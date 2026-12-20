@@ -5,9 +5,9 @@ import hashlib
 from collections import defaultdict
 from pathlib import Path
 
-from graph_supply import capability, gpu_budget, modal_a100
+from graph_supply import capability
 
-from . import accelerator, receipt, regional, report
+from . import a100_receipt, accelerator, regional, report
 from .clocks import check
 
 
@@ -43,9 +43,7 @@ def failures(root, out):
         (32, "long60", "FailOnRecompileLimitHit: Hard failure due to fullgraph=True"),
         (35, "holdC2", "invalid compact episode dictionary index"),
     ):
-        info, events, _ = receipt.packet(
-            root / f"gpu{num}", phase, gpu_budget, modal_a100.PAYLOAD, expected_exit=1
-        )
+        info, events = a100_receipt.packet(root / f"gpu{num}", phase, expected_exit=1)
         log = (root / f"gpu{num}.log").read_bytes()
         check(reason.encode() in log and info["app"].encode() in log, "failure log")
         groups = defaultdict(list)
@@ -150,9 +148,7 @@ def _prior(root, addresses, out):
     }
     # The last case is a separate full-width target-copy disagreement.
     a_info, a_groups = accelerator.load(root / "gpu28")
-    b_info, b_events, _ = receipt.packet(
-        root / "gpu27", "candidate", gpu_budget, modal_a100.PAYLOAD, expected_exit=1
-    )
+    b_info, b_events = a100_receipt.packet(root / "gpu27", "candidate", expected_exit=1)
     (item,) = a_groups["admission"]
     (alias,) = (r for r in b_events if r.get("address") == addresses[-1])
     check(

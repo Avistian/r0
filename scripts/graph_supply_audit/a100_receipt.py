@@ -11,22 +11,32 @@ from . import delivery, receipt
 from .clocks import check
 
 
+def packet(root, phase, *, expected_exit=0):
+    """Failed work consumes the same allocation and cumulative reservation."""
+    info, events, bill = receipt.packet(
+        root, phase, gpu_budget, modal_a100.PAYLOAD, expected_exit=expected_exit
+    )
+    check(bill["resources"] == json.loads(json.dumps(gpu_budget.resources(phase))), "allocation")
+    prior = Decimal(bill["prior_usd"])
+    gpu = Decimal(bill["gpu_total_usd"])
+    check(
+        prior >= 0
+        and Decimal(bill["usd"]) <= gpu <= gpu_budget.ADDITIONAL
+        and prior + gpu == Decimal(bill["gross_usd"]) <= gpu_budget.MAXIMUM,
+        "budget",
+    )
+    return info, events
+
+
 def load(root):
     phase = json.loads((root / "reservation.json").read_text())["phase"]
-    info, events, bill = receipt.packet(root, phase, gpu_budget, modal_a100.PAYLOAD)
+    info, events = packet(root, phase)
     groups = defaultdict(list)
     for event in events:
         groups[event["section"]].append(event)
     host = delivery._one(groups, "host")
     hardware = delivery._one(groups, "device")
     limit = gpu_budget.resources(phase)
-    check(bill["resources"] == json.loads(json.dumps(limit)), "allocation")
-    check(
-        Decimal(bill["gpu_total_usd"]) <= gpu_budget.ADDITIONAL
-        and Decimal(bill["prior_usd"]) + Decimal(bill["gpu_total_usd"])
-        == Decimal(bill["gross_usd"]),
-        "budget",
-    )
     check(
         host["phase"] == phase
         and host["affinity"] == limit["cpu"][1]
