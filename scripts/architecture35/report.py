@@ -223,6 +223,14 @@ def build(root, folder, ledgers, tables, out):
         evidence.write_json(out / "pilot.json", proof)
     cells = runs(root, survey, ledger)
     evidence.write_csv(out / "training.csv", training(cells))
+    evidence.write_csv(
+        out / "losses.csv",
+        [
+            dict(arm=arm, seed=seed, **window)
+            for (arm, seed), cell in cells.items()
+            for window in cell["curve"]
+        ],
+    )
     results(out, root, survey, cells, tables)
     if survey["method"] != "original":
         return evidence.replay(out)

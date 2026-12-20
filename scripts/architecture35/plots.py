@@ -133,3 +133,76 @@ def residuals(curves):
 def render(out, curves):
     for name, plot in (("calibration", calibration), ("residuals", residuals)):
         (out / f"{name}.svg").write_text(plot(curves))
+
+
+def intervention(original, repaired):
+    """Compare final models on the same 24 diagnostic tables, excluding the older control."""
+    keys = [(a, s) for a in ARMS for s in (36701, 36702)]
+
+    def paired(rows):
+        results = {}
+        for r in rows:
+            if r["task"] != "regression" or r["arm"] == "historical":
+                continue
+            key = r["arm"], int(r["seed"])
+            values = float(r["error"]), float(r["shuffled_error"])
+            if (
+                key in results
+                or int(r["tables"]) != 24
+                or not all(0 <= x < math.inf for x in values)
+            ):
+                raise ValueError("invalid intervention table")
+            results[key] = values
+        if set(results) != set(keys):
+            raise ValueError("incomplete intervention")
+        return results
+
+    panels = paired(original), paired(repaired)
+    upper = max(1, math.ceil(4 * max(max(v) for p in panels for v in p.values())) / 4)
+    items = frame(
+        "Do predictions depend on context labels?",
+        "Mean RMSE on the same 24 synthetic regression tables. The colored dot uses the "
+        "correct labels. The ring uses shuffled labels.",
+    )
+    items.extend([text(32, 138, "Arm", bold=True), text(91, 138, "Seed", bold=True)])
+    for i, (arm, seed) in enumerate(keys):
+        y = 174 + i * 35
+        if i % 2 == 0:
+            items.append(f'<path d="M32 {y - 17}H987" stroke="#D8DFE8"/>')
+        items.extend([text(32, y + 5, ARMS[arm][0].split()[0], bold=True), text(89, y + 5, seed)])
+    titles = ("AdamW  ·  7,500 updates", "Muon  ·  5,000 updates")
+    for start, label in zip((180, 600), titles, strict=True):
+        items.extend(
+            [
+                text(start, 138, label, 16, bold=True),
+                text(start + 377, 138, "RMSE", 13, anchor="end"),
+            ]
+        )
+        for j in range(5):
+            x = start + 75 * j
+            items.extend(
+                [
+                    f'<path d="M{x} 157V437" stroke="#D8DFE8"/>',
+                    text(x, 456, f"{upper * j / 4:.2f}", 12, anchor="middle"),
+                ]
+            )
+    items.append('<g id="effects">')
+    for start, panel in zip((180, 600), panels, strict=True):
+        for i, key in enumerate(keys):
+            y = 174 + i * 35
+            _, color = ARMS[key[0]]
+            real, shuffled = panel[key]
+            x = start + 300 * real / upper
+            end = start + 300 * shuffled / upper
+            items.extend(
+                [
+                    f"<g><title>{key[0]} {key[1]} · {real:.6f} / {shuffled:.6f}</title>",
+                    f'<path d="M{x:.1f} {y}H{end:.1f}" stroke="{color}" stroke-width="2.5"/>',
+                    f'<circle cx="{end:.1f}" cy="{y}" r="8" fill="#F8FAFC" '
+                    'stroke="#556475" stroke-width="2"/>',
+                    f'<circle cx="{x:.1f}" cy="{y}" r="5" fill="{color}"/>',
+                    text(start + 377, y + 5, f"{real:.3f}", 14, anchor="end", bold=True),
+                    "</g>",
+                ]
+            )
+    return "\n".join([*items, "</g>", "</svg>", ""])

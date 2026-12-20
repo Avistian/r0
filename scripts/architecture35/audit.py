@@ -225,6 +225,43 @@ def interval(recipe, entries, event, start):
     return position
 
 
+def learning(entries, events, period=500):
+    """Reduce logged interval means with the number of active updates per specialist."""
+    cursor, rows = 0, []
+    counts, totals = Counter(), Counter()
+    losses = {"classification": "cross_entropy", "regression": "pinball"}
+    for event in events:
+        end = event["step"]
+        if (
+            end <= cursor
+            or end - cursor != event["updates"]
+            or end > (len(rows) + 1) * period
+            or end * frozen.BATCH > len(entries)
+        ):
+            raise ValueError("unmatched loss interval")
+        active = Counter()
+        for i in range(cursor * frozen.BATCH, end * frozen.BATCH, frozen.BATCH):
+            for kind in {bool(k) for _, _, k in entries[i : i + frozen.BATCH]}:
+                active["classification" if kind else "regression"] += 1
+        counts.update(active)
+        for task, key in losses.items():
+            if bool(active[task]) != (key in event) or not 0 <= event.get(key, 0) < math.inf:
+                raise ValueError("inconsistent specialist loss")
+            totals[key] += active[task] * event.get(key, 0)
+        cursor = end
+        if end % period == 0:
+            row = dict(end=end)
+            for task, key in losses.items():
+                row[task] = counts[task]
+                row[key] = totals[key] / counts[task] if counts[task] else None
+            rows.append(row)
+            counts.clear()
+            totals.clear()
+    if not rows or cursor % period:
+        raise ValueError("incomplete loss curve")
+    return rows
+
+
 def cell(folders, recipe, meta, qualification):
     """Trace each activated specialist through the exact sequence of updates and resumes."""
     entries = frozen.ordered(meta, recipe.seed)
@@ -284,10 +321,8 @@ def cell(folders, recipe, meta, qualification):
         ):
             raise ValueError("missing or invalid stability check")
         confirmation = rows[0]
-    counts = dict.fromkeys(train.tasks.TASKS, 0)
-    for i in range(0, cursor * frozen.BATCH, frozen.BATCH):
-        for kind in {bool(k) for _, _, k in entries[i : i + frozen.BATCH]}:
-            counts["classification" if kind else "regression"] += 1
+    curve = learning(entries, training)
+    counts = {task: sum(row[task] for row in curve) for task in train.tasks.TASKS}
     if counts != [e["counts"] for e in events if e["stage"] == "checkpoint"][-1]:
         raise ValueError("different trained specialist counts")
     return dict(
@@ -297,6 +332,7 @@ def cell(folders, recipe, meta, qualification):
         calls=calls,
         devices=devices,
         counts=counts,
+        curve=curve,
         updates=cursor,
         worker_seconds=worker,
         seconds=clock,

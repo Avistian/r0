@@ -101,6 +101,18 @@ def bins(data):
     return np.stack([np.bincount(ids, weights=w, minlength=10) for w in weights]) / len(conf)
 
 
+def variation_summary(numbers):
+    """Keep the lower tail visible even when typical predictions track the inputs."""
+    if not numbers or not all(0 <= v < math.inf for v in numbers):
+        raise ValueError("invalid predictive spread")
+    return {
+        "datasets": len(numbers),
+        "median": float(np.median(numbers)),
+        "minimum": min(numbers),
+        "below_0_001": sum(v < 0.001 for v in numbers),
+    }
+
+
 def describe(reports, files, tables, values, ranking):
     """Keep row keys, labels, logits and raw query outputs in the private run folder."""
     exemplar = reports[rank.CONTROL, min(frozen.SCHEDULES)]["rows"]
@@ -137,7 +149,7 @@ def describe(reports, files, tables, values, ranking):
                     )
                 )
     spread = [
-        dict(arm=a, seed=s, task=t, datasets=len(numbers), median=float(np.median(numbers)))
+        dict(arm=a, seed=s, task=t, **variation_summary(numbers))
         for (a, s, t), numbers in variation.items()
     ]
     if ranking is None:

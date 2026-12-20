@@ -45,9 +45,19 @@ hide this failure.
 The [development spread table](spread.csv) shows the same split at the
 last update. On the 12 real regression tasks, median spread was below
 0.000010 for those same seven models and 0.6360 for the other model.
+In fact, **84 of 96** regression dataset/model pairs had spread below
+0.001. No binary or multiclass pair fell below 0.001 on its own
+probability-based measure. This cutoff is descriptive.
 All 1,152 original development prediction sets were replayed locally
 across the opening, midpoint and final checkpoints. They never enter
 the new ranking.
+
+The [logged losses](losses.csv) tell a different story. In the first
+control, pinball loss fell from 0.2785 over updates 1–500 to 0.2626
+over 7,001–7,500. But final prediction spread on the synthetic diagnostic
+was just 0.00000388. A training monitor needs both the loss and a measure
+of conditional behavior. Each 500-update window averages over the updates
+that actually included each specialist. A mixed update contributes to both.
 
 For the first control, relative variation among queries dropped from
 0.00619 entering the ICL stack to 0.000795 after its final normalization.

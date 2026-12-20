@@ -192,6 +192,30 @@ The report command only produces diagnostics for the excluded screen.
 A survey which cannot support the registered minimum only produces
 hardware evidence.
 
+The intervention CSVs for the explanatory figure concatenate the probes
+in arm order and then seed order. The excluded screen also includes the
+archived #367 positive control, obtained with `probe --reference` and
+`--folder` pointing to its original ZIP. The chart excludes that row.
+To redraw the figure from the two public files, run the following in a
+fresh local directory with the checkout path in `ROOT` and the same
+Python path as above.
+
+```bash
+python - <<'PY'
+import csv
+import os
+from pathlib import Path
+from architecture35.plots import intervention
+
+def rows(part):
+    base = Path(os.environ["ROOT"]) / "docs/verification/issue35"
+    with (base / part / "intervention.csv").open() as stream:
+        return list(csv.DictReader(stream))
+
+Path("intervention.svg").write_text(intervention(rows("diagnostic"), rows("small")))
+PY
+```
+
 The costs command is local by default. An authorized operator can request
 `--posted --staged "$LAB/staged01.json"` to match the billing report against
 known applications and the staging volume. The [environment API](https://modal.com/docs/sdk/py/latest/Environment#billingreport)

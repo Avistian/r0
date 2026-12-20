@@ -333,3 +333,59 @@ def test_released_speed_and_mfu_use_paired_times_and_exposure(evidence: Any) -> 
             evidence.check_training([dict(rows[0], **{key: "0"}), *rows[1:]], 5000)
     with pytest.raises(ValueError, match="training"):
         evidence.check_training([rows[1], *rows[1:]], 5000)
+
+
+def test_loss_curve_weights_only_steps_with_a_matching_specialist(evidence: Any) -> None:
+    mixed = [(0, 5, classes) for classes in (2, 0, 0, 0)]
+    classification = [mixed[0]] * 4
+    regression = [mixed[1]] * 4
+    entries = mixed + classification + regression + classification
+    logs = [
+        dict(step=2, updates=2, cross_entropy=0.75, pinball=0.5),
+        dict(step=3, updates=1, pinball=0.1),
+        dict(step=4, updates=1, cross_entropy=0.3),
+    ]
+    curve = evidence.audit.learning(entries, logs, period=4)
+    assert len(curve) == 1
+    assert curve[0]["end"] == 4
+    assert curve[0]["classification"] == 3
+    assert curve[0]["regression"] == 2
+    assert curve[0]["pinball"] == pytest.approx(0.3)
+    assert curve[0]["cross_entropy"] == pytest.approx(0.6)
+    for wrong in (
+        dict(logs[1], cross_entropy=1.0),
+        dict(step=3, updates=1),
+        dict(logs[1], pinball=float("inf")),
+        dict(logs[1], step=5),
+    ):
+        with pytest.raises(ValueError, match="loss"):
+            evidence.audit.learning(entries, [logs[0], wrong, logs[2]], period=4)
+
+
+def test_median_response_does_not_hide_flat_datasets(evidence: Any) -> None:
+    diagnostic = import_module("architecture35.diagnostics")
+    row = diagnostic.variation_summary([0.000002, 0.0008, 0.34, 0.51, 0.72])
+    assert row["datasets"] == 5
+    assert row["median"] == 0.34
+    assert row["minimum"] == 0.000002
+    assert row["below_0_001"] == 2
+    with pytest.raises(ValueError, match="spread"):
+        diagnostic.variation_summary([float("nan"), 0.3])
+
+
+def test_intervention_plot_keeps_both_seeds_and_true_errors(evidence: Any) -> None:
+    from xml.etree import ElementTree
+
+    plots = import_module("architecture35.plots")
+    rows = [
+        dict(arm=arm, seed=seed, task="regression", tables=24, error=0.6789, shuffled_error=0.963)
+        for arm, seed in evidence.KEYS
+    ]
+    newer = [dict(row, error=0.5123) for row in rows[::-1]]
+    svg = plots.intervention(rows, newer)
+    assert len(ElementTree.fromstring(svg).findall(".//{*}g[@id='effects']/{*}g")) == 16
+    assert "0.679" in svg
+    assert "0.512" in svg
+    for invalid in (rows[:-1], [*rows, rows[1]], [dict(rows[0], tables=12), *rows[1:]]):
+        with pytest.raises(ValueError, match="intervention"):
+            plots.intervention(rows, invalid)
