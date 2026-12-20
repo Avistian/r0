@@ -77,3 +77,4 @@ tests/generation/test_graph_supply_selection_cost.py
 tests/generation/test_graph_supply_screened.py
 tests/generation/test_graph_supply_queue_price.py
 tests/generation/test_graph_supply_later.py
+tests/generation/test_graph_supply_later_wait.py
