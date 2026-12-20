@@ -25,10 +25,11 @@ export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 export NUMEXPR_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
 ```
 
-This example delivers one batch with real generated labels. The evidence file
-records unsuccessful proposals, including their addresses and reasons. A repeated
-experiment should use a new offset and a fresh file. The offset identifies the
-first address in both independent proposal streams.
+This example delivers one batch with generated labels. It records unsuccessful
+proposals, including their addresses and reasons. For an independent draw
+use a new offset and a fresh file. The offset identifies the first address
+in both independent proposal streams. Give an exact replay a fresh file
+while retaining the original offset and configuration.
 
 ```python
 import json
@@ -40,7 +41,9 @@ import torch
 from graph_supply import graph, stream
 
 graph.install(Path(os.environ["UPSTREAM"]))
-with open("attempts.jsonl", "x") as log:
+evidence = Path("docs/evidence/graph-supply")
+evidence.mkdir(parents=True, exist_ok=True)
+with (evidence / "attempts.jsonl").open("x") as log:
 
     def emit(row):
         print(json.dumps(row, allow_nan=False), file=log, flush=True)
@@ -104,3 +107,37 @@ Use `python -BP -m graph_supply_audit.report --help` for offline packet checks.
 The report reads existing measurement directories. It never submits jobs.
 The separate Modal adapter requires explicit execution and a reservation ledger.
 Its single-container cap, CPU limits and gross limit also apply to interruptions.
+
+## Build a three-stage input plan
+
+Use [the CPU inventory](../../docs/verification/graph-supply/inventory.csv)
+for the proposed 49,057,200 / 822,400 / 120,400 split. Use a fresh
+destination under `docs/evidence/`. The planner draws dimensions and
+assigns addresses without generating tables, fetching data or starting
+a learner.
+
+```sh
+python -BP -m graph_supply_audit.curriculum \
+  --inventory docs/verification/graph-supply/inventory.csv \
+  --out docs/evidence/graph-supply/plan-1 --seed 3670001 \
+  --recipe C128M6 --balanced --measured --chain-width 3 --later-width 3
+```
+
+The same training cases are available from
+[`Window.case`](curriculum.py) with `recipe="C128M6", balanced=True,
+measured=True`. The masked recipe applies to A. The balance option
+requires the typed binary minority share on the two graph-only stages.
+The [measured batch option](measured_batches.py) uses the tested
+first-block checkpoints at 4,096 × 256 and 4,096 × 512. Partial batches
+retain their true dimensions. The historical defaults allow replay of the
+earlier shape and generation decisions.
+
+Use [a paired session](paired_session.py) for guarded training and pass
+it to [the calibrated consumer](variable_gpu.py) as `session`. Its window
+objects must be the same ones passed to the consumer. Supply a fixed
+synthetic validation callback, a panel version and a separate stage
+folder. Keep the input order, refusal addresses and content hashes with
+the checkpoint. The [stage safeguards](../../docs/verification/graph-supply/stability.md)
+describe the restart checks. Performance-only trials exclude validation.
+The [A100 qualification](../../docs/verification/graph-supply/qualification.md)
+currently blocks a scale decision.

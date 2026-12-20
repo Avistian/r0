@@ -71,38 +71,3 @@ def test_prepared_bank_matches_predictions_and_gradients(
         else:
             assert p.grad is None
     slots.close()
-
-
-def test_prepared_tables_require_a_valid_split_and_matching_head() -> None:
-    net = TabICLv2(
-        TabICLv2Config(profile="cpu", task="regression", v2_layout=True),
-        rng=torch.Generator().manual_seed(441),
-    )
-    features = torch.zeros(2, 32, 8)
-    for targets in (
-        torch.zeros(2, 32),
-        torch.zeros(1, 24),
-        torch.zeros(2, 24, 1),
-        torch.ones(2, 24, dtype=torch.long),
-    ):
-        with pytest.raises(ValueError, match="invalid prepared|missing task head"):
-            net.forward_prepared_tables(features, targets)
-
-
-def test_prepared_tables_are_independent() -> None:
-    net = TabICLv2(
-        TabICLv2Config(profile="cpu", v2_layout=True), rng=torch.Generator().manual_seed(74)
-    )
-    rng = torch.Generator().manual_seed(745)
-    values = torch.randn(2, 24, 11, generator=rng)
-    support = torch.randint(0, 5, (2, 18), generator=rng)
-    with torch.no_grad():
-        raw = net.forward_prepared_tables(values, support)
-        support[1].fill_(9)
-        values[1].mul_(-4.0)
-        changed = net.forward_prepared_tables(values, support)
-    torch.testing.assert_close(raw[0], changed[0], rtol=0, atol=0)
-    assert not torch.equal(raw[1], changed[1])
-    support[1, 2] = 10
-    with pytest.raises(ValueError, match="class"):
-        net.forward_prepared_tables(values, support)

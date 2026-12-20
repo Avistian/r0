@@ -7,7 +7,6 @@ from typing import Any
 
 import pytest
 
-from r0.modules import priors as p
 from r0.modules.generation import TrainingMixture
 
 
@@ -39,19 +38,6 @@ def test_wide_uses_real_fp32_outputs(equal: Any, name: str) -> None:
     assert y.shape == (4096,)
     assert x.dtype.name == y.dtype.name == "float32"
     assert len(levels) == 512
-
-
-def test_fp32_analytic_limits_do_not_change_original_recipe() -> None:
-    old = p.LinearRecipe(features=128, active_features=128, signal_features=128)
-    with pytest.raises(ValueError, match="64"):
-        p.FourierRecipe(task=old, family="periodic", terms=128)
-    wide = p.LinearRecipe(
-        features=512, active_features=512, signal_features=512, version="linear-fp32-v1"
-    )
-    p.FourierRecipe(task=wide, family="periodic", terms=512)
-    with pytest.raises(ValueError, match="512"):
-        p.FourierRecipe(task=wide, family="periodic", terms=513)
-    p.GroupedLinearRecipe(task=wide, group_size=512)
 
 
 @pytest.mark.parametrize("classes", [0, 2, 4])

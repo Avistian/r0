@@ -44,9 +44,9 @@ tests/generation/test_graph_supply_lookahead.py
 tests/generation/test_graph_supply_input_replay.py
 tests/generation/test_graph_supply_query_reuse.py
 tests/generation/test_graph_supply_queries.py
-tests/generation/test_graph_supply_quadratic_support.py
-tests/generation/test_graph_supply_gp_phase.py
-tests/generation/test_graph_supply_matrix_assembly.py
+tests/priors/test_graph_supply_quadratic_support.py
+tests/priors/test_graph_supply_gp_phase.py
+tests/priors/test_graph_supply_matrix_assembly.py
 tests/generation/test_graph_supply_longer_context.py
 tests/generation/test_graph_supply_gate.py
 tests/generation/test_graph_supply_sampler.py
@@ -83,3 +83,5 @@ tests/generation/test_graph_supply_distances.py
 tests/generation/test_graph_supply_long_balance.py
 tests/generation/test_graph_supply_binding.py
 tests/generation/test_graph_supply_measured_batches.py
+tests/model/test_graph_supply_tabicl.py
+tests/priors/test_graph_supply_width.py
