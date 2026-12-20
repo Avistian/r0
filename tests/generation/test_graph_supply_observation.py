@@ -202,3 +202,26 @@ def test_worker_uses_the_selected_recipe_for_all_typed_draws(
     assert [r["slot"] for r in records] == list(slots)
     assert [r["slot"] for r in pages.write.call_args.args[2]] == list(slots)
     assert seen == [(i, observed) for i in range(4)]
+
+
+def test_supplementary_mode_is_pinned_to_the_source_request(
+    obs: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from types import SimpleNamespace
+
+    archive = import_module("graph_supply_audit.observation")
+    monkeypatch.setattr(obs, "TEMPLATES", {"rare": (1, 0, 1, 0, 0, 0)})
+    base = dict(classes=2, minority=512, identity="A", support_missing=True)
+    pair: list[Any] = [
+        ({}, "rare", base, False),
+        ({}, "fresh", dict(base, support_missing=False), True),
+    ]
+    result = archive.cells(pair, {"A": SimpleNamespace(mode="random", rate=0.004)})
+    assert result[0]["random_004"] == 1
+    assert result[0]["fresh"] == 1
+    with pytest.raises(ValueError, match="mode mismatch"):
+        archive.cells(pair, {"A": SimpleNamespace(mode="conditional", rate=0.004)})
+    with pytest.raises(ValueError, match="mask mismatch"):
+        archive.cells(pair, {"A": SimpleNamespace(mode="none", rate=0.0)})
+    with pytest.raises(ValueError, match="unmatched template"):
+        archive.cells(pair[:1], {"A": SimpleNamespace(mode="random", rate=0.004)})

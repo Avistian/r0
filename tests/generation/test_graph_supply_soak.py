@@ -80,3 +80,59 @@ def test_only_small_pages_may_use_a_96_batch_buffer(study: Any) -> None:
     ):
         with pytest.raises(ValueError, match="staging pages"), study.pool.backing(invalid):
             pytest.fail("unbounded staging")
+
+
+def test_one_complete_observation_cycle_has_a_control_and_an_augmented_arm(study: Any) -> None:
+    base = study.cycle("C128", 2, 96)
+    masked = study.cycle("C128M6", 2, 96)
+    assert masked.total == base.total == 10000
+    assert len(base.cases) == len(masked.cases) == 1
+    assert masked.cases[0] == replace(base.cases[0], recipe="C128M6")
+    assert masked.cases[0].seed == 36750
+    assert min(g.width for g in masked.groups) >= 2
+    with pytest.raises(ValueError, match="cycle"):
+        study.cycle("C128", 64, 96)
+
+
+def test_single_window_grants_need_no_explicit_index(study: Any) -> None:
+    assert study.grant_index({"section": "grant"}, 1) == 0
+    assert study.grant_index({"section": "grant", "segment": 1}, 3) == 1
+    for invalid in ({}, {"segment": -1}, {"segment": True}, {"segment": 3}):
+        with pytest.raises(ValueError, match="segment"):
+            study.grant_index(invalid, 3)
+
+
+def test_every_accepted_mask_needs_its_own_filter_decision(study: Any) -> None:
+    record = dict(
+        group="history",
+        slot=0,
+        status="accepted",
+        observation=study.obs.VERSION,
+        observation_s=0.1,
+        mask_group="history",
+        mask=dict(mode="conditional", rate=0.025, seed=36),
+        prior_missing=False,
+        missing=True,
+        masked_cells=21,
+        base_oob="accepted",
+        oob="accepted",
+        base_pvalue=0.008,
+        pvalue=0.02,
+        base_filter_s=0.01,
+        filter_s=0.02,
+        active=2,
+        width=3,
+    )
+    study.check_observation(record)
+    for invalid in (
+        dict(observation=None),
+        dict(missing=False),
+        dict(base_oob="refused"),
+        dict(oob="refused"),
+        dict(mask_group="supplement"),
+        dict(masked_cells=0),
+        dict(mask=None),
+        dict(mask=dict(mode="conditional", rate=0.03, seed=36)),
+    ):
+        with pytest.raises(ValueError, match="observation"):
+            study.check_observation(record | invalid)

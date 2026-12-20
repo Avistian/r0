@@ -1,4 +1,4 @@
-"""Exercise three full addressed Stage A windows without GPU or saved training rows.
+"""Exercise a Stage A cycle or three full windows without GPU or saved training rows.
 
 Read every output and stream its digest plus every outcome to disk. A separate
 pass reconciles the recorded groups and their source inventory. The consumer
@@ -16,6 +16,7 @@ from dataclasses import replace
 from pathlib import Path
 
 from graph_supply import campaign, curriculum, graph, host_memory, input_replay, relay
+from graph_supply import observation as obs
 from graph_supply import variable_pool as pool
 
 from . import report, variable
@@ -40,6 +41,111 @@ def validate(plan, workers, pages):
             raise ValueError("unmatched input plan")
         base = end
     return series
+
+
+def cycle(recipe, workers, pages):
+    """Reuse the first linked diagnostic's slot addresses as a control."""
+    if (
+        recipe not in ("C128", obs.RECIPE)
+        or type(workers) is not int
+        or not 1 <= workers <= 61
+        or pages not in (64, 96)
+    ):
+        raise ValueError("invalid cycle")
+    case = replace(pool.cases("linked")[0], workers=workers, pages=pages, recipe=recipe)
+    return relay.Series((case,))
+
+
+def grant_index(row, segments):
+    index = row.get("segment", 0 if segments == 1 else None)
+    if type(index) is not int or not 0 <= index < segments:
+        raise ValueError("invalid grant segment")
+    return index
+
+
+def check_observation(r):
+    group = r["group"]
+    if group == "equal":
+        if "observation" in r or r.get("mask"):
+            raise ValueError("observation on Equal-weight slot")
+        return
+    arm = r.get("mask_group")
+    choice = r.get("mask")
+    if (
+        r.get("observation") != obs.VERSION
+        or r.get("observation_s", -1) < 0
+        or (arm not in ("fresh", "supplement") if group == "typed" else arm != group)
+        or r.get("missing") is not (bool(choice) or r.get("prior_missing"))
+        or type(r.get("prior_missing")) is not bool
+        or "mask" not in r
+        or (choice is not None and (not isinstance(choice, dict) or not choice))
+    ):
+        raise ValueError("inconsistent observation record")
+    if choice and (
+        r["prior_missing"]
+        or arm == "native"
+        or r.get("masked_cells", 0) <= 0
+        or choice.get("rate") not in obs.RATES
+        or choice.get("mode") not in ("random", "conditional")
+        or type(choice.get("seed")) is not int
+        or r.get("base_oob") != "accepted"
+        or r.get("oob") != "accepted"
+        or not 0 <= r.get("base_pvalue", -1) <= 1
+        or not 0 <= r.get("pvalue", -1) <= 1
+        or min(r.get("filter_s", -1), r.get("base_filter_s", -1)) < 0
+    ):
+        raise ValueError("missing observation filter result")
+    if group == "typed":
+        column = obs.template(r["slot"])
+        if (arm == "supplement") != bool(column):
+            raise ValueError("changed observation request")
+        if column:
+            wanted = (
+                None
+                if column == 1
+                else dict(
+                    mode="conditional" if column % 2 else "random",
+                    rate=obs.RATES[column - 2],
+                    seed=r["address"],
+                )
+            )
+            if choice != wanted:
+                raise ValueError("changed supplementary observation")
+
+
+def mask_census(accepted, attempts):
+    for r in accepted.values():
+        check_observation(r)
+    results = []
+    for arm in ("fresh", "supplement", "native", "history", "nine-wide", "equal"):
+
+        def belongs(r, arm=arm):
+            return r.get("mask_group", r["group"]) == arm
+
+        final = [r for r in accepted.values() if belongs(r)]
+        observed = [r for r in attempts if belongs(r) and "observation" in r]
+        changed = [r for r in observed if r["mask"]]
+        failed = [r for r in changed if r["status"] == "refused"]
+        results.append(
+            dict(
+                arm=arm,
+                tables=len(final),
+                prior_missing=None
+                if arm == "equal"
+                else sum(r.get("prior_missing", False) for r in final),
+                random=sum((r.get("mask") or {}).get("mode") == "random" for r in final),
+                conditional=sum((r.get("mask") or {}).get("mode") == "conditional" for r in final),
+                missing=None if arm == "equal" else sum(r.get("missing", False) for r in final),
+                categorical=sum(r.get("categories", 0) > 0 for r in final),
+                columns=sum(r["width"] for r in final),
+                wide=sum(r["width"] > 64 for r in final),
+                masked_proposals=len(changed),
+                refused_after_mask=len(failed),
+                mask_work_s=sum(r["observation_s"] for r in observed),
+                refused_work_s=sum(r["wall"] for r in failed),
+            )
+        )
+    return results
 
 
 def supply(series, path):
@@ -109,6 +215,7 @@ def supply(series, path):
 
 def audit(series, path, out):
     summaries = []
+    masks = []
     previous = 0.0
     base = 0
     for index, (case, end) in enumerate(zip(series.cases, series.ends, strict=True)):
@@ -124,8 +231,8 @@ def audit(series, path, out):
                         peaks.append(r)
                     continue
                 if r["section"] == "grant":
-                    if r["segment"] == index:
-                        r.pop("segment")
+                    if grant_index(r, len(series.cases)) == index:
+                        r.pop("segment", None)
                         receipt.append(r)
                     continue
                 if r["section"] == "update":
@@ -151,6 +258,8 @@ def audit(series, path, out):
         costs = variable.extras(
             case, accepted, extras, Counter(r["status"] for r in extras), overflow=overflow
         )
+        if case.recipe == obs.RECIPE:
+            masks.extend(dict(index=index, **r) for r in mask_census(accepted, attempts))
         digests = hashlib.sha256()
         for row in receipt:
             if row["section"] != "update":
@@ -187,19 +296,28 @@ def audit(series, path, out):
             )
         )
         base = end
+    if masks:
+        report._write(out, "observation-census", masks)
     report._write(out, "cpu-supply", summaries)
 
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--windows", type=Path, required=True)
+    mode = p.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--windows", type=Path)
+    mode.add_argument("--cycle", choices=("C128", obs.RECIPE))
     p.add_argument("--upstream", type=Path, required=True)
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--workers", type=int, required=True)
     p.add_argument("--pages", type=int, required=True)
     args = p.parse_args()
-    with args.windows.open() as stream:
-        chosen = validate([json.loads(next(stream)) for _ in range(3)], args.workers, args.pages)
+    if args.cycle:
+        chosen = cycle(args.cycle, args.workers, args.pages)
+    else:
+        with args.windows.open() as stream:
+            chosen = validate(
+                [json.loads(next(stream)) for _ in range(3)], args.workers, args.pages
+            )
     graph.install(args.upstream)
     args.out.mkdir(parents=True, exist_ok=False)
     file = args.out / "supply.jsonl.gz"

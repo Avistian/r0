@@ -132,11 +132,16 @@ def _slots():
     return result
 
 
+def template(slot):
+    """Fixed typed position in one 10,000-table cycle, independent of retries."""
+    return _slots()[slot % 10000]
+
+
 def selection(job, values, labels, levels):
     # All caller inputs are already limited to the training context.
     arm = job.group
     if arm == "typed":
-        column = _slots()[job.slot % 10000]
+        column = template(job.slot)
         if column:
             if column == 1:
                 return "supplement", None

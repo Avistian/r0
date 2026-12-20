@@ -28,6 +28,57 @@ def verified(path, digest):
     return raw
 
 
+BANK_INPUTS = {
+    "rare": "c75ae7ede7615de2d70341369ff17bcebcdd0167a18ec3eff7bde179003f7cc9",
+    "wide": "a6f49878ae6a00bef44ea3bb0867ddddf5a2f0b3c6eb7909bbd34df9c0789287",
+    "supplement": "08b63a3a40e4664be15701c7f493f5008f912984a26b32b2d2b96b2d25681e6d",
+}
+
+
+def templates(root, cohort):
+    """Derive the rates from the assigned supplementary requests, before retries."""
+    from mixture367 import coverage_policy
+
+    requests = {}
+    for family, digest in BANK_INPUTS.items():
+        raw = verified(root / "bank" / family / "items.jsonl", digest)
+        for r in map(json.loads, raw.splitlines()[1:]):
+            key = r["base"]["identity"]
+            if key in requests:
+                raise ValueError("ambiguous supplementary request")
+            requests[key] = coverage_policy.request(r["request"] - coverage_policy.BASE, 0)
+    return cells(cohort, requests)
+
+
+def cells(cohort, requests):
+    counts = Counter()
+    for _, arm, base, changed in cohort:
+        if arm != "fresh" and arm not in BANK_INPUTS:
+            continue
+        k = base["classes"]
+        cell = ("rare" if base["minority"] <= 612 else "other") if k == 2 else k
+        column = 0
+        if arm in BANK_INPUTS:
+            q = requests[base["identity"]]
+            if changed or bool(q.rate) != bool(base["support_missing"]):
+                raise ValueError("supplementary mask mismatch")
+            column = 2 + obs.RATES.index(q.rate) if q.rate else 1
+            mode = "none" if not q.rate else "conditional" if column % 2 else "random"
+            if mode != q.mode:
+                raise ValueError("supplementary mode mismatch")
+        counts[cell, column] += 1
+    fields = ("fresh", "complete", "random_004", "conditional_025", "random_100", "conditional_260")
+    rows = []
+    for cell, expected in obs.TEMPLATES.items():
+        observed = tuple(counts.pop((cell, i), 0) for i in range(len(fields)))
+        if expected != observed:
+            raise ValueError(f"unmatched template for {cell}")
+        rows.append(dict(cell=cell, **dict(zip(fields, observed, strict=True))))
+    if counts:
+        raise ValueError("unexpected template cells")
+    return rows
+
+
 def reference(root):
     # Link by the actual base or masked presentation. Some wide files
     # were published with the display label "supplement".
@@ -115,6 +166,7 @@ def inspect(root, item):
 
 def run(root, out):
     cohort = reference(root)
+    counts = templates(root, cohort)
     rows = {name: Counter() for name in sorted({arm for _, arm, _, _ in cohort})}
     for i, item in enumerate(cohort, 1):
         rows[item[1]].update(inspect(root, item))
@@ -126,6 +178,7 @@ def run(root, out):
     if (total["tables"], total["added"], total["missing_after"]) != (10000, 404, 1115):
         raise ValueError("unexpected frozen observations")
     out.mkdir(exist_ok=False, parents=True)
+    report._write(out, "observation-templates", counts)
     report._write(
         out, "observed-stock", [dict(arm=k, **v) for k, v in (*rows.items(), ("all", total))]
     )
