@@ -72,3 +72,4 @@ tests/generation/test_graph_supply_mask_projection.py
 tests/generation/test_graph_supply_window_budget.py
 tests/generation/test_graph_supply_shortcuts.py
 tests/generation/test_graph_supply_replacements.py
+tests/generation/test_graph_supply_window_wait.py

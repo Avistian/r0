@@ -337,7 +337,9 @@ class Work:
             policy=policy.name,
             service_multiplier=factor,
             startup_seconds=begin,
-            live_wait_pct=100 * self.recorded["wait_fraction"],
+            live_wait_pct=100 * self.recorded["wait_fraction"]
+            if "wait_fraction" in self.recorded
+            else None,
             modeled_wait_pct=100 * waited / elapsed,
             modeled_s=elapsed,
             max_wait_s=worst,

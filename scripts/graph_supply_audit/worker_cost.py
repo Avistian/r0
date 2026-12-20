@@ -19,6 +19,10 @@ from graph_supply import demand
 from . import envelope, exposure, report
 
 
+def role(r):
+    return r.get("balance", "other-typed") if r["group"] == "typed" else r["group"]
+
+
 def census(events):
     totals = defaultdict(Counter)
     for r in events:
@@ -35,7 +39,7 @@ def census(events):
         extra = r["section"] == "extra-attempt"
         refused = r["status"] == "refused"
         delivered = not (extra or refused)
-        group = r.get("balance", "other-typed") if r["group"] == "typed" else r["group"]
+        group = role(r)
         row = dict(
             proposals=1,
             delivered=int(delivered),
