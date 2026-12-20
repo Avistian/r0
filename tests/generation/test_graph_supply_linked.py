@@ -255,7 +255,18 @@ def test_qualified_masked_receipt_accounts_for_second_filter_and_rejected_masks(
             report.observations(source, {0: altered}, [altered])
     with pytest.raises(ValueError, match="observation"):
         report.observations(source, {0: row}, [row, dict(other, routing_engine="dense")])
-    guarded = dict(row, routing_engine="dense", signal_version=forest.SIGNAL_VERSION)
+    guarded = dict(
+        row,
+        rows=4096,
+        classes=0,
+        fit_rows=3072,
+        routing_rows=2048,
+        routing_engine="dense",
+        signal_version=forest.SIGNAL_VERSION,
+        signal=0.25,
+    )
     assert report.observations(source, {0: guarded}, [guarded])["conditional_masks"] == 1
+    with pytest.raises(ValueError, match="routing evidence"):
+        report.observations(source, {0: guarded}, [dict(guarded, routing_rows=2049)])
     with pytest.raises(ValueError, match="unexpected masked"):
         report.observations(gpu.cases("linked")[0], {0: row}, [row])
