@@ -22,6 +22,7 @@ def points(truth, classes, values):
         error = np.square(np.eye(len(classes))[y] - predictions)
         return dict(
             squared=error.sum(axis=1),
+            spread=float(np.abs(predictions - predictions.mean(axis=0)).sum(axis=1).mean() / 2),
             confidence=predictions.max(axis=1),
             hit=predictions.argmax(axis=1) == y,
         )
@@ -29,7 +30,9 @@ def points(truth, classes, values):
     spread = np.std(truth, dtype=np.float64)
     if spread <= 0:
         raise ValueError("constant query target")
-    return dict(squared=error**2, residual=error / spread)
+    return dict(
+        squared=error**2, residual=error / spread, spread=float(np.std(predictions) / spread)
+    )
 
 
 def verify(table, net_record, row):
@@ -80,6 +83,7 @@ def describe(reports, files, tables, values, ranking):
         for key, report in reports.items()
     }
     groups = {(a, t): [] for a in train.ARMS for t in rank.TASKS}
+    variation = {(a, s, t): [] for a, s in reports for t in rank.TASKS}
     for i, spec in enumerate(comparison.arena_panel(evaluate.PANEL)):
         table = comparison.arena_table(tables, spec)
         for seed in frozen.SCHEDULES:
@@ -87,6 +91,7 @@ def describe(reports, files, tables, values, ranking):
             for arm in train.ARMS:
                 row = reports[arm, seed]["rows"][i]
                 sample = verify(table, raw[arm, seed][i], row)
+                variation[arm, seed, row["task"]].append(sample["spread"])
                 if ranking is None:
                     continue
                 groups[arm, row["task"]].append(bins(sample))
@@ -104,8 +109,12 @@ def describe(reports, files, tables, values, ranking):
                         equal=int((b == a).sum()),
                     )
                 )
+    spread = [
+        dict(arm=a, seed=s, task=t, datasets=len(numbers), median=float(np.median(numbers)))
+        for (a, s, t), numbers in variation.items()
+    ]
     if ranking is None:
-        return None
+        return dict(spread=spread)
     curves = {}
     for (arm, task), data in groups.items():
         avg = np.mean(data, axis=0)
@@ -115,4 +124,4 @@ def describe(reports, files, tables, values, ranking):
             curves.setdefault(arm, {})[task] = [
                 dict(mass=m, confidence=c / m, accuracy=a / m) if m else None for m, c, a in avg.T
             ]
-    return dict(traces=list(traces.values()), curves=curves)
+    return dict(traces=list(traces.values()), curves=curves, spread=spread)

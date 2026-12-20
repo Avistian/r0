@@ -123,6 +123,7 @@ def results(out, root, survey, cells, tables):
     step = survey["steps"]
     progress = {}
     identities = []
+    variation = []
     for checkpoint in (0, step // 2, step):
         reports, files = evaluations(root / "eval", survey["profile"], checkpoint)
         rows, values = rank.matched(reports, survey, cells, step=checkpoint)
@@ -135,6 +136,7 @@ def results(out, root, survey, cells, tables):
         final = checkpoint == step
         ranking = rank.summarize(rows, values, survey["peaks"]) if final else None
         diagnostics_data = diagnostics.describe(reports, files, tables, values, ranking)
+        variation.extend(dict(step=checkpoint, **r) for r in diagnostics_data["spread"])
         if final:
             evidence.write_json(out / "decision.json", ranking)
             evidence.write_json(out / "curves.json", diagnostics_data["curves"])
@@ -145,6 +147,7 @@ def results(out, root, survey, cells, tables):
         print(f"verified {len(files) * len(rows)} raw query sets at step {checkpoint}", flush=True)
     evidence.write_json(out / "progress.json", progress)
     evidence.write_csv(out / "identities.csv", identities)
+    evidence.write_csv(out / "spread.csv", variation)
 
 
 def qualification(out, folder):

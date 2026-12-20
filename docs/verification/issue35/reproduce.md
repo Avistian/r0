@@ -1,0 +1,180 @@
+# Reproducing the frozen comparison
+
+## 1. Replay the decision with no external data
+
+Use the repository Python environment described in the
+[setup instructions](../../../README.md#verification-environments).
+Run from the root of this checkout. `verify` does no training, downloads
+or cloud calls. Its inputs are the released error tables, hardware
+records and decision files.
+
+```bash
+export PYTHONPATH="$PWD/src:$PWD/scripts:$PWD/scripts/mixture366:$PWD/scripts/mixture367"
+export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1
+export PYTHONHASHSEED=0
+python -m architecture35.report verify docs/verification/issue35/small
+python3 scripts/run_check.py pytest tests/model/test_*35.py
+```
+
+The `errors-*.csv` rows follow the order of the
+[48 development splits](../issue366/search/robust/tabarena.csv).
+The two numbers after every architecture name in the header identify
+the initialization and shuffle seed. Each data row contains one error
+for each architecture and seed. Regression errors are in their own
+target units. Compare within a row before averaging. The `simple` column
+is the error from a context-only constant predictor, using empirical
+class frequencies or the mean. Skill is the reduction in error divided
+by the sum of errors. A perfect tie at zero has Skill zero.
+
+For a quick manual check, take a classification row. For each query, sum
+squared differences between the probabilities and the one-hot label across
+all classes. Average those sums over the queries. For regression take the
+square root **after** averaging squared residuals. The paired effect for a
+dataset is the mean over seeds of challenger Skill minus control Skill.
+The three task types each get one third of the final score.
+
+Public replay checks the 48 paired error rows at every checkpoint, the
+two seed columns, the three task counts, the fixed baselines, the FLOP
+and allocation evidence, the intervals and selection rules. The public
+numbers alone cannot prove which examples a model saw. The private
+audit below checks model, split, source and query identities and the
+per-query reduction.
+
+## 2. Verify the archive and rebuild the inputs on CPU
+
+For a private replay use the original `search-repeat-10000.zip` from
+[the corrected draw](../issue367/tabicl/context-replay.md). The previous
+private prediction files are needed only for the historical cross-check.
+Keep real tables and all query files in local, access-controlled storage.
+Use new private output directories for each experiment. Here `LAB` denotes
+the experiment directory, `ZIP` the archive, `TABLES` the private
+`tabarena-v01` folder, and `PRIOR` the previous #367 prediction folder.
+
+```bash
+umask 077
+mkdir -p "$LAB/cloud" "$LAB/eval"
+python -m architecture35.frozen "$ZIP" "$LAB/prepared" --workers 3
+python - "$ZIP" "$LAB/synthetic" <<'PY'
+import json
+import sys
+from pathlib import Path
+from mixture367 import typed_bundle
+
+pins = json.loads(Path("scripts/mixture367/search-repeat-pins.json").read_text())
+typed_bundle.stage(Path(sys.argv[1]), Path(sys.argv[2]), pins["index"], pins["archive"])
+PY
+python -m architecture35.preflight --pool "$LAB/synthetic" --cache "$LAB/prepared" \
+  --tables "$TABLES" --archived "$PRIOR"
+```
+
+[Preflight](../../../scripts/architecture35/preflight.py) compares logits,
+quantile outputs and losses on both sides of each pass boundary with the
+original #367 pipeline. The comparison covers 32 training views per seed
+and all three task types. It separately recomputes 96 archived errors,
+two seed scores, the aggregate and the interval. The historical score
+0.34911013683205316 belongs to a different training setup.
+
+## 3. Understand the controlled inputs
+
+Every pass shuffles all 10,000 synthetic tables. A table supplies four
+disjoint views, each with 768 context and 256 query rows. The paired
+arms use identical views at each step. The training cache contains the
+rank features and separate context and loss targets. The model receives
+features and context labels, while the loss consumes query targets.
+The only real data are the local development splits for scoring.
+
+| Artifact | SHA-256 |
+|---|---|
+| ZIP | `b176e3ea3f21ab7c30f01a472d6d8628981dd844ed52e4cece8265766e7d81ef` |
+| Source index | `35d3d02d96e092df8e61f9416507edfd0e5d5e8ab702159a6a269fe12be4c778` |
+| Seed 36701 schedule | `571b5e466967da6105689186d2e1c39073e9853a69da45b2a0f6c7476bd8361f` |
+| Seed 36702 schedule | `a234f6328dabc848bc14a3d4674d37049aceccfefd4e8b5835ded1189a6f853e` |
+| Derived manifest | `7716d29db4d4848cf49b87c9ff522b8d98cc1d8b8640fa62b51408c601b4e436` |
+| FP32 ranks and labels | `a8b267ec06cc1db0b9be29151239228bafd58706b125ea6c8e635af28da650e5` |
+| GPU source tree | `bef4558cb961cdc0bf25931d8d13e91640d54d7c558f54eddc55f904e52d9359` |
+| Development identity and order | `c33b3b11489994550b9a98e31e3200829dd5a0554f9d88b958e4bb69f89eb965` |
+
+The source tree digest hashes the recursive Git tree listing of the
+[explicit payload](../../../scripts/architecture35/launch.py). The Git
+archive SHA also includes the commit ID and can change after an edit
+to a report. A change to the bundled tree requires requalification.
+
+## 4. Inspect the Modal execution protocol
+
+These are the operator commands for this specific screen. A future paid
+run needs its own authorization. The current reservations remain charged
+against the existing cap. The launcher checks the pinned prior ledgers
+under `LEDGERS`. The unmodified commands below are previews.
+
+```bash
+python -m architecture35.launch --ledgers "$LEDGERS" --cache "$LAB/prepared" \
+  --profile small --out "$LAB/cloud/surveySmall04"
+python -m architecture35.audit "$LAB/cloud/surveySmall04"
+```
+
+For the authorized run, staging used
+`python -m architecture35.stage --cache "$LAB/prepared" --receipt "$LAB/staged01.json" --upload`.
+The foreground process kept the temporary input volume alive. Workers
+mounted its 92 compressed pieces read-only and verified the reconstructed
+bytes before use. Only the synthetic cache and the source bundle were
+staged. A resumed worker also receives its own training checkpoint.
+Submitting requires adding `--receipt "$LAB/staged01.json" --submit`
+to a launcher preview. The audit command needs the returned survey.
+
+For an eligible survey, set `SURVEY` to its folder, `P` to the width,
+`STEPS` to its audited horizon and `STARTS` to a new CPU reconstruction
+folder. The reconstruction command also defaults to preview. Its
+`--submit` flag books the maximum price for a full survey and requests
+two CPU cores, 8 GiB and zero GPUs. It does not read the training rows.
+
+```bash
+python -m architecture35.initial --ledgers "$LEDGERS" --cache "$LAB/prepared" \
+  --survey "$SURVEY" --out "$STARTS"
+python -m architecture35.launch --ledgers "$LEDGERS" --cache "$LAB/prepared" \
+  --profile "$P" --survey "$SURVEY" --arm "$ARM" --seed "$SEED" --steps "$STEPS" \
+  --out "$LAB/cloud/$P-$ARM-$SEED-01"
+```
+
+Use `tabicl`, `axial`, `latent-row` and `induced-icl`, each at seeds
+36701 and 36702. Only a returned, verified state can supply
+`--start STEP --resume PREVIOUS_FOLDER` for another reservation with a
+fresh output folder. Step is the last persisted update. The full model
+and optimizer resume from the recorded state. The stream resumes at
+step + 1. The audit follows the hashes back to zero. Missing final
+results, duplicate terminal results, changed recipes, gaps, altered
+weights or a different survey block the comparison.
+
+## 5. Score locally and replay the private evidence
+
+Use a separate CPU process per checkpoint. For a single unbroken run,
+`CELL` supplies all three checkpoints. For a resumed run, pass the
+first, midpoint and final folders to their corresponding commands.
+Only step zero needs `--starts`. Epoch selection and threshold fitting
+are outside this experiment.
+
+```bash
+CELL="$LAB/cloud/$P-$ARM-$SEED-01"
+for step in 0 $((STEPS / 2)) "$STEPS"; do
+  args=()
+  if [ "$step" = 0 ]; then args=(--starts "$STARTS"); fi
+  CUDA_VISIBLE_DEVICES="" python -m architecture35.evaluate \
+    --tables "$TABLES" --profile "$P" --arm "$ARM" --seed "$SEED" --steps "$STEPS" \
+    --step "$step" --folder "$CELL" "${args[@]}" \
+    --out "$LAB/eval/$P-$ARM-$SEED-$step"
+done
+python -m architecture35.report build --root "$LAB" --survey "$SURVEY" \
+  --ledgers "$LEDGERS" --tables "$TABLES" --out "$LAB/released/$P"
+python -m architecture35.costs --root "$LAB" --ledgers "$LEDGERS" --out "$LAB/costs"
+```
+
+Add `--replay` to an evaluation command to read existing predictions and
+validate their scores without predicting again. Building the report
+replays every raw query file independently against local truth. A paired
+report requires all eight cells. A survey which cannot support the
+registered minimum only produces hardware evidence.
+
+The costs command is local by default. An authorized operator can request
+`--posted --staged "$LAB/staged01.json"` to match the billing report against
+known applications and the staging volume. The [environment API](https://modal.com/docs/sdk/py/latest/Environment#billingreport)
+excludes the incomplete final hour. Missing amounts remain unknown.
+The authorization ledger never reclaims an interrupted attempt.

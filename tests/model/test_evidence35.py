@@ -188,3 +188,42 @@ def test_step_zero_cli_validates_the_uploaded_bundle_before_scoring(
     with pytest.raises(FileNotFoundError, match="init/reservation.json"):
         evaluate.main()
     assert not (tmp_path / "out").exists()
+
+
+def test_flat_predictions_are_distinct_from_large_query_errors(evidence: Any) -> None:
+    curves = import_module("architecture35.diagnostics")
+    # Identical errors against the labels can have different within-table spread.
+    flat = curves.points([0.0, 2.0], [], [1.0, 1.0])
+    varying = curves.points([0.0, 2.0], [], [-1.0, 3.0])
+    assert np.array_equal(flat["squared"], varying["squared"])
+    assert flat["spread"] == 0
+    assert varying["spread"] == pytest.approx(2)
+    classification = curves.points(["a", "b"], ["a", "b"], [[0.8, 0.2], [0.2, 0.8]])
+    assert classification["spread"] == pytest.approx(0.3)
+
+
+def test_label_diagnostic_refuses_reused_query_windows(evidence: Any) -> None:
+    check = import_module("architecture35.probe")
+    entries = [(i, 5, k) for i in range(48) for k in (0, 0, 2, 4)]
+    meta: dict[str, Any] = dict(
+        entries=entries,
+        orders={str(s): list(range(len(entries))) for s in evidence.frozen.SCHEDULES},
+    )
+    selected = check.sample(meta, 36)
+    assert len(set(selected)) == len(selected) == 48
+    assert min(selected) >= 144
+    tail = meta["orders"]["36702"]
+    tail[-1], tail[0] = tail[0], tail[-1]
+    with pytest.raises(ValueError, match="unused"):
+        check.sample(meta, 36)
+
+
+def test_controlled_permutation_preserves_the_multiset(evidence: Any) -> None:
+    import torch
+
+    check = import_module("architecture35.probe")
+    y = torch.arange(37)[None] % 3
+    shuffled = check.shuffle(y, 15)
+    assert torch.equal(torch.sort(y).values, torch.sort(shuffled).values)
+    assert torch.equal(check.shuffle(y, 15), shuffled)
+    assert not torch.equal(y, shuffled)
