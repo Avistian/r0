@@ -1,6 +1,7 @@
 """Run one pre-booked synthetic-only survey or resumable training segment on an A100."""
 
 import json
+import shutil
 import sys
 import time
 from pathlib import Path
@@ -10,9 +11,10 @@ from graph_supply import step_training
 
 from r0.modules import model
 
-from . import compute, frozen, screen, train
+from . import compute, frozen, screen, stage, train
 
 SOURCE = Path("/packet")
+CACHE = Path("/tmp/training")
 OUT = Path("/results")
 
 
@@ -67,7 +69,7 @@ def segment(plan, emit):
         fingerprint=model.weight_fingerprint(run.net),
         counts=run.counts,
     )
-    stream = frozen.Stream(SOURCE, recipe.seed, "cuda")
+    stream = frozen.Stream(CACHE, recipe.seed, "cuda")
     emit(stage="compiling", arm=recipe.arm, blocks=run.compile())
     stop_at = plan["stop_at"]
     t0 = screen.start()
@@ -133,8 +135,15 @@ def main():
             revision=plan["revision"],
             source=plan["source"],
         )
+        CACHE.mkdir()
+        shutil.copyfile(SOURCE / "cache.json", CACHE / "cache.json")
+        meta = frozen.verify(CACHE)
+        if meta["data"] != plan["data"]:
+            raise ValueError("different rank cache in reservation")
+        stage.decode(Path("/parts"), CACHE / "ranks.bin", stage.SIZE, meta["data"])
+        emit(stage="verified", digest=meta["data"])
         if plan["phase"] == "survey":
-            screen.survey(plan["profile"], SOURCE, emit)
+            screen.survey(plan["profile"], CACHE, emit)
         elif plan["phase"] == "train":
             segment(plan, emit)
         else:

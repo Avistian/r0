@@ -9,7 +9,7 @@ import tempfile
 import time
 from pathlib import Path
 
-from . import budget, frozen, train
+from . import budget, frozen, stage, train
 
 ROOT = Path(__file__).resolve().parents[2]
 ENVIRONMENT = "r0-367"
@@ -31,6 +31,7 @@ PAYLOAD = (
             "compute",
             "frozen",
             "screen",
+            "stage",
             "train",
             "worker",
             "launch",
@@ -138,7 +139,6 @@ def image(modal, work, cache, resume):
         .env(environment(compile_graphs=True))
         .add_local_file(work / "r0.tar", "/packet/r0.tar")
         .add_local_file(cache / "cache.json", "/packet/cache.json")
-        .add_local_file(cache / "ranks.bin", "/packet/ranks.bin")
     )
     if resume:
         result = result.add_local_file(resume / "state.pt", "/packet/resume.pt")
@@ -166,7 +166,23 @@ def download(evidence, folder, files):
                 time.sleep(2**attempt)
 
 
-def submit(args, work, plan):
+def verify_volume(receipt, payload):
+    import modal
+
+    record = json.loads(receipt.read_text())
+    if record["data"] != payload["data"]:
+        raise ValueError("unapproved training inputs")
+    volume = modal.Volume.from_id(record["volume"])
+    entries = volume.listdir("/")
+    names = {f"part-{i:04}.z" for i in range((stage.SIZE + stage.CHUNK - 1) // stage.CHUNK)}
+    if {item.path.lstrip("/") for item in entries} != names or sum(
+        item.size for item in entries
+    ) != record["bytes"]:
+        raise ValueError("missing staged training inputs")
+    return volume.with_mount_options(read_only=True)
+
+
+def submit(args, work, plan, inputs):
     from mixture367.probe_provider import wait_for_result
 
     os.environ["MODAL_IMAGE_BUILDER_VERSION"] = "2025.06"
@@ -180,7 +196,7 @@ def submit(args, work, plan):
         runner = app.function(
             name="screen",
             image=image(modal, work, args.cache, args.resume),
-            volumes={"/results": evidence},
+            volumes={"/results": evidence, "/parts": inputs},
             serialized=True,
             include_source=False,
             **options,
@@ -212,6 +228,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--ledgers", type=Path, required=True)
     parser.add_argument("--cache", type=Path, required=True)
+    parser.add_argument("--receipt", type=Path, help="temporary read-only cache from stage.py")
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--profile", choices=train.PROFILES, required=True)
     parser.add_argument("--arm", choices=train.ARMS)
@@ -232,12 +249,15 @@ def main():
             return 0
         from mixture367.modal_reference import personal_account
 
+        if args.receipt is None:
+            parser.error("--submit requires --receipt")
         personal_account("pszar92")
+        inputs = verify_volume(args.receipt, payload)
         args.out.mkdir(parents=True, exist_ok=False)
         plan = budget.reserve(args.ledgers, phase, payload)
         (args.out / "reservation.json").write_text(json.dumps(plan, indent=2))
         print(json.dumps(plan), flush=True)
-        return submit(args, work, plan)
+        return submit(args, work, plan, inputs)
 
 
 if __name__ == "__main__":

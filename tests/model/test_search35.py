@@ -190,3 +190,54 @@ def test_gpu_packet_rejects_relabelled_schedule_and_incomplete_resume(frozen: An
         launch.request("small", None, 36701, None, 0, None)
     with pytest.raises(ValueError, match="profile"):
         launch.request("cpu", "axial", 36702, 10000, 0, None)
+
+
+def test_scoring_uses_context_only_and_the_original_source_identities(frozen: Any) -> None:
+    evaluate = import_module("architecture35.evaluate")
+    assert evaluate.constant(("a", "a", "a", "b"), ("a", "b"), ("b",)) == 1.125
+    assert evaluate.constant((1.0, 3.0), (), (7.0,)) == 5.0
+    with pytest.raises(ValueError, match="identity"):
+        evaluate.check_panel([dict(did=1, task="regression", source_sha256="X", split_sha256="Y")])
+
+
+def test_staged_parts_recover_exact_bytes_and_refuse_corrupt_data(
+    frozen: Any, tmp_path: Path
+) -> None:
+    staging = import_module("architecture35.stage")
+    source = tmp_path / "ranks.bin"
+    source.write_bytes(b"fixture" * 10000)
+    parts = tmp_path / "chunks"
+    parts.mkdir()
+    for name, blob in staging.encode(source, 16384):
+        (parts / name).write_bytes(blob)
+    target = tmp_path / "copy.bin"
+    staging.decode(parts, target, source.stat().st_size, frozen.sha(source), 16384)
+    assert source.read_bytes() == target.read_bytes()
+    target.unlink()
+    next(parts.iterdir()).write_bytes(b"corrupt")
+    with pytest.raises(ValueError, match="training chunk"):
+        staging.decode(parts, target, source.stat().st_size, frozen.sha(source), 16384)
+    assert not target.exists()
+
+
+def test_one_update_matches_the_public_forward_and_per_specialist_gradients(
+    frozen: Any,
+) -> None:
+    train = import_module("architecture35.train")
+    recipe = train.Recipe("latent-row", 36702, "cpu", 4)
+    state = train.Run(recipe, "cpu")
+    batch = paired_batch()
+    oracle = train.networks(recipe)
+    for x, y, labels in batch:
+        if y.dtype == torch.int64:
+            raw = oracle.classification.forward_prepared_tables(x, y)
+            loss = torch.nn.functional.cross_entropy(raw[0], labels[0]) / 3
+        else:
+            raw = oracle.regression.forward_prepared_tables(x, y)
+            levels = torch.linspace(0, 1, 1001)[1:-1]
+            err = labels.unsqueeze(-1) - raw
+            loss = (levels * err + (-err).clamp_min(0)).mean()
+        loss.backward()  # pyright: ignore[reportUnknownMemberType]
+    state.update(batch)
+    for observed, expected in zip(state.net.parameters(), oracle.parameters(), strict=True):
+        torch.testing.assert_close(observed.grad, expected.grad, atol=1e-6, rtol=2e-5)
