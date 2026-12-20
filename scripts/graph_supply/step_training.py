@@ -2,9 +2,36 @@
 
 import math
 import time
+from contextlib import contextmanager
 
 import torch
 from torch.nn.attention import SDPBackend, sdpa_kernel
+
+
+@contextmanager
+def interval(device, *, device_sync=False):
+    """Mark the training stream and retain the existing synchronization scope.
+
+    Time between records includes host dispatch stalls. This is a stream
+    span for comparison with elapsed wall time, never an MFU numerator.
+    """
+    info = {}
+    if device.type == "cpu":
+        yield info
+        return
+    stream = torch.cuda.current_stream(device)
+    first, last = torch.cuda.Event(enable_timing=True), torch.cuda.Event(enable_timing=True)
+    first.record(stream)
+    yield info
+    last.record(stream)
+    if device_sync:
+        torch.cuda.synchronize(device)
+    else:
+        stream.synchronize()
+    duration = first.elapsed_time(last) / 1000
+    if not 0 < duration < math.inf:
+        raise ValueError("invalid CUDA event interval")
+    info["cuda_span_s"] = duration
 
 
 class FusedAdamW(torch.optim.AdamW):

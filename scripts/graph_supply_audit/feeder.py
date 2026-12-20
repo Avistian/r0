@@ -7,7 +7,7 @@ from dataclasses import asdict
 from graph_supply import demand, reuse, step_feeder
 
 from . import delivery, sweep
-from .clocks import check, close, verify_wait
+from .clocks import check, close, device_span, verify_wait
 
 
 def receipts(case, rows, stats):
@@ -161,6 +161,7 @@ def section(case, header, groups, stats, reconcile):
         **origins,
         cold_s=stats["cold_s"],
         seconds=stats["seconds"],
+        **device_span(rows, stats["seconds"], required=header.get("recorded_spans", False)),
         tables_s=stats["tables_per_second"],
         input_s=stats["input_s"],
         transfer_s=stats["transfer_s"],
@@ -204,6 +205,7 @@ def results(events, reconcile, *, phase="feeder"):
         updates=sum(r["updates"] for r in result),
         wall_s=totals["wall_s"],
         seconds=seconds,
+        **device_span(result, seconds),
         flops=work,
         wait_s=wait,
         wait_pct=100 * wait / seconds,

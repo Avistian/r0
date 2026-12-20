@@ -16,7 +16,7 @@ from graph_supply import (
 )
 
 from . import delivery
-from .clocks import check, close, verify_wait
+from .clocks import check, close, device_span, verify_wait
 
 
 def inventory(case, groups, attempts, *, overflow=None):
@@ -357,6 +357,7 @@ def results(phase, events):
         seconds=elapsed,
         tables_s=case.count / elapsed,
         compute_s=elapsed - stats["wait_s"],
+        **device_span(updates, elapsed, required=header.get("recorded_spans", False)),
         wait_pct=100 * stats["wait_fraction"],
         peak_gib=stats["peak_gib"],
         wall_s=stats["wall_s"],

@@ -21,7 +21,7 @@ from graph_supply import (
 )
 
 from . import delivery, variable
-from .clocks import check, close, verify_wait
+from .clocks import check, close, device_span, verify_wait
 
 
 def observations(source, accepted, attempts):
@@ -170,6 +170,9 @@ def results(events, packet, *, phase="linked"):
     peaks = [r["peak"] for r in samples if r["peak"] is not None]
     summary = dict(
         host_samples=len(samples),
+        **device_span(
+            updates, duration, required=phase == "masked" or cfg.get("recorded_spans", False)
+        ),
         bound_observed=all(r["bound_matches"] for r in samples),
         sampled_host_gib=max(usage) / 2**30 if usage else None,
         cgroup_peak_gib=max(peaks) / 2**30 if peaks else None,

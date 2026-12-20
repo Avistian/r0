@@ -14,6 +14,30 @@ def close(x, y):
     return math.isclose(x, y, rel_tol=1e-8, abs_tol=1e-8)
 
 
+def device_span(rows, elapsed, *, required=False):
+    """Leave historical packets without events unmeasured, even if input wait was zero."""
+    if not required and not any("cuda_span_s" in r for r in rows):
+        return {}
+    total = 0.0
+    for r in rows:
+        duration = r.get("cuda_span_s")
+        wall = r.get("train_s", r.get("seconds"))
+        check(
+            type(duration) in (float, int)
+            and type(wall) in (float, int)
+            and 0 < wall < math.inf
+            and 0 < duration <= wall + 0.0001,
+            "CUDA training interval",
+        )
+        total += duration
+    check(0 < elapsed < math.inf and 0 < total <= elapsed + 0.0001, "CUDA span total")
+    return dict(
+        cuda_span_s=total,
+        cuda_span_pct=100 * total / elapsed,
+        span_at_least_90=total >= 0.9 * elapsed,
+    )
+
+
 def clock(items, stats, rows, *, first, pooled=False, batch_size=1, width=512):
     elapsed = stats["seconds"]
     check(items and math.isfinite(elapsed) and elapsed > 0, "clock interval")

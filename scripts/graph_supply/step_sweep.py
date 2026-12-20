@@ -145,9 +145,9 @@ def run(phase, device, emit):
         net.optimizer.zero_grad(set_to_none=True)
         torch.cuda.reset_peak_memory_stats()
         counters[head] += 1
-        result = net.update(batch, step=counters[head], **plan.options())
-        torch.cuda.synchronize()
-        return dict(**result, **a100.memory())
+        with step_training.interval(device, device_sync=True) as span:
+            result = net.update(batch, step=counters[head], **plan.options())
+        return dict(**result, **a100.memory(), **span)
 
     def trial(plan):
         batch = _resident(plan, cls, device)
@@ -174,5 +174,5 @@ def run(phase, device, emit):
             return update(plan, head, tensors[plan])
 
         stats = measure(selected, step, emit)
-        emit(dict(section="sweep", phase=phase, **stats))
+        emit(dict(section="sweep", recorded_spans=True, phase=phase, **stats))
         print(f"stage=sweep seconds={stats['seconds']:.2f} mfu={stats['mfu']:.5f}", flush=True)

@@ -203,7 +203,7 @@ def serve(
 
 
 def _overlap(case, series, pages, pipe, device, windows, boundary):
-    from . import pinned
+    from . import pinned, step_training
 
     groups = series.groups
     ready_first = isinstance(case, Rolling)
@@ -226,12 +226,9 @@ def _overlap(case, series, pages, pipe, device, windows, boundary):
             raise ValueError("unexpected task in staging page")
         remaining[segment, key] -= 1
         plan = case.schedule(group).balanced()
-        result = windows[key].add(batch, last=not remaining[segment, key], **plan.options())
-        if device.type == "cuda":
-            torch.cuda.current_stream(device).synchronize()
-            stats = a100.memory()
-        else:
-            stats = dict(peak_gib=0)
+        with step_training.interval(device) as span:
+            result = windows[key].add(batch, last=not remaining[segment, key], **plan.options())
+        stats = a100.memory() if device.type == "cuda" else dict(peak_gib=0)
         if boundary is not None and ordinal == series.ends[segment]:
             if any(w.pending for w in windows.values()):
                 raise ValueError("pending optimizer window at boundary")
@@ -244,7 +241,7 @@ def _overlap(case, series, pages, pipe, device, windows, boundary):
             f"peak_gib={stats['peak_gib']:.2f}",
             flush=True,
         )
-        return dict(**result, **stats)
+        return dict(**result, **stats, **span)
 
     pinned.consume(len(groups), pipe, pages, device, update, groups=groups, ready_first=ready_first)
 
@@ -373,6 +370,7 @@ def run(phase, emit):
         dict(
             section="case",
             graph_version=graph.VERSION,
+            recorded_spans=case.calibrated,
             filter_version=forest.VERSION,
             observation_version=observation.VERSION if case.recipe == observation.RECIPE else None,
             equal_version=equal.VERSION,

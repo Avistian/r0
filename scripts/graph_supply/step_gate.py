@@ -89,13 +89,13 @@ def resident(models, device, report, started):
         model.optimizer.zero_grad(set_to_none=True)
         counters[head] += 1
         torch.cuda.reset_peak_memory_stats()
-        stats = model.update(tensors[plan], step=counters[head], **plan.options())
-        torch.cuda.synchronize()
-        return dict(**stats, **a100.memory())
+        with step_training.interval(device, device_sync=True) as span:
+            stats = model.update(tensors[plan], step=counters[head], **plan.options())
+        return dict(**stats, **a100.memory(), **span)
 
     with restore_after_sweep(models, report), step_training.flash():
         torch.cuda.synchronize()
         report.append(dict(section="cold", seconds=time.monotonic() - started))
         stats = step_sweep.measure(selected, step, report.append, scheduled=True)
-        report.append(dict(section="sweep", **stats))
+        report.append(dict(section="sweep", recorded_spans=True, **stats))
         print(f"stage=sweep seconds={stats['seconds']:.3f} mfu={stats['mfu']:.5f}", flush=True)

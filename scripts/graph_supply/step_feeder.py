@@ -144,20 +144,20 @@ def measure(case, fd, pipe, device, models):
         if remaining[key] < 0:
             raise ValueError("unexpected specialist")
         start = time.monotonic()
-        result = windows[key].add(batch, last=not remaining[key], **plan.options())
-        torch.cuda.current_stream(device).synchronize()
+        with step_training.interval(device) as span:
+            result = windows[key].add(batch, last=not remaining[key], **plan.options())
         stats = a100.memory()
         norm = result["grad_norm"]
         gradient = f"{norm:.4f}" if norm is not None else "accumulating"
         print(
             f"stage=training trial={case.stage} step={i}/{case.count // case.batch} "
             f"seconds={time.monotonic() - start:.3f} loss={result['loss']:.5f} "
-            f"grad_norm={gradient} window={result['window']} "
+            f"grad_norm={gradient} window={result['window']} cuda_span_s={span['cuda_span_s']:.5f} "
             f"allocated_gib={stats['allocated_gib']:.2f} reserved_gib={stats['reserved_gib']:.2f} "
             f"peak_gib={stats['peak_gib']:.2f}",
             flush=True,
         )
-        return dict(**result, **stats)
+        return dict(**result, **stats, **span)
 
     try:
         with step_training.flash():
@@ -199,6 +199,7 @@ def _stage(case, parent, fd, emit, deadline):
     emit(
         dict(
             section="case",
+            recorded_spans=True,
             graph_version=graph.VERSION,
             equal_version=equal.VERSION,
             schedule=reuse.VERSION if case.repeat else "tall",

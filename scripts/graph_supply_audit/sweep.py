@@ -7,7 +7,7 @@ from dataclasses import asdict, fields
 from graph_supply import demand, step_schedule, step_sweep, step_training
 
 from . import delivery
-from .clocks import check, close
+from .clocks import check, close, device_span
 
 
 def _plan(row):
@@ -106,6 +106,7 @@ def results(phase, events):
                 **dict({"checkpoint_first": False}, **asdict(p)),
                 classification=cls,
                 seconds=r["seconds"],
+                **device_span([r], r["seconds"]),
                 peak_gib=r["peak_gib"],
                 mfu_pct=100 * r["mfu"],
                 loss=r["loss"],
@@ -128,6 +129,7 @@ def results(phase, events):
         phase=phase,
         steps=len(steps),
         seconds=elapsed,
+        **device_span(steps, elapsed, required=totals.get("recorded_spans", False)),
         peak_gib=peak,
         tables=tables,
         mfu_pct=100 * mfu,

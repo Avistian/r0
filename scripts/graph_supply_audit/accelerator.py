@@ -472,6 +472,12 @@ def build(roots, out):
         report._write(out, "sweep", swept)
         report._write(out, "sweep-summary", sweep_totals)
     if variables:
+        # Old and new phases may be audited together. Preserve blank spans for
+        # historical measurements instead of substituting one minus wait.
+        if any("cuda_span_s" in row for row in variables):
+            for row in variables:
+                for key in ("cuda_span_s", "cuda_span_pct", "span_at_least_90"):
+                    row.setdefault(key, None)
         report._write(out, "variable", variables)
     if shapes:
         report._write(out, "shapes", shapes)
