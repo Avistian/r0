@@ -342,11 +342,9 @@ def audit(series, path, out):
                 else:
                     raise ValueError("unexpected supply event")
         if isinstance(case, pool.Screened):
-            from .screened import outcome
-
             for attempt in attempts + extras:
                 check_routing(attempt)
-                outcome(attempt)
+                variable.screen_outcome(attempt)
         tape = input_replay.Schedule(case, receipt)
         overflow = campaign.verify(case, tape.grants, attempts + extras)
         accepted, results = variable.inventory(

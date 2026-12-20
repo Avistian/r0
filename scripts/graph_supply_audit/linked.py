@@ -1,5 +1,6 @@
 """Audit one continuous learner interval across separately addressed windows."""
 
+import math
 from collections import Counter
 from dataclasses import asdict
 
@@ -47,6 +48,51 @@ def observations(source, accepted, attempts):
     )
 
 
+def policies(source, attempts, extras):
+    """Audit the prospective profiles separately from historical measurements."""
+    from .soak import check_routing
+
+    early = isinstance(source, variable_pool.Screened)
+    if not early and not isinstance(source, variable_pool.BalancedTall):
+        return {}
+    if not early:
+        check(not extras, "graph-only speculation")
+    counts = Counter()
+    for r in attempts + extras:
+        check_routing(r)
+        if r.get("oob") is not None or r["status"] == "accepted":
+            check(r.get("filter_version") == forest.VERSION, "proposal filter version")
+        if r["status"] == "accepted" and (r["group"] == "nine-wide" or "cutoff" in r):
+            fit = min(4096, demand.context_size(r["rows"]))
+            check(
+                r.get("routing_rows") == min(2048, 2 * fit // 3)
+                and r.get("signal_version") == forest.SIGNAL_VERSION
+                and type(r.get("signal")) in (float, int)
+                and math.isfinite(r["signal"]),
+                "routing evidence",
+            )
+        if early:
+            outcome = variable.screen_outcome(r)
+            counts[outcome] += 1
+            counts["checked"] += r["raw_status"] == "accepted" and r["classes"] in (0, 2)
+            if outcome == "simple":
+                check(
+                    type(r.get("confirmation")) is bool
+                    and type(r.get("shuffled")) in (float, int)
+                    and -1 <= r["shuffled"] <= 1,
+                    "screen confirmation",
+                )
+        else:
+            check(
+                r["group"] != "equal"
+                and all(k not in r for k in ("part", "origin", "observation", "quality_version")),
+                "fresh graph-only supply",
+            )
+    if not early:
+        return {}
+    return {f"screen_{k}": counts[k] for k in ("checked", "simple", "two_level")}
+
+
 def windows(series, events):
     """Use global group numbers to replay admission and optimizer inputs per segment."""
     replay = series.replay(events["grant"] + events["update"])
@@ -89,6 +135,7 @@ def windows(series, events):
             steps=sum(r["stepped"] for r in updates),
             **stock,
             **observations(source, accepted, a),
+            **policies(source, a, x),
             **extra,
             refused=len(a) - source.count,
             grant_pages=len(tape.grants),
@@ -130,6 +177,15 @@ def results(events, packet, *, phase="linked"):
             and cfg.get("filter_version") == forest.VERSION
             and cfg.get("signal_version") == forest.SIGNAL_VERSION,
             "masked source versions",
+        )
+    if phase in gpu_budget.SCHEDULE:
+        check(
+            cfg.get("filter_version") == forest.VERSION
+            and cfg.get("signal_version") == forest.SIGNAL_VERSION
+            and cfg.get("batch_version") == spec.batch_version
+            and cfg.get("balance_version") == getattr(spec, "balance_version", None)
+            and cfg.get("recorded_spans") is True,
+            "schedule versions",
         )
     stats = delivery._one(events, "live")
     updates = events["update"]
@@ -220,6 +276,9 @@ def results(events, packet, *, phase="linked"):
         summary[k] = sum(r[k] for r in rows)
     if spec.recipe == observation.RECIPE:
         for k in ("prior_missing", "random_masks", "conditional_masks", "refused_after_mask"):
+            summary[k] = sum(r[k] for r in rows)
+    if isinstance(spec, variable_pool.Screened):
+        for k in ("screen_checked", "screen_simple", "screen_two_level"):
             summary[k] = sum(r[k] for r in rows)
     # Includes every proposal, even those superseded by an earlier admission.
     summary["supply_ceiling_tables_s"] = spec.workers * series.total / summary["proposal_wall_s"]

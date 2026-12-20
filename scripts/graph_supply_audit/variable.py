@@ -18,6 +18,37 @@ from graph_supply import (
 from . import delivery
 from .clocks import check, close, device_span, verify_wait
 
+SCREEN_VERSION = "support-screen-367-v1"
+
+
+def screen_outcome(r):
+    if r.get("quality_version") != SCREEN_VERSION:
+        raise ValueError("unknown screen")
+    raw = r["raw_status"]
+    stage = r["screen"]
+    k = r["classes"]
+    if raw == "refused":
+        if stage != "not_scored" or r["status"] != "refused" or not r["reason"]:
+            raise ValueError("changed original refusal")
+        return "raw"
+    if raw != "accepted" or r["oob"] != "accepted":
+        raise ValueError("unaccounted raw proposal")
+    if k not in (0, 2):
+        if r["status"] != "accepted" or stage != "not_scored":
+            raise ValueError("changed multiclass selection")
+        return "retained"
+    if not 0 <= r["shortcut_s"] < float("inf"):
+        raise ValueError("invalid selection time")
+    if stage == "retained" and r["status"] == "accepted":
+        return stage
+    if (
+        stage != ("simple" if k else "two_level")
+        or r["status"] != "refused"
+        or r.get("reason") != "screen_" + stage
+    ):
+        raise ValueError("unexpected selection change")
+    return stage
+
 
 def inventory(case, groups, attempts, *, overflow=None):
     index = defaultdict(list)

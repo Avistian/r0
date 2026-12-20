@@ -34,7 +34,10 @@ STREAM = {
 }
 
 
-CHAINS = ("linked", "masked")
+# Two connected windows, at most 48 GiB of host RAM. The diagnostic
+# resources include the learner and dispatch threads on the same host.
+SCHEDULE = {"scheduleA": (54, 600), "scheduleB": (20, 960), "scheduleC": (16, 1290)}
+CHAINS = ("linked", "masked", *SCHEDULE)
 COMPACT_HOST = ("ramC", "ramC2", "ramC3", "contextA", "contextA2")
 
 LONG = {
@@ -79,6 +82,9 @@ def resources(phase):
         cpu, memory, seconds = 56, 49152, 240
     elif phase == "masked":
         cpu, memory, seconds = 48, 49152, 640
+    elif phase in SCHEDULE:
+        cpu, seconds = SCHEDULE[phase]
+        memory = 49152
     elif phase in STREAM:
         cpu, seconds, *_ = STREAM[phase]
         memory = cpu * (1024 if phase in COMPACT_HOST else 2048)

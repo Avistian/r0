@@ -388,6 +388,8 @@ def run(phase, emit):
             recorded_spans=case.calibrated,
             filter_version=forest.VERSION,
             signal_version=forest.SIGNAL_VERSION,
+            batch_version=getattr(case, "batch_version", None),
+            balance_version=getattr(case, "balance_version", None),
             observation_version=observation.VERSION if case.recipe == observation.RECIPE else None,
             equal_version=equal.VERSION,
             routing_version=routing.VERSION,

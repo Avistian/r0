@@ -108,6 +108,25 @@ The report reads existing measurement directories. It never submits jobs.
 The separate Modal adapter requires explicit execution and a reservation ledger.
 Its single-container cap, CPU limits and gross limit also apply to interruptions.
 
+To print the prices of the proposed diagnostics locally, leave out
+`--submit`. These commands do not read ledgers, launch jobs or reserve funds.
+
+```sh
+for stage in A B C; do
+  python -BP -m graph_supply.modal_a100 --phase "schedule$stage" \
+    --prior-ledger none --upstream none --out none
+done
+```
+
+Each phase would test two adjacent windows on one A100 with 48 GiB of
+host memory. A uses two fresh 10,000-table cycles to fit the receipt
+limit. Its 51 producers apply the masks and the support screen. B and C
+use the first two full windows of the proposed stage and the typed binary
+quota with 16 and 12 producers, respectively. All three profiles request
+the measured batch policy. They are timings from random initialization,
+independent of the validation and recovery checks. Their prices and
+planned workloads confer no training or spend approval.
+
 ## Build a three-stage input plan
 
 Use [the CPU inventory](../../docs/verification/graph-supply/inventory.csv)

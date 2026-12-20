@@ -185,11 +185,38 @@ class BalancedTall(Tall):
         return partial(plan.balanced_role, first)
 
 
+def _schedule(stage, cores):
+    """Keep A under the report bound. Use the actual first two windows of B and C."""
+    from itertools import islice
+
+    from . import curriculum
+
+    if stage == "A":
+        windows = (
+            curriculum.Window(i, "A", 250_000 + i * 10_000, 10_000, 36763 + i) for i in range(2)
+        )
+        workers, pages = cores - 3, 96
+    else:
+        layout = curriculum.Layout((49_057_200, 822_400, 120_400), seed=3670001)
+        windows = islice((w for w in layout.windows() if w.stage == stage), 2)
+        workers, pages = cores - 4, 48
+    return tuple(
+        replace(
+            w.case(recipe=observation.RECIPE, screened=True, measured=True, balanced=True),
+            workers=workers,
+            pages=pages,
+        )
+        for w in windows
+    )
+
+
 def cases(phase):
     from . import gpu_budget
 
     if phase in gpu_budget.CHAINS:
         cores = gpu_budget.resources(phase)["cpu"][1]
+        if phase in gpu_budget.SCHEDULE:
+            return _schedule(phase[-1], cores)
         if phase == "masked":
             # Keep each 10k cycle whole within the 64 MiB receipt limit.
             return tuple(
