@@ -64,6 +64,30 @@ def demand_row(m, gflops, target):
     )
 
 
+def account(m, intervals, *, mode):
+    """Charge startup and refills without splitting a chain across sessions."""
+    if mode not in MODES:
+        raise ValueError("invalid refill policy")
+    cold = m.packet_s - m.seconds
+    start = max(180.0, cold)
+    gap = 0 if mode == "steady" else cold
+    sessions = 0
+    current = 0
+    refills = 0
+    for train in intervals:
+        if not train > 0 or start + train > training_cost.WINDOW:
+            raise ValueError("one window exceeds a session")
+        if not current or current + gap + train > training_cost.WINDOW:
+            current = start + train
+            sessions += 1
+        else:
+            current += gap + train
+            refills += 1
+    if not sessions:
+        raise ValueError("no billable windows")
+    return sessions, sessions * start, refills * gap
+
+
 def price(m, tables, gflops, *, mode, slowdown, span=None):
     """Preserve worker time, charge a complete start even for a short last window."""
     span = m.tables if span is None else span
@@ -83,30 +107,13 @@ def price(m, tables, gflops, *, mode, slowdown, span=None):
     # Charge all work including stalls. An initially full buffer cannot give
     # a sustained rate above the workers' observed service capacity.
     unit = max(m.seconds / m.tables, 1 / m.ceiling) * max(1.0, gflops / m.gflops) * (1 + slowdown)
-    cold = m.packet_s - m.seconds
-    start = max(180.0, cold)
-    # No overlap credit for B or C in either linked-window scenario.
-    # Treat a series as an indivisible block even across a six-hour session cut.
-    gap = 0 if mode == "steady" else cold
     size = span
     if m.stage == "A":
         size *= {"pair-A": 2, "triple-A": 3}.get(mode, 1)
-    sessions = 0
-    current = 0
-    for first in range(0, tables, size):
-        train = min(tables - first, size) * unit
-        if start + train > training_cost.WINDOW:
-            raise ValueError("one window exceeds a session")
-        if not current or current + gap + train > training_cost.WINDOW:
-            current = start + train
-            sessions += 1
-        else:
-            current += gap + train
+    intervals = (min(tables - first, size) * unit for first in range(0, tables, size))
+    sessions, setup_s, refill_s = account(m, intervals, mode=mode)
     windows = (tables + span - 1) // span
     work_s = tables * unit
-    setup_s = sessions * start
-    refills = (tables + size - 1) // size - sessions
-    refill_s = refills * gap
     paid = setup_s + refill_s + work_s
     rate = training_cost.unit_price(m.cores, m.memory_gib)
     return dict(

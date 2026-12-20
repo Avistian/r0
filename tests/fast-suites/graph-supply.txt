@@ -68,3 +68,5 @@ tests/generation/test_graph_supply_breadth.py
 tests/generation/test_graph_supply_contexts.py
 tests/generation/test_graph_supply_quality.py
 tests/generation/test_graph_supply_quality_cycle.py
+tests/generation/test_graph_supply_mask_projection.py
+tests/generation/test_graph_supply_window_budget.py
