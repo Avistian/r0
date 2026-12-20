@@ -148,25 +148,102 @@ def mask_census(accepted, attempts):
     return results
 
 
-def supply(series, path):
+def records(path):
+    """Match delivered bytes and logical proposals, independently of timing or worker ID."""
+    grants = []
+    groups = {}
+    outcomes = {}
+    extra = Counter()
+    for r in stream(path):
+        kind = r["section"]
+        if kind == "grant":
+            grants.append(r)
+        elif kind == "attempt":
+            key = (r["gid"], r["slot"], r["attempt"])
+            if key in outcomes:
+                raise ValueError("duplicate attempt")
+            signature = {
+                k: v
+                for k, v in r.items()
+                if k not in ("cpu", "wall", "worker", "filter_version") and not k.endswith("_s")
+            }
+            outcomes[key] = hashlib.sha256(
+                json.dumps(signature, sort_keys=True, allow_nan=False).encode()
+            ).digest()
+        elif kind == "update":
+            gid = r["gid"]
+            if gid in groups:
+                raise ValueError("duplicate batch")
+            groups[gid] = (r["input_sha256"], r["slots"], r["addresses"])
+        elif kind == "extra-attempt":
+            extra[r["status"]] += 1
+    return grants, groups, outcomes, extra
+
+
+def stream(path):
+    with gzip.open(path, "rt") as source:
+        yield from map(json.loads, source)
+
+
+def compare(original, repeated):
+    grants, groups, attempts, extra = records(original)
+    given, inputs, results, unused = records(repeated)
+    if grants != given or groups != inputs or not groups:
+        raise ValueError("different source addresses or prepared batches")
+    if attempts != results or not attempts:
+        raise ValueError("different proposal outcomes")
+    return dict(
+        batches=len(inputs),
+        tables=sum(len(r[1]) for r in groups.values()),
+        grants=len(grants),
+        proposals=len(attempts),
+        extra_before=extra.total(),
+        extra_after=unused.total(),
+        matching_inputs=True,
+        matching_outcomes=True,
+        group_sha256=hashlib.sha256(json.dumps(groups, sort_keys=True).encode()).hexdigest(),
+    )
+
+
+def supply(series, path, *, original=None):
     source = series.cases[0]
+    grants, groups = ([], {}) if original is None else records(original)[:2]
     with gzip.open(path, "xt", compresslevel=1) as log:
 
         def emit(row):
             print(json.dumps(row, allow_nan=False, separators=(",", ":")), file=log)
 
+        for grant in grants:
+            emit(grant)
         start = time.monotonic()
         touched = Counter()
         with (
             pool.backing(source) as backing,
             pool.Pages(source, backing.fileno()) as pages,
-            pool.Farm(source, backing.fileno(), emit, series=series) as farm,
+            pool.Farm(
+                source,
+                backing.fileno(),
+                emit,
+                series=series,
+                replay=grants,
+                strict_replay=original is not None,
+            ) as farm,
         ):
-            last = start
+            last = pending = start
             total = 0
             for pos in range(len(series.groups)):
                 while (gid := series.pick(pos, farm.ready)) is None:
                     farm.poll(start + 28800)
+                    now = time.monotonic()
+                    if now - max(last, pending) >= 30:
+                        print(
+                            f"stage=cpu_supply pending group={pos + 1}/{len(series.groups)} "
+                            f"delivered={total} accepted={farm.outcomes['accepted']} "
+                            f"refused={farm.outcomes['refused']} seconds={now - start:.1f}",
+                            flush=True,
+                        )
+                        log.flush()
+                        pending = now
                 g = series.groups[gid]
                 raw = pages.read(g, farm.take(gid=gid))
                 raw.check(len(g.slots), g.rows, g.width)
@@ -179,7 +256,9 @@ def supply(series, path):
                         gid=gid,
                         slots=g.slots,
                         addresses=[r["address"] for r in raw.records],
-                        input_sha256=input_replay.digest(raw),
+                        input_sha256=input_replay.digest(
+                            raw, expected=groups[gid][0] if original is not None else None
+                        ),
                         elapsed=time.monotonic() - start,
                     )
                 )
@@ -308,6 +387,7 @@ if __name__ == "__main__":
     mode.add_argument("--cycle", choices=("C128", obs.RECIPE))
     p.add_argument("--upstream", type=Path, required=True)
     p.add_argument("--out", type=Path, required=True)
+    p.add_argument("--repeat", type=Path, help="Prior complete supply.jsonl.gz from the same case")
     p.add_argument("--workers", type=int, required=True)
     p.add_argument("--pages", type=int, required=True)
     args = p.parse_args()
@@ -321,5 +401,11 @@ if __name__ == "__main__":
     graph.install(args.upstream)
     args.out.mkdir(parents=True, exist_ok=False)
     file = args.out / "supply.jsonl.gz"
-    supply(chosen, file)
+    if args.repeat:
+        ref = args.out / "reference"
+        ref.mkdir()
+        audit(chosen, args.repeat, ref)
+    supply(chosen, file, original=args.repeat)
     audit(chosen, file, args.out)
+    if args.repeat:
+        report._write(args.out, "cpu-match", [compare(args.repeat, file)])

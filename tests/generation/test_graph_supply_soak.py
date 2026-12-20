@@ -136,3 +136,44 @@ def test_every_accepted_mask_needs_its_own_filter_decision(study: Any) -> None:
     ):
         with pytest.raises(ValueError, match="observation"):
             study.check_observation(record | invalid)
+
+
+def test_repeat_preserves_actual_refusals_and_batches_but_allows_other_workers(
+    study: Any, tmp_path: Path
+) -> None:
+    first = tmp_path / "first.gz"
+    attempt = dict(
+        section="attempt",
+        gid=0,
+        slot=1,
+        attempt=0,
+        address=91,
+        status="refused",
+        reason="unpredictable",
+        worker=1,
+        filter_s=0.1,
+        wall=0.2,
+        pvalue=0.14,
+    )
+    used = dict(attempt, attempt=1, address=92, status="accepted", reason=None, pvalue=0.01)
+    batch = dict(section="update", gid=0, slots=[1], addresses=[92], input_sha256="b" * 64)
+
+    def write(path: Path, rows: list[dict[str, Any]]) -> Path:
+        with gzip.open(path, "wt") as stream:
+            for row in rows:
+                print(json.dumps(row), file=stream)
+        return path
+
+    write(first, [attempt, used, batch])
+    ok = write(tmp_path / "ok.gz", [dict(attempt, worker=0, wall=0.3, filter_s=0.2), used, batch])
+    result = study.compare(first, ok)
+    assert result["tables"] == 1
+    assert result["proposals"] == 2
+    with pytest.raises(ValueError, match="proposal outcomes"):
+        study.compare(
+            first, write(tmp_path / "reject.gz", [dict(attempt, pvalue=0.13), used, batch])
+        )
+    with pytest.raises(ValueError, match="prepared batches"):
+        study.compare(
+            first, write(tmp_path / "batch.gz", [attempt, used, dict(batch, input_sha256="a" * 64)])
+        )

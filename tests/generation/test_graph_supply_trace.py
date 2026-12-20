@@ -145,3 +145,26 @@ def test_only_the_observation_trial_prioritizes_its_first_input(
     with farm:
         assert parent.send.call_args.args[0].gid == first_gid
         assert [r.gid for r in farm.queue] == [1 - first_gid]
+
+
+def test_released_work_runs_only_after_the_first_page_and_is_still_charged(model: Any) -> None:
+    group = import_module("graph_supply.variable").Group
+    case = replace(model.pool.cases("linked")[0], workers=2)
+    a, b = [i for i in range(200) if case.role(i)[2] == "rare"][:2]
+    attempts = {i: dict(status="refused", wall=1) for i in range(16)}
+    attempts[16] = dict(status="accepted", wall=20)
+    turns = {a: attempts, b: {0: dict(status="accepted", wall=15)}}
+    g = group(198, 475, (a, b))
+    trace = model.Trace("race", case, [g], turns, [2.0], dict(wait_fraction=0, cold_s=0))
+    experiment = model.Work([trace])
+    old = model.Policy("standard", 2)
+    new = replace(old, release=True)
+    before = experiment.estimate(old, startup=False)
+    after = experiment.estimate(new, startup=False)
+    assert before["modeled_s"] == 53  # 16 + 20 + 15 + training
+    assert after["modeled_s"] == 38  # 16 + max(20,15) + training
+    assert after["releases"] == 1
+    assert after["service_s"] == before["service_s"] == 51
+    single = experiment.estimate(new, startup=False, workers=1)
+    assert single["modeled_s"] == 53
+    assert single["service_s"] == 51

@@ -29,6 +29,7 @@ class Policy:
     last: int = 0
     rare: int = 0
     prime: int = 0
+    release: bool = False
 
 
 @lru_cache(maxsize=200_000)
@@ -102,6 +103,15 @@ def read(path):
     return result
 
 
+@dataclass(frozen=True)
+class Release:
+    """An existing worker stays busy on its overflowing slot after releasing a suffix."""
+
+    task: object
+    suffix: object
+    rest_s: float
+
+
 class Work:
     def __init__(self, traces):
         self.traces = tuple(traces)
@@ -157,6 +167,22 @@ class Work:
             and (task.gid >= len(self.tasks) - policy.last or b.width >= policy.rare)
         )
 
+    def partition(self, task):
+        if len(task.bundle.slots) == 1 and task in self.times:
+            return task, self.times[task]
+        rows = self.traces[task.segment].turns
+        work = 0.0
+        for i, s in enumerate(task.bundle.slots, 1):
+            attempts = rows[s]
+            if i < len(task.bundle.slots) and len(attempts) > campaign.ATTEMPTS:
+                if attempts[campaign.ATTEMPTS].get("origin") is not None:
+                    raise ValueError("overflow cannot be a continuation")
+                work += sum(attempts[j]["wall"] for j in range(campaign.ATTEMPTS))
+                rest = sum(attempts[j]["wall"] for j in range(campaign.ATTEMPTS, len(attempts)))
+                return Release(task.portion(0, i), task.portion(i), rest), work
+            work += sum(row["wall"] for row in attempts.values())
+        return task, work
+
     def estimate(
         self,
         policy,
@@ -192,7 +218,7 @@ class Work:
         left = [len(t) for t in self.tasks]
         ready = []
         active = []
-        scheduled = 0
+        scheduled = releases = 0
         service = 0
         completed = 0
         free = 0.0
@@ -250,6 +276,8 @@ class Work:
                 if isinstance(current, speculative.Probe):
                     item = self.timeline(current.task)[current.attempt]
                     duration = item["wall"]
+                elif policy.release:
+                    current, duration = self.partition(current)
                 else:
                     duration = self.times[current]
                 dt = duration * factor
@@ -269,7 +297,15 @@ class Work:
                 continue
             if not active:
                 raise ValueError("deadlocked model")
-            now, _, current = heapq.heappop(active)
+            now, ident, current = heapq.heappop(active)
+            if isinstance(current, Release):
+                releases += 1
+                left[current.task.gid] += 1
+                todo.appendleft(current.suffix)
+                rest = current.rest_s * factor
+                service += rest
+                heapq.heappush(active, (now + rest, ident, current.task))
+                continue
             if isinstance(current, speculative.Probe):
                 r = self.timeline(current.task)[current.attempt]
                 result = board.accept(current, 0, r, True if r["status"] == "accepted" else None)
@@ -293,6 +329,8 @@ class Work:
             if prefill
             else {}
         )
+        if policy.release:
+            details["releases"] = releases
         cpu_floor = max(service, self.service * factor) / case.workers
         return dict(
             phase=self.phase,
@@ -337,7 +375,7 @@ def variants():
     )
 
 
-def stress(paths, out):
+def stress(paths, out, *, release=False):
     """Stress the two original 40k traces and the linked 10k prefix separately."""
     from graph_supply import demand
 
@@ -346,7 +384,7 @@ def stress(paths, out):
     a, b, p = map(read, paths)
     if [r.name for r in a + b + p] != ["contextA", "contextA2", "linked-0", "linked-1"]:
         raise ValueError("use the two 40k trials and the linked test, in order")
-    policy = Policy("wide", 64, 16, 64, 0, 96)
+    policy = Policy("wide", 64, 16, 64, 0, 96, prime=1200 if release else 0, release=release)
     output = []
     trials = (
         ("first", a, 1),
@@ -386,6 +424,7 @@ def stress(paths, out):
                 workers=workers,
                 chain=width,
                 gpu_factor=gpu,
+                prefill=release,
             )
             results = dict(
                 label=name,
@@ -396,6 +435,10 @@ def stress(paths, out):
                 if name in ("first", "second", "linked")
                 else None,
             )
+            if release:
+                results.update(
+                    first_ready_s=r["first_ready_s"], fill_s=r["fill_s"], releases=r["releases"]
+                )
             for k in (
                 "workers",
                 "service_multiplier",
@@ -428,7 +471,7 @@ def stress(paths, out):
             )
             output.append(results)
     out.mkdir(exist_ok=False)
-    report._write(out, "queue-stress", output)
+    report._write(out, "queue-release" if release else "queue-stress", output)
 
 
 if __name__ == "__main__":
@@ -436,9 +479,14 @@ if __name__ == "__main__":
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("paths", type=Path, nargs="+")
     p.add_argument("--relay", action="store_true", help="Re-time the 40k, 40k and linked receipts")
+    p.add_argument(
+        "--release",
+        action="store_true",
+        help="Prime the first 1200 tables and free independent slots on overflow",
+    )
     args = p.parse_args()
-    if args.relay:
-        stress(args.paths, args.out)
+    if args.relay or args.release:
+        stress(args.paths, args.out, release=args.release)
         raise SystemExit(0)
     output = []
     for path in args.paths:
