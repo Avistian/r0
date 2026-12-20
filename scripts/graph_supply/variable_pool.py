@@ -1,20 +1,18 @@
 """Bounded shared pages for three training stages, with one writer per table."""
 
 import multiprocessing as mp
-import resource
-import signal
 import tempfile
 import time
 from collections import Counter, deque
 from contextlib import contextmanager
 from dataclasses import dataclass, replace
-from functools import partial
 from multiprocessing.connection import wait
 
 import torch
 
 from . import (
     campaign,
+    distances,
     observation,
     plan,
     relay,
@@ -23,9 +21,9 @@ from . import (
     step_schedule,
     strata,
     variable,
+    variable_worker,
 )
 from .demand import context_size as context_size
-from .measure import _memory
 from .transport import Batch as Batch
 from .transport import Pages as Pages
 
@@ -230,90 +228,26 @@ class Task:
         )
 
 
-def split_enabled(case, make):
-    return (
-        make is variable.make
-        and case.recipe == observation.RECIPE
-        and case.offset >= campaign.FIRST
-    )
-
-
-def _generate(pipe, case, task, pages, make):
-    accepted = []
-
-    def note(row):
-        # Bound one proposal even if a slot needs several pages of refusals.
-        # The supervisor still enforces the original whole-trial deadline.
-        signal.alarm(case.timeout)
-        pipe.send(("attempt", row))
-        if row["status"] == "accepted":
-            accepted.append(row)
-
-    params = dict(count=case.count, offset=case.offset, emit=note)
-    if make is variable.make:
-        params["role"] = case.role
-        if case.recipe == observation.RECIPE:
-            params["observe"] = True
-        if split_enabled(case, make):
-            params["split"] = True
-        params["overflow"] = partial(campaign.request, pipe)
-    samples = make(task.bundle, **params)
-    if (
-        len(samples) < len(task.bundle.slots)
-        and params.get("split")
-        and accepted[-1]["attempt"] >= campaign.ATTEMPTS
-    ):
-        task = task.portion(0, len(samples))
-    pages.write(task, samples, accepted)
-    return _records(accepted, samples)
-
-
-def _records(accepted, samples):
-    return [
-        dict(
-            slot=r["slot"],
-            classes=r["classes"],
-            address=r["address"],
-            location=x.location,
-            scale=x.scale,
-        )
-        for r, x in zip(accepted, samples, strict=True)
-    ]
-
-
-def _worker(pipe, sources, fd, make):
-    case = sources[0]
-    signal.signal(signal.SIGALRM, signal.SIG_DFL)
-    signal.signal(signal.SIGTERM, signal.SIG_DFL)
-    with Pages(case, fd) as pages:
-        limit = _memory()[0] + (case.memory << 20)
-        resource.setrlimit(resource.RLIMIT_AS, (limit, limit))
-        while (task := pipe.recv()) is not None:
-            request = task.task if isinstance(task, speculative.Probe) else task
-            case = sources[request.segment]
-            signal.alarm(case.timeout)
-            try:
-                if isinstance(task, speculative.Probe):
-                    record, example = task.execute(case, overflow=partial(campaign.request, pipe))
-                    peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
-                    pipe.send(("candidate", (record, example, peak)))
-                    del example
-                    continue
-                result = _generate(pipe, case, task, pages, make)
-            except Exception as exc:
-                pipe.send(("failure", f"{type(exc).__name__} {exc}"[:480]))
-                return
-            finally:
-                signal.alarm(0)
-            pipe.send(("complete", (result, resource.getrusage(resource.RUSAGE_SELF).ru_maxrss)))
-
-
 class Farm:
     """One bounded page per active group. Acknowledgment follows full H2D."""
 
     def __init__(
-        self, case, fd, emit, *, make=variable.make, replay=(), strict_replay=False, series=None
+        self,
+        case,
+        fd,
+        emit,
+        *,
+        make=variable.make,
+        replay=(),
+        strict_replay=False,
+        series=None,
+        spares=0,
     ):
+        if type(spares) is not int:
+            raise ValueError("invalid CPU allocation")
+        if spares and not isinstance(case, Tall):
+            raise ValueError("spare cores are reserved for long-stage distances")
+        self.team = distances.Team(case.workers, spares) if spares else None
         self.case = case
         self.fd = fd
         self.emit = emit
@@ -338,6 +272,9 @@ class Farm:
         self.peak_kib = 0
         self.peak_ready_tables = 0
         self.peak_in_flight = 0
+
+    def assistance(self):
+        return self.team.report() if self.team is not None else {}
 
     def _open(self, page):
         if self.next == len(self.groups):
@@ -407,7 +344,10 @@ class Farm:
                 self._ahead()
             for i in range(self.case.workers):
                 parent, child = ctx.Pipe()
-                p = ctx.Process(target=_worker, args=(child, self.series.cases, self.fd, self.make))
+                p = ctx.Process(
+                    target=variable_worker.run,
+                    args=(child, self.series.cases, self.fd, self.make, self.team, i),
+                )
                 p.start()
                 child.close()
                 self.workers[parent] = (i, p)
@@ -457,7 +397,7 @@ class Farm:
                 page == 1
                 and not candidate
                 and slot != task.bundle.slots[-1]
-                and split_enabled(self.series.cases[task.segment], self.make)
+                and variable_worker.split_enabled(self.series.cases[task.segment], self.make)
             ):
                 # Every overflow address exceeds every slot's initial address.
                 # A draw here cannot parent the next slot, even on success.
@@ -503,7 +443,7 @@ class Farm:
         samples = [search.winner]
         with Pages(self.case, self.fd) as pages:
             pages.write(task, samples, accepted)
-        self._save(task, _records(accepted, samples), peak)
+        self._save(task, variable_worker.records(accepted, samples), peak)
 
     def _save(self, task, records, peak):
         self.peak_kib = max(peak, self.peak_kib)

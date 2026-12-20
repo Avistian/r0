@@ -352,3 +352,51 @@ def test_rolling_can_feed_ready_groups_first_and_still_train_every_slot(
     assert [(r["gid"], r["input_sha256"]) for r in repeated if r["section"] == "update"] == [
         (r["gid"], r["input_sha256"]) for r in consumed
     ]
+
+
+def _assisted(bundle: Any, **kwargs: Any) -> list[Any]:
+    import torch
+
+    kernels = import_module("graph_supply.kernels")
+    with torch.inference_mode():
+        x = torch.arange(80, dtype=torch.float32).reshape(20, 4)
+        actual = kernels._dense(x, x, 3.2)
+        assert torch.equal(actual, torch.cdist(x, x, 3.2))
+    return _make(bundle, **kwargs)
+
+
+def test_one_farm_shares_a_fixed_number_of_spare_cores_between_real_processes(
+    pool: Any,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    distances = import_module("graph_supply.distances")
+    case = replace(pool.configuration("long25"), workers=2, pages=2, count=200)
+    monkeypatch.setattr(distances, "THRESHOLD", 1)
+    groups = [pool.variable.Group(512, 4, (s,)) for s in range(case.count)]
+
+    def fixed_groups(_case: Any) -> list[Any]:
+        return groups
+
+    monkeypatch.setattr(pool.Tall, "series", fixed_groups)
+    emitted: list[dict[str, Any]] = []
+    with (
+        pool.backing(case) as data,
+        pool.Farm(case, data.fileno(), emitted.append, make=_assisted, spares=2) as farm,
+    ):
+        deadline = time.monotonic() + 60
+        for _ in groups:
+            while not farm.ready:
+                farm.poll(deadline)
+            job = farm.take()
+            farm.release(job["gid"])
+        farm.complete()
+        report = farm.assistance()
+        assert report["spares"] == 2
+        assert 1 <= report["splits"] <= case.count
+        assert report["splits"] <= report["extra_tasks"] <= 2 * report["splits"]
+    assert sum(r["status"] == "accepted" for r in emitted) == case.count
+    for invalid in [True, -1, 5]:
+        with pytest.raises(ValueError, match="CPU"):
+            pool.Farm(case, -1, emitted.append, spares=invalid)
+    with pytest.raises(ValueError, match="long"):
+        pool.Farm(pool.configuration("variable24"), -1, emitted.append, spares=1)

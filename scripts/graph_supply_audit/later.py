@@ -47,14 +47,18 @@ def selected(layout, audit, stage, mode, workers):
     return series(records, stage, workers), records
 
 
-def run(upstream, layout, audit, stage, mode, workers, out):
+def run(upstream, layout, audit, stage, mode, workers, out, *, spares=0, repeat=None):
     chosen, records = selected(layout, audit, stage, mode, workers)
     graph.install(upstream)
     out.mkdir(parents=True, exist_ok=False)
     report._write(out, "long-plan", records)
     path = out / "supply.jsonl.gz"
-    soak.supply(chosen, path)
+    helpers = soak.supply(chosen, path, spares=spares, original=repeat)
     soak.audit(chosen, path, out)
+    if helpers:
+        report._write(out, "long-helpers", [helpers])
+    if repeat is not None:
+        report._write(out, "long-match", [soak.compare(repeat, path)])
 
 
 if __name__ == "__main__":
@@ -64,4 +68,6 @@ if __name__ == "__main__":
     p.add_argument("--stage", choices=("B", "C"), required=True)
     p.add_argument("--mode", choices=("initial", "heavy", "tail"), required=True)
     p.add_argument("--workers", type=int, required=True)
+    p.add_argument("--spares", type=int, default=0, choices=range(5))
+    p.add_argument("--repeat", type=Path)
     run(**vars(p.parse_args()))

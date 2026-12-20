@@ -195,10 +195,11 @@ def test_worker_uses_the_selected_recipe_for_all_typed_draws(
 
     monkeypatch.setattr(pool.plan.graph, "fitted", Mock(return_value=nullcontext(Mock())))
     monkeypatch.setattr(pool.plan, "produce", produce)
-    monkeypatch.setattr(pool.signal, "alarm", Mock())
+    worker = import_module("graph_supply.variable_worker")
+    monkeypatch.setattr(worker.signal, "alarm", Mock())
     task = SimpleNamespace(bundle=pool.variable.Group(256, 4, slots))
     pages = Mock()
-    records = pool._generate(Mock(), case, task, pages, pool.variable.make)
+    records = worker.generate(Mock(), case, task, pages, pool.variable.make)
     assert [r["slot"] for r in records] == list(slots)
     assert [r["slot"] for r in pages.write.call_args.args[2]] == list(slots)
     assert seen == [(i, observed) for i in range(4)]

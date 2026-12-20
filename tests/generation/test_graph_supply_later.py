@@ -1,7 +1,9 @@
 """Preserve original 50M window boundaries and quotas in later stage CPU checks."""
 
+import csv
 import sys
 from importlib import import_module
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -56,3 +58,44 @@ def test_preparing_three_windows_keeps_each_shape_seed_and_proposal_range(
 def test_short_stage_cannot_stand_in_for_long_windows(study: Any) -> None:
     with pytest.raises(ValueError, match="later stage"):
         study.series([], "A", 3)
+
+
+def test_long_replay_binds_grants_and_reports_the_helper_count(
+    study: Any,
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    from unittest.mock import Mock
+
+    series = object()
+    before = tmp_path / "reference.gz"
+    monkeypatch.setattr(study, "selected", Mock(return_value=(series, [{"index": 1227}])))
+    monkeypatch.setattr(study.graph, "install", Mock())
+    helper = dict(spares=2, splits=5, extra_tasks=9)
+    generate = Mock(return_value=helper)
+    monkeypatch.setattr(study.soak, "supply", generate)
+    monkeypatch.setattr(study.soak, "audit", Mock())
+    compare = Mock(return_value={"matching_inputs": True})
+    monkeypatch.setattr(study.soak, "compare", compare)
+    root = tmp_path / "replay"
+    study.run(tmp_path, tmp_path, tmp_path, "B", "initial", 3, root, spares=2, repeat=before)
+    trace = root / "supply.jsonl.gz"
+    generate.assert_called_once_with(series, trace, spares=2, original=before)
+    compare.assert_called_once_with(before, trace)
+    with (root / "long-helpers.csv").open() as f:
+        assert list(csv.DictReader(f)) == [{k: str(v) for k, v in helper.items()}]
+    assert (root / "long-match.csv").is_file()
+    compare.side_effect = ValueError("different source")
+    with pytest.raises(ValueError, match="different source"):
+        study.run(
+            tmp_path,
+            tmp_path,
+            tmp_path,
+            "B",
+            "initial",
+            3,
+            tmp_path / "bad",
+            spares=2,
+            repeat=before,
+        )
+    assert not (tmp_path / "bad" / "long-match.csv").exists()

@@ -216,7 +216,7 @@ def compare(original, repeated):
     )
 
 
-def supply(series, path, *, original=None):
+def supply(series, path, *, original=None, spares=0):
     source = series.cases[0]
     grants, groups = ([], {}) if original is None else records(original)[:2]
     with gzip.open(path, "xt", compresslevel=1) as log:
@@ -238,6 +238,7 @@ def supply(series, path, *, original=None):
                 series=series,
                 replay=grants,
                 strict_replay=original is not None,
+                spares=spares,
             ) as farm,
         ):
             last = pending = start
@@ -301,6 +302,7 @@ def supply(series, path, *, original=None):
             farm.complete()
         if any(touched[i] != c.count for i, c in enumerate(series.cases)):
             raise ValueError("missing deliveries")
+        return farm.assistance()
 
 
 def audit(series, path, out):

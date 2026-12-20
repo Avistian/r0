@@ -4,6 +4,8 @@ import math
 
 import torch
 
+from . import distances
+
 
 def quadratic(transform, *, scratch=64 << 20):
     """Bound the quadratic contraction temp without splitting either reduction.
@@ -169,9 +171,9 @@ def _dense(x, centers, p):
     """Reuse exact distances, without changing screening or the low-mass tail."""
     repeated = _repeated(x)
     if repeated is None:
-        return torch.cdist(x, centers, p)
+        return distances.cdist(x, centers, p)
     rows, inverse = repeated
-    return torch.cdist(rows, centers, p).index_select(0, inverse)
+    return distances.cdist(rows, centers, p).index_select(0, inverse)
 
 
 def _refine(x, centers, p, keep, *, dist=None):
