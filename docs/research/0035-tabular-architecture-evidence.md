@@ -2,7 +2,9 @@
 
 **Test interleaving first.** Later column passes can use cross-feature information
 before pooling. Keep depth fixed and test the two compression axes separately.
-Research only, 2026-12-20. Candidate quality and costs are **NOT_MEASURED**.
+This review preceded the measurements on 20 December 2026. See the
+[frozen-mixture screen](../verification/issue35/README.md) for what we
+implemented, the training repair and the measured results.
 
 ## What information crosses each axis?
 
