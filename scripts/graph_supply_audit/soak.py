@@ -84,9 +84,15 @@ def check_routing(r):
     if scored and r.get("signal_version") != forest.SIGNAL_VERSION:
         raise ValueError("unrecognized routing score in observation")
     accepted = "accepted" in (r["status"], r.get("raw_status"))
-    if not accepted and not scored and "fit_rows" not in r:
+    if "fit_rows" in r and (
+        type(r["fit_rows"]) is not int or r["fit_rows"] != min(4096, demand.context_size(r["rows"]))
+    ):
+        raise ValueError("invalid fit support in observation")
+    reason = str(r.get("reason"))
+    failed_score = reason.startswith("routing error ") or reason == "nonfinite routing score"
+    if not (accepted or scored or failed_score or "cutoff" in r or "fit_rows" in r):
         return
-    expected = scored or r["group"] == "nine-wide" or "cutoff" in r
+    expected = scored or failed_score or r["group"] == "nine-wide" or "cutoff" in r
     if r["group"] == "history" and r.get("classes"):
         from mixture367.pilot_response import GRAPH
 
@@ -94,12 +100,7 @@ def check_routing(r):
     if expected:
         fit = min(4096, demand.context_size(r["rows"]))
         engines = ("sklearn-classifier",) if r["classes"] else ("dense", "sklearn-tied")
-        failed = (
-            not accepted
-            and "fit_rows" not in r
-            and str(r.get("reason")).startswith("routing error ")
-            and "signal" not in r
-        )
+        failed = not accepted and "fit_rows" not in r and failed_score and "signal" not in r
         if (
             r.get("signal_version") != forest.SIGNAL_VERSION
             or r.get("routing_rows") != min(2048, 2 * fit // 3)

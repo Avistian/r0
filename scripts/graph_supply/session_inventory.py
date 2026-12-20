@@ -151,6 +151,10 @@ class Inventory:
             raise ValueError("unaccounted groups in input inventory")
 
 
+def allocation_key(layout):
+    return [layout.seed, *layout.counts]
+
+
 def check_completion(state, layout, inventory):
     """Rebind both plans and the verified input count to the operator's full allocation."""
     if inventory is None:
@@ -159,7 +163,7 @@ def check_completion(state, layout, inventory):
     planned.require_stage(layout)
     for who in state["identity"].values():
         plan = who["plan"]
-        if plan.get("allocation") != [layout.seed, *layout.counts]:
+        if plan.get("allocation") != allocation_key(layout):
             raise ValueError("missing or changed campaign allocation")
         if (
             planned.bind(plan) != plan

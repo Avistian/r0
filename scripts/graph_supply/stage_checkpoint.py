@@ -396,7 +396,8 @@ def advance_pair(root, windows, *, source_digest, evidence, layout=None, invento
                 raise ValueError("unfinished or unvalidated input inventory")
         elif saved["step"] != plan["steps"]:
             raise ValueError("unfinished source stage")
-    if source["classification"]["plan"]["offset"] >= campaign.FIRST:
+    campaign_stage = source["classification"]["plan"]["offset"] >= campaign.FIRST
+    if campaign_stage:
         from .session_inventory import check_completion
 
         check_completion(state, layout, inventory)
@@ -405,6 +406,8 @@ def advance_pair(root, windows, *, source_digest, evidence, layout=None, invento
         raise stability.Stop(", ".join(reasons))
     for k, name in _HEADS.items():
         windows[k].trainer.net.load_state_dict(heads[name]["model"], strict=True)
+        if campaign_stage:
+            windows[k].trainer.campaign_layout = layout
 
 
 def validate_head(model, evaluate, record):

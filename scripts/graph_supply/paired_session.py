@@ -25,6 +25,7 @@ class Session:
         panel,
         inventory=None,
         diagnostic=False,
+        partial=False,
         layout=None,
         resume_run=False,
         previous=False,
@@ -46,6 +47,20 @@ class Session:
             raise ValueError("campaign allocation requires online receipts and a full inventory")
         if type(diagnostic) is not bool or diagnostic and inventory is None:
             raise ValueError("diagnostic requires an input inventory")
+        if (
+            type(partial) is not bool
+            or partial
+            and (inventory is None or diagnostic or layout is not None)
+        ):
+            raise ValueError("a partial run requires online receipts without a campaign allocation")
+        if inventory is not None and layout is None and not (diagnostic or partial):
+            raise ValueError("declare the campaign allocation or explicitly request a partial run")
+        for w in windows.values():
+            prior = getattr(w.trainer, "campaign_layout", None)
+            if prior is not None and prior != layout:
+                raise ValueError("changed campaign allocation after stage transfer")
+            if layout is not None and w.trainer.stage != "A" and not resume_run and prior is None:
+                raise ValueError("missing prior stage transfer for campaign allocation")
         if inventory is not None:
             self.inventory = session_inventory.Inventory(inventory)
             self.plans = {k: self.inventory.bind(p) for k, p in self.plans.items()}
@@ -57,7 +72,7 @@ class Session:
                         "pass the campaign allocation separately from the optimizer plan"
                     )
                 if layout is not None:
-                    self.plans[k]["allocation"] = [layout.seed, *layout.counts]
+                    self.plans[k]["allocation"] = session_inventory.allocation_key(layout)
                 if diagnostic:
                     if not re.fullmatch("[0-9a-f]{64}", self.plans[k].get("receipt", "")):
                         raise ValueError("missing diagnostic tape identity")
@@ -152,6 +167,11 @@ class Session:
         if self.inventory is not None:
             self.inventory.verify(self.cursor, series)
             if not self.diagnostic:
+                current = self.receipts
+                if current is not None and current.position < len(current.series.groups):
+                    if current.series.cases != series.cases or current.replay is not replay:
+                        raise ValueError("cannot replace an unfinished series or approved replay")
+                    return
                 self.receipts = input_receipts.Receipts(series, replay)
                 self.start = self.cursor
         elif series.cases[0].offset >= campaign.FIRST or any(

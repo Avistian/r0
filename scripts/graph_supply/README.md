@@ -181,6 +181,12 @@ objects must be the same ones passed to the consumer. Supply a fixed
 synthetic validation callback, a panel version and a separate stage
 folder. For a campaign, pass the ordered rows for this stage from
 `windows.jsonl` as `inventory` when creating or restoring the session.
+Pass the same full `curriculum.Layout` as `layout` for all three stages.
+Start B and C with the exact trainers returned by the paired transfer.
+Changing the seed or even a later stage's table count invalidates the
+handoff. For a short online diagnostic, explicitly set `partial=True`
+and omit `layout`. These checkpoints cannot advance to another stage.
+Pass the same approved replay to both `verify_series` and `consume`.
 Use the first stage window's shape seed and allocation address
 (`campaign.start(first)`) in both optimizer plans. The training cursor
 counts completed tables **within the stage**. The consumer checks the

@@ -91,6 +91,7 @@ def page(m: Any, gid: int, *, grant: bool = False) -> Any:
         "wrong_last",
         "other_copy",
         "changed_input",
+        "numpy_input",
         "self_signed",
     ],
 )
@@ -118,6 +119,8 @@ def test_receipt_rejects_mismatches_before_training(study: Any, error: str) -> N
         batch = replace(batch, values=batch.values.clone())
     if error == "changed_input":
         batch.values.fill_(2)
+    if error == "numpy_input":
+        batch.values.numpy().fill(2)
     progress = m.input_receipts.Receipts(m.series)
     with pytest.raises(ValueError, match="receipt|grant|address|boundary|prepared"):
         progress.accept(source, batch, last=error == "wrong_last")
@@ -192,6 +195,23 @@ def test_full_declared_stage_can_advance_after_real_online_input_checks(
         with pytest.raises(ValueError, match="allocation"):
             promote(wrong)
     promote(m.layout)
+    other = m.curriculum.Layout((200, 200, 49_999_600), 1)
+    b = other.at(200)
+    opts = dict(screened=True, balanced=True, measured=True, recipe="C128M6")
+    case = b.case(**opts)
+    mark = b.identity(case.series(), **opts)
+    row = dict(stage="B", index=b.index, first=200, tables=200, seed=b.seed, shape_sha256=mark)
+    next_plan = dict(plan, stage="B", seed=b.seed, offset=case.offset)
+    with pytest.raises(ValueError, match="allocation"):
+        m.paired_session.Session(
+            tmp_path / "B",
+            incoming,
+            {k: next_plan for k in incoming},
+            Mock(return_value={"holdout": 0.8}),
+            panel="synthetic",
+            inventory=[row],
+            layout=other,
+        )
     for k in w:
         torch.testing.assert_close(
             incoming[k].trainer.net.state_dict(), w[k].trainer.net.state_dict(), rtol=0, atol=0
@@ -235,3 +255,55 @@ def test_replay_checks_independent_grants_and_bytes(study: Any, changed: str) ->
         with pytest.raises(ValueError, match="replay"):
             progress.accept(source, source.batch, False)
         assert not progress.position
+
+
+def test_online_inventory_requires_layout_or_explicit_partial(study: Any, tmp_path: Path) -> None:
+    m = study
+    models = {
+        k: m.stability.learner.Window(
+            m.stability.make("A", k, steps=6, profile="cpu", device=m.device), initial=0, target=64
+        )
+        for k in (True, False)
+    }
+    plan = dict(stage="A", offset=m.case.offset, seed=1, version=m.input_replay.VERSION, steps=6)
+    with pytest.raises(ValueError, match="allocation"):
+        m.paired_session.Session(
+            tmp_path,
+            models,
+            {k: plan for k in models},
+            Mock(return_value={"holdout": 0.8}),
+            panel="synthetic",
+            inventory=m.inventory,
+        )
+    assert not list(tmp_path.iterdir())
+
+
+def test_approved_replay_cannot_be_cleared_on_consumer_entry(study: Any, tmp_path: Path) -> None:
+    m = study
+    models = {
+        k: m.stability.learner.Window(
+            m.stability.make("A", k, steps=6, profile="cpu", device=m.device), initial=0, target=64
+        )
+        for k in (True, False)
+    }
+    plan = dict(stage="A", offset=m.case.offset, seed=1, version=m.input_replay.VERSION, steps=6)
+    session = m.paired_session.Session(
+        tmp_path,
+        models,
+        {k: plan for k in models},
+        Mock(return_value={"holdout": 0.8}),
+        panel="synthetic",
+        inventory=m.inventory,
+        layout=m.layout,
+    )
+    tape = m.series.replay(
+        [
+            dict(section="update", gid=i, slots=g.slots, input_sha256="a" * 64)
+            for i, g in enumerate(m.series.groups)
+        ]
+    )
+    session.verify_series(m.series, replay=tape)
+    session.verify_series(m.series, replay=tape)
+    with pytest.raises(ValueError, match="replay"):
+        session.verify_series(m.series)
+    assert session.receipts.replay is tape

@@ -59,14 +59,17 @@ class Prepared:
         self.issued = [dict(r) for r in message.get("issued", ())]
         self.batch = copy.transfer(cpu)
         self._versions = self._current_versions()
+        self._owned = input_replay.cpu_bytes(self.batch) if self.batch.values.is_cpu else None
 
     def _current_versions(self):
         x = self.batch
         return tuple(t._version for t in (x.values, x.support, x.labels))
 
     def unchanged(self):
-        """Check for in-place writes without another device-to-host transfer."""
-        return self._versions == self._current_versions()
+        """Check CPU bytes and tensor versions without a device-to-host transfer."""
+        return self._versions == self._current_versions() and (
+            self._owned is None or self._owned == input_replay.cpu_bytes(self.batch)
+        )
 
     def event(self, series):
         index = series.index(self.gid)

@@ -7,6 +7,18 @@ import struct
 VERSION = "prepared-table-sha256-v1"
 
 
+def cpu_bytes(batch):
+    """Track the owned, normalized tensors, including writes through NumPy aliases."""
+    digest = hashlib.sha256()
+    for tensor in (batch.values, batch.support, batch.labels):
+        array = tensor.detach().numpy()
+        if not array.flags.c_contiguous:
+            raise ValueError("invalid prepared tensor layout")
+        digest.update(repr((array.dtype.str, array.shape)).encode("ascii"))
+        digest.update(memoryview(array).cast("B"))
+    return digest.digest()
+
+
 def digest(batch, *, expected=None):
     """Cover both arrays of labels, feature bytes and the complete ordered identity."""
     h = hashlib.sha256(VERSION.encode("ascii"))

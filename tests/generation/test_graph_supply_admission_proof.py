@@ -121,3 +121,35 @@ def test_failed_gpu_receipts_are_subject_to_the_same_limits(
     with pytest.raises(ValueError, match="budget|allocation"):
         module.rejected_pair(tmp_path, tmp_path)
     assert not list(tmp_path.iterdir())
+
+
+def test_rejected_proposals_still_obey_the_support_cap(audit: Any) -> None:
+    row = dict(
+        group="nine-wide",
+        status="refused",
+        rows=60000,
+        classes=0,
+        routing_rows=2048,
+        routing_engine="dense",
+        signal_version=audit.forest.SIGNAL_VERSION,
+    )
+    with pytest.raises(ValueError, match="fit"):
+        audit.check_routing(dict(row, fit_rows=60000, signal=0.1))
+    audit.check_routing(dict(row, fit_rows=4096, signal=0.1))
+
+
+@pytest.mark.parametrize("reason", ["routing error arithmetic overflow", "nonfinite routing score"])
+def test_failed_routing_preserves_its_evidence(audit: Any, reason: str) -> None:
+    row = dict(group="nine-wide", status="refused", rows=60000, classes=0, reason=reason)
+    for partial in (row, dict(row, cutoff=0.1)):
+        with pytest.raises(ValueError, match="routing"):
+            audit.check_routing(partial)
+    audit.check_routing(
+        dict(
+            row,
+            cutoff=0.1,
+            routing_rows=2048,
+            routing_engine="dense",
+            signal_version=audit.forest.SIGNAL_VERSION,
+        )
+    )

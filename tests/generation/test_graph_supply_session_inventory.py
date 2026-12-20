@@ -47,6 +47,7 @@ def new(modules: Any, root: Path, first: Any, *, offline: bool = True, **kw: Any
         Mock(return_value={"holdout": 0.77}),
         panel="synthetic",
         diagnostic=offline and kw.get("inventory") is not None,
+        partial=not offline and kw.get("inventory") is not None and "layout" not in kw,
         **kw,
     )
 
