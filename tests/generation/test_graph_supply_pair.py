@@ -394,3 +394,49 @@ def test_lost_last_acknowledgement_keeps_replay_evidence_before_a_checkpoint(
     path.write_text(path.read_text().replace(proof[-1]["input_sha256"], "b" * 64))
     with pytest.raises(ValueError, match="journal"):
         session(tmp_path, new(pair)[0], plans, Mock(), panel="frozen", resume_run=True)
+
+
+@pytest.mark.parametrize("damage", [False, True])
+def test_recovery_selects_the_exact_committed_parent(
+    pair: Any, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, damage: bool
+) -> None:
+    session = import_module("graph_supply.paired_session").Session
+    monkeypatch.setattr(pair.stability, "VALIDATE_STEPS", 1)
+
+    def create(**options: bool) -> Any:
+        w, plans = new(pair)
+
+        def verify(trainer: Any, step: int) -> dict[str, float]:
+            return {"holdout": 0.74}
+
+        return session(tmp_path, w, plans, verify, panel="v1", **options)
+
+    run = create()
+    train_pair(run, 0)
+    train_pair(run, 1)
+    path = tmp_path / "events.jsonl"
+    original = path.read_bytes()
+    if damage:
+        # Corrupt only the head's journal. Both parameter files are still intact.
+        at = original.rindex(b'{"section": "update"')
+        path.write_bytes(original[:at] + b"!" + original[at + 1 :])
+        with pytest.raises(ValueError, match="journal"):
+            create(resume_run=True)
+    older = create(resume_run=True, previous=True)
+    assert older.cursor == 8
+    if damage:
+        train_pair(older, 1)
+        assert pair.latest(tmp_path, previous=True)[1]["cursor"] == 8
+    else:
+        # An abandoned recovery appended a divergent update, with no checkpoint.
+        episode = import_module("graph_supply_audit.recovery").episode
+        older.add(episode(33)[0], last=False, source={"abandoned": True})
+    latest = create(resume_run=True)
+    assert latest.cursor == 16
+    train_pair(latest, 2)
+    restored = create(resume_run=True)
+    assert restored.cursor == 24
+    state = torch.load(pair.latest(tmp_path)[0], map_location="cpu", weights_only=True)
+    rows = pair.event_journal._selected(path, state["journal"]["bytes"], 0, 24)
+    assert [r["cursor"] for r in rows] == list(range(2, 25, 2))
+    assert not any("abandoned" in r for r in rows)

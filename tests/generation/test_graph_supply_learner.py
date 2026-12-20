@@ -138,3 +138,26 @@ def test_larger_tiles_match_all_logits_and_gradients(learner: Any, classificatio
         remat.recompute(net, columns_per_chunk=-1),
     ):
         net.forward_prepared_tables(x, y)
+
+
+@pytest.mark.parametrize("classes", [0, 2])
+def test_acknowledgement_releases_all_cpu_storage(learner: Any, classes: int) -> None:
+    transport = import_module("graph_supply.transport")
+    pinned = import_module("graph_supply.pinned")
+    dtype = np.int64 if classes else np.float32
+    batch = transport.Batch(
+        np.ones((2, 12, 8), np.float32),
+        np.zeros((2, 9), dtype=dtype),
+        np.ones((2, 3), dtype=dtype),
+        tuple(dict(classes=classes, location=0.0, scale=1.0) for _ in range(2)),
+    )
+    device = torch.device("cpu")
+    direct = learner.tensors(batch, device=device)
+    staged = pinned.Copy(device).transfer(batch)
+    # Simulate the worker refilling the same page as soon as the copy is acknowledged.
+    for source in (batch.values, batch.support, batch.labels):
+        source.fill(3)
+    for received in (direct, staged):
+        assert torch.all(received.values == 1)
+        assert torch.all(received.support == 0)
+        assert torch.all(received.labels == 1)

@@ -7,6 +7,7 @@ older checkpoint. Never let a later event authorize a missing earlier one.
 
 import hashlib
 import json
+import mmap
 import os
 import tempfile
 
@@ -38,17 +39,30 @@ def verify(root, marker):
 
 
 def _selected(path, length, begin, end):
-    """Keep only the selected interval. Drop rolled-back work, even after a second restore."""
+    """Follow committed byte prefixes, skipping abandoned branches even at the same cursor."""
     rows = []
-    with path.open("rb") as stream:
-        while stream.tell() < length:
-            event = json.loads(stream.readline())
+    with (
+        path.open("rb") as stream,
+        mmap.mmap(stream.fileno(), length, access=mmap.ACCESS_READ) as data,
+    ):
+        while length:
+            if data[length - 1] != 10:
+                raise ValueError("invalid stage journal boundary")
+            start = data.rfind(b"\n", 0, length - 1) + 1
+            event = json.loads(data[start:length])
+            length = start
             cursor = event["cursor"]
             if event["section"] == "restored":
-                while rows and rows[-1]["cursor"] > cursor:
-                    rows.pop()
-            elif event["section"] == "update" and begin < cursor <= end:
-                rows.append(event)
+                parent = event.get("parent_bytes")
+                if type(parent) is not int or not 0 < parent <= start:
+                    raise ValueError("missing or invalid stage journal parent")
+                length = parent
+            elif event["section"] == "update":
+                if cursor <= begin:
+                    break
+                if cursor <= end:
+                    rows.append(event)
+    rows.reverse()
     return rows
 
 

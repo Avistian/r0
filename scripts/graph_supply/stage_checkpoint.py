@@ -127,6 +127,12 @@ def _parent(root, trainers):
             raise ValueError("invalid stage checkpoint file")
         if not path.exists() or _digest(path) != current["sha256"]:
             return recovered, names
+        # A readable parameter file alone is insufficient. A journal that
+        # no longer verifies also disqualifies this head from being a parent.
+        try:
+            _load(root, previous=False)
+        except ValueError:
+            return recovered, names
         return current, names
     return latest(root)[1], names
 
@@ -305,6 +311,11 @@ def save_pair(root, windows, plans, *, journal=None):
 
 def resume_pair(root, windows, plans, *, previous=False):
     """Resume both specialists into fresh windows or raise before starting further work."""
+    return restore_pair(root, windows, plans, previous=previous)[0]
+
+
+def restore_pair(root, windows, plans, *, previous):
+    """Return the cursor and journal marker from the same verified checkpoint."""
     identity = _pair_identity(windows, plans)
     _fresh(windows)
     recovery = _digest(root / "latest.json") if previous else None
@@ -320,7 +331,7 @@ def resume_pair(root, windows, plans, *, previous=False):
         windows[k].trainer.recovery_index = recovery
         windows[k].step = saved["step"]
         windows[k].tables = saved["tables"]
-    return state["cursor"]
+    return state["cursor"], state["journal"]
 
 
 def replay_inputs(root, series, *, inventory, previous=False):

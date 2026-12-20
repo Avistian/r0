@@ -24,6 +24,12 @@ class Tensors:
 
 def tensors(batch, *, device):
     """Synchronous transfer. Release shared input pages only after this call."""
+    data = borrowed(batch)
+    return Tensors(*(x.to(device, copy=True) for x in (data.values, data.support, data.labels)))
+
+
+def borrowed(batch):
+    """CPU views for the pinned loader. The caller must keep the input page leased."""
     size, rows, width = batch.values.shape
     if len(batch.records) != size or len({bool(r["classes"]) for r in batch.records}) != 1:
         raise ValueError("one specialist per batch required")
@@ -38,7 +44,7 @@ def tensors(batch, *, device):
         labels = ((labels.astype(np.float64) - loc) / scale).astype(np.float32)
         if not np.isfinite(labels).all():
             raise ValueError("invalid normalized label")
-    return Tensors(*(torch.from_numpy(a).to(device) for a in (batch.values, batch.support, labels)))
+    return Tensors(*(torch.from_numpy(a) for a in (batch.values, batch.support, labels)))
 
 
 def loss(raw, labels):

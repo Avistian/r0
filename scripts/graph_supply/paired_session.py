@@ -55,13 +55,22 @@ class Session:
         if root.is_symlink() or (root / "events.jsonl").is_symlink():
             raise ValueError("invalid stage folder")
         if resume_run:
-            self.cursor = checkpoint.resume_pair(root, windows, self.plans, previous=previous)
+            self.cursor, parent = checkpoint.restore_pair(
+                root, windows, self.plans, previous=previous
+            )
+            if not parent:
+                raise ValueError("missing stage journal parent")
             if self.inventory is not None:
                 self.inventory.check_progress(self.cursor, self.windows)
             if not all(w.trainer.reference for w in windows.values()):
                 raise ValueError("missing validation baseline")
             self.events = event_journal.Events(root)
-            self._log("restored", previous=previous, torn_bytes=self.events.torn_bytes)
+            self._log(
+                "restored",
+                previous=previous,
+                parent_bytes=parent["bytes"],
+                torn_bytes=self.events.torn_bytes,
+            )
         else:
             if any(root.iterdir()):
                 raise ValueError("fresh stage requires an empty directory")

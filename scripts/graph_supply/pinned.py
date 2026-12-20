@@ -32,9 +32,9 @@ class Copy:
         return view.to(self.device, non_blocking=True)
 
     def transfer(self, batch):
-        cpu = learner.tensors(batch, device=torch.device("cpu"))
         if self.stream is None:
-            return cpu
+            return learner.tensors(batch, device=self.device)
+        cpu = learner.borrowed(batch)
         with torch.cuda.stream(self.stream):
             data = learner.Tensors(
                 self._upload("x", cpu.values),
