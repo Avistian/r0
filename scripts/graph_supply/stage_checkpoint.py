@@ -323,6 +323,26 @@ def resume_pair(root, windows, plans, *, previous=False):
     return state["cursor"]
 
 
+def replay_inputs(root, series, *, inventory, previous=False):
+    """Rebuild the delivery order for complete, committed campaign windows."""
+    from .session_inventory import Inventory
+
+    state = _load(root, previous=previous)
+    planned = Inventory(inventory)
+    if not state.get("journal") or not state.get("heads"):
+        raise ValueError("missing paired input journal")
+    for name in _HEADS.values():
+        plan = state["identity"][name]["plan"]
+        if planned.bind(plan) != plan:
+            raise ValueError("missing input inventory")
+    initial = campaign.start(planned.first.first)
+    begin = (series.cases[0].offset - initial) // campaign.STRIDE
+    planned.verify(begin, series)
+    if begin + series.total > state["cursor"]:
+        raise ValueError("uncommitted source window")
+    return event_journal.replay(root, state["journal"], begin, series)
+
+
 def advance_pair(root, windows, *, source_digest, evidence):
     """Advance the complete pair together. New optimizers and watches keep their initial state."""
     _check_heads(windows)

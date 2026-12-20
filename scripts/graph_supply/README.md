@@ -196,8 +196,11 @@ validation for each specialist.
 Keep the feeder's proposal history and `events.jsonl` with the paired
 checkpoints. The learner writes the order, hashes of prepared batches,
 addresses and overflow grants before acknowledging a completed window.
-Both resume and promotion check the saved journal prefix. The offline
-CPU diagnostic instead binds its pre-existing input tape by digest.
+Both resume and promotion check the saved journal prefix. For a committed
+online window or chain, reconstruct the replay with
+`stage_checkpoint.replay_inputs(root, series, inventory=rows)`. This
+restores the latest committed order after any explicit rollback. The
+offline CPU diagnostic binds its pre-existing input tape by digest.
 The [stage safeguards](../../docs/verification/graph-supply/stability.md)
 describe the restart checks. Performance-only trials exclude validation.
 The [A100 qualification](../../docs/verification/graph-supply/qualification.md)

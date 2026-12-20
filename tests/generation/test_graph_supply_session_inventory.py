@@ -330,3 +330,80 @@ def test_torn_unpublished_tail_does_not_break_the_next_checkpoint(
     run.boundary(200, end=True)
     recovered = new(modules, tmp_path, cases[0], inventory=rows[:1], resume_run=True)
     assert recovered.cursor == 200
+
+
+def test_committed_inputs_can_rebuild_a_chain_after_rollback(tmp_path: Path, modules: Any) -> None:
+    checkpoint = import_module("graph_supply.stage_checkpoint")
+    rows, cases = staged(modules)
+    run = new(modules, tmp_path, cases[0], inventory=rows[:2], offline=False)
+    series = modules.relay.Series(cases[:2])
+    run.verify_series(series)
+    order: list[int] = []
+    grants: list[dict[str, Any]] = []
+
+    def window(i: int, digest: str) -> None:
+        case = cases[i]
+        groups = case.series()
+        base = 0 if i == 0 else series.ends[0]
+        ranked = [1, 0, *range(2, len(groups))]
+        flags = {gid: bool(case.role(groups[gid].slots[0])[1]) for gid in ranked}
+        last = {v: k for k, v in flags.items()}
+        active = modules.campaign.Ledger(case.offset, case.count, Mock())
+        # Allocate pages in a different order than their groups finish.
+        for group in groups[:2]:
+            active.grant(group.slots[0], 1)
+        for gid in ranked:
+            slots = list(groups[gid].slots)
+            row = dict(
+                gid=gid,
+                seed=case.seed,
+                offset=case.offset,
+                slots=slots,
+                input_sha256=digest,
+                addresses=[
+                    modules.campaign.address(
+                        case.offset, case.count, s, active.last_page(s) * 16, active.grant
+                    )
+                    for s in slots
+                ],
+                grants=active.for_slots(slots),
+            )
+            run.add(episode(gid, len(slots), flags[gid]), last=last[flags[gid]] == gid, source=row)
+            if digest != "a" * 64:
+                order.append(base + gid)
+        if digest != "a" * 64:
+            for group in groups[:2]:
+                grants.extend(dict(g, segment=i) for g in active.for_slots(group.slots))
+        run.boundary(200 * (i + 1), end=True)
+
+    window(0, "0" * 64)
+    with pytest.raises(ValueError, match="uncommitted"):
+        checkpoint.replay_inputs(tmp_path, series, inventory=rows[:2])
+    window(1, "a" * 64)
+    checkpoint.latest(tmp_path)[0].rename(tmp_path / "intact.pt")
+    run = new(
+        modules,
+        tmp_path,
+        cases[0],
+        inventory=rows[:2],
+        offline=False,
+        resume_run=True,
+        previous=True,
+    )
+    run.verify_series(modules.relay.Series(cases[1:2]))
+    window(1, "1" * 64)
+    # A failed future attempt is outside the checkpoint's prefix.
+    with (tmp_path / "events.jsonl").open("ab") as stream:
+        stream.write(b'{"section": "update", ')
+    tape = checkpoint.replay_inputs(tmp_path, series, inventory=rows[:2])
+    assert tape.order == tuple(order)
+    assert tape.grants == tuple(grants)
+    for gid in order:
+        assert tape.expected(gid) == str(series.index(gid)) * 64
+    single = checkpoint.replay_inputs(
+        tmp_path, modules.relay.Series(cases[1:2]), inventory=rows[:2]
+    )
+    assert single.order == tape.windows[1].order
+    assert single.grants == tape.windows[1].grants
+    with pytest.raises(ValueError, match="inventory"):
+        checkpoint.replay_inputs(tmp_path, series, inventory=rows)

@@ -37,6 +37,51 @@ def verify(root, marker):
         raise ValueError("stage journal digest mismatch")
 
 
+def _selected(path, length, begin, end):
+    """Keep only the selected interval. Drop rolled-back work, even after a second restore."""
+    rows = []
+    with path.open("rb") as stream:
+        while stream.tell() < length:
+            event = json.loads(stream.readline())
+            cursor = event["cursor"]
+            if event["section"] == "restored":
+                while rows and rows[-1]["cursor"] > cursor:
+                    rows.pop()
+            elif event["section"] == "update" and begin < cursor <= end:
+                rows.append(event)
+    return rows
+
+
+def replay(root, marker, begin, series):
+    """Convert a verified learner prefix to the same format as a feeder replay."""
+    rows = _selected(root / "events.jsonl", marker["bytes"], begin, begin + series.total)
+    events = []
+    grants = []
+    cursor = begin
+    for i, row in enumerate(rows):
+        segment = series.index(i)
+        case = series.cases[segment]
+        cursor += row["count"]
+        if (
+            row.get("offset") != case.offset
+            or row.get("seed") != case.seed
+            or row["cursor"] != cursor
+            or len(row["addresses"]) != len(row["slots"])
+            or row["count"] != len(row["slots"])
+        ):
+            raise ValueError("missing or inconsistent online input receipt")
+        base = series.ends[segment - 1] if segment else 0
+        events.append(dict(row, gid=base + row["gid"]))
+        for grant in row["grants"]:
+            grants.append(dict(grant, segment=segment) if len(series.cases) > 1 else grant)
+    if cursor != begin + series.total:
+        raise ValueError("incomplete online receipt")
+    # Delivery is ready-first, while overflow pages were granted in allocation order.
+    grants.sort(key=lambda r: r["first"])
+    series.ledgers(None, grants, strict=True)
+    return series.replay(grants + events)
+
+
 class Events:
     """One writer. Hash only newly appended events between durable markers."""
 
