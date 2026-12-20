@@ -158,10 +158,22 @@ class Tall(Rolling):
 
 
 def cases(phase):
-    if phase == "linked":
-        from . import campaign, gpu_budget
+    from . import gpu_budget
 
+    if phase in gpu_budget.CHAINS:
         cores = gpu_budget.resources(phase)["cpu"][1]
+        if phase == "masked":
+            # Keep each 10k cycle whole within the 64 MiB receipt limit.
+            return tuple(
+                Extended(
+                    cores - 3,
+                    recipe=observation.RECIPE,
+                    pages=96,
+                    seed=36760 + i,
+                    offset=campaign.start(220_000 + i * 10_000),
+                )
+                for i in range(3)
+            )
         a = Extended(cores - 3, recipe="C128", seed=36750, offset=campaign.start(200_000))
         return a, replace(a, count=2000, seed=36751, offset=campaign.start(210_000))
     return (configuration(phase),)

@@ -405,10 +405,10 @@ def build(roots, out):
             from . import law_sweep
 
             law = law_sweep.results(groups)
-        elif phase == "linked":
+        elif phase in gpu_budget.CHAINS:
             from . import linked
 
-            qualification.update(linked.results(groups, packet))
+            qualification.update(linked.results(groups, packet, phase=phase))
         elif phase == "gate":
             from . import gate
 
@@ -487,7 +487,9 @@ def build(roots, out):
         report._write(out, "a100-operators", kernels)
     if counts:
         report._write(out, "a100-sources", counts)
-    extra_live = [*feed, *variables, *qualification.get("linked-summary", ())]
+    extra_live = [*feed, *variables]
+    for chain in gpu_budget.CHAINS:
+        extra_live.extend(qualification.get(f"{chain}-summary", ()))
     complete = seen >= {"resident", "stages", "live", "live25", "live60"}
     print(f"audited={sorted(seen)} complete={complete}")
     print(

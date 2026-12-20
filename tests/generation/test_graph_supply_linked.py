@@ -161,3 +161,91 @@ def test_repeated_slot_ids_cannot_consume_a_different_windows_addresses(
     events["update"][-1]["addresses"][0] = events["update"][0]["addresses"][0]
     with pytest.raises(ValueError, match="wrong window or address"):
         list(report.windows(series, events))
+
+
+def test_masked_probe_keeps_three_whole_cycles_on_one_bounded_host(
+    modules: tuple[Any, Any, Any],
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    import json
+
+    budget, gpu, _ = modules
+    cli = import_module("graph_supply.modal_a100")
+
+    def forbidden(*args: object, **kwargs: object) -> None:
+        pytest.fail("unexpected launch")
+
+    monkeypatch.setattr(cli.modal_cpu, "launch", forbidden)
+    assert (
+        cli.main(
+            ["--phase", "masked", "--prior-ledger", "none", "--out", "none", "--upstream", "none"]
+        )
+        == 0
+    )
+    dry = json.loads(capsys.readouterr().out)
+    limits = dry["resources"]
+    assert Decimal(dry["usd"]) == Decimal("1.62744152")
+    assert limits["cpu"] == [48, 48]
+    assert limits["memory"] == [49152, 49152]
+    assert limits["max_containers"] == 1
+    assert limits["retries"] == 0
+    assert limits["timeout"] == 640
+    assert limits["gpu"] == "A100-80GB"
+    assert limits["block_network"]
+    assert limits["single_use_containers"]
+    cases = gpu.cases("masked")
+    series = gpu.relay.Series(cases)
+    assert len(cases) == 3
+    assert series.total == 30000
+    for i, c in enumerate(cases):
+        assert c == replace(
+            gpu.cases("linked")[0],
+            recipe="C128M6",
+            workers=45,
+            pages=96,
+            seed=36760 + i,
+            offset=budget.campaign.start(220_000 + i * 10_000),
+        )
+        assert sum(c.role(j)[0] == "equal" for j in range(c.count)) == 650
+    assert all(128 <= g.rows <= 4096 and 2 <= g.width <= 512 for g in series.groups)
+
+
+def test_qualified_masked_receipt_accounts_for_second_filter_and_rejected_masks(
+    modules: tuple[Any, Any, Any],
+) -> None:
+    _, gpu, _ = modules
+    report = import_module("graph_supply_audit.linked")
+    obs = import_module("graph_supply.observation")
+    forest = import_module("graph_supply.forest")
+    source = gpu.cases("masked")[0]
+    row = dict(
+        group="history",
+        mask_group="history",
+        observation=obs.VERSION,
+        observation_s=0.1,
+        missing=True,
+        prior_missing=False,
+        mask=dict(mode="conditional", seed=3, rate=0.025),
+        base_pvalue=0.001,
+        pvalue=0.002,
+        base_filter_s=0.02,
+        filter_s=0.03,
+        filter_version=forest.VERSION,
+        base_oob="accepted",
+        oob="accepted",
+        status="accepted",
+        masked_cells=2,
+        width=5,
+        wall=0.4,
+    )
+    other = dict(row, status="refused", reason="constant_after_mask")
+    assert report.observations(source, {0: row}, [row, other]) == dict(
+        prior_missing=0, random_masks=0, conditional_masks=1, refused_after_mask=1
+    )
+    for change in (dict(filter_version="old"), dict(base_oob="rejected"), dict(mask=None)):
+        altered = dict(row, **change)
+        with pytest.raises(ValueError, match="observation"):
+            report.observations(source, {0: altered}, [altered])
+    with pytest.raises(ValueError, match="unexpected masked"):
+        report.observations(gpu.cases("linked")[0], {0: row}, [row])

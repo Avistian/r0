@@ -1,4 +1,4 @@
-"""Audit one continuous learner interval spanning two separately addressed windows."""
+"""Audit one continuous learner interval across separately addressed windows."""
 
 from collections import Counter
 from dataclasses import asdict
@@ -7,9 +7,11 @@ from graph_supply import (
     campaign,
     demand,
     equal,
+    forest,
     gpu_budget,
     graph,
     input_replay,
+    observation,
     relay,
     routing,
     variable_pool,
@@ -20,6 +22,26 @@ from graph_supply import (
 
 from . import delivery, variable
 from .clocks import check, close, verify_wait
+
+
+def observations(source, accepted, attempts):
+    """Charge all failed presentations without counting them as learner inputs."""
+    if source.recipe != observation.RECIPE:
+        check(not any("observation" in r for r in attempts), "unexpected masked proposal")
+        return {}
+    from .soak import mask_census
+
+    check(
+        all(r.get("filter_version") == forest.VERSION for r in accepted.values()),
+        "wrong observation filter",
+    )
+    census = mask_census(accepted, attempts)
+    return dict(
+        prior_missing=sum(r["prior_missing"] or 0 for r in census),
+        random_masks=sum(r["random"] for r in census),
+        conditional_masks=sum(r["conditional"] for r in census),
+        refused_after_mask=sum(r["refused_after_mask"] for r in census),
+    )
 
 
 def windows(series, events):
@@ -63,6 +85,7 @@ def windows(series, events):
             groups=len(updates),
             steps=sum(r["stepped"] for r in updates),
             **stock,
+            **observations(source, accepted, a),
             **extra,
             refused=len(a) - source.count,
             grant_pages=len(tape.grants),
@@ -81,8 +104,9 @@ def windows(series, events):
         base = end
 
 
-def results(events, packet):
-    sources = variable_pool.cases("linked")
+def results(events, packet, *, phase="linked"):
+    check(phase in gpu_budget.CHAINS, "unexpected series")
+    sources = variable_pool.cases(phase)
     spec = sources[0]
     series = relay.Series(sources)
     cfg = delivery._one(events, "case")
@@ -97,6 +121,12 @@ def results(events, packet):
         and cfg["counter"] == demand.BATCH_COUNTER,
         "linked conditions",
     )
+    if spec.recipe == observation.RECIPE:
+        check(
+            cfg.get("observation_version") == observation.VERSION
+            and cfg.get("filter_version") == forest.VERSION,
+            "masked source versions",
+        )
     stats = delivery._one(events, "live")
     updates = events["update"]
     cold = delivery._one(events, "cold")
@@ -124,7 +154,7 @@ def results(events, packet):
         and duration + cold["seconds"] <= stats["wall_s"] <= packet["wall_s"],
         "linked training clock",
     )
-    options = gpu_budget.resources("linked")
+    options = gpu_budget.resources(phase)
     samples = events["host-memory"]
     check(
         samples
@@ -143,7 +173,7 @@ def results(events, packet):
         bound_observed=all(r["bound_matches"] for r in samples),
         sampled_host_gib=max(usage) / 2**30 if usage else None,
         cgroup_peak_gib=max(peaks) / 2**30 if peaks else None,
-        phase="linked",
+        phase=phase,
         stage=spec.stage,
         recipe=spec.recipe,
         workers=spec.workers,
@@ -181,6 +211,9 @@ def results(events, packet):
         "extra_cpu_s",
     ):
         summary[k] = sum(r[k] for r in rows)
+    if spec.recipe == observation.RECIPE:
+        for k in ("prior_missing", "random_masks", "conditional_masks", "refused_after_mask"):
+            summary[k] = sum(r[k] for r in rows)
     # Includes every proposal, even those superseded by an earlier admission.
     summary["supply_ceiling_tables_s"] = spec.workers * series.total / summary["proposal_wall_s"]
-    return {"linked-summary": [summary], "linked-windows": rows}
+    return {f"{phase}-summary": [summary], f"{phase}-windows": rows}

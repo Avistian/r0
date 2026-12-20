@@ -34,6 +34,7 @@ STREAM = {
 }
 
 
+CHAINS = ("linked", "masked")
 COMPACT_HOST = ("ramC", "ramC2", "ramC3", "contextA", "contextA2")
 
 LONG = {
@@ -58,6 +59,8 @@ def resources(phase):
         cpu, memory, seconds = 8, 32768, 720
     elif phase == "linked":
         cpu, memory, seconds = 56, 49152, 240
+    elif phase == "masked":
+        cpu, memory, seconds = 48, 49152, 640
     elif phase in STREAM:
         cpu, seconds, *_ = STREAM[phase]
         memory = cpu * (1024 if phase in COMPACT_HOST else 2048)

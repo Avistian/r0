@@ -333,7 +333,7 @@ def resident(device, emit, *, phase="resident"):
 def main(phase, out):
     from threadpoolctl import threadpool_limits
 
-    from .gpu_budget import LONG, STREAM
+    from .gpu_budget import CHAINS, LONG, STREAM
 
     torch.set_num_threads(1)
     worker.prepare(Path("/packet/upstream.tar.gz"))
@@ -385,7 +385,7 @@ def main(phase, out):
             "variable32",
             "shared24",
             "packed24",
-            "linked",
+            *CHAINS,
             *STREAM,
             *LONG,
         ):

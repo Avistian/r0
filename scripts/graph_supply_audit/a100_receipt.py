@@ -51,7 +51,7 @@ def load(root):
                 "sweep",
                 "feeder",
                 "gate",
-                "linked",
+                *gpu_budget.CHAINS,
                 "law",
                 "packed24",
                 "queries",
