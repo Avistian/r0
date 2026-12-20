@@ -8,6 +8,11 @@ from . import demand
 LOW, HIGH, TARGET = 65.0, 72.0, 69.0
 
 
+def resident_capacity(n, f):
+    """Retained-activation cap with room for copies and allocator variability."""
+    return max(1, int((70.0 - 0.38) / (resident_gib(n, f, 1) - 0.38)))
+
+
 def resident_gib(n, f, b):
     # Conservative regression head. Fit to 130 resident cases on A100 with
     # pooled BF16 activations. Refit in docs/verification/graph-supply/resident_fit.py.
@@ -159,12 +164,20 @@ class FirstBlock(Plan):
         return select(self.rows, self.width)
 
 
+def first_block(n, f):
+    """Return a partial checkpoint schedule only at the two calibrated sizes."""
+    if (n, f) not in _FIRST:
+        return None
+    b, _ = _FIRST[n, f]
+    return FirstBlock(n, f, b, f, n * b, False)
+
+
 def measured(n, f):
     """Apply measured overrides only at known points. Keep true dimensions."""
     base = select(n, f)
-    if (n, f) in _FIRST:
-        b, _ = _FIRST[n, f]
-        return FirstBlock(n, f, b, f, n * b, False)
+    paired = first_block(n, f)
+    if paired:
+        return paired
     # Reserve additional margin for the co-resident sweep inputs.
     if (n, f) == (1024, 64):
         return _resident(n, f, 43)

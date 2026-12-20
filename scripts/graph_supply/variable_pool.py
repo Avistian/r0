@@ -31,6 +31,7 @@ from .transport import Pages as Pages
 # At the resident memory limit, n*b*(4*f+8) is bounded by the
 # asymptote (70-0.38)*4/0.000017364, below 16 MiB including labels.
 PAGE = 16 << 20
+MEASURED_PAGE = 17 << 20
 
 
 @dataclass(frozen=True)
@@ -141,7 +142,7 @@ class Tall(Rolling):
         chosen = step_schedule.select(n, f)
         if chosen.recompute:
             return chosen.batch
-        return max(1, int((70.0 - 0.38) / (step_schedule.resident_gib(n, f, 1) - 0.38)))
+        return step_schedule.resident_capacity(n, f)
 
     def schedule(self, group):
         n, f, b = group.rows, group.width, len(group.slots)
@@ -218,7 +219,7 @@ def configuration(phase):
 
 def supports_pages(case, pages):
     """Keep deployment limits identical in delivery and queue projections."""
-    limit = 96 if isinstance(case, Extended) and case.page_bytes == PAGE else 64
+    limit = 96 if isinstance(case, Extended) and case.page_bytes in (PAGE, MEASURED_PAGE) else 64
     return type(pages) is int and 2 <= pages <= limit
 
 

@@ -31,7 +31,7 @@ def calibrated_capacity(n, f):
 
     if type(n) is not int or type(f) is not int or not 64 <= n <= 4096 or not 1 <= f <= 512:
         raise ValueError("outside Stage A shape envelope")
-    return max(1, int((70.0 - 0.38) / (step_schedule.resident_gib(n, f, 1) - 0.38)))
+    return step_schedule.resident_capacity(n, f)
 
 
 def _cdf(probabilities):

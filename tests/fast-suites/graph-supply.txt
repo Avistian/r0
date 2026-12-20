@@ -82,3 +82,4 @@ tests/generation/test_graph_supply_schedule_cost.py
 tests/generation/test_graph_supply_distances.py
 tests/generation/test_graph_supply_long_balance.py
 tests/generation/test_graph_supply_binding.py
+tests/generation/test_graph_supply_measured_batches.py

@@ -12,6 +12,7 @@ from . import (
     forest,
     graph,
     input_replay,
+    measured_batches,
     observation,
     reuse,
     routing,
@@ -38,7 +39,9 @@ class Window:
     def end(self):
         return self.first + self.count
 
-    def case(self, *, recipe="C1024", balanced=False):
+    def case(self, *, recipe="C1024", balanced=False, measured=False):
+        if type(measured) is not bool:
+            raise ValueError("invalid measured batch policy")
         if type(balanced) is not bool:
             raise ValueError("invalid binary balance policy")
         if recipe not in ("C1024", "C128", observation.RECIPE):
@@ -49,6 +52,8 @@ class Window:
             base = replace(variable_pool.cases("linked")[0], count=base.count, recipe=recipe)
         if balanced and self.stage != "A":
             base = variable_pool.BalancedTall(**asdict(base))
+        if measured:
+            base = measured_batches.apply(base)
         offset = campaign.start(self.first)
         campaign.start(self.end)
         if (
@@ -61,9 +66,9 @@ class Window:
             raise ValueError("invalid curriculum window")
         return replace(base, count=self.count, seed=self.seed, offset=offset)
 
-    def identity(self, groups, *, recipe="C1024", balanced=False):
+    def identity(self, groups, *, recipe="C1024", balanced=False, measured=False):
         """Hash the plan before generation. Actual input digests are separate."""
-        case = self.case(recipe=recipe, balanced=balanced)
+        case = self.case(recipe=recipe, balanced=balanced, measured=measured)
         if sorted(s for g in groups for s in g.slots) != list(range(self.count)):
             raise ValueError("incomplete or overlapping table slots")
         shape = hashlib.sha256(
@@ -79,6 +84,7 @@ class Window:
                         routing.VERSION,
                         forest.SIGNAL_VERSION,
                         input_replay.VERSION,
+                        *((case.batch_version,) if measured else ()),
                         *((observation.VERSION,) if case.recipe == observation.RECIPE else ()),
                     ),
                     window=asdict(self),

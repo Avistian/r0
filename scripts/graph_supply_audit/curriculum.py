@@ -57,13 +57,15 @@ def validate(rows, seed):
         raise ValueError("invalid curriculum inventory") from exc
 
 
-def measure(window, *, recipe="C1024", balanced=False):
-    return measure_chain((window,), recipe=recipe, balanced=balanced)[0]
+def measure(window, *, recipe="C1024", balanced=False, measured=False):
+    return measure_chain((window,), recipe=recipe, balanced=balanced, measured=measured)[0]
 
 
-def measure_chain(windows, *, recipe, balanced=False):
+def measure_chain(windows, *, recipe, balanced=False, measured=False):
     """Expand the feeder's actual series, preserving window and group boundaries."""
-    series = relay.Series(tuple(w.case(recipe=recipe, balanced=balanced) for w in windows))
+    series = relay.Series(
+        tuple(w.case(recipe=recipe, balanced=balanced, measured=measured) for w in windows)
+    )
     begin = 0
     results = []
     for window, case, end in zip(windows, series.cases, series.ends, strict=True):
@@ -75,7 +77,10 @@ def measure_chain(windows, *, recipe, balanced=False):
 def _measure(window, case, groups, recipe):
     """Independently check the transfer and model envelopes."""
     shape_sha256 = window.identity(
-        groups, recipe=recipe, balanced=isinstance(case, variable_pool.BalancedTall)
+        groups,
+        recipe=recipe,
+        balanced=isinstance(case, variable_pool.BalancedTall),
+        measured=hasattr(case, "batch_version"),
     )
     cap = getattr(case, "cap", 4096)
     role = case.role
@@ -105,6 +110,8 @@ def _measure(window, case, groups, recipe):
         estimated_under_65=0,
         estimated_above_72=0,
     )
+    if hasattr(case, "batch_version"):
+        counts["first_block_tables"] = 0
     maxima = dict(max_rows=0, max_width=0, max_batch=0, max_page_bytes=0, max_estimated_gib=0)
     for g in groups:
         n, f, b = g.rows, g.width, len(g.slots)
@@ -137,6 +144,8 @@ def _measure(window, case, groups, recipe):
         counts["width_512"] += b * (f == 512)
         counts["rows_ge_2048_width_ge_256"] += b * (n >= 2048 and f >= 256)
         counts["recompute_tables"] += b * p.recompute
+        if getattr(p, "checkpoint_first", False):
+            counts["first_block_tables"] += b
         counts["estimated_under_65"] += b * (p.peak_gib < 65)
         counts["estimated_above_72"] += b * (p.peak_gib > 72)
         for key, value in zip(maxima, (n, f, b, page, p.peak_gib), strict=True):
@@ -184,7 +193,18 @@ def summarize(layout, rows):
     return result
 
 
-def build(path, out, seed, jobs, recipe="C1024", chain_width=1, later_width=1, *, balanced=False):
+def build(
+    path,
+    out,
+    seed,
+    jobs,
+    recipe="C1024",
+    chain_width=1,
+    later_width=1,
+    *,
+    balanced=False,
+    measured=False,
+):
     if not 1 <= jobs <= 64:
         raise ValueError("worker count outside 1..64")
     with path.open() as stream:
@@ -193,7 +213,7 @@ def build(path, out, seed, jobs, recipe="C1024", chain_width=1, later_width=1, *
     chains = list(layout.chains(chain_width, later_width=later_width))
     rows = []
     with ProcessPoolExecutor(max_workers=jobs) as pool, (out / "windows.jsonl").open("x") as log:
-        measure_one = partial(measure_chain, recipe=recipe, balanced=balanced)
+        measure_one = partial(measure_chain, recipe=recipe, balanced=balanced, measured=measured)
         for i, part in enumerate(pool.map(measure_one, chains), 1):
             rows.extend(part)
             for record in part:
@@ -207,6 +227,8 @@ def build(path, out, seed, jobs, recipe="C1024", chain_width=1, later_width=1, *
     result = summarize(layout, rows)
     for row in result:
         row["recipe"] = recipe if row["stage"] == "A" else "C"
+        if measured:
+            row["batch_version"] = curriculum.measured_batches.VERSION
         if balanced:
             row["balance_version"] = (
                 "stage-a" if row["stage"] == "A" else variable_pool.BalancedTall.balance_version
@@ -228,6 +250,11 @@ if __name__ == "__main__":
         action="store_true",
         help="Require the same share of minority tasks in all stages",
     )
+    parser.add_argument(
+        "--measured",
+        action="store_true",
+        help="Use measured first-block sizes and 17 MiB Stage A pages",
+    )
     args = parser.parse_args()
     build(
         args.inventory,
@@ -238,4 +265,5 @@ if __name__ == "__main__":
         args.chain_width,
         args.later_width,
         balanced=args.balanced,
+        measured=args.measured,
     )
