@@ -57,9 +57,14 @@ class Ledger:
         self.count = count
         self.emit = emit
         self.pages = {}
+        self.pending = []
+        self.extend(replay)
+
+    def extend(self, replay):
+        """Validate new grants in allocation order independently of batch delivery order."""
         for rec in replay:
             key = rec["slot"], rec["page"]
-            if key in self.pages or self._new(*key) != rec:
+            if type(rec["first"]) is not int or key in self.pages or self._new(*key) != rec:
                 raise ValueError("invalid grant replay")
             self._store(rec)
 
@@ -76,7 +81,13 @@ class Ledger:
 
     def _store(self, rec):
         self.pages[rec["slot"], rec["page"]] = rec["first"]
+        self.pending.append(dict(rec))
         self.next += PAGE_STRIDE
+
+    def receipt(self, slots):
+        """Send new allocations once, plus every page for the delivered slots."""
+        issued, self.pending = self.pending, []
+        return dict(issued=issued, grants=self.for_slots(slots))
 
     def last_page(self, slot):
         """Granted pages for each slot are contiguous and start after page zero."""

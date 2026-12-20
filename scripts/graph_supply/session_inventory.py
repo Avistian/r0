@@ -80,6 +80,19 @@ class Inventory:
         self._entries = entries
         self.sha256 = digest.hexdigest()
 
+    def require_stage(self, layout):
+        """A diagnostic subset may be trained but cannot justify a stage transition."""
+        if not isinstance(layout, curriculum.Layout):
+            raise ValueError("missing complete campaign allocation")
+        stage = self.first.stage
+        index = "ABC".index(stage)
+        if (
+            self.first.first != sum(layout.counts[:index])
+            or self.count != layout.counts[index]
+            or any(w != layout.at(w.first) for w, _ in self._entries.values())
+        ):
+            raise ValueError("input inventory differs from campaign allocation")
+
     def bind(self, plan):
         if (
             plan.get("stage") != self.first.stage
@@ -136,3 +149,22 @@ class Inventory:
             cursor += case.count
         if begin != len(series.groups):
             raise ValueError("unaccounted groups in input inventory")
+
+
+def check_completion(state, layout, inventory):
+    """Rebind both plans and the verified input count to the operator's full allocation."""
+    if inventory is None:
+        raise ValueError("missing campaign inventory")
+    planned = Inventory(inventory)
+    planned.require_stage(layout)
+    for who in state["identity"].values():
+        plan = who["plan"]
+        if plan.get("allocation") != [layout.seed, *layout.counts]:
+            raise ValueError("missing or changed campaign allocation")
+        if (
+            planned.bind(plan) != plan
+            or plan.get("diagnostic")
+            or state["journal"].get("prepared_tables") != planned.count
+            or state["cursor"] != planned.count
+        ):
+            raise ValueError("missing full online campaign inventory receipts")

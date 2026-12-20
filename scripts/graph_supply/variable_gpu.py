@@ -156,9 +156,6 @@ def serve(
                         )
                     )
                 job = farm.take(gid=gid)
-                ledger = farm.ledgers[series.index(gid)]
-                if ledger is not None and ledger.pages:
-                    job["grants"] = ledger.for_slots(farm.groups[gid].slots)
                 if replay is not None:
                     job["expected_sha256"] = replay.expected(gid)
                 expected.append((gid, [r["address"] for r in job["records"]]))
@@ -233,10 +230,6 @@ def _overlap(case, series, pages, pipe, device, windows, boundary, session):
         with step_training.interval(device) as span:
             last = not remaining[segment, key]
             if session is not None:
-                if source is not None:
-                    window = series.cases[segment]
-                    base = series.ends[segment - 1] if segment else 0
-                    source.update(gid=i - 1 - base, seed=window.seed, offset=window.offset)
                 result = session.add(batch, last=last, source=source, **plan.options())
             else:
                 result = windows[key].add(batch, last=last, **plan.options())
@@ -271,7 +264,9 @@ def _overlap(case, series, pages, pipe, device, windows, boundary, session):
     )
 
 
-def consume(case, pages, pipe, device, windows, *, series=None, boundary=None, session=None):
+def consume(
+    case, pages, pipe, device, windows, *, series=None, boundary=None, session=None, replay=None
+):
     if session is not None and (
         session.windows is not windows
         or session.stage != case.stage
@@ -285,7 +280,7 @@ def consume(case, pages, pipe, device, windows, *, series=None, boundary=None, s
         if series.cases[0] != case:
             raise ValueError("unexpected first window")
         if session is not None:
-            session.verify_series(series)
+            session.verify_series(series, replay=replay)
         return _overlap(case, series, pages, pipe, device, windows, boundary, session)
     if series is not None or boundary is not None:
         raise ValueError("overlap requires calibrated staging")

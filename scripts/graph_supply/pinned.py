@@ -45,6 +45,44 @@ class Copy:
         return data
 
 
+class Prepared:
+    """Bind the page digest and the precise tensor copy before the worker gets the page back."""
+
+    def __init__(self, copy, cpu, message):
+        self.gid = message["gid"]
+        self.expected = message.get("expected_sha256")
+        self.sha256 = input_replay.digest(cpu, expected=self.expected)
+        self.classes = tuple(r["classes"] for r in cpu.records)
+        self.slots = tuple(r["slot"] for r in cpu.records)
+        self.addresses = tuple(r["address"] for r in cpu.records)
+        self.grants = [dict(r) for r in message.get("grants", ())]
+        self.issued = [dict(r) for r in message.get("issued", ())]
+        self.batch = copy.transfer(cpu)
+        self._versions = self._current_versions()
+
+    def _current_versions(self):
+        x = self.batch
+        return tuple(t._version for t in (x.values, x.support, x.labels))
+
+    def unchanged(self):
+        """Check for in-place writes without another device-to-host transfer."""
+        return self._versions == self._current_versions()
+
+    def event(self, series):
+        index = series.index(self.gid)
+        base = series.ends[index - 1] if index else 0
+        case = series.cases[index]
+        return dict(
+            gid=self.gid - base,
+            seed=case.seed,
+            offset=case.offset,
+            input_sha256=self.sha256,
+            slots=list(self.slots),
+            addresses=list(self.addresses),
+            grants=self.grants,
+        )
+
+
 def consume(
     steps, pipe, slots, device, update, *, groups=None, ready_first=False, record_inputs=False
 ):
@@ -64,16 +102,14 @@ def consume(
         message = pipe.recv()
         arrival = time.monotonic()
         gid = i - 1
-        signature = {}
+        prepared = None
         if groups is not None:
             gid = message["gid"]
             if gid in seen or not 0 <= gid < steps or (not ready_first and gid != i - 1):
                 raise ValueError("unexpected variable group")
             seen.add(gid)
             cpu = slots.read(groups[gid], message)
-            signature["input_sha256"] = input_replay.digest(
-                cpu, expected=message.get("expected_sha256")
-            )
+            prepared = Prepared(copy, cpu, message)
         else:
             bank = (i - 1) % 2
             if (
@@ -83,15 +119,14 @@ def consume(
             ):
                 raise ValueError("unexpected bank or batch")
             cpu = slots.view(bank, message["records"])
-        tensors = copy.transfer(cpu)
+        tensors = prepared.batch if prepared else copy.transfer(cpu)
         return (
             gid,
             cpu.records,
             tensors,
             arrival,
             time.monotonic(),
-            signature,
-            message.get("grants", []),
+            prepared,
         )
 
     previous = pipe.recv()
@@ -100,7 +135,7 @@ def consume(
         stack.callback(cancelled.set)
         pending = loader.submit(load, 1)
         for i in range(1, steps + 1):
-            gid, records, batch, arrival, complete, signature, grants = pending.result()
+            gid, records, batch, arrival, complete, prepared = pending.result()
             if device.type == "cuda":
                 stream = torch.cuda.current_stream(device)
                 for tensor in (batch.values, batch.support, batch.labels):
@@ -111,13 +146,7 @@ def consume(
                 pending = loader.submit(load, i + 1)
             if record_inputs:
                 # The last update may publish a checkpoint before the IPC response.
-                source = dict(
-                    input_sha256=signature["input_sha256"],
-                    slots=[r["slot"] for r in records],
-                    addresses=[r["address"] for r in records],
-                    grants=grants,
-                )
-                result = update(batch, gid + 1, source=source)
+                result = update(batch, gid + 1, source=prepared)
             else:
                 result = update(batch, gid + 1)
             done = time.monotonic()
@@ -130,7 +159,7 @@ def consume(
             )
             row = dict(
                 **meta,
-                **signature,
+                **({"input_sha256": prepared.sha256} if prepared else {}),
                 slots=[r["slot"] for r in records],
                 addresses=[r["address"] for r in records],
                 input_s=when - previous,

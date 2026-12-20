@@ -354,7 +354,7 @@ def replay_inputs(root, series, *, inventory, previous=False):
     return event_journal.replay(root, state["journal"], begin, series)
 
 
-def advance_pair(root, windows, *, source_digest, evidence):
+def advance_pair(root, windows, *, source_digest, evidence, layout=None, inventory=None):
     """Advance the complete pair together. New optimizers and watches keep their initial state."""
     _check_heads(windows)
     _fresh(windows)
@@ -396,6 +396,10 @@ def advance_pair(root, windows, *, source_digest, evidence):
                 raise ValueError("unfinished or unvalidated input inventory")
         elif saved["step"] != plan["steps"]:
             raise ValueError("unfinished source stage")
+    if source["classification"]["plan"]["offset"] >= campaign.FIRST:
+        from .session_inventory import check_completion
+
+        check_completion(state, layout, inventory)
     reasons = stability.blockers(stage, evidence)
     if reasons:
         raise stability.Stop(", ".join(reasons))

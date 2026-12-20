@@ -3,7 +3,7 @@
 import re
 import time
 
-from . import campaign, event_journal, session_inventory, stability
+from . import campaign, event_journal, input_receipts, pinned, session_inventory, stability
 from . import stage_checkpoint as checkpoint
 
 
@@ -24,6 +24,8 @@ class Session:
         *,
         panel,
         inventory=None,
+        diagnostic=False,
+        layout=None,
         resume_run=False,
         previous=False,
         clock=time.monotonic,
@@ -37,10 +39,31 @@ class Session:
         if inventory is None and any(p.get("offset", 0) >= campaign.FIRST for p in plans.values()):
             raise ValueError("campaign training requires a stage input inventory")
         self.inventory = None
+        self.receipts = None
+        self.series = None
+        self.diagnostic = diagnostic
+        if layout is not None and (inventory is None or diagnostic):
+            raise ValueError("campaign allocation requires online receipts and a full inventory")
+        if type(diagnostic) is not bool or diagnostic and inventory is None:
+            raise ValueError("diagnostic requires an input inventory")
         if inventory is not None:
             self.inventory = session_inventory.Inventory(inventory)
             self.plans = {k: self.inventory.bind(p) for k, p in self.plans.items()}
+            if layout is not None:
+                self.inventory.require_stage(layout)
             for k, w in windows.items():
+                if "allocation" in self.plans[k]:
+                    raise ValueError(
+                        "pass the campaign allocation separately from the optimizer plan"
+                    )
+                if layout is not None:
+                    self.plans[k]["allocation"] = [layout.seed, *layout.counts]
+                if diagnostic:
+                    if not re.fullmatch("[0-9a-f]{64}", self.plans[k].get("receipt", "")):
+                        raise ValueError("missing diagnostic tape identity")
+                    self.plans[k]["diagnostic"] = True
+                elif "receipt" in self.plans[k] or "diagnostic" in self.plans[k]:
+                    raise ValueError("offline receipt requires an explicit diagnostic")
                 if self.plans[k]["steps"] < self.inventory.max_steps(k, w.target):
                     raise ValueError("optimizer limit cannot cover input inventory in every order")
         checkpoint._pair_identity(windows, self.plans)
@@ -62,6 +85,8 @@ class Session:
                 raise ValueError("missing stage journal parent")
             if self.inventory is not None:
                 self.inventory.check_progress(self.cursor, self.windows)
+                if not diagnostic and parent.get("prepared_tables") != self.cursor:
+                    raise ValueError("incomplete campaign input receipt")
             if not all(w.trainer.reference for w in windows.values()):
                 raise ValueError("missing validation baseline")
             self.events = event_journal.Events(root)
@@ -104,9 +129,10 @@ class Session:
         self.due = True
 
     def _save(self):
-        entry = checkpoint.save_pair(
-            self.root, self.windows, self.plans, journal=self.events.seal()
-        )
+        journal = self.events.seal()
+        if self.inventory is not None and not self.diagnostic:
+            journal["prepared_tables"] = self.cursor
+        entry = checkpoint.save_pair(self.root, self.windows, self.plans, journal=journal)
         self.last = self.clock()
         self.due = False
         self._log("saved", sha256=entry["sha256"])
@@ -121,14 +147,19 @@ class Session:
         if (self.root / "STOP").exists():
             raise stability.Stop("operator stop")
 
-    def verify_series(self, series):
+    def verify_series(self, series, *, replay=None):
         self._check()
         if self.inventory is not None:
             self.inventory.verify(self.cursor, series)
+            if not self.diagnostic:
+                self.receipts = input_receipts.Receipts(series, replay)
+                self.start = self.cursor
         elif series.cases[0].offset >= campaign.FIRST or any(
             p["offset"] >= campaign.FIRST for p in self.plans.values()
         ):
             raise ValueError("campaign training requires a stage input inventory")
+
+        self.series = series
 
     def add(self, batch, *, last, source=None, **options):
         """Check the classifier and regressor at their own optimizer steps."""
@@ -142,16 +173,12 @@ class Session:
             goal = None if self.inventory is None else self.inventory.goal(head)
             if goal is not None and w.tables + w.pending + len(batch.values) > goal:
                 raise stability.Stop("specialist input inventory exceeded")
-            if goal is not None:
-                # Offline diagnostics bind a separately retained input tape to
-                # both plans. Online training must supply the prepared page.
-                proof = (
-                    self.plans[head].get("receipt")
-                    if source is None
-                    else source.get("input_sha256")
-                )
-                if not isinstance(proof, str) or not re.fullmatch("[0-9a-f]{64}", proof):
+            if goal is not None and not self.diagnostic:
+                if self.receipts is None:
                     raise ValueError("missing campaign input receipt")
+                source = self.receipts.accept(source, batch, last)
+            elif isinstance(source, pinned.Prepared):
+                source = source.event(self.series)
             n, f = batch.values.shape[1:]
             if not (1 <= n <= stability.STAGES[self.stage][0] and 1 <= f <= 512):
                 raise ValueError("unexpected stage dimensions")
@@ -175,6 +202,12 @@ class Session:
             checkpoint._check_heads(self.windows)
             if self.inventory is not None:
                 self.inventory.check_progress(self.cursor, self.windows)
+                if not self.diagnostic and (
+                    self.receipts is None
+                    or not self.receipts.boundary
+                    or self.start + self.receipts.consumed != self.cursor
+                ):
+                    raise ValueError("incomplete campaign window receipt")
             if (
                 expected != self.cursor
                 or sum(w.tables for w in self.windows.values()) != self.cursor

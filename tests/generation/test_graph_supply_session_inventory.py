@@ -41,7 +41,13 @@ def new(modules: Any, root: Path, first: Any, *, offline: bool = True, **kw: Any
         if offline:
             plans[k]["receipt"] = "b" * 64
     return modules.paired_session.Session(
-        root, models, plans, Mock(return_value={"holdout": 0.77}), panel="synthetic", **kw
+        root,
+        models,
+        plans,
+        Mock(return_value={"holdout": 0.77}),
+        panel="synthetic",
+        diagnostic=offline and kw.get("inventory") is not None,
+        **kw,
     )
 
 
@@ -224,12 +230,13 @@ def test_complete_campaign_depends_on_consumed_tables_even_when_update_count_cha
         optimizer = w.trainer.optimizer
         assert optimizer.param_groups[0]["lr"] == pytest.approx(0.1 * optimizer.peak)
     _, entry = checkpoint.latest(tmp_path)
-    checkpoint.advance_pair(
-        tmp_path,
-        downstream(modules.stability),
-        source_digest=entry["sha256"],
-        evidence=passing(modules.stability),
-    )
+    with pytest.raises(ValueError, match="campaign|inventory|diagnostic"):
+        checkpoint.advance_pair(
+            tmp_path,
+            downstream(modules.stability),
+            source_digest=entry["sha256"],
+            evidence=passing(modules.stability),
+        )
     restored = new(modules, tmp_path, cases[0], inventory=rows[:1], resume_run=True)
     assert restored.cursor == 200
     with pytest.raises(modules.stability.Stop, match="complete|inventory"):
@@ -332,7 +339,22 @@ def test_torn_unpublished_tail_does_not_break_the_next_checkpoint(
     assert recovered.cursor == 200
 
 
-def test_committed_inputs_can_rebuild_a_chain_after_rollback(tmp_path: Path, modules: Any) -> None:
+def test_committed_inputs_can_rebuild_a_chain_after_rollback(
+    tmp_path: Path, modules: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import numpy as np
+
+    # Exercise complete receipts and real optimizer updates, with a small network input.
+    def objective(trainer: Any, batch: Any) -> Any:
+        small = type(batch)(batch.values[:, :20, :2], batch.support[:, :14], batch.labels[:, :6])
+        return original(trainer, small)
+
+    model = modules.stability.learner.Training
+    original = model.objective
+    monkeypatch.setattr(model, "objective", objective)
+    pool = import_module("graph_supply.variable_pool")
+    copy = modules.pinned.Copy(torch.device("cpu"))
+    hashes: dict[int, str] = {}
     checkpoint = import_module("graph_supply.stage_checkpoint")
     rows, cases = staged(modules)
     run = new(modules, tmp_path, cases[0], inventory=rows[:2], offline=False)
@@ -341,7 +363,7 @@ def test_committed_inputs_can_rebuild_a_chain_after_rollback(tmp_path: Path, mod
     order: list[int] = []
     grants: list[dict[str, Any]] = []
 
-    def window(i: int, digest: str) -> None:
+    def window(i: int, salt: int) -> None:
         case = cases[i]
         groups = case.series()
         base = 0 if i == 0 else series.ends[0]
@@ -354,32 +376,40 @@ def test_committed_inputs_can_rebuild_a_chain_after_rollback(tmp_path: Path, mod
             active.grant(group.slots[0], 1)
         for gid in ranked:
             slots = list(groups[gid].slots)
-            row = dict(
-                gid=gid,
-                seed=case.seed,
-                offset=case.offset,
-                slots=slots,
-                input_sha256=digest,
-                addresses=[
-                    modules.campaign.address(
+            group = groups[gid]
+            size = len(slots)
+            rng = np.random.default_rng(salt + gid)
+            x = rng.standard_normal((size, group.rows, group.width), dtype=np.float32)
+            labels = (x[:, :, 0] > 0).astype(np.int64) if flags[gid] else x[:, :, 0].copy()
+            records = tuple(
+                dict(
+                    slot=s,
+                    classes=case.role(s)[1],
+                    location=0.0,
+                    scale=1.0,
+                    address=modules.campaign.address(
                         case.offset, case.count, s, active.last_page(s) * 16, active.grant
-                    )
-                    for s in slots
-                ],
-                grants=active.for_slots(slots),
+                    ),
+                )
+                for s in slots
             )
-            run.add(episode(gid, len(slots), flags[gid]), last=last[flags[gid]] == gid, source=row)
-            if digest != "a" * 64:
+            n = pool.context_size(group.rows)
+            raw = pool.Batch(x, labels[:, :n].copy(), labels[:, n:].copy(), records)
+            message = dict(gid=gid + (base if not run.start else 0), **active.receipt(slots))
+            source = modules.pinned.Prepared(copy, raw, message)
+            run.add(source.batch, last=last[flags[gid]] == gid, source=source)
+            if salt != 10:
+                hashes[base + gid] = source.sha256
                 order.append(base + gid)
-        if digest != "a" * 64:
+        if salt != 10:
             for group in groups[:2]:
                 grants.extend(dict(g, segment=i) for g in active.for_slots(group.slots))
         run.boundary(200 * (i + 1), end=True)
 
-    window(0, "0" * 64)
+    window(0, 0)
     with pytest.raises(ValueError, match="uncommitted"):
         checkpoint.replay_inputs(tmp_path, series, inventory=rows[:2])
-    window(1, "a" * 64)
+    window(1, 10)
     checkpoint.latest(tmp_path)[0].rename(tmp_path / "intact.pt")
     run = new(
         modules,
@@ -391,7 +421,7 @@ def test_committed_inputs_can_rebuild_a_chain_after_rollback(tmp_path: Path, mod
         previous=True,
     )
     run.verify_series(modules.relay.Series(cases[1:2]))
-    window(1, "1" * 64)
+    window(1, 1)
     # A failed future attempt is outside the checkpoint's prefix.
     with (tmp_path / "events.jsonl").open("ab") as stream:
         stream.write(b'{"section": "update", ')
@@ -399,7 +429,7 @@ def test_committed_inputs_can_rebuild_a_chain_after_rollback(tmp_path: Path, mod
     assert tape.order == tuple(order)
     assert tape.grants == tuple(grants)
     for gid in order:
-        assert tape.expected(gid) == str(series.index(gid)) * 64
+        assert tape.expected(gid) == hashes[gid]
     single = checkpoint.replay_inputs(
         tmp_path, modules.relay.Series(cases[1:2]), inventory=rows[:2]
     )
@@ -407,3 +437,39 @@ def test_committed_inputs_can_rebuild_a_chain_after_rollback(tmp_path: Path, mod
     assert single.grants == tape.windows[1].grants
     with pytest.raises(ValueError, match="inventory"):
         checkpoint.replay_inputs(tmp_path, series, inventory=rows)
+
+
+def test_a_made_up_hash_cannot_authorize_an_optimizer_update(tmp_path: Path, modules: Any) -> None:
+    rows, cases = staged(modules)
+    run = new(modules, tmp_path, cases[0], inventory=rows, offline=False)
+    run.verify_series(modules.relay.Series(cases))
+    with pytest.raises(ValueError, match="receipt"):
+        run.add(episode(5, 2, True), last=True, source={"input_sha256": "a" * 64})
+    assert run.cursor == 0
+    assert not run.windows[True].trainer.optimizer.state
+
+
+def test_inventory_must_cover_the_allocated_stage_before_it_can_authorize_promotion(
+    modules: Any,
+) -> None:
+    layout = modules.curriculum.Layout((40_200, 200, 49_959_600), 29)
+    selected = list(next(layout.chains(3)))
+    rows = [
+        dict(
+            index=w.index,
+            stage=w.stage,
+            first=w.first,
+            tables=w.count,
+            seed=w.seed,
+            shape_sha256="b" * 64,
+        )
+        for w in selected
+    ]
+    cls = import_module("graph_supply.session_inventory").Inventory
+    assert len(rows) == 2
+    for invalid in [rows[:1], rows[-1:], [dict(rows[0], tables=200)]]:
+        with pytest.raises(ValueError, match="allocation"):
+            cls(invalid).require_stage(layout)
+    cls(rows).require_stage(layout)
+    with pytest.raises(ValueError, match="allocation"):
+        cls(rows).require_stage(modules.curriculum.Layout(layout.counts, 30))

@@ -90,3 +90,4 @@ tests/generation/test_graph_supply_session_inventory.py
 tests/generation/test_graph_supply_schedule_probe.py
 tests/generation/test_graph_supply_admission_proof.py
 tests/generation/test_graph_supply_compact_pages.py
+tests/generation/test_graph_supply_input_receipts.py

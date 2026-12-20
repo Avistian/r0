@@ -545,10 +545,13 @@ class Farm:
         else:
             self.ready.remove(gid)
         self.active = gid
+        ledger = self.ledgers[self.series.index(gid)]
+        slots = self.groups[gid].slots
         return dict(
             gid=gid,
             page=self.pages[gid],
-            records=[self.records[gid][slot] for slot in self.groups[gid].slots],
+            records=[self.records[gid][slot] for slot in slots],
+            **(ledger.receipt(slots) if ledger and ledger.pages else {}),
         )
 
     def release(self, gid):
