@@ -219,7 +219,7 @@ def raw(q):
     return x, y, levels
 
 
-def admit(q, stats, *, fingerprint=False):
+def admit(q, stats, *, fingerprint=False, assess=None):
     """Use exactly the same draw, admission and model packing in the census and stream."""
     from . import source
 
@@ -238,6 +238,8 @@ def admit(q, stats, *, fingerprint=False):
     start = time.monotonic()
     table = source.prepare(x, y, levels, q.classes, q.context)
     stats.update(pack_s=time.monotonic() - start, packed=list(table.values.shape))
+    if assess is not None:
+        assess(x[: q.context], y[: q.context], levels)
     return table
 
 

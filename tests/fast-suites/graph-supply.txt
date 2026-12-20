@@ -85,3 +85,4 @@ tests/generation/test_graph_supply_binding.py
 tests/generation/test_graph_supply_measured_batches.py
 tests/model/test_graph_supply_tabicl.py
 tests/priors/test_graph_supply_width.py
+tests/generation/test_graph_supply_support_screen.py

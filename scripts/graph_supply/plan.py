@@ -2,11 +2,11 @@
 
 import time
 from dataclasses import asdict, dataclass, replace
-from functools import lru_cache
+from functools import lru_cache, partial
 
 import numpy as np
 
-from . import equal, graph, routing, source, strata
+from . import equal, graph, routing, source, strata, support_screen
 from .demand import ROWS, context_size
 
 
@@ -156,13 +156,29 @@ def levels(job, *, width=512):
         return tuple(map(int, sample_categorical_sizes(width, ctx, max_cat_size=200)))
 
 
-def _make(job, stats, sample, width, observe):
+def _assess(job, stats, x, y, levels):
+    if len(y) != context_size(job.rows) or stats.get("oob") != "accepted":
+        raise ValueError("unexpected proposal for support screen")
+    start = time.monotonic()
+    result = support_screen.decide(
+        x, y, levels, classes=job.classes, slot=job.slot, address=job.address
+    )
+    stats.update(result, raw_status="accepted")
+    if job.classes in (0, 2):
+        stats["shortcut_s"] = time.monotonic() - start
+        if result["screen"] != "retained":
+            raise graph.Refused("screen_" + result["screen"])
+
+
+def _make(job, stats, sample, width, observe, assess):
     n = context_size(job.rows)
     if job.group == "equal":
         if not 64 <= job.rows <= 4096:
             raise ValueError("Equal-weight is restricted to Stage A")
         q = equal.proposal(job.address, classes=job.classes, rows=job.rows, width=width)
         stats["family"] = q.family
+        if assess is not None:
+            return equal.admit(q, stats, assess=assess)
         return equal.admit(q, stats)
     else:
         seed = job.origin if isinstance(job, Sibling) else job.address
@@ -217,10 +233,14 @@ def _make(job, stats, sample, width, observe):
     start = time.monotonic()
     example = source.prepare(x, y, codes, job.classes, n)
     stats["pack_s"] = time.monotonic() - start
+    if assess is not None:
+        assess(x[:n], y[:n], codes)
     return example
 
 
-def produce(job, *, sample=None, width=512, observe=False):
+def produce(job, *, sample=None, width=512, observe=False, screened=False):
+    if type(screened) is not bool or screened and not 128 <= job.rows <= 4096:
+        raise ValueError("outside support screen envelope")
     if observe and (job.rows > 4096 or width < 2):
         raise ValueError("outside observation envelope")
     if sample is None and isinstance(job, Sibling):
@@ -228,8 +248,15 @@ def produce(job, *, sample=None, width=512, observe=False):
     start = time.monotonic()
     cpu = time.process_time()
     stats = dict(asdict(job), width=width)
+    if screened:
+        stats.update(
+            quality_version=support_screen.VERSION, raw_status="refused", screen="not_scored"
+        )
+    assess = partial(_assess, job, stats) if screened else None
     try:
-        example = _make(job, stats, graph.draw if sample is None else sample, width, observe)
+        example = _make(
+            job, stats, graph.draw if sample is None else sample, width, observe, assess
+        )
         stats["status"] = "accepted"
     except graph.Refused as exc:
         stats.update(status="refused", reason=str(exc)[:500])

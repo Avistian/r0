@@ -71,3 +71,62 @@ def test_rejected_proposal_never_gets_a_second_chance(
         study.outcome(dict(row, screen="retained"))
     with pytest.raises(ValueError, match="unknown"):
         study.outcome(dict(row, quality_version="other"))
+
+
+@pytest.mark.parametrize("source", ["equal", "native"])
+@pytest.mark.parametrize(("classes", "outcome"), [(0, "two_level"), (2, "simple"), (3, "retained")])
+def test_real_dispatch_screen_is_optional_and_inspects_only_accepted_support(
+    monkeypatch: pytest.MonkeyPatch, study: Any, source: str, classes: int, outcome: str
+) -> None:
+    from types import SimpleNamespace
+
+    plan = study.plan
+    y = (np.arange(512) % 2).astype(np.int64 if classes else np.float32)
+    x = np.repeat(y[:, None], 2, axis=1).astype(np.float32)
+    y[384:] = 1 - y[384:] if classes else 3
+    job = plan.Job(4, source, classes, 512, 502)
+
+    def accepted(*args: Any, stats: Any, **kwargs: Any) -> None:
+        stats["oob"] = "accepted"
+
+    def draw(q: Any, **kwargs: Any) -> Any:
+        kwargs["screen"](x, y)
+        return SimpleNamespace(x=x, y=y, nodes=1, disjoint_graphs=1)
+
+    def equal_raw(q: Any) -> Any:
+        return x, y, (0, 0)
+
+    def levels(job: Any, width: int) -> tuple[int, int]:
+        return 0, 0
+
+    def pack(*args: Any) -> SimpleNamespace:
+        return SimpleNamespace(values=x)
+
+    monkeypatch.setattr(plan.equal, "raw", equal_raw)
+    monkeypatch.setattr(plan, "levels", levels)
+    monkeypatch.setattr(plan.source, "screen", accepted)
+    monkeypatch.setattr(plan.source, "prepare", pack)
+    old, raw = plan.produce(job, width=2, sample=draw)
+    assert old is not None
+    assert "screen" not in raw
+    item, rec = plan.produce(job, width=2, sample=draw, screened=True)
+    assert study.outcome(rec) == outcome
+    assert rec["raw_status"] == "accepted"
+    assert (item is not None) == (classes == 3)
+    if classes == 2:
+        assert rec["confirmation"] is True
+
+    def refuse(*args: Any, **kwargs: Any) -> None:
+        raise plan.graph.Refused("insufficient signal")
+
+    monkeypatch.setattr(plan.source, "prepare", refuse)
+    item, rec = plan.produce(job, width=2, sample=draw, screened=True)
+    assert item is None
+    assert study.outcome(rec) == "raw"
+    assert rec["reason"] == "insufficient signal"
+
+
+def test_reject_shortcut_check_outside_masked_dimensions(study: Any) -> None:
+    for n in (64, 4097):
+        with pytest.raises(ValueError, match="support screen"):
+            study.plan.produce(study.plan.Job(2, "native", 2, n, 99), width=2, screened=True)
