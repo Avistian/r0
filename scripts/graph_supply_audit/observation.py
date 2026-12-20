@@ -79,7 +79,8 @@ def cells(cohort, requests):
     return rows
 
 
-def reference(root):
+def reference(root, *, selected=False):
+    """Use base metadata to reconstruct masks or selected metadata for signal checks."""
     # Link by the actual base or masked presentation. Some wide files
     # were published with the display label "supplement".
     inputs = json.loads((CATALOG / "context-replay.json").read_bytes())["inputs"]
@@ -93,7 +94,7 @@ def reference(root):
                 key = entry[k]["identity"]
                 if key in by_id:
                     raise ValueError("ambiguous synthetic presentation")
-                by_id[key] = (arm, entry["base"], k == "variant")
+                by_id[key] = (arm, entry[k if selected else "base"], k == "variant")
     selection = json.loads((CATALOG / "selection.json").read_bytes())["populations"][
         "search-repeat"
     ]

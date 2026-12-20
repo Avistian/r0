@@ -177,3 +177,26 @@ def test_repeat_preserves_actual_refusals_and_batches_but_allows_other_workers(
         study.compare(
             first, write(tmp_path / "batch.gz", [attempt, used, dict(batch, input_sha256="a" * 64)])
         )
+
+
+def test_full_windows_are_bound_to_the_masked_plan(study: Any) -> None:
+    layout = study.curriculum.Layout((49_057_200, 822_400, 120_400), 3670001)
+    first = next(layout.chains(3))
+    records: list[dict[str, Any]] = []
+    for w in first:
+        c = w.case(recipe="C128M6")
+        records.append(
+            dict(
+                first=w.first,
+                workers=c.workers,
+                shape_sha256=w.identity(c.series(), recipe="C128M6"),
+            )
+        )
+    run = study.validate(records, 5, 96, recipe="C128M6")
+    assert run.total == 120_000
+    assert [c.recipe for c in run.cases] == ["C128M6"] * 3
+    assert min(g.width for g in run.groups) >= 2
+    with pytest.raises(ValueError, match="unmatched input plan"):
+        study.validate(records, 5, 96)
+    with pytest.raises(ValueError, match="recipe"):
+        study.validate(records, 5, 96, recipe="unmeasured")

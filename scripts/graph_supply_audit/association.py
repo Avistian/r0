@@ -4,7 +4,7 @@ import argparse
 from collections import Counter, defaultdict
 from pathlib import Path
 
-from graph_supply import strata, variable
+from graph_supply import observation, strata, variable
 
 from . import report
 
@@ -82,7 +82,9 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--per-fold", type=int, default=32)
-    p.add_argument("--recipe", choices=("L", "C", "D", "M", "C1024", "C128"), default="L")
+    p.add_argument(
+        "--recipe", choices=("L", "C", "D", "M", "C1024", "C128", observation.RECIPE), default="L"
+    )
     args = p.parse_args()
     args.out.mkdir(exist_ok=False, parents=True)
     data, failed = run(args.per_fold, recipe=args.recipe)

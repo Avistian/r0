@@ -64,3 +64,7 @@ tests/generation/test_graph_supply_soak.py
 tests/generation/test_graph_supply_observation.py
 tests/generation/test_graph_supply_worker_cost.py
 tests/generation/test_graph_supply_cuda_span.py
+tests/generation/test_graph_supply_breadth.py
+tests/generation/test_graph_supply_contexts.py
+tests/generation/test_graph_supply_quality.py
+tests/generation/test_graph_supply_quality_cycle.py

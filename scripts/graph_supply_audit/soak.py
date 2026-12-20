@@ -22,19 +22,21 @@ from graph_supply import variable_pool as pool
 from . import report, variable
 
 
-def validate(plan, workers, pages):
+def validate(plan, workers, pages, *, recipe="C128"):
+    if recipe not in ("C128", obs.RECIPE):
+        raise ValueError("unrecognized supply recipe")
     if type(workers) is not int or not 1 <= workers <= 61 or pages not in (64, 96):
         raise ValueError("invalid A resource envelope")
     layout = curriculum.Layout((49_057_200, 822_400, 120_400), seed=3670001)
     windows = next(layout.chains(3))
-    original = [w.case(recipe="C128") for w in windows]
+    original = [w.case(recipe=recipe) for w in windows]
     actual = tuple(replace(c, workers=workers, pages=pages) for c in original)
     series = relay.Series(actual)
     base = 0
     for w, end, receipt, target in zip(windows, series.ends, plan, original, strict=True):
         groups = series.groups[base:end]
         if (
-            receipt["shape_sha256"] != w.identity(groups, recipe="C128")
+            receipt["shape_sha256"] != w.identity(groups, recipe=recipe)
             or receipt["workers"] != target.workers
             or receipt["first"] != w.first
         ):
@@ -385,6 +387,7 @@ if __name__ == "__main__":
     mode = p.add_mutually_exclusive_group(required=True)
     mode.add_argument("--windows", type=Path)
     mode.add_argument("--cycle", choices=("C128", obs.RECIPE))
+    p.add_argument("--window-recipe", choices=("C128", obs.RECIPE))
     p.add_argument("--upstream", type=Path, required=True)
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--repeat", type=Path, help="Prior complete supply.jsonl.gz from the same case")
@@ -392,11 +395,16 @@ if __name__ == "__main__":
     p.add_argument("--pages", type=int, required=True)
     args = p.parse_args()
     if args.cycle:
+        if args.window_recipe:
+            p.error("--window-recipe requires --windows")
         chosen = cycle(args.cycle, args.workers, args.pages)
     else:
         with args.windows.open() as stream:
             chosen = validate(
-                [json.loads(next(stream)) for _ in range(3)], args.workers, args.pages
+                [json.loads(next(stream)) for _ in range(3)],
+                args.workers,
+                args.pages,
+                recipe=args.window_recipe or "C128",
             )
     graph.install(args.upstream)
     args.out.mkdir(parents=True, exist_ok=False)

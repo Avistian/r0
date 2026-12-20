@@ -33,7 +33,9 @@ def test_preassignment_exposes_a_shape_cue_on_the_seeded_workload(
     assert cues.totals(before["typed"]) == cues.totals(after["typed"])
 
 
+@pytest.mark.parametrize("recipe", ["C", "C128M6"])
 def test_shape_comparison_keeps_both_folds_on_the_requested_law(
+    recipe: str,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.setattr(sys, "path", ["scripts", "scripts/mixture366", *sys.path])
@@ -47,5 +49,5 @@ def test_shape_comparison_keeps_both_folds_on_the_requested_law(
 
     monkeypatch.setattr(sizes, "series", record)
 
-    cues.run(2, base=31415, recipe="C")
-    assert calls == [("C", 10000, 31415 + i, True) for i in range(4)]
+    cues.run(2, base=31415, recipe=recipe)
+    assert calls == [(recipe, 10000, 31415 + i, True) for i in range(4)]
