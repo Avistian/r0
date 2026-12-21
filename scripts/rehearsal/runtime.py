@@ -1,0 +1,264 @@
+"""Rehearse the validation protocol. Nothing here authorizes a production transition."""
+
+import json
+import shutil
+import time
+from pathlib import Path
+
+import torch
+from graph_supply import (
+    a100,
+    checkpoint_store,
+    demand,
+    on_track,
+    paired_session,
+    review_rules,
+    session_inventory,
+    stability,
+    stage_checkpoint,
+    variable_gpu,
+)
+
+from . import content, plan
+
+STORAGE = Path("/results")
+WORK = Path("/tmp/rehearse")
+
+
+def check_baseline(item, path, sha, scope):
+    if on_track.file_digest(path) != sha:
+        raise ValueError("changed review file")
+    snapshot = torch.load(path, map_location="cpu", weights_only=True)
+    if (
+        snapshot["step"] != 0
+        or snapshot["weights"] != item["weights"]
+        or snapshot["weights"] != on_track.fingerprint(snapshot["states"])
+    ):
+        raise ValueError("different stage entry weights")
+    review_rules.validate(item["scores"], scope)
+    return dict(sha256=sha, scores=item["scores"])
+
+
+def cached(root, path, sha, scope):
+    return check_baseline(json.loads((root / (scope + ".json")).read_text()), path, sha, scope)
+
+
+def ask_host(item, deadline):
+    """The isolated subprocess has no credential. The parent bridges a narrow mailbox."""
+    req = WORK / "request.json"
+    out = WORK / "reply.json"
+    if req.exists() or out.exists():
+        raise ValueError("unfinished previous request")
+    on_track._commit(req, item)
+    while not out.exists():
+        if time.monotonic() > deadline:
+            raise TimeoutError("operator handoff missed the deadline")
+        time.sleep(0.25)
+    result = json.loads(out.read_bytes())
+    out.unlink()
+    return result
+
+
+def reviewer(packet):
+    def review(path, sha, scope):
+        if path.name == "review-000000000.pt":
+            return check_baseline(packet["baseline"][scope], path, sha, scope)
+        print(f"stage=validation requesting={scope} sha256={sha}", flush=True)
+        dst = STORAGE / packet["job"] / (sha + ".pt")
+        if not dst.exists():
+            shutil.copyfile(path, dst)
+        if on_track.file_digest(dst) != sha:
+            raise ValueError("snapshot changed on handoff")
+        return ask_host(dict(op="review", scope=scope, sha256=sha), packet["stop_at"])
+
+    return review
+
+
+def reviewed(root, stage, state):
+    """For this diagnostic, measure speed as an outcome, never as spend approval.
+
+    A finished, validated stage with both specialists is still mandatory. The
+    50M stability.blockers and advance_pair remain separate production gates.
+    """
+    session_inventory.check_completion(state, plan.Layout(), plan.inventory(stage))
+    if stage_checkpoint._pair_progress(state["identity"], state["heads"]) != (
+        state["step"],
+        state["cursor"],
+    ):
+        raise ValueError("incorrect parent counts")
+    for name, spec in state["identity"].items():
+        head = state["heads"][name]
+        if (
+            spec["profile"] != plan.PROFILE
+            or spec["optimizer"] != plan.Muon.identity
+            or spec["plan"]["version"] != plan.VERSION
+            or spec["plan"]["validation_panel"] != on_track.VERSION
+            or spec["plan"]["stage"] != stage
+            or head["tables"] != head["validated_tables"]
+            or not head["reference"]
+        ):
+            raise ValueError("unapproved rehearsal specialist")
+    marker = state["journal"]["validation"]
+    on_track.verify(
+        marker,
+        stage,
+        state["step"],
+        final_states={key: entry["model"] for key, entry in state["heads"].items()},
+    )
+    index = json.loads((root / "reviews" / "index.json").read_bytes())
+    if index.get("rejected") or index["history"] != marker["history"]:
+        raise stability.Stop("inconsistent decision on parent checkpoint")
+
+
+def predecessors(storage, stage, cursor, parents):
+    """Fresh optimizers at boundaries. Restore all clocks within a stage."""
+    need = "ABC"[: "ABC".index(stage) + int(bool(cursor))]
+    if len(parents) != len(need):
+        raise ValueError("missing parent checkpoint")
+    seen = content.Unique()
+    parent = None
+    for s, sha in zip(need, parents, strict=True):
+        root = storage / s
+        if checkpoint_store.latest(root)[1]["sha256"] != sha:
+            raise ValueError("stale parent checksum")
+        state = checkpoint_store._load(root, previous=False)
+        if s != stage:
+            reviewed(root, s, state)
+        elif state["cursor"] != cursor:
+            raise ValueError("stale parent cursor")
+        for keys in content.committed(root, state["journal"], state["cursor"]):
+            seen._insert(keys)
+        parent = state
+    if len(seen.seen) != sum(plan.COUNTS[: "ABC".index(stage)]) + cursor:
+        raise ValueError("unexpected parent unique count")
+    return seen, parent
+
+
+def prepare(packet, device):
+    stage, cursor = packet["stage"], packet["cursor"]
+    unique, parent = predecessors(STORAGE, stage, cursor, packet["parents"])
+    rows = plan.inventory(stage)
+    plans, windows = plan.create(stage, rows, device)
+    folder = WORK / stage
+    if cursor:
+        shutil.copytree(STORAGE / stage, folder)
+    elif (STORAGE / stage / "latest.json").exists():
+        raise ValueError("refusing to overwrite an existing stage")
+    elif stage != "A":
+        for key, name in on_track.HEADS.items():
+            t = windows[key].trainer
+            t.net.load_state_dict(parent["heads"][name]["model"], strict=True)
+            t.review_required = True
+            t.campaign_layout = plan.Layout()
+    return folder, rows, plans, windows, unique
+
+
+def publish(root, dest):
+    """Copy the committed state first. Switch the remote index last."""
+    dest.mkdir(exist_ok=True, parents=True)
+    old = dest / "latest.json"
+    snapshots = sorted((root / "reviews").glob("*.pt"))
+    current, _ = checkpoint_store.latest(root)
+    for p in (
+        current,
+        root / "events.jsonl",
+        *snapshots,
+        root / "reviews" / "index.json",
+        root / "latest.json",
+    ):
+        target = dest / p.relative_to(root)
+        target.parent.mkdir(exist_ok=True)
+        if (
+            p in snapshots
+            and target.is_file()
+            and on_track.file_digest(p) == on_track.file_digest(target)
+        ):
+            continue
+        temp = target.with_suffix(".pending")
+        shutil.copyfile(p, temp)
+        if on_track.file_digest(p) != on_track.file_digest(temp):
+            raise ValueError("checkpoint copy failed")
+        temp.replace(target)
+    active = {v["name"] for v in json.loads(old.read_bytes()).values() if v}
+    for path in dest.glob("stage-*.pt"):
+        if path.name not in active:
+            path.unlink()
+    for path in (dest / "reviews").glob("review-*.pt"):
+        if not (root / "reviews" / path.name).exists():
+            path.unlink()
+
+
+class Session(paired_session.Session):
+    def __init__(self, packet, prepared, pages):
+        folder, rows, plans, windows, _ = prepared
+        self.packet = packet
+        self.pages = pages
+        super().__init__(
+            folder,
+            windows,
+            plans,
+            inventory=rows,
+            layout=plan.Layout(),
+            reviewer=reviewer(packet),
+            resume_run=bool(packet["cursor"]),
+        )
+        if self.cursor != packet["cursor"]:
+            raise ValueError("restored a different rehearsal prefix")
+
+    def _log(self, section, **result):
+        if section == "update":
+            torch.cuda.current_stream().synchronize()
+            self.model_s = time.monotonic() - self.started
+            result.update(features=self.keys, model_s=self.model_s, **a100.memory())
+            if result["peak_gib"] > 72:
+                raise stability.Stop("peak exceeded 72 GiB")
+        else:
+            print(
+                f"stage={self.stage} cursor={self.cursor} section={section} "
+                f"event={json.dumps(result, allow_nan=False)[:450]}",
+                flush=True,
+            )
+        super()._log(section, **result)
+
+    def add(self, batch, *, source, **kwargs):
+        self.keys = self.pages.pending.pop(source.gid)
+        if len(self.keys) != len(batch.values):
+            raise ValueError("missing feature identifiers")
+        torch.cuda.reset_peak_memory_stats()
+        self.started = time.monotonic()
+        result = super().add(batch, source=source, **kwargs)
+        return dict(**result, model_s=self.model_s)
+
+    def boundary(self, expected, *, end=False):
+        super().boundary(expected, end=True)
+        publish(self.root, STORAGE / self.stage)
+        if ask_host(dict(op="commit", cursor=self.cursor), self.packet["stop_at"]) != self.cursor:
+            raise ValueError("missing committed checkpoint")
+        print(f"stage=checkpoint stage_name={self.stage} committed={self.cursor}", flush=True)
+
+
+def metrics(rows, series):
+    """Use measured optimizer time including synchronization, excluding checks and saves."""
+    active = sum(r["model_s"] for r in rows)
+    wait = sum(r["wait_s"] for r in rows)
+    queue = sum(r["input_s"] for r in rows)
+    raw = variable_gpu.summarize(
+        rows,
+        rows[0]["finished"] - rows[0]["train_s"] - rows[0]["wait_s"],
+        case=series.cases[0],
+        groups=series.groups,
+        profile=plan.PROFILE,
+    )
+    work = raw["flops"] / demand.PEAK
+    return dict(
+        **raw,
+        model_s=active,
+        wait=wait / (active + wait),
+        queue_s=queue,
+        queue_fraction=queue / (active + wait),
+        input_events_100ms=sum(r["input_s"] >= 0.1 for r in rows),
+        max_input_s=max(r["input_s"] for r in rows),
+        learner_mfu=work / (active + wait),
+        compute_mfu=work / active,
+        reserved_gib=max(r.get("reserved_gib", 0) for r in rows),
+    )

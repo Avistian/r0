@@ -35,7 +35,7 @@ def _head(group):
     return bool(strata.role(group.slots[0])[1])
 
 
-def summarize(rows, start, *, case=None, groups=None):
+def summarize(rows, start, *, case=None, groups=None, profile="paper"):
     elapsed = rows[-1]["finished"] - start
     tables = sum(r["count"] for r in rows)
     wait = sum(r["wait_s"] for r in rows)
@@ -45,9 +45,9 @@ def summarize(rows, start, *, case=None, groups=None):
         args = n, f, demand.context_size(n), r["classification"]
         if case is not None and case.calibrated:
             schedule = case.schedule(groups[r["gid"]]).balanced().options()["schedule"]
-            work += 3 * demand.batch_forward_flops(*args, b, schedule)
+            work += 3 * demand.batch_forward_flops(*args, b, schedule, profile=profile)
         else:
-            work += 3 * b * demand.forward_flops(*args, pooled=True)
+            work += 3 * b * demand.forward_flops(*args, pooled=True, profile=profile)
     if not 0 <= wait < elapsed:
         raise ValueError("invalid input interval")
     return dict(
@@ -104,6 +104,7 @@ def serve(
     monitor=None,
     replay=None,
     series=None,
+    profile="paper",
 ):
     """Preserve the complete inventory and log the realized microbatch order."""
     cold = time.monotonic()
@@ -187,7 +188,7 @@ def serve(
                         flush=True,
                     )
         farm.complete()
-        summary = summarize(entries, start, case=case, groups=farm.groups)
+        summary = summarize(entries, start, case=case, groups=farm.groups, profile=profile)
         if expected or summary["tables"] != series.total:
             raise ValueError("incomplete training interval")
         return dict(
