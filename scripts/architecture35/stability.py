@@ -5,7 +5,7 @@ import math
 import numpy as np
 import torch
 
-from . import frozen, train
+from . import frozen, monitors, train
 
 COUNTS = dict(regression=24, binary=12, multiclass=12)
 PILOT_STEPS = 1500
@@ -42,10 +42,11 @@ def shuffle(labels, index):
     return labels[:, torch.randperm(labels.size(1), generator=rng)]
 
 
-def passes(metrics):
-    if set(metrics) != set(COUNTS):
+def passes(metrics, *, profile="small"):
+    counts = monitors.COUNTS if profile == "medium" else COUNTS
+    if set(metrics) != set(counts):
         return False
-    for task, count in COUNTS.items():
+    for task, count in counts.items():
         cell = metrics[task]
         margin, spread = (0.05, 0.10) if task == "regression" else (0.005, 0.02)
         if (
@@ -99,14 +100,26 @@ def measures(actual, shuffled, y, labels, classes):
     )
 
 
-@torch.inference_mode()
 def assess(net, meta, data, *, confirm):
     """Use only the fourth window. Verification also runs independently in CPU FP32."""
+    indices = sample(meta, 7500, confirm=confirm)
+    if any(index % 4 != 3 for index in indices):
+        raise ValueError("expected fourth window")
+    return measure(net, meta["entries"], data, indices)
+
+
+def independent(net, folder, device):
+    """Medium training uses the fourth window, so assess only independent monitoring tables."""
+    entries = monitors.verify(folder)
+    data = frozen.read(folder / "monitor.bin", monitors.DATA, device)
+    return measure(net, entries, data, range(len(entries)))
+
+
+@torch.inference_mode()
+def measure(net, entries, data, indices):
     scores = {task: [] for task in COUNTS}
-    for index in sample(meta, 7500, confirm=confirm):
-        if index % 4 != 3:
-            raise ValueError("expected fourth window")
-        entry = meta["entries"][index]
+    for index in indices:
+        entry = entries[index]
         classes = entry[-1]
         x, y, labels = frozen.unpack(data, entry)
         task = net.classification if classes else net.regression
@@ -133,18 +146,27 @@ def signal(run, stream, folder, emit, *, confirm):
     recipe = run.recipe
     net = train.networks(recipe).to(run.device).eval()
     net.load_state_dict(run.net.state_dict(), strict=True)
-    metrics = assess(net, frozen.verify(folder), stream.data, confirm=confirm)
+    if recipe.profile == "medium":
+        metrics = independent(net, folder, run.device)
+        details = dict(monitor=monitors.DATA)
+        stage = "confirmation" if confirm else "monitor"
+    else:
+        metrics = assess(net, frozen.verify(folder), stream.data, confirm=confirm)
+        details = {}
+        stage = "confirmation" if confirm else "stability"
     emit(
-        stage="confirmation" if confirm else "stability",
+        stage=stage,
         method=recipe.method,
         arm=recipe.arm,
         seed=recipe.seed,
         step=run.step,
         metrics=metrics,
-        passed=passes(metrics),
+        passed=passes(metrics, profile=recipe.profile),
+        **details,
     )
     del net
     screen.release()
+    return metrics
 
 
 def pilot(folder, emit):

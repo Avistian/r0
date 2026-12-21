@@ -38,6 +38,18 @@ def horizon(seconds, remaining_usd):
     return max((n for n in train.HORIZONS if n * max(seconds.values()) <= capacity), default=0)
 
 
+def medium_horizon(seconds, remaining_usd):
+    """Cost the six paired cells including slower workers and a spare reservation."""
+    if set(seconds) != set(train.RETAINED) or not all(0 < x < math.inf for x in seconds.values()):
+        raise ValueError("invalid or missing medium survey")
+    productive = budget.TIMEOUTS["train"] - 350
+    for steps in reversed(train.LONG_STEPS):
+        segments = sum(math.ceil(steps * s * 1.15 / productive) for s in seconds.values())
+        if (len(frozen.SCHEDULES) * segments + 1) * budget.maximum("train") <= remaining_usd:
+            return steps
+    return 0
+
+
 def memory():
     return dict(
         peak_gib=torch.cuda.max_memory_allocated() / 2**30,
@@ -208,8 +220,8 @@ def release():
 
 def survey(profile, folder, emit, method="original"):
     seed = min(frozen.SCHEDULES)
-    steps = 10000 if method == "original" else train.RETRY_STEPS
-    for arm in train.ARMS:
+    steps = 10000 if method == "original" or profile == "medium" else train.RETRY_STEPS
+    for arm in train.arms(profile):
         recipe = train.Recipe(arm, seed, profile, steps, method)
         run = train.Run(recipe, "cuda")
         emit(
@@ -233,7 +245,7 @@ def survey(profile, folder, emit, method="original"):
         release()
     emit(stage="loading", manifest=frozen.MANIFEST)
     stream = frozen.Stream(folder, seed, "cuda")
-    for arm in train.ARMS:
+    for arm in train.arms(profile):
         run = train.Run(train.Recipe(arm, seed, profile, steps, method), "cuda")
         timing(run, stream, emit)
         del run

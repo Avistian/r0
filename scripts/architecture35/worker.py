@@ -11,7 +11,7 @@ from graph_supply import step_training
 
 from r0.modules import model
 
-from . import compute, frozen, screen, stability, stage, train
+from . import compute, frozen, monitors, screen, stability, stage, train
 
 SOURCE = Path("/packet")
 CACHE = Path("/tmp/training")
@@ -105,11 +105,16 @@ def segment(plan, emit):
                 **screen.memory(),
                 **{k: sum(v) / len(v) for k, v in totals.items()},
             )
+            if recipe.profile == "medium" and run.step in (1500, recipe.steps // 2):
+                metrics = stability.signal(run, stream, SOURCE, emit, confirm=False)
+                if run.step == recipe.steps // 2 and metrics["regression"]["spread"] < 0.001:
+                    raise ValueError("regression collapsed at midpoint")
             if save:
                 snapshot(run, emit)
             if ending:
                 if recipe.method != "original" and run.step == recipe.steps:
-                    stability.signal(run, stream, CACHE, emit, confirm=True)
+                    folder = SOURCE if recipe.profile == "medium" else CACHE
+                    stability.signal(run, stream, folder, emit, confirm=True)
                 return
             t0 = screen.start()
             start = run.step
@@ -139,7 +144,11 @@ def main():
         if meta["data"] != plan["data"]:
             raise ValueError("different rank cache in reservation")
         stage.decode(Path("/parts"), CACHE / "ranks.bin", stage.SIZE, meta["data"])
-        emit(stage="verified", digest=meta["data"])
+        if plan["profile"] == "medium":
+            monitors.verify(SOURCE)
+            if plan.get("monitor") != monitors.DATA:
+                raise ValueError("unexpected monitor digest")
+        emit(stage="verified", digest=meta["data"], monitor=plan.get("monitor"))
         if plan["phase"] == "survey":
             if plan.get("purpose") == "stability":
                 stability.pilot(CACHE, emit)

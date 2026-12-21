@@ -1,4 +1,4 @@
-"""An additional $50 screen. Prior ledgers remain read-only, including failed reservations."""
+"""Separate $50 limits for the small screen and the longer medium-width experiment."""
 
 import fcntl
 import hashlib
@@ -21,8 +21,15 @@ HISTORY = {
     ),
 }
 LEDGER = "architecture35-reservations.jsonl"
+SMALL_SHA = "afbc0e1ca23ab1cb5d2fb355c72a50f3baf10ad01da15bb18d9d8a6c837083a1"
+MEDIUM_PRIOR = Decimal("364.96679448")
+LIMIT = Decimal(50)
 TIMEOUTS = {"survey": 900, "train": 1650}
 COST = Decimal("0.000747") + 4 * Decimal("0.0000131") + 24 * Decimal("0.00000222")
+
+
+def ledger(profile):
+    return "architecture35-medium-reservations.jsonl" if profile == "medium" else LEDGER
 
 
 def resources(phase):
@@ -52,20 +59,23 @@ def maximum(phase):
 
 
 def next_record(records, phase, packet):
+    medium = packet.get("profile") == "medium"
+    prior = MEDIUM_PRIOR if medium else PRIOR
     used = Decimal(0)
     for row in records:
         name = row["phase"]
         charge = maximum(name)
         used += charge
         if (
-            row["resources"] != resources(name)
+            (row["packet"].get("profile") == "medium") != medium
+            or row["resources"] != resources(name)
             or row["usd"] != str(charge)
             or row["screen_usd"] != str(used)
-            or row["gross_usd"] != str(PRIOR + used)
+            or row["gross_usd"] != str(prior + used)
         ):
             raise ValueError("inconsistent screen ledger")
     used += maximum(phase)
-    if used > 50 or PRIOR + used > 375:
+    if used > LIMIT or prior + used > (MEDIUM_PRIOR + LIMIT if medium else Decimal(375)):
         raise ValueError("architecture screen cap exceeded")
     return dict(
         phase=phase,
@@ -73,7 +83,7 @@ def next_record(records, phase, packet):
         resources=resources(phase),
         usd=str(maximum(phase)),
         screen_usd=str(used),
-        gross_usd=str(PRIOR + used),
+        gross_usd=str(prior + used),
         utc=datetime.now(UTC).isoformat(),
     )
 
@@ -81,7 +91,9 @@ def next_record(records, phase, packet):
 def reserve(folder, phase, packet, *, dry=False):
     """Serialize submissions before app creation. Never reclaim a timed-out allocation."""
     with ExitStack() as stack:
-        for name, digest in HISTORY.items():
+        profile = packet.get("profile")
+        history = HISTORY if profile != "medium" else {**HISTORY, LEDGER: SMALL_SHA}
+        for name, digest in history.items():
             prior = folder / name
             if prior.is_symlink() or not prior.is_file():
                 raise ValueError("missing prior reservation ledger")
@@ -89,13 +101,15 @@ def reserve(folder, phase, packet, *, dry=False):
             fcntl.flock(file, fcntl.LOCK_SH)
             if hashlib.file_digest(file, "sha256").hexdigest() != digest:
                 raise ValueError("changed prior reservations")
-        path = folder / LEDGER
+        path = folder / ledger(profile)
         if path.is_symlink():
             raise ValueError("symlinked screen ledger")
         if dry and not path.exists():
             return next_record([], phase, packet)
         stream = stack.enter_context(path.open("r" if dry else "a+"))
         fcntl.flock(stream, fcntl.LOCK_SH if dry else fcntl.LOCK_EX)
+        if not dry and profile != "medium" and (folder / ledger("medium")).exists():
+            raise ValueError("the earlier ledger is sealed")
         stream.seek(0)
         plan = next_record([json.loads(line) for line in stream], phase, packet)
         if not dry:

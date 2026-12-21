@@ -6,7 +6,7 @@ from collections import Counter
 from decimal import Decimal
 from pathlib import Path
 
-from . import budget, compute, frozen, screen, stability, train
+from . import budget, compute, frozen, monitors, screen, stability, train
 
 
 def read(path):
@@ -37,10 +37,11 @@ def capacity(events, profile):
         ):
             raise ValueError("invalid MFU or allocation evidence")
         cells[key] = max(e["peak_gib"], e["inference_peak_gib"])
-    if set(cells) != {(a, n, t) for a in train.ARMS for n in screen.HEIGHTS for t in (True, False)}:
+    arms = train.arms(profile)
+    if set(cells) != {(a, n, t) for a in arms for n in screen.HEIGHTS for t in (True, False)}:
         raise ValueError("incomplete capacity matrix")
     results = {}
-    for arm in train.ARMS:
+    for arm in arms:
         values = [cells[arm, n, t] for n in screen.HEIGHTS for t in (True, False)]
         results[arm] = None if None in values else max(values[-2:])
     return results
@@ -61,6 +62,10 @@ def receipt(folder, *, allow_partial=False):
         raise ValueError("invalid or incomplete Modal result")
     events = [json.loads(line) for line in events_path.read_text().splitlines()]
     packet = reservation["packet"]
+    if packet["profile"] == "medium" and (
+        packet.get("monitor") != monitors.DATA or events[1].get("monitor") != monitors.DATA
+    ):
+        raise ValueError("different monitor inputs")
     if packet["phase"] == "train":
         state = folder / "state.pt"
         if not state.is_file() or frozen.sha(state) != result["files"].get(state.name):
@@ -149,34 +154,40 @@ def repair_horizon(seconds, remaining):
 def survey(folder):
     reservation, result, events = receipt(folder)
     packet = reservation["packet"]
+    profile = packet["profile"]
+    arms = train.arms(profile)
     if (
         packet["phase"] != "survey"
         or packet["cache"] != frozen.MANIFEST
-        or Counter(e["arm"] for e in events if e["stage"] == "dispatch")
-        != dict.fromkeys(train.ARMS, 2)
+        or Counter(e["arm"] for e in events if e["stage"] == "dispatch") != dict.fromkeys(arms, 2)
     ):
         raise ValueError("incomplete survey")
-    profile = packet["profile"]
     peaks = capacity(events, profile)
     timings = [e for e in events if e["stage"] == "timing"]
-    if [v["arm"] for v in timings] != list(train.ARMS):
+    if [v["arm"] for v in timings] != list(arms):
         raise ValueError("unmatched survey timings")
     seconds = {v["arm"]: v["seconds_per_update"] for v in timings}
-    remaining = Decimal(50) - Decimal(reservation["screen_usd"])
+    remaining = budget.LIMIT - Decimal(reservation["screen_usd"])
     method = packet.get("method", "original")
-    if method not in train.METHODS or bool(packet.get("pilot")) != (method != "original"):
-        raise ValueError("unqualified repair survey")
-    steps = (
-        screen.horizon(seconds, remaining)
-        if method == "original"
-        else repair_horizon(seconds, remaining)
-    )
+    if profile == "medium":
+        if method != "muon" or packet.get("pilot"):
+            raise ValueError("unqualified medium survey")
+        steps = screen.medium_horizon(seconds, remaining)
+    else:
+        if method not in train.METHODS or bool(packet.get("pilot")) != (method != "original"):
+            raise ValueError("unqualified repair survey")
+        steps = (
+            screen.horizon(seconds, remaining)
+            if method == "original"
+            else repair_horizon(seconds, remaining)
+        )
     if profile == "paper" and steps < 5000:
         steps = 0
     return dict(
         profile=profile,
         method=method,
         pilot=packet.get("pilot"),
+        **({"monitor": packet["monitor"]} if profile == "medium" else {}),
         steps=steps,
         remaining_usd=str(remaining),
         peaks=peaks,
@@ -201,6 +212,7 @@ def qualify(survey_result, recipe, tree, data):
         or survey_result["profile"] != recipe.profile
         or survey_result["steps"] != recipe.steps
         or survey_result.get("method", "original") != recipe.method
+        or (recipe.profile == "medium" and survey_result.get("monitor") != monitors.DATA)
         or (recipe.profile == "paper" and recipe.steps < 5000)
     ):
         raise ValueError("recipe does not match the hardware survey")
@@ -317,7 +329,8 @@ def cell(folders, recipe, meta, qualification):
             or rows[0]["step"] != cursor
             or rows[0]["arm"] != recipe.arm
             or rows[0]["seed"] != recipe.seed
-            or rows[0]["passed"] != stability.passes(rows[0]["metrics"])
+            or rows[0]["passed"] != stability.passes(rows[0]["metrics"], profile=recipe.profile)
+            or (recipe.profile == "medium" and rows[0].get("monitor") != monitors.DATA)
         ):
             raise ValueError("missing or invalid stability check")
         confirmation = rows[0]

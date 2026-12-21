@@ -9,7 +9,7 @@ import tempfile
 import time
 from pathlib import Path
 
-from . import budget, frozen, stage, train
+from . import budget, frozen, monitors, stage, train
 
 ROOT = Path(__file__).resolve().parents[2]
 ENVIRONMENT = "r0-367"
@@ -32,6 +32,7 @@ PAYLOAD = (
             "budget",
             "compute",
             "frozen",
+            "monitors",
             "screen",
             "stability",
             "stage",
@@ -45,17 +46,20 @@ FILES = {
     "events.jsonl": 8 << 20,
     "state.pt": 800 << 20,
     "midpoint.pt": 260 << 20,
-    "start.pt": 32 << 20,
+    "start.pt": 64 << 20,
 }
 
 
 def request(profile, arm, seed, steps, start, resume, method="original"):
     if profile not in train.PROFILES:
         raise ValueError("unapproved profile")
+    extra = dict(monitor=monitors.DATA) if profile == "medium" else {}
     if arm is None:
         if any(value is not None for value in (seed, steps, resume)) or start:
             raise ValueError("a survey takes only the model profile")
-        return dict(phase="survey", profile=profile, cache=frozen.MANIFEST)
+        if profile == "medium":
+            extra["method"] = "muon"
+        return dict(phase="survey", profile=profile, cache=frozen.MANIFEST, **extra)
     recipe = train.Recipe(arm, seed, profile, steps, method).record()
     if not 0 <= start < steps or bool(start) != (resume is not None):
         raise ValueError("missing or unexpected resume checkpoint")
@@ -70,7 +74,9 @@ def request(profile, arm, seed, steps, start, resume, method="original"):
             or checkpoint != frozen.sha(resume / "state.pt")
         ):
             raise ValueError("resume receipt, cursor or digest mismatch")
-    return dict(phase="train", profile=profile, recipe=recipe, start=start, resume=checkpoint)
+    return dict(
+        phase="train", profile=profile, recipe=recipe, start=start, resume=checkpoint, **extra
+    )
 
 
 def bind_survey(payload, folder, ledgers):
@@ -82,7 +88,8 @@ def bind_survey(payload, folder, ledgers):
     audit.qualify(plan, train.Recipe.decode(payload["recipe"]), payload["tree"], payload["data"])
     reservation = audit.read(folder / "reservation.json")
     if reservation not in [
-        json.loads(row) for row in (ledgers / budget.LEDGER).read_text().splitlines()
+        json.loads(row)
+        for row in (ledgers / budget.ledger(payload["profile"])).read_text().splitlines()
     ]:
         raise ValueError("survey is missing from this ledger")
     payload["survey"] = plan["app"]
@@ -108,6 +115,10 @@ def packet(work, cache, opts):
     if git("status", "--porcelain", "--", *PAYLOAD):
         raise ValueError("commit the exact accelerator source before packing")
     meta = frozen.verify(cache)
+    if opts["profile"] == "medium":
+        monitors.verify(cache)
+        if opts.get("monitor") != monitors.DATA:
+            raise ValueError("missing independent monitor digest")
     if frozen.sha(cache / "ranks.bin") != meta["data"]:
         raise ValueError("unapproved synthetic payload")
     revision = git("rev-parse", "HEAD")
@@ -165,7 +176,7 @@ def remote_body():
     return worker
 
 
-def image(modal, work, cache, resume):
+def image(modal, work, cache, resume, profile="small"):
     from graph_supply.gpu_budget import environment
 
     result = (
@@ -178,6 +189,9 @@ def image(modal, work, cache, resume):
     )
     if resume:
         result = result.add_local_file(resume / "state.pt", "/packet/resume.pt")
+    if profile == "medium":
+        for name in monitors.FILES:
+            result = result.add_local_file(cache / name, f"/packet/{name}")
     return result
 
 
@@ -231,7 +245,7 @@ def submit(args, work, plan, inputs):
     with modal.Volume.ephemeral(environment_name=ENVIRONMENT) as evidence:
         runner = app.function(
             name="screen",
-            image=image(modal, work, args.cache, args.resume),
+            image=image(modal, work, args.cache, args.resume, args.profile),
             volumes={"/results": evidence, "/parts": inputs},
             serialized=True,
             include_source=False,
@@ -313,7 +327,9 @@ def main():
             return 0
         from mixture367.modal_reference import personal_account
 
-        if not (args.pilot or args.stability_pilot or method != "original"):
+        if not (
+            args.profile == "medium" or args.pilot or args.stability_pilot or method != "original"
+        ):
             parser.error(
                 "the original training recipe failed the label check, use a qualified repair"
             )

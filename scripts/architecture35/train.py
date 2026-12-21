@@ -13,13 +13,19 @@ from r0.modules import model
 
 from . import frozen
 
-ARMS = ("tabicl", "axial", "latent-row", "induced-icl")
-PROFILES = ("small", "paper")
+RETAINED = ("tabicl", "axial", "latent-row")
+ARMS = (*RETAINED, "induced-icl")
+PROFILES = ("small", "paper", "medium")
 HORIZONS = (2500, 5000, 7500, 10000)
+LONG_STEPS = (7500, 10000)
 PEAK_LR = 0.0008
 CLIP = 10.0
 METHODS = ("original", "muon", "scaled")
 RETRY_STEPS = 5000
+
+
+def arms(profile):
+    return RETAINED if profile == "medium" else ARMS
 
 
 @dataclass(frozen=True)
@@ -32,18 +38,22 @@ class Recipe:
 
     def __post_init__(self):
         if (
-            self.arm not in ARMS
+            self.arm not in arms(self.profile)
             or self.seed not in frozen.SCHEDULES
             or self.profile not in (*PROFILES, "cpu")
             or self.method not in METHODS
-            or (
-                self.method != "original"
-                and self.profile != "cpu"
-                and (self.profile != "small" or self.steps != RETRY_STEPS)
-            )
             or type(self.steps) is not int
             or self.steps < 2
             or (self.profile != "cpu" and self.steps not in HORIZONS)
+        ):
+            raise ValueError("invalid paired training recipe")
+        if self.profile == "medium":
+            if self.method != "muon" or self.steps not in LONG_STEPS:
+                raise ValueError("expected the longer Muon recipe")
+        elif (
+            self.method != "original"
+            and self.profile != "cpu"
+            and (self.profile != "small" or self.steps != RETRY_STEPS)
         ):
             raise ValueError("invalid paired training recipe")
 
@@ -62,11 +72,13 @@ class Recipe:
 
     def record(self):
         spec = asdict(self)
+        version = "r0-35-v3" if self.profile == "medium" else "r0-35-v2"
         if self.method == "original":
             del spec["method"]
+            version = "r0-35-v1"
         return dict(
             **spec,
-            version="r0-35-v1" if self.method == "original" else "r0-35-v2",
+            version=version,
             schedule=frozen.SCHEDULES[self.seed],
             cache=frozen.MANIFEST,
             optimizer="muon-v2-fp32" if self.method == "muon" else "fused-adamw-cosine",
@@ -133,7 +145,7 @@ class Run:
             )
 
     def update(self, batch):
-        """One AdamW clock. Average and clip each task separately, skipping absent tasks."""
+        """One optimizer clock. Average and clip each task separately, skipping absent tasks."""
         if not batch or self.step >= self.recipe.steps:
             raise ValueError("unexpected update or empty batch")
         counts = Counter(y.dtype == torch.int64 for _, y, _ in batch)
