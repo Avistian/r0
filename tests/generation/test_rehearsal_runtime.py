@@ -171,3 +171,18 @@ def test_stop_preserves_diagnostics_without_creating_a_new_parent(
     with pytest.raises(ValueError, match="nonfinite"):
         modules.quarantine(tmp_path, windows, "A", 1026)
     assert not (tmp_path / "stopped.pt").exists()
+
+
+@pytest.mark.parametrize(
+    ("stage", "cursor", "committed"),
+    [("A", 170000, 170000), ("B", 2400, 983600), ("C", 2400, 1000000)],
+)
+def test_progress_tracks_consumed_tables_across_restarts_and_stages(
+    modules: Any, stage: str, cursor: int, committed: int
+) -> None:
+    text = modules.progress(stage, cursor, cursor - 3)
+    assert f"processed_tables={committed}/1000000" in text
+    assert f"optimizer_tables={committed - 3}" in text
+    assert f"progress_pct={committed / 10000:.2f}" in text
+    with pytest.raises(ValueError, match="invalid"):
+        modules.progress(stage, cursor, cursor + 1)

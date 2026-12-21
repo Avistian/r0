@@ -243,6 +243,20 @@ def quarantine(job, windows, stage, cursor):
     on_track._commit(job / "stopped.json", dict(**summary, sha256=on_track.file_digest(path)))
 
 
+def progress(stage, cursor, applied):
+    """Report the global learner count, excluding refused and prefetched inputs."""
+    index = "ABC".index(stage)
+    if not 0 <= applied <= cursor <= plan.COUNTS[index]:
+        raise ValueError("invalid rehearsal progress")
+    offset = sum(plan.COUNTS[:index])
+    total = sum(plan.COUNTS)
+    return (
+        f" processed_tables={offset + cursor}/{total}"
+        f" progress_pct={100 * (offset + cursor) / total:.2f}"
+        f" optimizer_tables={offset + applied}"
+    )
+
+
 class Session(paired_session.Session):
     def __init__(self, packet, prepared, pages):
         folder, rows, plans, windows, _ = prepared
@@ -296,14 +310,23 @@ class Session(paired_session.Session):
         torch.cuda.reset_peak_memory_stats()
         self.started = time.monotonic()
         result = super().add(batch, source=source, **kwargs)
-        return dict(**result, model_s=self.model_s)
+        applied = sum(w.tables for w in self.windows.values())
+        return dict(
+            **result,
+            model_s=self.model_s,
+            progress_suffix=progress(self.stage, self.cursor, applied),
+        )
 
     def boundary(self, expected, *, end=False):
         super().boundary(expected, end=True)
         publish(self.root, STORAGE / self.stage)
         if ask_host(dict(op="commit", cursor=self.cursor), self.packet["stop_at"]) != self.cursor:
             raise ValueError("missing committed checkpoint")
-        print(f"stage=checkpoint stage_name={self.stage} committed={self.cursor}", flush=True)
+        print(
+            f"stage=checkpoint stage_name={self.stage} committed={self.cursor}"
+            + progress(self.stage, self.cursor, self.cursor),
+            flush=True,
+        )
 
 
 def metrics(rows, series):

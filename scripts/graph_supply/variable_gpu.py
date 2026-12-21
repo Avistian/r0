@@ -248,7 +248,7 @@ def _overlap(case, series, pages, pipe, device, windows, boundary, session):
             f"stage=training group={ordinal}/{len(groups)} gid={i - 1} tables={seen} "
             f"rows={plan.rows} width={plan.width} batch={plan.batch} "
             f"loss={result['loss']:.5f} grad_norm={result['grad_norm']} "
-            f"peak_gib={stats['peak_gib']:.2f}",
+            f"peak_gib={stats['peak_gib']:.2f}{result.get('progress_suffix', '')}",
             flush=True,
         )
         return dict(**result, **stats, **span)
