@@ -94,7 +94,12 @@ class Meter:
         if budget.RISING:
             from .next_run.schedule import rate
 
-            return rate(self.stage, self.shown[k], self.goals[k])
+            return rate(
+                self.stage,
+                self.shown[k],
+                self.goals[k],
+                early_regression=self.stage == "A" and not k,
+            )
         return dynamics.rate(self.shown[k], self.goals[k], self.steps[k], self.peak)
 
     def batch(self, vals, total, applied):

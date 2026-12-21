@@ -76,12 +76,18 @@ from graph_supply import session_inventory
 assert plan.VERSION==VERSION
 from pathlib import Path
 import sys
-assert budget.LIMIT==150 and budget.LEDGER=="rehearsal-rising-reservations.jsonl"
-assert launch.VOLUME != "r0-rehearsal-1m-3678001-v1"
+from decimal import Decimal
+assert budget.LIMIT + Decimal("6.04559264") == 150
+assert budget.LEDGER=="rehearsal-rising-v2-reservations.jsonl"
+assert "rehearsal-rising" in budget.SEALED
+assert launch.VOLUME == "r0-rehearsal-rising-3691001-v2"
+assert VERSION=="rising-million-v2"
 assert plan.COUNTS==(900000,70000,30000)
 assert live.OFFSETS==dict(A=0,B=900000,C=970000)
 assert plan.TARGET==dict(A=64,B=64,C=64)
-assert plan.OPTIMIZER==schedule.VERSION
+assert plan.OPTIMIZER==schedule.RISING_VERSION
+assert live.Meter("A", 0, dict(steps=[100,100], goals=[100,100], peak=.0008,
+    windows=[dict(start=0, values=[1,1], batches=[])])).rate(0)==.00005
 assert len(list(plan.Layout().windows()))==80
 assert "scripts/rehearsal/next_run/clock.py" in launch.PAYLOAD
 assert not any("scorecard.py" in k for k in launch.PAYLOAD)

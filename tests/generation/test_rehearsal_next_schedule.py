@@ -76,3 +76,25 @@ def test_updates_use_the_specialist_table_clock_and_restart_only_at_boundaries(
     assert not successor.trainer.optimizer.state
     for name, value in model.trainer.net.state_dict().items():
         assert torch.equal(value, successor.trainer.net.state_dict()[name])
+
+
+def test_only_new_a_regression_reduces_the_peak_and_extends_the_ramp(schedule: Any) -> None:
+    for stage in "ABC":
+        for classification in (True, False):
+            w = schedule.create(
+                stage, classification, 1000, device="cpu", profile="cpu", rising=True
+            )
+            opt = w.trainer.optimizer
+            assert opt.identity == schedule.RISING_VERSION
+            if stage == "A" and not classification:
+                assert opt.peak == 4e-4
+                for step, expected in ((10, 5e-5), (80, 4e-4), (540, 2.0005e-4), (1000, 1e-7)):
+                    opt.prepare(step)
+                    assert opt.param_groups[0]["lr"] == pytest.approx(expected)
+            else:
+                assert opt.peak == schedule.PEAK[stage]
+                for step in (10, 80, 540, 1000):
+                    assert opt.rates(step)["muon"] == schedule.rate(stage, step, 1000)
+    prior = schedule.create("A", False, 1000, device="cpu", profile="cpu")
+    assert prior.trainer.optimizer.rates(10)["muon"] == 8e-4
+    assert prior.trainer.optimizer.identity != schedule.RISING_VERSION

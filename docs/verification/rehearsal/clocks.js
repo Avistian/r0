@@ -26,22 +26,23 @@
     const W = Math.max(206, Math.round(svg.getBoundingClientRect().width) || 550);
     const H = W < 440 ? 180 : 208;
     const x = u => 60 + u/end * (W-84);
-    const y = r => H - 26 - (H-44) * r / c.control_peak;
+    const ymax = Math.max(c.reference_peak,c.control_peak);
+    const y = r => H - 26 - (H-44) * r / ymax;
     svg.setAttribute("viewBox","0 0 "+W+" "+H);
     svg.replaceChildren();
     for(const h of [0,0.5,1]) {
-      make("line",{x1:x(0),x2:x(end),y1:y(c.control_peak*h),y2:y(c.control_peak*h),stroke:"#c2d7cd"});
+      make("line",{x1:x(0),x2:x(end),y1:y(ymax*h),y2:y(ymax*h),stroke:"#c2d7cd"});
     }
     for(const level of [0,0.5,1]){
-      const label = level === 0 ? "0" : (level*c.control_peak).toExponential(2).replace("e-","e−");
-      make("text",{x:54,y:y(c.control_peak*level)+4,"text-anchor":"end",style:"font-size:10px"},label);
+      const label = level === 0 ? "0" : (level*ymax).toExponential(2).replace("e-","e−");
+      make("text",{x:54,y:y(ymax*level)+4,"text-anchor":"end",style:"font-size:10px"},label);
     }
     for(const v of [0,end/2,end]) {
       make("text",{x:x(v),y:H-6,"text-anchor":v===0?"start":v===end?"end":"middle"},pct(v));
     }
     for(const [fn,color,dash] of [[a,"#00695e","none"],[b,"#ab4a1f","6 5"]]) {
       const points = [0,c.warmup,0.01,...Array.from({length:300},(_,i)=>(i+1)*end/300)];
-      const line = points.sort((v,w)=>v-w).map(u=>x(u)+","+y(fn(u))).join(" ");
+      const line = points.filter(v=>v<=end).sort((v,w)=>v-w).map(u=>x(u)+","+y(fn(u))).join(" ");
       make("polyline",{points:line,stroke:color,fill:"none","stroke-width":2.5,"stroke-dasharray":dash});
     }
     for(const [pos,value] of c.points) if(pos<=end) {

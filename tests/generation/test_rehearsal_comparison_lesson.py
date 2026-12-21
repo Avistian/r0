@@ -87,3 +87,41 @@ def test_apply_supply_within_each_stage_before_adding_overhead_and_billing(lesso
         lesson.feasibility(costs, -1, 900, 0.5)
     with pytest.raises(ValueError, match="price"):
         lesson.feasibility(costs[:2], 1.1, 900, 0.5)
+
+
+def test_compare_work_only_at_observed_points_and_charge_whole_attempts(lesson: Any) -> None:
+    points = [dict(tables=i * 3, updates=i) for i in range(4)]
+    windows = [dict(stage=s, tables=3, mean_rows=4, mean_cells=17 / 3, active_s=1.5) for s in "AAB"]
+    dimensions = [
+        dict(stage=s, rows=n * 12, cells=n * 17) for s, n in zip("AB", [2, 1], strict=True)
+    ]
+    timings = [dict(stage="A", active_s=3), dict(stage="B", active_s=1.5)]
+    jobs = [
+        dict(stage="A", exit_code=1, delivered=0, worker_modeled_usd=0.2),
+        dict(stage="A", exit_code=0, delivered=6, worker_modeled_usd=0.6),
+        dict(stage="B", exit_code=0, delivered=3, worker_modeled_usd=0.4),
+    ]
+    amounts = lesson.effort(points, windows, timings, dimensions, jobs)
+    assert [row["cells"] for row in amounts] == [0, 17, 34, 51]
+    assert [row["active_s"] for row in amounts] == [0, 1.5, 3.0, 4.5]
+    assert [row["updates"] for row in amounts] == [0, 1, 2, 3]
+    assert amounts[0]["worker_usd"] == 0
+    assert amounts[1]["worker_usd"] is None
+    assert amounts[2]["worker_usd"] == pytest.approx(0.8)
+    assert amounts[3]["worker_usd"] == pytest.approx(1.2)
+    with pytest.raises(ValueError, match="account"):
+        lesson.effort(points, windows, timings, dimensions, jobs[:-1])
+    with pytest.raises(ValueError, match="account"):
+        lesson.effort(
+            points, windows, timings, [*dimensions[:1], dict(dimensions[1], cells=19)], jobs
+        )
+    with pytest.raises(ValueError, match="account"):
+        lesson.effort(points, windows, timings, dimensions, [dict(jobs[0], delivered=3), *jobs[1:]])
+    with pytest.raises(ValueError, match="account"):
+        lesson.effort(
+            points,
+            windows,
+            timings,
+            dimensions,
+            [dict(jobs[0], worker_modeled_usd=float("nan")), *jobs[1:]],
+        )

@@ -121,6 +121,30 @@ $("zoom").onclick=e=>{
  if(grid[+$("point").value]<start)$("point").value=6;
  learning();
 };
+function spending(){
+ const field=$("resource").value;
+ const fmt=v=>field==="active_s"?nf(v/60,2)+" min":field==="worker_usd"?money(v):n(v);
+ const bound=Math.min(...arms.map(a=>D[a].effort.at(-1)[field]));
+ const share=+$("share").value;
+ const cap=bound*(share/100);
+ $("ceiling").textContent=share+"% · "+fmt(cap);
+ const rows=arms.map(a=>{
+   const i=D[a].effort.findLastIndex(r=>r[field]!==null && r[field]<=cap);
+   const p=D[a].reference[i],used=D[a].effort[i][field];
+   return [name(a),fmt(used),fmt(cap-used),n(p.tables),n(p.updates),nf(p.relative_loss,5),nf(p.binary_auc),nf(p.regression_r2)];
+ });
+ table("spending",["Run","Used","Gap","Tables","Updates","Loss ↓","Binary AUC ↑","R² ↑"],rows);
+ $("effort-note").textContent={
+   worker_usd:"This clock includes setup, saves, failed training attempts and time blocked on local reviews. Only finished jobs have a price. It excludes the separate checks, storage and differences between modeled and posted charges.",
+   active_s:"This clock counts learner compute and exposed wait. It excludes setup, saving and validation.",
+   cells:"One cell is a single predictor value. The total counts rows × predictors for the entire table, including the query rows.",
+   rows:"Rows include labeled support examples and queries. A narrow table can have many rows while fitting a relatively large batch.",
+   updates:"An update changes one of the two specialists. The batcher can combine several small batches into one update."
+ }[field];
+}
+$("share").oninput=spending;
+$("resource").onchange=spending;
+spending();
 function shapes(){
  mark("stage",stage);
  const k=$("size-field").value;

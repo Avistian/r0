@@ -3,17 +3,21 @@
 import math
 from statistics import median
 
+from . import budget
 
-def rate(used, goal, steps, peak):
+
+def rate(used, goal, steps, peak, *, early_regression=False):
     """Independent check of the short linear warmup and the cosine endpoint."""
     if not 0 < used <= goal or steps < 2:
         raise ValueError("invalid optimizer clock")
     tick = max(1, steps * used / goal)
-    # The moving curriculum uses one clock tick per applied table and
-    # an exact 1% ramp. The original control rounds the warmup to ticks.
-    from . import budget
-
+    # The control rounds warmup to ticks. In the new schedule, only A
+    # regression has a slower initial rise. Check independently of the optimizer.
     warm = steps / 100 if budget.RISING else max(1, round(steps / 100))
+    if early_regression:
+        if not budget.RISING or peak != 0.0004:
+            raise ValueError("wrong stage A regression peak")
+        warm = steps * 8 / 100
     if tick <= warm:
         return peak * tick / warm
     phase = (tick - warm) / (steps - warm)
@@ -33,7 +37,13 @@ def segment(rows, identity, classification, prior):
         if r["stepped"]:
             applied += pending
             pending = 0
-            expected = rate(applied, goal, params["steps"], identity["peak"])
+            expected = rate(
+                applied,
+                goal,
+                params["steps"],
+                identity["peak"],
+                early_regression=budget.RISING and params["stage"] == "A" and not classification,
+            )
             if not math.isclose(r["lr"], expected, rel_tol=1e-11, abs_tol=1e-15):
                 raise ValueError("learning rate differs from table clock")
             rates.append(r["lr"])

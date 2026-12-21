@@ -57,7 +57,11 @@ class Watch:
         state["count"] += 1
         if sum(state["flags"]) >= 3:
             self.halted = True
-            raise Stop(f"repeated {key} loss or gradient spikes")
+            raise Stop(
+                f"repeated {key} loss or gradient spikes step={state['count']} "
+                f"loss={loss:.9g} loss_limit={2 * max(state['loss'], 1e-8):.9g} "
+                f"norm={norm:.9g} norm_limit={5 * max(state['norm'], 1e-8):.9g}"
+            )
         if not spike:
             for field, value in (("loss", loss), ("norm", norm)):
                 old = state[field]

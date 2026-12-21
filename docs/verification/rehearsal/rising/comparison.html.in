@@ -34,6 +34,20 @@
 <p class="caption" id="delta"></p>
 </div>
 <p class="caption">The primary score is relative loss. The evaluator divides error by the error of a context-only constant, averages splits within each dataset, then gives binary, multiclass and regression equal weight. Lower is better. A value of 1 matches the constant. The 95% intervals resample paired datasets within tasks 10,000 times and preserve both splits together. They describe sensitivity to the development datasets. Training-seed uncertainty remains unknown.</p>
+<details id="same-effort">
+<summary>How far did each run get with the same resources?</summary>
+<p>The larger batches change the number of updates. A table with 60,000 rows also requires much more work than a table with 600. Compare the latest measured checkpoint each run could reach within one shared limit.</p>
+<div class="paper">
+<div class="tools"><label>Resource <select id="resource">
+<option value="active_s">Active learner time</option><option value="worker_usd">Modeled worker cost</option><option value="cells">Feature cells</option><option value="rows">Rows</option><option value="updates">Optimizer updates</option>
+</select></label><output for="share" id="ceiling"></output></div>
+<label for="share">Share of the smaller run total</label>
+<input id="share" type="range" min="1" max="100" step="1" value="100">
+<div id="spending"></div>
+<p class="caption" id="effort-note"></p>
+</div>
+<p class="caption">Points come from the fixed 4,096-label development curve. We choose the last complete observation within the limit, whatever its score. Gaps show unused budget at that checkpoint. Each curve has its own checkpoint cadence and one training seed, so small gaps in loss are inconclusive.</p>
+</details>
 <details><summary>Inspect all seven common checkpoints</summary><div id="common"></div></details>
 </section>
 
@@ -67,7 +81,7 @@
 <div id="origins"></div>
 <p id="distinct"></p>
 <p class="caption">An accepted Graph SCM fit can supply at most four disjoint draws. Feature hashes establish distinct training inputs within each run. They cannot establish that all underlying functions are different. The shared source range makes the two rehearsals dependent.</p>
-<details><summary>What else changed?</summary><p>The rising recipe also resized microbatches for this medium model, accumulated at least 64 tables per update unless the window ended, used a table-based 1% warm-up and reduced the B and C peak learning rates. It bounded the standardized training regression targets at ±32, retaining the original validation targets. Changes in training loss across these recipes have several explanations. The development comparison measures the combined effect.</p>
+<details><summary>What else changed?</summary><p>The rising recipe also resized microbatches for this medium model, accumulated at least 64 tables per update unless the window ended, used an 8% warm-up with a 0.0004 peak for A regression and a 1% warm-up for the other schedules. B and C used lower peak rates. It bounded the standardized training regression targets at ±32, retaining the original validation targets. Changes in training loss across these recipes have several explanations. The development comparison measures the combined effect.</p>
 <div id="training"></div><p id="bounded-note"></p><div id="bounded"></div></details>
 </section>
 

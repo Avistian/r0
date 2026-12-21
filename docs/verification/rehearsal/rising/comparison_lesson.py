@@ -12,7 +12,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ANCHORS = [0, 50000, 650000, 890000, 981200, 997600, 1000000]
-VERSIONS = {"control": "rehearsal-1m-v1", "rising": "rising-million-v1"}
+VERSIONS = {"control": "rehearsal-1m-v1", "rising": "rising-million-v2"}
 PREVIOUS = {"15k-36701", "15k-36702"}
 
 
@@ -94,6 +94,71 @@ def check_reference(rows, arm):
         raise ValueError("development panel changed")
 
 
+def effort(points, windows, timings, dimensions, jobs):
+    """Align the clocks at measured checkpoints. Never apportion a job across windows."""
+    message = "cannot account for checkpoint resources"
+    if int(points[0]["tables"]) or int(points[0]["updates"]):
+        raise ValueError(message)
+    cost = Decimal(0)
+    delivered = 0
+    endpoints = {}
+    for job in jobs:
+        payment = Decimal(str(job["worker_modeled_usd"]))
+        count = int(job["delivered"])
+        if (
+            not payment.is_finite()
+            or payment <= 0
+            or count < 0
+            or bool(int(job["exit_code"])) != (count == 0)
+        ):
+            raise ValueError(message)
+        cost += payment
+        if count:
+            delivered += count
+            endpoints[delivered] = (job["stage"], float(cost))
+
+    result = [dict(tables=0, updates=0, cells=0, rows=0, active_s=0, worker_usd=0)]
+    totals = {}
+    for point, w in zip(points[1:], windows, strict=True):
+        n = int(w["tables"])
+        active = float(w["active_s"])
+        stage = w["stage"]
+        work = dict(rows=round(n * float(w["mean_rows"])), cells=round(n * float(w["mean_cells"])))
+        prior = result[-1]
+        tables = prior["tables"] + n
+        updates = int(point["updates"])
+        if not (
+            n > 0
+            and 0 < active < math.inf
+            and work["cells"] >= work["rows"] >= n
+            and tables == int(point["tables"])
+            and prior["updates"] < updates <= tables
+        ):
+            raise ValueError(message)
+        s, worker_usd = endpoints.pop(tables, (stage, None))
+        if stage != s:
+            raise ValueError(message)
+        total = totals.setdefault(stage, dict(active_s=0, rows=0, cells=0))
+        row = dict(tables=tables, updates=updates, worker_usd=worker_usd)
+        for k, v in dict(active_s=active, **work).items():
+            total[k] += v
+            row[k] = prior[k] + v
+        result.append(row)
+    if endpoints or result[-1]["worker_usd"] != float(cost) or delivered != result[-1]["tables"]:
+        raise ValueError(message)
+    for s, d, t in zip(totals, dimensions, timings, strict=True):
+        w = totals[s]
+        if (
+            s != d["stage"]
+            or s != t["stage"]
+            or int(d["cells"]) != w["cells"]
+            or int(d["rows"]) != w["rows"]
+            or not math.isclose(w["active_s"], float(t["active_s"]))
+        ):
+            raise ValueError(message)
+    return result
+
+
 def load_arm(root, digest, billing, arm):
     raw = (root / "summary.json").read_bytes()
     if hashlib.sha256(raw).hexdigest() != digest[arm]:
@@ -139,6 +204,9 @@ def load_arm(root, digest, billing, arm):
             j["job"] for j in jobs if not int(j["exit_code"])
         ]:
             raise ValueError("unmatched bounded target history")
+    data["effort"] = effort(
+        data["reference"], data["windows"], data["timings"], data["dimensions"], jobs
+    )
     data["charges"] = charges(jobs, json.loads(billing.read_bytes()))
     data["summary"] = summary
     return data

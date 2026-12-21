@@ -120,7 +120,7 @@ OPTIMIZER = Muon.identity
 if budget.RISING:
     from .next_run import clock
 
-    OPTIMIZER = clock.VERSION
+    OPTIMIZER = clock.RISING_VERSION
     TARGET = dict.fromkeys("ABC", clock.TARGET)
 
 
@@ -136,7 +136,9 @@ def create(stage, rows, device):
             from .next_run import schedule
 
             steps = inv.goal(head)
-            windows[head] = schedule.create(stage, head, steps, device=device, profile=PROFILE)
+            windows[head] = schedule.create(
+                stage, head, steps, device=device, profile=PROFILE, rising=True
+            )
         else:
             steps = max(2, inv.max_steps(head, TARGET[stage]))
             trainer = learner.Training(head, device=device, profile=PROFILE)

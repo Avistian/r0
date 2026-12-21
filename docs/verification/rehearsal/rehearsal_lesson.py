@@ -44,7 +44,7 @@ def check(summary, points):
     if summary["tables"] != sum(summary[k] for k in ("fits", "additional", "equal")):
         raise ValueError("inconsistent table count")
     complete = summary["curve"] == "COMPLETE"
-    expected = 81 if summary.get("version") == "rising-million-v1" else 36
+    expected = 81 if summary.get("version") in {"rising-million-v1", "rising-million-v2"} else 36
     values = [int(r["tables"]) for r in points]
     if (
         summary["curve"] not in ("COMPLETE", "PARTIAL")
@@ -206,7 +206,7 @@ def pace(timings):
     return output
 
 
-def clocks(rows, *, rising=False):
+def clocks(rows, *, rising=False, revised=False):
     """Compare frozen table budgets with the released per-update recipe."""
     output = {}
     for stage, control, reference, updates, heads in [
@@ -221,6 +221,9 @@ def clocks(rows, *, rising=False):
         output[stage] = {}
         for task, (goal, ticks) in zip(("classification", "regression"), heads, strict=True):
             warm = ticks / 100 if rising else max(1, round(ticks / 100))
+            if revised and stage == "A" and task == "regression":
+                control = 4e-4
+                warm = ticks * 0.08
             seen = steps = 0
             points = []
             for row in rows:
@@ -260,8 +263,10 @@ def clocks(rows, *, rising=False):
 def render(root):
     data = load(root)
     data["pace"] = pace(data["timings"])
-    rising = data["summary"].get("version") == "rising-million-v1"
-    data["clocks"] = clocks(data["training"], rising=rising)
+    version = data["summary"].get("version")
+    revised = version == "rising-million-v2"
+    rising = revised or version == "rising-million-v1"
+    data["clocks"] = clocks(data["training"], rising=rising, revised=revised)
     page = (HERE / "lesson.html.in").read_text()
     if rising:
         page = page.replace("The million-table rehearsal", "The rising curriculum")
@@ -272,6 +277,16 @@ def render(root):
             "This run uses all three released peaks. The curves coincide in relative time. "
             "The number and size of the actual optimizer updates still differ.",
         )
+        if revised:
+            page = page.replace(
+                "The learning rate rises for roughly the first 1% of each specialist’s stage,",
+                "The learning rate rises for 8% of stage A in regression and 1% otherwise,",
+            ).replace(
+                "This run uses all three released peaks. The curves coincide in relative time. "
+                "The number and size of the actual optimizer updates still differ.",
+                "After a safety stop, A regression uses a peak of 0.0004 with an 8% ramp. "
+                "Other specialists and stages retain the released peaks and 1% ramp.",
+            )
         page = page.replace(
             "The maximum retains these events.",
             "The learner bounds standardized regression queries at ±32. "

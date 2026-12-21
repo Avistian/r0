@@ -10,7 +10,7 @@ from graph_supply import campaign, curriculum, demand, observation, size_law, va
 from .next_run import curriculum as medium
 from .next_run import packing
 
-VERSION = "rising-million-v1"
+VERSION = "rising-million-v2"
 SEED = 3691001
 COUNTS = (900000, 70000, 30000)
 LENGTHS = {

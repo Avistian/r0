@@ -67,9 +67,10 @@ The qualification tensors at exactly 512 columns stay outside the count.
   Size batches for the medium network. Measure model-only, active and
   whole-worker MFU, as well as exposed transfer, supply wait, device peaks,
   fill and host memory. Retain the 72 GiB allocation ceiling.
-* Apply the [three published peaks](../learning-rate.md) with an exact
-  1% ramp and a cosine to 0.0000001. Count the applied tables for each
-  specialist. Accumulate at least 64 before an update unless the window
+* Start with the [three published peaks](../learning-rate.md) and a 1%
+  ramp. After the safety stop below, use 0.0004 with an 8% ramp for stage
+  A regression only. Keep the cosine to 0.0000001. Count applied tables
+  for each specialist. Accumulate at least 64 before an update unless the window
   ends. Preserve moments across a resume within the stage and start fresh
   optimizer state on transfer. Hold the clipping limits at 10, 10 and 1.
 * Calculate training regression targets in double precision using only
@@ -83,6 +84,39 @@ The qualification tensors at exactly 512 columns stay outside the count.
   readiness even if all updates complete. Use a separate volume and a
   separate $150 maximum reservation total. Before booking, seal the earlier
   ledger. Count every submitted invocation at its full ceiling.
+
+## Why there is a second start
+
+The first rising schedule stopped after 66,482 distinct inputs. Only the
+50,000-table boundary had a complete checkpoint. The gradient trajectory
+changed rapidly around regression update 70. Two applied steps, 72 and 74,
+had pre-clip norms of 1.639 and 1.724 against limits of 0.757 and 0.769.
+Their losses were both 0.327. The next update triggered the third flag
+within five steps. Its 386 pending tables received no credit. The event
+log recorded the stop without the third measurement, so its exact cause
+could be either loss or gradient. The revised error records both values
+and both limits before returning.
+
+A 1% ramp in tables has a variable length in updates. In the first 10,000
+tables the new batcher delivered nine regression steps and reached peak
+rate on the eighth. The original control reached it on the 21st. A quick
+rise in gradient norms also occurred in the control. This evidence does
+not isolate the warmup as the cause or establish that the model diverged.
+
+The new design changes only A regression. Halve the peak and lengthen
+the ramp to approximately 24,000 regression tables. The initial slope
+is one sixteenth of the original. This is a conservative test of the
+timing hypothesis. Leave the norm clip, raw alarm readings, numerical
+stop, synthetic checks and development gates in place. Do not select
+rates on development scores.
+
+Start both specialists from the original random parameters, with empty
+optimizer states, the same source range and identical shape inventories.
+The stopped trajectory gets zero credit toward the revised million. Keep
+the previous receipts, including their 50,164 fitted graphs, 12,024
+additional draws and 4,294 Equal-weight inputs. Charge the complete
+$6.04559264 reservation against the same $150 allowance, leaving at most
+$143.95440736. Separate the ledgers, working directories and volumes.
 
 ## How to read the evaluation
 
