@@ -90,7 +90,7 @@ def reviewed(root, stage, state):
         head = state["heads"][name]
         if (
             spec["profile"] != plan.PROFILE
-            or spec["optimizer"] != plan.Muon.identity
+            or spec["optimizer"] != plan.OPTIMIZER
             or spec["plan"]["version"] != plan.VERSION
             or spec["plan"]["validation_panel"] != on_track.VERSION
             or spec["plan"]["stage"] != stage

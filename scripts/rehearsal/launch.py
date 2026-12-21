@@ -23,7 +23,7 @@ from graph_supply import (
 from . import budget, plan, runtime
 
 ENVIRONMENT = modal_cpu.ENVIRONMENT
-VOLUME = "r0-rehearsal-1m-3678001-v1"
+VOLUME = "r0-rehearsal-rising-3691001-v1" if budget.RISING else "r0-rehearsal-1m-3678001-v1"
 PAYLOAD = (
     *modal_a100.PAYLOAD,
     ":(exclude)scripts/graph_supply/dev_worker.py",
@@ -33,6 +33,18 @@ PAYLOAD = (
         for s in ("__init__", "runtime", "plan", "budget", "content", "worker")
     ),
 )
+
+if budget.RISING:
+    PAYLOAD += (
+        *(
+            f"scripts/rehearsal/{name}.py"
+            for name in ("height", "sizes", "width", "ramp", "rising")
+        ),
+        *(
+            f"scripts/rehearsal/next_run/{name}.py"
+            for name in ("__init__", "curriculum", "packing", "targets", "retain", "schedule")
+        ),
+    )
 
 
 def remote():
@@ -239,6 +251,8 @@ def launch(args, work):
         parents=parents,
         baseline=cache,
     )
+    if budget.RISING:
+        packet.update(arm=budget.ARM, protocol=plan.VERSION, inventory=plan.inventory(stage))
     if not before:
         import torch
 
@@ -263,12 +277,12 @@ def launch(args, work):
     volume = modal.Volume.from_name(
         VOLUME, create_if_missing=not before, environment_name=ENVIRONMENT
     )
-    app = modal.App("r0-1m-rehearsal", include_source=False)
+    app = modal.App("r0-1m-rising" if budget.RISING else "r0-1m-rehearsal", include_source=False)
     image = modal_cpu.image(
         modal,
         work,
         torch_spec="torch==2.15.0",
-        environment=gpu_budget.environment(compile_graphs=True),
+        environment=dict(gpu_budget.environment(compile_graphs=True), R0_REHEARSAL_ARM=budget.ARM),
     )
     if not before:
         image = image.add_local_file(work / "initial.pt", "/packet/initial.pt")
@@ -329,8 +343,11 @@ def main():
     parser.add_argument("--ledgers", type=Path, required=True)
     parser.add_argument("--tables", type=Path, required=True)
     parser.add_argument("--upstream", type=Path, required=True)
+    parser.add_argument("--arm", choices=("control", "rising"), default="control")
     parser.add_argument("--submit", action="store_true")
     args = parser.parse_args()
+    if args.arm != budget.ARM:
+        parser.error("--arm must match R0_REHEARSAL_ARM")
     if not args.submit:
         print("maximum_usd", budget.maximum(args.cores, args.timeout))
         return 0

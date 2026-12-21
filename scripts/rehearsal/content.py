@@ -81,6 +81,35 @@ class Pages(transport.Pages):
         return batch
 
 
+class BoundedPages(Pages):
+    """Fingerprint the original page. Apply the label bound only to the learner copy."""
+
+    def __init__(self, case, fd, *, series, unique):
+        from .next_run import retain
+
+        super().__init__(case, fd, series=series, unique=unique)
+        self.worst = retain.Worst()
+        self.staging = None
+
+    def read(self, group, job):
+        if self.staging is not None or job["gid"] in self.pending:
+            raise ValueError("unconsumed staging page")
+        batch = transport.Pages.read(self, group, job)
+        self.staging = job["gid"], batch
+        return batch
+
+    def prepare(self, batch):
+        from .next_run import targets
+
+        if self.staging is None or batch is not self.staging[1]:
+            raise ValueError("different staging page")
+        data, stats = targets.prepare(batch)
+        self.worst.observe(batch, stats)
+        self.pending[self.staging[0]] = self.unique.admit(batch.values), stats
+        self.staging = None
+        return data
+
+
 def committed(root, marker, cursor):
     """Read only active branches of the hash-checked journal, including after rollback."""
     event_journal.verify(root, marker)

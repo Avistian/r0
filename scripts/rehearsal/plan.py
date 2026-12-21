@@ -6,6 +6,8 @@ from functools import lru_cache
 from graph_supply import campaign, curriculum, learner, relay, session_inventory, stability
 from mixture367.tabicl_optimization import FullMuon
 
+from . import budget
+
 COUNTS = (981200, 16400, 2400)
 SEED = 3678001
 VERSION = "rehearsal-1m-v1"
@@ -13,6 +15,11 @@ POLICY = dict(recipe="C128M6", balanced=True, measured=True, screened=True)
 PROFILE = "medium"
 PAGES = dict(A=96, B=128, C=96)
 TARGET = dict(A=32, B=32, C=16)
+if budget.RISING:
+    from . import rising
+
+    COUNTS, SEED, VERSION = rising.COUNTS, rising.SEED, rising.VERSION
+    PAGES = dict.fromkeys("ABC", 64)
 
 
 @dataclass(frozen=True)
@@ -27,6 +34,9 @@ class Layout(curriculum.Layout):
             raise ValueError("unexpected rehearsal allocation")
 
     def windows(self):
+        if budget.RISING:
+            yield from rising.windows()
+            return
         first = campaign.REHEARSAL
         i = 0
         for stage, lengths in (
@@ -39,6 +49,11 @@ class Layout(curriculum.Layout):
                 i += 1
                 first += count
 
+    def expected_case(self, window, options):
+        if budget.RISING:
+            return rising.case(window)
+        return window.case(**options)
+
     def at(self, cursor):
         for w in self.windows():
             if type(cursor) is int and cursor == w.first:
@@ -47,6 +62,8 @@ class Layout(curriculum.Layout):
 
 
 def case(window, cores=64):
+    if budget.RISING:
+        return rising.case(window, cores)
     c = window.case(**POLICY)
     return replace(c, workers=cores - (3 if c.stage == "A" else 4), pages=PAGES[c.stage])
 
@@ -99,6 +116,14 @@ class Muon(FullMuon):
         return self.groups["muon"].param_groups
 
 
+OPTIMIZER = Muon.identity
+if budget.RISING:
+    from .next_run import schedule
+
+    OPTIMIZER = schedule.VERSION
+    TARGET = dict.fromkeys("ABC", schedule.TARGET)
+
+
 def create(stage, rows, device):
     inv = session_inventory.Inventory(rows)
     inv.require_stage(Layout())
@@ -107,14 +132,18 @@ def create(stage, rows, device):
     plans, windows = {}, {}
     _, peak, clip = stability.STAGES[stage]
     for head in (True, False):
-        steps = max(2, inv.max_steps(head, TARGET[stage]))
-        trainer = learner.Training(head, device=device, profile=PROFILE)
-        trainer.net.use_fp32_query_scaling()
-        trainer.optimizer = Muon(trainer.net, 0.0008 if stage == "A" else peak, steps)
-        trainer.watch = stability.Watch()
-        trainer.clip = clip
-        trainer.stage = stage
-        windows[head] = learner.Window(trainer, initial=0, target=TARGET[stage])
+        if budget.RISING:
+            steps = inv.goal(head)
+            windows[head] = schedule.create(stage, head, steps, device=device, profile=PROFILE)
+        else:
+            steps = max(2, inv.max_steps(head, TARGET[stage]))
+            trainer = learner.Training(head, device=device, profile=PROFILE)
+            trainer.net.use_fp32_query_scaling()
+            trainer.optimizer = Muon(trainer.net, 0.0008 if stage == "A" else peak, steps)
+            trainer.watch = stability.Watch()
+            trainer.clip = clip
+            trainer.stage = stage
+            windows[head] = learner.Window(trainer, initial=0, target=TARGET[stage])
         plans[head] = dict(
             stage=stage,
             steps=steps,

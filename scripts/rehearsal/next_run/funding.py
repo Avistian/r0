@@ -56,6 +56,8 @@ def history(raw):
 
 
 def reserve(ledgers, root, packet):
+    if budget.RISING:
+        raise ValueError("short checks use the control arm only")
     policy.validate(packet)
     raw = (ledgers / budget.LEDGER).read_bytes()
     prefix, _checks = history(raw)

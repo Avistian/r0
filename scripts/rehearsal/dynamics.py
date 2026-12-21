@@ -9,7 +9,11 @@ def rate(used, goal, steps, peak):
     if not 0 < used <= goal or steps < 2:
         raise ValueError("invalid optimizer clock")
     tick = max(1, steps * used / goal)
-    warm = max(1, round(steps / 100))
+    # The moving curriculum uses one clock tick per applied table and
+    # an exact 1% ramp. The original control rounds the warmup to ticks.
+    from . import budget
+
+    warm = steps / 100 if budget.RISING else max(1, round(steps / 100))
     if tick <= warm:
         return peak * tick / warm
     phase = (tick - warm) / (steps - warm)

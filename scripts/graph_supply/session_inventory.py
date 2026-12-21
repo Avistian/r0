@@ -24,6 +24,7 @@ class Inventory:
     """Read the selected stage's records from the dry-run windows file."""
 
     def __init__(self, rows):
+        self.layout = None
         entries = {}
         self._counts = {}
         self._prefix = {0: (0, 0)}
@@ -92,6 +93,7 @@ class Inventory:
             or any(w != layout.at(w.first) for w, _ in self._entries.values())
         ):
             raise ValueError("input inventory differs from campaign allocation")
+        self.layout = layout
 
     def bind(self, plan):
         if (
@@ -139,7 +141,8 @@ class Inventory:
                 screened=isinstance(case, variable_pool.Screened),
                 balanced=isinstance(case, variable_pool.BalancedTall),
             )
-            expected = w.case(**options)
+            method = getattr(self.layout, "expected_case", None)
+            expected = method(w, options) if method else w.case(**options)
             if (
                 case != replace(expected, workers=case.workers, pages=case.pages)
                 or w.identity(series.groups[begin:end], **options) != mark

@@ -92,7 +92,7 @@ def dispatch(summary):
         d["profile"] != plan.PROFILE
         or d["precision"] != "bf16"
         or d["count"] != 1
-        or d["optimizer"] != plan.Muon.identity
+        or d["optimizer"] != plan.OPTIMIZER
         or "A100" not in d["gpu"]
         or d["peak"] != demand.PEAK
     ):

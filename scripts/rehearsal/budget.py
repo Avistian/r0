@@ -19,6 +19,22 @@ PRIOR = Decimal("408.15299736")
 LEDGER = "rehearsal-1m-reservations.jsonl"
 LIMIT = Decimal(75)
 RAM = 48
+ARM = os.environ.get("R0_REHEARSAL_ARM", "control")
+if ARM not in ("control", "rising"):
+    raise ValueError("unapproved rehearsal arm")
+RISING = ARM == "rising"
+
+# Set these to the exact final control ledger before starting the second run.
+PREVIOUS_SEAL = None
+PREVIOUS_RESERVED = None
+if RISING:
+    SEALED["rehearsal-1m"] = PREVIOUS_SEAL
+    LEDGER = "rehearsal-rising-reservations.jsonl"
+    LIMIT = Decimal(150)
+    if PREVIOUS_RESERVED is not None:
+        if not 0 < PREVIOUS_RESERVED <= 75:
+            raise ValueError("invalid control reservations")
+        PRIOR += PREVIOUS_RESERVED
 
 
 def resources(cores, timeout):
@@ -68,6 +84,14 @@ def record(packet, total, utc):
 
 
 def reserve(ledgers, packet, *, expected_ledger=None):
+    if (
+        packet.get("arm", "control") != ARM
+        or RISING
+        and ("kind" in packet or not packet["job"].startswith("rise-"))
+    ):
+        raise ValueError("reservation belongs to a different arm")
+    if RISING and (PREVIOUS_SEAL is None or PREVIOUS_RESERVED is None):
+        raise ValueError("unsealed control reservations")
     with ExitStack() as stack:
         for name, digest in SEALED.items():
             f = stack.enter_context((ledgers / (name + "-reservations.jsonl")).open("rb"))

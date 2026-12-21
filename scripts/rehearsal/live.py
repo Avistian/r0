@@ -12,9 +12,9 @@ from datetime import datetime
 from pathlib import Path
 from string import Template
 
-from . import dynamics, trend
+from . import budget, dynamics, trend
 
-OFFSETS = dict(A=0, B=981200, C=997600)
+OFFSETS = dict(A=0, B=900000, C=970000) if budget.RISING else dict(A=0, B=981200, C=997600)
 TOTAL = 1_000_000
 
 
@@ -51,6 +51,9 @@ def index(root):
         if totals != [inv.goal(k) for k in (False, True)]:
             raise ValueError("different stage counts")
         peak = 0.0008 if stage == "A" else stability.STAGES[stage][1]
+        if budget.RISING:
+            peak = plan.schedule.PEAK[stage]
+            steps = totals.copy()
         result[stage] = dict(peak=peak, windows=windows, steps=steps, goals=totals)
     if offset != TOTAL:
         raise ValueError("incomplete inventory")
@@ -88,6 +91,10 @@ class Meter:
     def rate(self, k):
         if not self.shown[k]:
             return None
+        if budget.RISING:
+            from .next_run.schedule import rate
+
+            return rate(self.stage, self.shown[k], self.goals[k])
         return dynamics.rate(self.shown[k], self.goals[k], self.steps[k], self.peak)
 
     def batch(self, vals, total, applied):

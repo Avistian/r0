@@ -102,6 +102,12 @@ def warm(windows, case, device, notes, *, boundary):
 
 
 def series_for(p):
+    if (
+        p.get("arm", "control") != budget.ARM
+        or budget.RISING
+        and (p.get("protocol") != plan.VERSION or p.get("inventory") != plan.inventory(p["stage"]))
+    ):
+        raise ValueError("unrecognized rehearsal arm or inventory")
     return plan.chain(p["stage"], p["cursor"], p["windows"], p["cores"])
 
 
@@ -111,18 +117,30 @@ def accelerator(packet, fd, pipe):
     series = series_for(packet)
     case = series.cases[0]
     notes = []
-    device = a100.setup(lambda note: notes.append(dict(note, profile=plan.PROFILE)))
+    device = a100.setup(
+        lambda note: notes.append(dict(note, profile=plan.PROFILE)), optimizer=plan.OPTIMIZER
+    )
     prepared = runtime.prepare(packet, device)
     windows = prepared[3]
+    page_type = content.BoundedPages if budget.RISING else content.Pages
     with (
-        content.Pages(case, fd, series=series, unique=prepared[-1]) as pages,
+        page_type(case, fd, series=series, unique=prepared[-1]) as pages,
         step_training.flash(),
         config.patch(recompile_limit=32),
     ):
         session = runtime.Session(packet, prepared, pages)
         warm(windows, case, device, notes, boundary=not packet["cursor"])
         pipe.send(("ready", notes))
-        variable_gpu.consume(case, pages, pipe, device, windows, series=series, session=session)
+        if budget.RISING:
+            session.prepare_batch = pages.prepare
+        try:
+            variable_gpu.consume(case, pages, pipe, device, windows, series=series, session=session)
+        finally:
+            if budget.RISING:
+                folder = runtime.STORAGE / packet["job"]
+                proof = pages.worst.save(folder)
+                if proof:
+                    (folder / "tail.json").write_text(json.dumps(proof, allow_nan=False))
         if session.cursor != packet["cursor"] + series.total or pages.pending:
             raise ValueError("incomplete learner consumption")
 
