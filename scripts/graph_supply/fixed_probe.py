@@ -11,9 +11,11 @@ import torch
 
 from r0.modules import model
 
+from .demand import context_size
+
 EVERY = 1000
-VERSION = "r0-stability-256-v1"
-SEAL = "18c663b2705cc0fd5a21cb774a81a7d98bfa9086b1f6667a82e9ef9cf39bfccc"
+VERSION = "r0-stability-256-v2"
+SEAL = "f074ea08b420e2751d41689ed5a2ad1df3a62e0932d7820d75b9aed79f66c4c6"
 TOLERANCE = 0.02
 TASKS = ("binary", "multiclass", "regression")
 CLASSES = (2, 4, 0)
@@ -26,7 +28,7 @@ def sample(rows, task, draw):
     index = TASKS.index(task)
     if type(draw) is not int or not 0 <= draw < COUNTS[rows][index]:
         raise ValueError("outside fixed probe")
-    context = rows * 3 // 4
+    context = context_size(rows)
     rng = np.random.Generator(np.random.PCG64([35091, rows, index, draw]))
     raw = rng.integers(-256, 256, (rows, 9), dtype=np.int32)
     a, b, d, g = raw[:, :4].T
@@ -122,7 +124,7 @@ def measure(heads):
         net = heads[bool(classes)]
         if net.training or net.cls.device != device:
             raise ValueError("need matching evaluation predictors")
-        support = n * 3 // 4
+        support = context_size(n)
         x = features.to(device)
         y = labels[:, :support].to(device)
         policy = model.TableSchedule(

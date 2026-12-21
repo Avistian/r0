@@ -312,6 +312,8 @@ def test_all_256_fixed_problems_are_distinct_and_sealed(
     identities: set[str] = set()
     counts: Counter[tuple[int, str]] = Counter()
     for n, task, x, y in p.prepare():
+        assert 0 < p.context_size(n) <= 48000
+        assert 0 < n - p.context_size(n) <= 12000
         assert x.size()[1:] == (n, 8)
         assert tuple(y.size()) == tuple(x.shape[:2])
         assert x.dtype == torch.float32

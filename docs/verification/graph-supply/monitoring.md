@@ -76,7 +76,9 @@ Do not substitute a best snapshot for the declared comparison endpoint.
 The [synthetic panel](../../../scripts/graph_supply/fixed_probe.py)
 contains 256 independently addressed, eight-feature problems with linear,
 nonlinear and discrete interactions. Classification cutpoints and
-regression scaling use only the first three quarters of rows. Inputs are
+regression scaling use only labeled rows. Use the first three quarters
+except at 60,000, where the learner takes 48,000 labeled rows and
+12,000 queries. Inputs are
 prepared in model coordinates. Query targets enter only the scorer.
 The panel checksum covers the numerical features and targets.
 The generator, optimizer and training sampler share no random stream.

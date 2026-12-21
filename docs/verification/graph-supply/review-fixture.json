@@ -63,9 +63,9 @@
   "purpose": "untrained CPU fixture only",
   "synthetic": {
     "buckets": 12,
-    "panel": "18c663b2705cc0fd5a21cb774a81a7d98bfa9086b1f6667a82e9ef9cf39bfccc",
+    "panel": "f074ea08b420e2751d41689ed5a2ad1df3a62e0932d7820d75b9aed79f66c4c6",
     "questions": 256,
-    "seconds": 297.18334791000234
+    "seconds": 278.7452830340044
   },
   "weights": "57a13f4e57b81646e171035c7d511ae8be7ea063b855837f43249718fab5d29a"
 }

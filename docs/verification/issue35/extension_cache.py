@@ -18,6 +18,7 @@ import overlap
 import recover
 import torch
 from architecture35 import distinct, frozen, monitors
+from graph_supply import fixed_probe
 from mixture367 import tabicl_train, training_windows
 from official_reference import no_network
 
@@ -104,10 +105,28 @@ def content(path, entries, digest):
             keys[2].add(overlap.key(x))
             matches = int(overlap.matches(x).sum())
             counts.update(views=1, queries=256, matches=matches, all_match=int(matches == 256))
+            if counts["views"] % 5000 == 0:
+                print(f"stage=content checked={counts['views']}/{len(entries)}", flush=True)
         if file.read(1) or h.hexdigest() != digest or any(len(k) != len(entries) for k in keys):
             raise ValueError("changed or duplicate training or monitor examples")
     print(f"stage=content checked={len(entries)}", flush=True)
     return keys, counts
+
+
+def check_probes(previous, batches):
+    """The height-independent feature check drops labels, split and row and column order."""
+    seen = set()
+    for _, _, inputs, _ in batches:
+        for table in inputs:
+            x = table.numpy().copy()
+            x[x == 0] = 0
+            signature = overlap.key(x)
+            if signature in seen or any(signature in values for values in previous):
+                raise ValueError("fixed synthetic probe overlaps an existing input")
+            seen.add(signature)
+    if len(seen) != 256:
+        raise ValueError("incomplete synthetic probe")
+    return dict(unique=len(seen), panel=fixed_probe.SEAL)
 
 
 def audit(old, out, sealed):
@@ -134,6 +153,7 @@ def audit(old, out, sealed):
             raise ValueError("overlap with earlier examples")
         sets.append(signatures)
         result[key] = dict(counts, unique=list(map(len, signatures)))
+    result["fixed_probe"] = check_probes([part[2] for part in sets], fixed_probe.prepare())
     return result
 
 

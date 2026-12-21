@@ -45,3 +45,18 @@ def test_check_consumed_rows() -> None:
         extra.check_rows(ids, row, low << 2049)
     extra.check_rows(ids, row, low << 2048)
     assert ids["a"].bit_count() == 4096
+
+
+def test_probe_overlap_forgets_row_and_column_order_and_labels() -> None:
+    import torch
+
+    extra = import_module("extension_cache")
+    x = torch.arange(256 * 4 * 3, dtype=torch.float32).reshape(256, 4, 3)
+    problems = [(4, "regression", x, None)]
+    assert extra.check_probes([], problems)["unique"] == 256
+    masked = x[-1].flip((0, 1))
+    signature = extra.overlap.key(masked.numpy())
+    with pytest.raises(ValueError, match="overlaps"):
+        extra.check_probes([{signature}], problems)
+    with pytest.raises(ValueError, match="incomplete"):
+        extra.check_probes([], problems[:-1])

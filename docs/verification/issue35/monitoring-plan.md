@@ -80,3 +80,16 @@ Report the cost of making a synthetic pass and the time spent waiting
 for local development checks separately. The hoped-for 1–2% overhead
 is a hypothesis. A cached local CPU replay does not establish a GPU
 overhead bound.
+
+## Correction before accelerator testing
+
+The first CPU fixture accepted a 45,000 / 15,000 support / query split
+at 60k. A new width-512 FLOP test exposed a mismatch with the training
+contract, which caps queries at 12,000. The second version of the
+synthetic probe uses the same context-size function as training.
+At 60k both the synthetic monitor and the wide capacity test use
+48,000 labeled rows and 12,000 queries. The other shapes keep three
+quarters labeled. Recompute the synthetic checksum, rerun the CPU
+fixture and discard the earlier synthetic timings for this comparison.
+The local real-data review still uses up to 60,000 context rows and
+128 queries, with its own separate evaluation packer.
