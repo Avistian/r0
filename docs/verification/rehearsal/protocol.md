@@ -238,3 +238,53 @@ count and stage fraction. Compare within a stage. A table count alone can
 align entirely different training and learning-rate regimes. The rehearsal
 provides a measured reference. The big run still needs its own entry reviews,
 validation history and cost approval.
+
+## Separate the effects of training and context length
+
+In the [transfer grid](../../../scripts/rehearsal/transfer.py) each row of
+the three-by-three experiment fixes the weights at an approved stage exit.
+Each column fixes the monitoring scope. Compare down a column to ask what
+more training did at a fixed context limit. Compare across a row to ask what
+changing the available context did for a single set of weights. The split
+identity is verified separately within each column. A comparison across
+columns can also reflect the different split designs.
+
+Seven cells already exist. The exit and subsequent entry reviews use the
+same weights. The common curve covers every checkpoint with at most 4,096
+labels. Only two new evaluations are required. Neither one feeds back to
+the training gates. All work is local and uses the existing development
+panel. Reject unapproved endpoints and preserve the original measurements.
+
+```bash
+python -m rehearsal.transfer --root "$root" --tables "$local_development" --at AC
+python -m rehearsal.transfer --root "$root" --tables "$local_development" --at CB
+python -m rehearsal.transfer --root "$root" --out outputs/reading/transfer.csv
+```
+
+The largest context has limited coverage. The 4,096-label ceiling is
+reached by 20 binary, two multiclass and seven regression datasets. The
+10,000-label ceiling is reached by 14, one and six. Only four binary and
+one multiclass dataset reach 60,000 labels. No real development regression
+dataset gets that far. The fixed synthetic suite includes just two
+regression examples with 60,000 total rows. The rehearsal is a check on
+execution and direction. It cannot certify 60k regression quality.
+
+## Translate the rehearsal into capacity requirements
+
+The [requirements calculation](../../../scripts/rehearsal/requirements.py)
+uses the measured medium model in each stage. The production plan assigns
+49,057,200, 822,400 and 120,400 tables. Multiply the observed active seconds
+per table by the appropriate stage count and the worker rate. This leaves
+out initialization, checkpoints and validation. A second scenario repeats
+the entire successful-worker lifetime in proportion to table count,
+including every cold start and idle review. Neither is a total invoice.
+An additional column estimates the cost of the same worker if only the
+measured producer service were limiting throughput. Producers run alongside
+the model, so these amounts should never be added.
+
+For sustained operation at less than 5% wait, service must exceed 95% of
+the full-queue learner rate even under perfect overlap. At 30% active MFU,
+both sides must process at least 0.30 × 312 trillion FLOPs/s divided by
+the stage's measured FLOPs per table. This requirement changes with
+model size, distribution and stage. A bigger prefetch buffer can bridge a
+temporary shortfall. No finite buffer can make up a permanent deficit.
