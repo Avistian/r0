@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'">
+<title>r0 · The one-million-table rehearsal</title>
+<style>__STYLES__</style>
+</head>
+<body>
+<header>
+<div class="wrap top"><a class="brand" href="#top"><b>r0</b> <span>Training notebook</span></a>
+<nav><a href="#curve">Learning</a><a href="#stages">Transfer</a><a href="#feeder">Throughput</a><a href="#lineage">Inputs</a></nav>
+</div>
+</header>
+<main id="top" class="wrap">
+<p class="caps flag"><span>Tabular foundation models</span><span id="status"></span></p>
+<h1>The million-table rehearsal</h1>
+<p class="lede" id="intro"></p>
+<dl class="facts" id="facts"></dl>
+<section id="curve">
+<div class="heading"><span>01</span><div><h2>Is the learner improving?</h2>
+<p>Keep the questions fixed as training moves to longer contexts. Every point uses 48 development datasets, two splits each, 128 queries and up to 4,096 labeled rows.</p></div></div>
+<div class="paper">
+<div class="tools"><div class="selects" role="group" aria-label="Zoom to stage" id="tabs"></div>
+<label>Metric <select id="measure">
+<option value="relative_loss">Relative loss</option>
+<option value="binary_log_loss">Binary log loss</option>
+<option value="multiclass_log_loss">Multiclass log loss</option>
+<option value="regression_r2">Regression R²</option>
+<option value="binary_normalized_accuracy">Binary normalized accuracy</option>
+<option value="multiclass_normalized_accuracy">Multiclass normalized accuracy</option>
+<option value="regression_relative_loss">Regression relative loss</option>
+</select></label></div>
+<div class="plotarea">
+<div class="graph"><p class="caption" id="axis"></p><svg id="plot" role="img" aria-label="Measured development trajectory"></svg>
+<label for="moment" class="caption">Select a checkpoint with the slider or arrow keys</label>
+<input id="moment" type="range" min="0" value="0" step="1"></div>
+<aside aria-live="polite" id="readout"></aside></div>
+<p class="caption rule" id="xnote"></p>
+</div>
+<details><summary>How to read the score</summary>
+<p>Relative loss is the model loss divided by a predictor fitted only to the context labels. For classification use log loss relative to class frequencies. For regression use RMSE relative to the context mean. Take the average within each task, then average the three tasks equally. One is a tie. Lower is better.</p>
+<p>Normalized accuracy subtracts the accuracy of uniform guessing and divides by the remaining headroom. R² measures the fraction of variation explained relative to the query mean. Higher is better for both metrics.</p>
+<div id="allpoints"></div></details>
+</section>
+<section id="stages">
+<div class="heading"><span>02</span><div><h2>Did the longer contexts help?</h2>
+<p>Compare entry and exit weights on the same splits at each stage’s evaluation limit. Stages B and C start with fresh optimizers and the previous stage’s reviewed weights.</p></div></div>
+<div class="paper" id="boundary"></div>
+<p class="caption">Training ceilings are 4,096, 25,000 and 60,000 total rows. Review limits refer to labeled rows. Some datasets are shorter. Only five real datasets reach 60,000 labels, all classification tasks.</p>
+<details><summary>Inspect the scheduled checks</summary>
+<p>The 256-table synthetic panel runs every 1,000 combined updates, at entry and at the end of each stage. The scores give equal weight to all four heights. A loss of more than 0.02 in any task’s skill since entry stops the stage.</p>
+<div id="probes"></div>
+<p>The nine-dataset slice runs at entry and every 5,000 updates. Two consecutive rises in its loss stop training. A worse full development loss at exit also stops a stage. The common-context curve above is for monitoring. D16 and issue #25 remain sealed.</p>
+<div id="fast"></div></details>
+</section>
+<section id="feeder">
+<div class="heading"><span>03</span><div><h2>Can the producers keep up?</h2>
+<p>One A100 shares a container with live CPU generators. Split active seconds into the time spent on the model, waiting for the next input and moving it to the device.</p></div></div>
+<div class="paper">
+<div class="tools"><div id="timingTabs" class="selects" role="group" aria-label="Inspect stage timings"></div><span class="caption">One A100 80 GB · 64 CPU cores</span></div>
+<div id="bar"></div><div id="times"></div>
+<div class="callout" id="explain"></div>
+<label class="slider" for="workers">What if the same work used fewer producers? <output id="capacity"></output></label>
+<input id="workers" type="range" min="1" value="1" step="1">
+<p id="estimate"></p><p class="caption">An optimistic calculation using accepted and refused proposals. It assumes ideal CPU scaling at the observed service cost. Cold starts, speculation and random delays can make the actual result worse. Startup prefill can briefly hide a shortage.</p>
+</div>
+<details><summary>Inspect time, memory and maximum-shape tests</summary>
+<p>Compute MFU counts only model time. Active MFU includes exposed queue and transfer delays. Worker MFU includes startup, compilation, validation and saving during the call. The numerator estimates three forward passes for each training microbatch at its actual dimensions. Peak BF16 performance is 312 TFLOP/s.</p>
+<div id="throughput"></div>
+<p>Qualification runs a forward and backward pass at exactly 512 columns without taking an optimizer step. Training uses variable microbatches. The hard allocation ceiling is 72 GiB. Our preferred fill range is 65–72 GiB.</p>
+<div id="qual"></div></details>
+</section>
+<section id="lineage">
+<div class="heading"><span>04</span><div><h2>What did we count?</h2>
+<p>A table is a distinct prepared feature matrix consumed by the learner. One fitted graph may provide up to four disjoint draws. Its siblings share a function, so the number of tables is larger than the number of fits.</p></div></div>
+<div class="paper"><div id="inventory"></div><p id="reconcile" class="callout"></p><div id="draws"></div></div>
+<details><summary>Inspect generator cost and training spikes</summary><div id="sources"></div>
+<p>The five refusal reasons with the highest total CPU cost across all completed stages are below. The counts include every rejected proposal assigned to a training slot.</p><div id="reasons"></div>
+<p>The rare-class quotas and quality checks can reject many candidates before a slot fills. Every failed attempt still costs CPU time. A hard regression query can also have a large normalized target if its context scale is tiny.</p>
+<div id="tails"></div><p class="caption">Direct query-tail instrumentation was added after the first 170,000 examples. Missing measurements stay out of the denominator. The instrumentation leaves the loss and sampling policy unchanged.</p></details>
+</section>
+<section id="decision"><div class="heading"><span>05</span><div><h2>Should we scale to 50 million?</h2><p id="finding"></p></div></div>
+<div class="paper"><div id="spending"></div><p id="caution" class="caption"></p></div>
+<p class="endnote">Compare a larger model at matching stages and evaluation limits. Its first million examples would all be in A. The 1M rehearsal reaches B and C early to test the full sequence. Use the curve as a diagnostic guide. A different capacity or schedule changes the expected trajectory.</p>
+</section>
+</main>
+<footer><div class="wrap top"><span>r0 · Rehearsal record</span><a href="#top">Back to the beginning ↑</a></div></footer>
+<script id="data" type="application/json">__RESULTS__</script>
+<script>__SCRIPT__</script>
+</body></html>

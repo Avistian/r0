@@ -1,0 +1,90 @@
+"""Turn small, aggregate rehearsal exports into one portable offline lesson."""
+
+import argparse
+import csv
+import hashlib
+import io
+import json
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+TABLES = (
+    "curve",
+    "timings",
+    "inventory",
+    "reviews",
+    "synthetic",
+    "qualification",
+    "targets",
+    "producers",
+    "attempts",
+    "segments",
+    "refusals",
+)
+
+
+def inline(obj):
+    return json.dumps(obj, allow_nan=False, separators=(",", ":")).replace("<", "\\u003c")
+
+
+def table(root, files, name):
+    f = name + ".csv"
+    data = (root / f).read_bytes()
+    if hashlib.sha256(data).hexdigest() != files[f]:
+        raise ValueError(f"{name} measurements changed")
+    return list(csv.DictReader(io.StringIO(data.decode())))
+
+
+def check(summary, points):
+    if summary["tables"] != sum(summary[k] for k in ("fits", "additional", "equal")):
+        raise ValueError("inconsistent table count")
+    complete = summary["curve"] == "COMPLETE"
+    values = [int(r["tables"]) for r in points]
+    if (
+        summary["curve"] not in ("COMPLETE", "PARTIAL")
+        or len(values) < 2
+        or values[0] != 0
+        or values != sorted(set(values))
+        or values[-1] != summary["tables"]
+        or (complete and (len(points) != 36 or values[-1] != 1_000_000))
+    ):
+        raise ValueError("missing reference points")
+    if any(
+        (int(p["context_cap"]), int(p["datasets"]), int(p["splits"]), int(p["queries"]))
+        != (4096, 48, 2, 128)
+        for p in points
+    ):
+        raise ValueError("unmatched development protocol")
+
+
+def load(root):
+    summary = json.loads((root / "summary.json").read_bytes())
+    data = {name: table(root, summary["files"], name) for name in TABLES}
+    check(summary, data["curve"])
+    if sum(int(r["tables"]) for r in data["inventory"]) != summary["tables"]:
+        raise ValueError("inconsistent stage inventory")
+    if sum(int(r["delivered"]) for r in data["attempts"]) != summary["tables"]:
+        raise ValueError("missing attempt")
+    return dict(summary=summary, **data)
+
+
+def render(root):
+    data = load(root)
+    page = (HERE / "lesson.html.in").read_text()
+    for key, body in (
+        ("__STYLES__", (HERE / "lesson.css").read_text()),
+        ("__SCRIPT__", (HERE / "lesson.js").read_text()),
+        ("__RESULTS__", inline(data)),
+    ):
+        if page.count(key) != 1:
+            raise ValueError("unexpected template")
+        page = page.replace(key, body)
+    return page
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("measurements", type=Path)
+    parser.add_argument("output", type=Path)
+    args = parser.parse_args()
+    args.output.write_text(render(args.measurements))

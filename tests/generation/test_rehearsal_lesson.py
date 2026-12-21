@@ -1,0 +1,37 @@
+"""The offline lesson must be bound to the measured rehearsal exports."""
+
+import json
+import sys
+from importlib import import_module
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+
+@pytest.fixture
+def lesson(monkeypatch: pytest.MonkeyPatch) -> Any:
+    monkeypatch.setattr(sys, "path", ["docs/verification/rehearsal", *sys.path])
+    return import_module("rehearsal_lesson")
+
+
+def test_lesson_escapes_all_inline_records(lesson: Any) -> None:
+    data = {"name": "</script><script>1</script>"}
+    text = lesson.inline(data)
+    assert "<" not in text
+    assert json.loads(text) == data
+
+
+def test_lesson_rejects_replaced_measurements(tmp_path: Path, lesson: Any) -> None:
+    path = tmp_path / "curve.csv"
+    path.write_text("tables,relative_loss\n0,1.3\n")
+    with pytest.raises(ValueError, match="changed"):
+        lesson.table(tmp_path, {"curve.csv": "0" * 64}, "curve")
+
+
+def test_lesson_requires_the_genuine_endpoints(lesson: Any) -> None:
+    meta = dict(tables=1000000, curve="COMPLETE", fits=750000, additional=180000, equal=70000)
+    with pytest.raises(ValueError, match="point"):
+        lesson.check(meta, [{"tables": 0}, {"tables": 1_000_000}])
+    with pytest.raises(ValueError, match="count"):
+        lesson.check(dict(meta, equal=1000), [])
