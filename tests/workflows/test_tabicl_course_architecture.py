@@ -26,7 +26,7 @@ def test_offline_class_contains_linked_activities_and_only_public_outputs(lesson
     book = import_module("course_book")
     html = book.build(book.HERE)
     assert 'href="#arch-study"' in html
-    for target in ("study", "collapse", "repair", "inputs", "decision", "trade", "watch"):
+    for target in ("study", "collapse", "repair", "inputs", "decision", "trade", "watch", "next"):
         assert html.count(f'id="arch-{target}"') == 1
     for target in (
         "Layout",
@@ -37,6 +37,10 @@ def test_offline_class_contains_linked_activities_and_only_public_outputs(lesson
         "Specialist",
         "Scenario",
         "Cap",
+        "LongArm",
+        "CutoffStep",
+        "CompareNext",
+        "Checks",
     ):
         assert html.count(f'id="arch{target}"') == 1
     assert "fetch(" not in html
@@ -149,3 +153,72 @@ def test_review_lab_checks_the_grid_and_only_counts_full_contexts(lesson: Module
     inputs["medium/fast-10000.json"][0]["fingerprint"] = "different"
     with pytest.raises(ValueError, match="weights"):
         lesson.monitoring(inputs)
+
+
+def test_followup_reconstructs_exposure_and_all_synthetic_reviews(lesson: ModuleType):
+    book = lesson.load(EVIDENCE, {})
+    extended = book["next"]
+    draw = extended["draw"]
+    assert (draw["sources"], draw["views"]) == (10000, 20000)
+    assert (draw["matches"], draw["queries"]) == (83431, 5120000)
+    assert (draw["accepted"], draw["attempts"]) == (3005, 35309)
+    assert len(extended["probes"]) == 6
+    assert len(extended["boundaries"]) == 12
+    assert len(extended["clocks"]) == 6
+    assert len(book["monitoring"]["checks"]) == 4
+    assert len(book["monitoring"]["timings"]) == 3
+    for series in extended["probes"]:
+        assert len(series["events"]) == 6
+        assert [event["step"] for event in series["events"]] == list(range(0, 5001, 1000))
+        for event in series["events"]:
+            assert len(event["buckets"]) == 12
+            assert sum(b["count"] for b in event["buckets"]) == 256
+    assert sum(int(r["views"]) for r in book["phases"]["extended"]["training"]) == 120000
+
+
+def test_reject_incomplete_or_contradictory_lesson_inputs(lesson: ModuleType):
+    data = lesson.inputs(EVIDENCE, {})
+    original = data["extended/probes-tabicl-36701.json"]
+    record = data["extended/changes.json"]["monitoring"][0]
+    event = original.pop()
+    with pytest.raises(ValueError, match="missing scheduled"):
+        lesson.probe_series(data, record)
+    original.append(event)
+    event["alerts"] = ["unsupported"]
+    with pytest.raises(ValueError, match="synthetic alarms"):
+        lesson.probe_series(data, record)
+    data["extended/draw-receipts.json"][0]["counts"]["accepted"] += 1
+    with pytest.raises(ValueError, match="classroom draw"):
+        lesson.draw_counts(data)
+    data["extended/intervals-36701.csv"].pop()
+    with pytest.raises(ValueError, match="incomplete worker times"):
+        lesson.worker_times(data, data["extended/training.csv"])
+    timing = data["extended/review-timing.json"][0]
+    duration = timing["elapsed"]
+    timing["elapsed"] = 0
+    with pytest.raises(ValueError, match="full review timing"):
+        lesson.monitoring(data)
+    timing["elapsed"] = duration
+    data["extended/fast-15000.json"][1]["seed"] = 36701
+    with pytest.raises(ValueError, match="development trajectory"):
+        lesson.monitoring(data)
+
+
+def test_minorities_at_two_fixed_endpoints(lesson: ModuleType):
+    lab = lesson.load(EVIDENCE, {})
+    for experiment, field, step in (
+        ("medium", "thresholds", "10000"),
+        ("extended", "after_cutoffs", "5000"),
+    ):
+        selected = [r for r in lab[field] if r["step"] == step]
+        assert len(selected) == 12
+        for row in lab["phases"][experiment]["minority"]:
+            pair = {
+                r["rule"]: r for r in selected if (r["arm"], r["seed"]) == (row["arm"], row["seed"])
+            }
+            assert set(pair) == {"default", "context"}
+            assert all(int(r["datasets"]) == 16 for r in pair.values())
+            assert float(pair["default"]["recall"]) == pytest.approx(float(row["recall"]))
+            assert float(pair["default"]["false_positive_rate"]) == pytest.approx(
+                1 - float(row["majority_recall"])
+            )

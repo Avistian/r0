@@ -1,5 +1,5 @@
 <section class="leaf arch-lab" id="arch-inputs">
-<div class="kicker"><span>Architecture lab · 4 of 7</span><span>Count independent evidence</span></div>
+<div class="kicker"><span>Architecture lab · 4 of 8</span><span>Count independent evidence</span></div>
 <h2>How many different problems did we train on?</h2>
 <p class="intro">The small screen kept A, B and C1. We initialized wider versions of all three. Every model sees the same frozen recipe. Within each seed even the order of the four views in each update is fixed.</p>
 <figure>
@@ -31,17 +31,17 @@
 <p>Verify all six starts, seal 20,000 new views, qualify one A100 and train each retained layout under both seeds for 5,000 more updates. The GPU was idle. Posted usage was $10.90 and $25.51 of the $50 gross allowance remained available for new reservations.</p>
 <p>At 15,000 updates we would recheck collapse, minority recall, paired uncertainty, speed and cost on the same 48 local development tasks. We started building these exercises during generation, before seeing the outcome. The decision rule was already fixed.</p>
 <h3>10:44 UTC · Check the evidence again</h3>
-<p>All six parent replays and all 1,695 regression recoveries had finished. There were 1,631 accepted binary candidates, 16,381 attempts and one exhausted slot. This is a progress record. The final draw depends on the completed inventory.</p>
+<p>All six parent replays and all 1,695 regression recoveries had finished. There were 1,631 accepted binary candidates, 16,381 attempts and one exhausted slot. This is a progress record. The final draw depended on the completed inventory. <a href="#arch-next">Check what happened at 15k</a>.</p>
 <h3>11:05 UTC · Recheck the learning curves</h3>
 <p>All 18 fast checks matched their checkpoint fingerprints. Each run improved at both intervals. Mean relative development loss fell from 1.325 to 0.535 to 0.510. <a href="#arch-watch">Test the safety rule</a> on the saved measurements.</p>
 </details>
 </section>
 <section class="leaf arch-lab" id="arch-decision">
-<div class="kicker"><span>Architecture lab · 5 of 7</span><span>Pair before averaging</span></div>
+<div class="kicker"><span>Architecture lab · 5 of 8</span><span>Pair before averaging</span></div>
 <h2>Can one dataset change our decision?</h2>
 <p class="intro">Each development dataset contributes two paired results. Compare a challenger with the control for the same seed. Average within binary, multiclass and regression first. Give each task one third of the score.</p>
 <div class="supply-controls">
-<label>Experiment<select id="archPhase"><option value="small">Small · 5,000</option><option value="medium" selected>Medium · 10,000</option></select></label>
+<label>Experiment<select id="archPhase"><option value="small">Small · 5,000</option><option value="medium" selected>Medium · 10,000</option><option value="extended">Medium · 15,000</option></select></label>
 <label>Challenger<select id="archArm"></select></label>
 <label>Training seed<select id="archSeed"><option value="both">Both</option><option>36701</option><option>36702</option></select></label>
 </div>
@@ -61,7 +61,7 @@
 <p class="small">The recorded decision always uses the complete panel and both seeds. The interval pairs models and both seeds within each of 10,000 resamples of datasets by task. It does not estimate variation across all possible training seeds. A promotion requires a gain of at least 0.01, no task below −0.02 and peak allocation at most 64 GiB at 10,240 × 512.</p>
 </section>
 <section class="leaf arch-lab" id="arch-trade">
-<div class="kicker"><span>Architecture lab · 6 of 7</span><span>Separate the decisions</span></div>
+<div class="kicker"><span>Architecture lab · 6 of 8</span><span>Separate the decisions</span></div>
 <h2>What would you pay for another 5,000 updates?</h2>
 <p class="intro">At 5,000 medium updates the leading layout was B. At 10,000 C1 led. Inspect what changed with more training, then ask what the hardware measurement can tell you.</p>
 <figure>
@@ -78,8 +78,11 @@
 <p class="caption" id="archThroughput"></p>
 <p>The wide check measures a single table on one A100. During training each update processes four mostly narrow views in sequence. Extra free memory is useful only if packing more independent examples reduces wall time. Compare both against the <a href="#supply">separate throughput study</a>.</p>
 <h3>A model can rank cases well and miss most positives</h3>
-<p>For the selected model, look at 16 binary development problems with rare positives at 10,000 updates. The second rule calls the rare class whenever its probability exceeds its frequency in the labeled context.</p>
-<div class="arch-scroll"><table><thead><tr><th>Decision rule</th><th>Recall</th><th>False positives</th><th>Called rare</th></tr></thead><tbody id="archRare"></tbody></table></div>
+<p>Keep the model selected above and compare 16 binary development problems with rare positives. The second rule calls the rare class whenever its probability exceeds its frequency in the labeled context. Check both the extra positives found and the false alarms.</p>
+<div class="supply-controls">
+<label>Minority review<select id="archCutoffStep"><option value="medium">10,000 updates</option><option value="extended">15,000 updates</option></select></label>
+</div>
+<div class="arch-scroll"><table><thead><tr><th>Decision rule</th><th>Recall</th><th>False-positive rate</th><th>Called rare</th></tr></thead><tbody id="archRare"></tbody></table></div>
 <p class="caption" id="archAuc"></p>
 <div class="finding"><strong>Account for timeouts before launching.</strong><p id="archCost"></p></div>
 <p><strong>Exit exercise.</strong> Recommend one reference architecture, one engineering experiment and one check that would stop you from scaling. Explain which result would make you change your mind. Use the complete comparison for your recommendation.</p>

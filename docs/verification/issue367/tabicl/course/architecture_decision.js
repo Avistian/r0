@@ -90,6 +90,7 @@
     const missing=Object.entries(gate.checks).filter(([,ok])=>!ok).map(([test])=>checks[test]);
     write("Verdict",`${names[arm]} ${fixed(result.overall,5)} versus A ${fixed(phase.results.tabicl.overall,5)} · ${gate.eligible?"eligible":"no promotion"}`);
     write("Interval",`Full panel change ${signed(effect.overall,5)}. Paired 95% interval [${signed(ci[0],5)}, ${signed(ci[1],5)}]. The seed differences are ${effect.per_seed.map(x=>signed(x,5)).join(" and ")}.`);
+    if(sel("Phase")==="extended") item("Interval").textContent+=" Adjusted 98.75% interval ["+effect.family_ci.map(x=>signed(x,5)).join(", ")+"].";
     write("GateText",`Task changes are ${kinds.map(t=>`${t} ${signed(effect.by_task[t],5)}`).join(", ")}. `+
       (missing.length?`Failed checks include ${missing.join(", ")}.`:"All promotion checks pass."));
     updateOmission();
@@ -107,6 +108,7 @@
   listen("Omit",updateOmission);
   choices();
   const timeline=[0,5000,10000].map(step=>[step,medium.progress[step]]);
+  timeline.push([12500,lab.phases.extended.progress[2500]],[15000,lab.phases.extended.progress[5000]]);
   item("LearningHead").innerHTML="<th>Layout</th><th>Parameters</th>"+timeline.map(([step])=>`<th>${num(step)}</th>`).join("");
   item("Learning").innerHTML=Object.keys(medium.results).map(arm=>{
     const n=sum(Object.values(medium.params[arm]));
@@ -126,15 +128,18 @@
       ["Wide peak · GiB",fixed(test.peak_gib,2)]
     ]);
     write("Throughput",`For the 10k run, divide three times the forward FLOPs by total training seconds across seeds and by the A100 BF16 peak of 312 TFLOP/s. The ${sel("Specialist")} check at 10,240 × 512 takes ${fixed(test.training_s,3)} s per update. The 30% MFU floor is still unmet.`);
-    const metrics=medium.minority.filter(r=>r.arm===arm);
+    const phase=sel("CutoffStep"), extended=phase==="extended";
+    const metrics=lab.phases[phase].minority.filter(r=>r.arm===arm);
+    const cutoffs=extended?lab.after_cutoffs:lab.thresholds;
     item("Rare").innerHTML=["default","context"].map(rule=>{
-      const rows=lab.thresholds.filter(r=>r.step==="10000"&&r.arm===arm&&r.rule===rule);
+      const rows=cutoffs.filter(r=>r.step===(extended?"5000":"10000")&&r.arm===arm&&r.rule===rule);
       return `<tr><th scope="row">${rule==="default"?"Larger probability":"Above context rate"}</th>${["recall","false_positive_rate","positive_call_rate"].map(k=>`<td>${pct(average(rows,k))}</td>`).join("")}</tr>`;
     }).join("");
-    write("Auc",`Mean ROC AUC is ${fixed(average(metrics,"roc_auc"),3)}. The looser cutoff exchanges more false positives for higher recall. The false positive rate uses actual negatives as its denominator. This is a retrospective check. Choose an operating point with independent validation data and explicit costs.`);
+    write("Auc",`${names[arm]} at ${extended?"15,000":"10,000"} updates has a mean ROC AUC of ${fixed(average(metrics,"roc_auc"),3)}. The looser cutoff exchanges more false positives for higher recall. The false positive rate uses actual negatives as its denominator. This is a retrospective check. Choose an operating point with independent validation data and explicit costs.`);
   }
   listen("Hardware",systems);
   listen("Specialist",systems);
+  listen("CutoffStep",systems);
   systems();
   const cost=lab.costs.medium;
   write("Cost",`The medium screen through 10k tied up $${fixed(cost.reserved,2)} of a $50 limit. The billing export matches ${cost.reported} of ${cost.calls} attempts and shows $${fixed(cost.posted,2)} so far. The reserved maximum includes failure risk. Posted amounts can still change.`);

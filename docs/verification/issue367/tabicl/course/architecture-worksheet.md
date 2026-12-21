@@ -101,3 +101,25 @@ comparing answers.
 5. A team reports 1% review overhead. Identify the numerator and
    denominator you would need to verify that claim. State how you
    would count a local review after the accelerator has shut down.
+
+## Follow-up · Do the extra 5,000 updates change your choice?
+
+Start with the 10k decision. Write down what evidence would make you
+change it, then open **Did the extra 5,000 updates change the choice?**
+
+1. Why did checking the episode files miss 695 reused sources? Count
+   fresh sources, new training views and total exposures in the last
+   block. Which count should you use to describe diversity?
+2. A new binary proposal passes only 8.5% of the time. How can almost
+   every request succeed? Find a change in the distribution of tables
+   with more than 64 features that a total count would hide.
+3. Pick one challenger. Subtract its 10k lead over A from its 15k
+   lead. Verify the answer by subtracting A’s gain from its gain.
+   Which of those numbers would support changing architectures?
+4. Which gates did the challenger pass? Omit the most influential
+   dataset. Explain what happens to the ranking and whether this
+   experiment establishes the same result on future datasets.
+5. Find the longest synthetic check and one 512-feature timing.
+   Which measures retention, and which measures cost? Report the
+   fraction of worker time used for synthetic review and one reason
+   the 50-million-table budget cannot be inferred from that fraction.

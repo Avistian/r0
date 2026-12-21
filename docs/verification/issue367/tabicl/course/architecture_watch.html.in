@@ -1,5 +1,5 @@
 <section class="leaf arch-lab" id="arch-watch">
-<div class="kicker"><span>Architecture lab · 7 of 7</span><span>Catch a bad run</span></div>
+<div class="kicker"><span>Architecture lab · 7 of 8</span><span>Catch a bad run</span></div>
 <h2>How soon would we notice another collapse?</h2>
 <p class="intro">Run three checks on different clocks. A frozen synthetic probe can catch a model that forgets how to use the context. A short development check can catch a model that learns the simulator and gets worse on real tasks. A stage review decides whether to transfer the weights.</p>
 <figure>

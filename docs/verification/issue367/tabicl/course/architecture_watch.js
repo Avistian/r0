@@ -13,15 +13,16 @@
   const pick=(data,index)=>{
     const current=data[index];
     const seen=data.slice(0,index+1);
-    let streak=0, best=seen[0];
+    let streak=0, best=seen[0], stopped=false;
     for(let i=1;i<seen.length;i++){
       const point=seen[i];
       streak=point.loss>seen[i-1].loss?streak+1:0;
       if(point.loss<best.loss)best=point;
+      if(streak>=2)stopped=true;
     }
     [...chart.children].forEach((el,i)=>el.setAttribute("aria-pressed",String(index===i)));
     get("Safety").innerHTML=[
-      ["Consecutive rises",streak],["Best update",num(best.step)],["Next update",streak>=2?"Stop":"Continue"]
+      ["Consecutive rises",streak],["Best update",num(best.step)],["Next update",stopped?"Stop":"Continue"]
     ].map(([label,value])=>`<div>${label}<b>${value}</b></div>`).join("");
     const origin=current.real?"Recorded check":"Practice example";
     const why=streak>=2?"Loss rose twice in a row. Do not advance to the next update.":
@@ -68,7 +69,10 @@
       full+=n;
       return `<span>${tasks[t]}</span><i style="--part:${100*n/totals[j]}%"></i><b>${n} / ${totals[j]}</b>`;
     }).join("");
-    get("Scope").textContent=`${full} of ${row.datasets} reach the full ${num(row.context_cap)} labeled rows. The other ${row.datasets-full} use all available context. The untrained CPU check took ${fixed(row.with_handoff_s,1)} seconds including handoff. This tests coverage. It gives no evidence that a trained model passed a stage.`;
+    const timing=i===0?null:watch.timings[i-1];
+    const recorded=timing?` The trained control (15k, seed 36701) took ${fixed(timing.elapsed,1)} seconds on ${timing.threads} CPU threads including handoff.`:` The trained control (15k, seed 36701) took ${fixed(series.at(-1)[0].fast.seconds,1)} seconds for the local scoring pass alone.`;
+    const lengthLoss=i===0?"":` The untrained mean loss ratio was ${fixed(row.full_length_relative_loss,3)} at the cap and ${fixed(row.short_length_relative_loss,3)} on shorter datasets. These groups contain different problems.`;
+    get("Scope").textContent=`${full} of ${row.datasets} reach the full ${num(row.context_cap)} labeled rows. The other ${row.datasets-full} use all available context. The untrained CPU check took ${fixed(row.with_handoff_s,1)} seconds including handoff. ${recorded.trim()} To decide whether to advance, compare entry and exit weights on this same panel.${lengthLoss}`;
   };
   [...caps.children].forEach((b,i)=>b.addEventListener("click",()=>show(i)));
   show(3);

@@ -268,10 +268,10 @@ Their 0.60–0.80% MFU misses the 30% target by a wide margin. The
 [systems lab](optimization.md) covers batching. Benchmark A and C1
 with matched buckets and GPU variants before paying for scale.
 
-**Cost.** The medium block has a separate $50 gross allowance. After
-reserving $24.49300728 for the survey and twelve training calls,
-$25.50699272 remains available. The $10.90 in posted compute cannot
-be subtracted in place of reservations. The earlier failed and
+**Cost at 10k.** The medium block had a separate $50 gross allowance.
+Reserving $24.49300728 for the survey and twelve training calls left
+$25.50699272 for the follow-up. Using the $10.90 in posted compute
+to plan more work would have violated the reservation limit. The earlier failed and
 repaired small screen has its [own ledger](../../../issue35/costs.md).
 
 **Continuation.** The [predeclared plan](../../../issue35/extension-plan.md)
@@ -287,6 +287,9 @@ For a promotion require the original gain, task and memory thresholds,
 both seed differences above zero and a positive lower bound at 98.75%
 coverage for two challengers and two medium endpoints. Repeated use
 of a development panel still limits the scientific claim.
+
+**Stop here for a vote.** Then teach the [checkpoint exercise](validation.md)
+and [return at 15k](continuation.md) to put the class decision to a test.
 
 ## Marking guide · 20 points
 

@@ -1,7 +1,7 @@
 # Instructor follow-up · When should training stop?
 
 **20 minutes** after the [architecture lab](architecture.md). Use the
-last five questions of the [worksheet](architecture-worksheet.md).
+**Would you stop this run?** questions on the [worksheet](architecture-worksheet.md).
 Open **How soon would we notice another collapse?** in the [offline
 reader](../teaching.md). The solid bars use recorded checkpoints.
 The hatched bars are exercises. Everyone should be able to explain
@@ -42,8 +42,9 @@ more heavily.
 | 0 | 1.42873 | 1.31316 | 0.99952 | 1.24713 |
 | 5,000 | 0.86972 | 0.15559 | 0.56394 | 0.52975 |
 | 10,000 | 0.87454 | 0.10061 | 0.56020 | 0.51179 |
+| 15,000 | 0.86879 | 0.10357 | 0.55813 | 0.51016 |
 
-The last row gives (0.87454 + 0.10061 + 0.56020) / 3 ≈ 0.51178.
+The 10k row gives (0.87454 + 0.10061 + 0.56020) / 3 ≈ 0.51178.
 Using the full precision gives 0.51179. The binary ratio actually
 worsened a little. The average still improved. Have the class find
 the main contributor before revealing the multiclass column.
@@ -58,9 +59,13 @@ error with variation around the query mean. It can be negative.
 
 The first 18 measurements were retrospective checks of the saved
 0, 5k and 10k states. All six trajectories improved on both intervals.
-Run one under each seed and compare the patterns. These checks serve
-as a safety gate before continuing. The architecture verdict still
-uses the full paired panel and the declared final step.
+Check the six [15k observations](../../../issue35/extended/fast-15000.json).
+The mean across models fell from 0.50965 to 0.50689. All six
+improved individually. In the worked example the multiclass ratio
+rose a little while the overall loss fell. Explain why this causes
+no stop, and why this alone cannot settle the comparison between
+architectures. The final decision uses a different metric on all 48
+development datasets.
 
 ## 9–14 min · Practice a stop and a recovery
 
@@ -115,6 +120,21 @@ In all cases record CPU load and the model profile. Neither speed nor
 billing can be derived from the count of tables alone.
 
 The [operator notes](../../../graph-supply/monitoring.md) give the
-wiring and reproduction command. The [scope receipts](../../../graph-supply/review-fixture.json)
+wiring and reproduction command. The [scope receipts](../../../graph-supply/review-lengths.json)
 record the untrained fixture separately from the trained checkpoints.
-Do not infer production validation overhead from a tiny CPU fixture.
+Each model had six synthetic reviews including an opening pass. Across six workers they took 146.96 of
+6,988.32 worker seconds, or 2.10%. A single trained fast review at
+15k took between 33.05 and 104.69 seconds locally, depending on the
+run and CPU load. A stopped GPU clock gives zero additional GPU
+occupancy even if the class has to wait for results. The same
+delay in a synchronous trainer can matter.
+
+**Worked time budget.** The [trained control](../../../issue35/review-timing.md)
+at 15k, seed 36701, took 5.12, 26.66 and 80.54 minutes for
+one full pass at each successive cap on three local CPU threads.
+Together they required 112.33 minutes and 288 splits. We used the
+same weights for all three caps. A live stage also needs a starting
+measurement on the same grid to decide whether it can advance.
+Ask students to design a handoff that saves the weights and frees
+the GPU before a long review, then blocks the next stage until the
+result matches that exact checkpoint.

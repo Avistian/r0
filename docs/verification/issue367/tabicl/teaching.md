@@ -14,6 +14,10 @@ includes the cases where a single dataset changes the ranking.
 Follow it with the [20-minute validation exercise](course/validation.md).
 Use the six saved learning curves and simulate a worsening run. The
 learner, the monitor and the final exam have different data access.
+Close with the [15-minute continuation](course/continuation.md).
+Students audit a rejected draw, count how many new problems reached
+each model and test whether a challenger gained ground by 15k.
+The complete architecture sequence takes 110 minutes.
 
 The [45-minute follow-up](course/context-lesson.md) asks what a small
 positive change means for a training decision. It starts with the

@@ -1,0 +1,60 @@
+<section class="leaf arch-lab" id="arch-next">
+<div class="kicker"><span>Architecture lab · 8 of 8</span><span>Follow the same weights</span></div>
+<h2>Did the extra 5,000 updates change the choice?</h2>
+<p class="intro">Imagine both models improve by the same amount. Training helped both, yet the gap stayed fixed. To test whether a challenger pulled ahead, track its lead over A on the same datasets before and after the extension.</p>
+<h3>Freeze the question before seeing the answer</h3>
+<p>We rejected an archive that shared 6,654 of its 10,000 sources with the first draw. Retain the same 51 quotas, replace the underlying problems, and check the new views against the old ones. Reuse each model’s own weights at 10k. Give all six runs a fresh optimizer and the same learning rate schedule.</p>
+<div class="arch-triplet" id="archFresh"></div>
+<details>
+<summary>Audit the draw and count the refusals</summary>
+<p id="archRefused"></p>
+<div class="arch-scroll"><table><thead><tr><th>Per 10,000 slots</th><th>First draw</th><th>New draw</th><th>Change</th></tr></thead><tbody id="archMixShift"></tbody></table></div>
+<p class="caption" id="archMixNote"></p>
+<p><strong>Try an audit.</strong> Look at the change in the number of wide tables. Predict its sign for each task before expanding the answer.</p>
+<details><summary>Why a frozen recipe still changes what the learner sees</summary>
+<p>Wide tables fell from 861 to 750 overall. Binary rose from 336 to 665. Multiclass fell from 247 to 23 and regression from 278 to 62. The 51 quotas constrain family and label composition, leaving these feature counts free to move. The models share each draw, so we can compare architectures on it. A change from 10k to 15k includes a new draw and an optimizer restart as well as extra updates.</p>
+</details>
+</details>
+<figure>
+<figcaption><strong>Follow a paired difference</strong><span>Each change is measured in Skill. Higher is better.</span></figcaption>
+<div class="supply-controls">
+<label>Challenger<select id="archCompareNext"><option value="latent-row">C1 · Latent rows</option><option value="axial">B · Interleaved</option></select></label>
+<label>Task group<select id="archGroup"><option value="overall">All tasks, equal weight</option><option value="binary">Binary</option><option value="multiclass">Multiclass</option><option value="regression">Regression</option></select></label>
+</div>
+<div class="arch-scroll"><table><thead><tr><th>Quantity</th><th>At 10k</th><th>At 15k</th><th>Change</th></tr></thead><tbody id="archDiff"></tbody></table></div>
+<p id="archLeadChange" aria-live="polite"></p>
+<div class="arch-bounds" id="archUncertainty"></div>
+<p class="caption" id="archBoundsNote"></p>
+<p class="caption">Pair both seeds within each of 48 datasets, then resample datasets within tasks. The wider interval accounts for two challengers at two medium endpoints. Repeated use of the development panel still limits what we can conclude about future tasks.</p>
+</figure>
+<div class="finding"><strong id="archClaim"></strong><p id="archClaimReason"></p><button id="archOmitNext" type="button">Try omitting one dataset ↑</button></div>
+<h3>How much did monitoring cost?</h3>
+<p>Each check used the same 256 synthetic problems. Choose one bucket, then compare the dots. Each dot is the mean over that bucket’s problems. An alert uses the average of all four heights for that task.</p>
+<div class="supply-controls">
+<label>Checkpoint series<select id="archProbeRun"></select></label>
+<label>Probe task<select id="archProbeTask"><option value="regression">Regression</option><option value="binary">Binary</option><option value="multiclass">Multiclass</option></select></label>
+<label>Total rows<select id="archProbeN"><option value="1024">1,024</option><option value="4096">4,096</option><option value="10240">10,240</option><option value="60000">60,000</option></select></label>
+</div>
+<div class="arch-probes" id="archChecks" role="group" aria-label="Select a fixed synthetic check"></div>
+<p class="caption" id="archProbeRead" aria-live="polite"></p>
+<div class="arch-triplet" id="archOverhead"></div>
+<p id="archMonitorClock"></p>
+<details><summary>Which model had the fastest workers?</summary>
+<p>Inspect both seeds before answering. Each worker trained on all 20,000 views in its assigned order. The middle column shows the median time per update over 49 complete windows after the first 100 steps. The other rates include startup and tracing. Worker time also includes checks, setup and saving the model.</p>
+<div class="arch-scroll"><table><thead><tr><th>Layout and seed</th><th>Median ms per update</th><th>Active MFU</th><th>Views per worker second</th></tr></thead><tbody id="archTimes"></tbody></table></div>
+<p id="archBudgetRate" class="caption"></p>
+<p>The same A100 model name can hide differences in the host, runtime and workload. The two seed orders also change which tables share an update. Use the single-accelerator measurement below to compare the cost of each attention layout at the same shape.</p>
+</details>
+<h3>Can the model fit the next stage?</h3>
+<p>Test the compute path on one table with 512 features. At 25k and 60k we budgeted one warmup and one timed measurement per head. These measurements use random tensors. They cannot establish accuracy at long contexts or sustained throughput with a live generator.</p>
+<div class="supply-controls">
+<label>Model<select id="archLongArm"><option value="tabicl">A · Control</option><option value="axial">B · Interleaved</option><option value="latent-row">C1 · Latent rows</option></select></label>
+<label>Head<select id="archLongTask"><option value="classification">Classification</option><option value="regression">Regression</option></select></label>
+</div>
+<div class="arch-scroll"><table><thead><tr><th>Total rows</th><th>Labeled</th><th>Train time</th><th>Infer time</th><th>Peak GiB</th><th>MFU</th></tr></thead><tbody id="archLong"></tbody></table></div>
+<p class="caption" id="archCostNext"></p>
+<details><summary>Why a booked attempt can have no update</summary>
+<p>Three clients stopped while preparing uploads. None had started a training call. Each still counted toward the gross limit. We kept each booking, confirmed no remote call had started and submitted the same three starting states with fresh booking IDs. If a call had run, the next step would have been to verify its saved cursor, optimizer, random streams and review history before continuing. A safety failure blocks continuation.</p>
+</details>
+<p><strong>Exit exercise.</strong> Name the architecture you would keep as the reference. Give one reason to run another engineering test and one claim the measurements cannot support.</p>
+</section>

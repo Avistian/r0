@@ -52,3 +52,30 @@ def test_refuse_shifted_targets_and_missing_pairs(classroom: ModuleType, tmp_pat
         writer.writerows(rows[1:])
     with pytest.raises(ValueError, match="48"):
         classroom.read(first, path)
+
+
+def test_continuation_differential_and_predeclared_adjustment(classroom: ModuleType):
+    first = DATA / "medium/errors-10000.csv"
+    second = DATA / "extended/errors-5000.csv"
+    changes = json.loads((DATA / "extended/changes.json").read_text())["contrast"]
+    expected = json.loads((DATA / "extended/decision.json").read_text())
+    contrast = classroom.read(first, second, intervals=True)
+    assert set(contrast) == {"axial", "latent-row"}
+    for arm, result in contrast.items():
+        cell = expected["cells"][arm]
+        effect = cell["vs_control"]
+        assert result["score"] == pytest.approx(cell["skill"]["overall"], abs=1e-12)
+        for actual, field in (
+            ("lead", "overall"),
+            ("ci95", "ci95"),
+            ("ci9875", "family_ci"),
+            ("seed_leads", "per_seed"),
+        ):
+            assert result[actual] == pytest.approx(effect[field], abs=1e-12)
+        for key in ("gain", "change_in_lead"):
+            assert result[key] == pytest.approx(changes[arm][key]["overall"], abs=1e-12)
+        sensitivity = changes[arm]["influence"]
+        assert result["reversals"] == sensitivity["reversals"]
+        for bound, name in (("low", "lowest"), ("high", "highest")):
+            assert result[bound][0] == sensitivity[name]["number"]
+            assert result[bound][1] == pytest.approx(sensitivity[name]["after_omission"], abs=1e-12)
