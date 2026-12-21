@@ -1,11 +1,19 @@
 # Which tabular transformer should r0 scale next?
 
-**Keep the TabICL-like control for now.** On the frozen #367 draw the
+**[The longer comparison is complete.](medium/README.md)** At medium
+width another 5,000 updates helped all three retained models. Latent
+rows led by 0.00233 Skill at 10,000 steps. The lead reversed when
+one dataset was omitted. Keep the control as the reference. See the
+[input audit](uniqueness.md) for the distinction between training
+views, sources and the proposed 50M-table campaign.
+
+## Initial small comparison
+
+On the frozen #367 draw the
 interleaved model finished 0.00077 Skill ahead. That small lead changed
 sign across seeds. None of the three challengers met the 0.01 promotion
 threshold. The control, interleaved model and latent rows all remain
-within 0.01 of the best. Test that group again at the next width before
-committing a large training budget.
+within 0.01 of the best. Those three advanced to the follow-up.
 
 The training repair made this comparison possible. With the original
 recipe, 84 of 96 regression dataset–model pairs gave almost constant
@@ -240,17 +248,15 @@ The direct classification head supports up to ten classes. There is no
 25,000- or 60,000-row accuracy claim here. The 4,096- and 10,240-row
 capacity tensors contain random data and never supply a saved model.
 
-## What to do next
+## Follow-up to the small comparison
 
 1. **Keep the reference stable.** Continue with the restored training
    recipe and the existing label and query checks. Track imbalanced
    classification separately from regression collapse.
-2. **Confirm A, B and C1 at a second width in [#368](https://github.com/Avistian/r0/issues/368).**
-   Freeze the optimizer, exposure and inference rules again, use paired
-   seeds, and verify learning before interpreting scores. Measure matched
-   costs with the same accelerator variant and a representative batch
-   schedule. The remaining $10.01 cannot reserve even one training segment
-   for all six cells at $1.93 per segment.
+2. **Check A, B and C1 at a second width.** The separately funded
+   [medium runs](medium/README.md) repeat all three on paired seeds.
+   The [#368](https://github.com/Avistian/r0/issues/368) scaling question
+   still needs matched accelerator variants and representative batching.
 3. **Test interactions before extrapolating.** A second eligible prior
    crossed with the reference and a finalist would separate a property of
    this particular draw from a reproducible architecture advantage.

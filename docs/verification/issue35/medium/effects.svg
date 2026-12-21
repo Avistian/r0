@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="486" viewBox="0 0 1024 486" font-family="DejaVu Sans, sans-serif" fill="#213446" role="img">
+<title>Skill difference from the control after 10,000 updates</title><desc>Dots show paired means. Lines show 95% intervals from resampling datasets. Values to the right of zero favor the challenger.</desc>
+<rect width="1024" height="486" rx="14" fill="#F8FAFC"/>
+<text x="32" y="38" text-anchor="start" font-size="23" font-weight="650">Skill difference from the control after 10,000 updates</text>
+<text x="32" y="64" text-anchor="start" font-size="14" font-weight="400">Dots show paired means. Lines show 95% intervals from resampling datasets. Values to the right of zero favor the challenger.</text>
+<rect x="34" y="84" width="16" height="16" rx="3" fill="#1D497F"/>
+<text x="58" y="97" text-anchor="start" font-size="15" font-weight="650">A   Control</text>
+<rect x="228" y="84" width="16" height="16" rx="3" fill="#CB5216"/>
+<text x="252" y="97" text-anchor="start" font-size="15" font-weight="650">B   Interleaved</text>
+<rect x="440" y="84" width="16" height="16" rx="3" fill="#007968"/>
+<text x="464" y="97" text-anchor="start" font-size="15" font-weight="650">C1   Latent rows</text>
+<text x="32" y="130" text-anchor="start" font-size="14" font-weight="650">Task</text>
+<text x="152" y="130" text-anchor="start" font-size="14" font-weight="650">Arm</text>
+<text x="796" y="130" text-anchor="end" font-size="14" font-weight="650">Mean</text>
+<text x="990" y="130" text-anchor="end" font-size="14" font-weight="650">95% interval</text>
+<path d="M211.0 144V442" stroke="#D8DFE8"/>
+<text x="211.0" y="464" text-anchor="middle" font-size="12" font-weight="400">-0.02</text>
+<path d="M291.8 144V442" stroke="#D8DFE8"/>
+<text x="291.8" y="464" text-anchor="middle" font-size="12" font-weight="400">-0.01</text>
+<path d="M372.7 144V442" stroke="#D8DFE8"/>
+<text x="372.7" y="464" text-anchor="middle" font-size="12" font-weight="650">0</text>
+<path d="M453.5 144V442" stroke="#D8DFE8"/>
+<text x="453.5" y="464" text-anchor="middle" font-size="12" font-weight="400">+0.01</text>
+<path d="M534.3 144V442" stroke="#D8DFE8"/>
+<text x="534.3" y="464" text-anchor="middle" font-size="12" font-weight="400">+0.02</text>
+<path d="M615.2 144V442" stroke="#D8DFE8"/>
+<text x="615.2" y="464" text-anchor="middle" font-size="12" font-weight="400">+0.03</text>
+<path d="M696.0 144V442" stroke="#D8DFE8"/>
+<text x="696.0" y="464" text-anchor="middle" font-size="12" font-weight="400">+0.04</text>
+<path d="M372.7 144V442" stroke="#1D497F" stroke-width="1.6"/>
+<g id="contrasts">
+<path d="M32 141H990" stroke="#D8DFE8"/>
+<text x="32" y="184" text-anchor="start" font-size="14" font-weight="650">Overall</text>
+<g><title>overall · B   Interleaved</title>
+<text x="168" y="162" text-anchor="middle" font-size="14" font-weight="650">B</text>
+<path d="M341.6 157H423.7" stroke="#CB5216" stroke-width="3" stroke-linecap="round"/>
+<circle cx="381.5" cy="157" r="5" fill="#CB5216"/>
+<text x="796" y="162" text-anchor="end" font-size="14" font-weight="650">+0.0011</text>
+<text x="990" y="162" text-anchor="end" font-size="14" font-weight="400">[-0.0038, +0.0063]</text>
+</g>
+<g><title>overall · C1   Latent rows</title>
+<text x="168" y="184" text-anchor="middle" font-size="14" font-weight="650">C1</text>
+<path d="M334.9 179H477.3" stroke="#007968" stroke-width="3" stroke-linecap="round"/>
+<circle cx="391.5" cy="179" r="5" fill="#007968"/>
+<text x="796" y="184" text-anchor="end" font-size="14" font-weight="650">+0.0023</text>
+<text x="990" y="184" text-anchor="end" font-size="14" font-weight="400">[-0.0047, +0.0130]</text>
+</g>
+<path d="M32 217H990" stroke="#D8DFE8"/>
+<text x="32" y="260" text-anchor="start" font-size="14" font-weight="650">Binary</text>
+<g><title>binary · B   Interleaved</title>
+<text x="168" y="238" text-anchor="middle" font-size="14" font-weight="650">B</text>
+<path d="M375.2 233H452.7" stroke="#CB5216" stroke-width="3" stroke-linecap="round"/>
+<circle cx="408.5" cy="233" r="5" fill="#CB5216"/>
+<text x="796" y="238" text-anchor="end" font-size="14" font-weight="650">+0.0044</text>
+<text x="990" y="238" text-anchor="end" font-size="14" font-weight="400">[+0.0003, +0.0099]</text>
+</g>
+<g><title>binary · C1   Latent rows</title>
+<text x="168" y="260" text-anchor="middle" font-size="14" font-weight="650">C1</text>
+<path d="M355.5 255H420.7" stroke="#007968" stroke-width="3" stroke-linecap="round"/>
+<circle cx="383.5" cy="255" r="5" fill="#007968"/>
+<text x="796" y="260" text-anchor="end" font-size="14" font-weight="650">+0.0013</text>
+<text x="990" y="260" text-anchor="end" font-size="14" font-weight="400">[-0.0021, +0.0059]</text>
+</g>
+<path d="M32 293H990" stroke="#D8DFE8"/>
+<text x="32" y="336" text-anchor="start" font-size="14" font-weight="650">Multiclass</text>
+<g><title>multiclass · B   Interleaved</title>
+<text x="168" y="314" text-anchor="middle" font-size="14" font-weight="650">B</text>
+<path d="M293.8 309H507.8" stroke="#CB5216" stroke-width="3" stroke-linecap="round"/>
+<circle cx="398.7" cy="309" r="5" fill="#CB5216"/>
+<text x="796" y="314" text-anchor="end" font-size="14" font-weight="650">+0.0032</text>
+<text x="990" y="314" text-anchor="end" font-size="14" font-weight="400">[-0.0098, +0.0167]</text>
+</g>
+<g><title>multiclass · C1   Latent rows</title>
+<text x="168" y="336" text-anchor="middle" font-size="14" font-weight="650">C1</text>
+<path d="M275.2 331H674.9" stroke="#007968" stroke-width="3" stroke-linecap="round"/>
+<circle cx="427.2" cy="331" r="5" fill="#007968"/>
+<text x="796" y="336" text-anchor="end" font-size="14" font-weight="650">+0.0067</text>
+<text x="990" y="336" text-anchor="end" font-size="14" font-weight="400">[-0.0121, +0.0374]</text>
+</g>
+<path d="M32 369H990" stroke="#D8DFE8"/>
+<text x="32" y="412" text-anchor="start" font-size="14" font-weight="650">Regression</text>
+<g><title>regression · B   Interleaved</title>
+<text x="168" y="390" text-anchor="middle" font-size="14" font-weight="650">B</text>
+<path d="M289.9 385H393.7" stroke="#CB5216" stroke-width="3" stroke-linecap="round"/>
+<circle cx="337.3" cy="385" r="5" fill="#CB5216"/>
+<text x="796" y="390" text-anchor="end" font-size="14" font-weight="650">-0.0044</text>
+<text x="990" y="390" text-anchor="end" font-size="14" font-weight="400">[-0.0102, +0.0026]</text>
+</g>
+<g><title>regression · C1   Latent rows</title>
+<text x="168" y="412" text-anchor="middle" font-size="14" font-weight="650">C1</text>
+<path d="M319.1 407H400.2" stroke="#007968" stroke-width="3" stroke-linecap="round"/>
+<circle cx="363.8" cy="407" r="5" fill="#007968"/>
+<text x="796" y="412" text-anchor="end" font-size="14" font-weight="650">-0.0011</text>
+<text x="990" y="412" text-anchor="end" font-size="14" font-weight="400">[-0.0066, +0.0034]</text>
+</g>
+</g>
+</svg>

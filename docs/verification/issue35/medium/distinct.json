@@ -1,0 +1,16 @@
+{
+  "features_only": {
+    "duplicates": 0,
+    "overlap": 0,
+    "unique": 40000,
+    "unique_monitors": 96
+  },
+  "monitors": 96,
+  "training": 40000,
+  "with_targets": {
+    "duplicates": 0,
+    "overlap": 0,
+    "unique": 40000,
+    "unique_monitors": 96
+  }
+}
