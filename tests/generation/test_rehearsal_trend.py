@@ -57,3 +57,29 @@ def test_trend_refuses_other_panels_or_clock_reversal(trend: Any, tmp_path: Path
         trend.render([(0, tmp_path / "a"), (10000, tmp_path / "b")])
     with pytest.raises(ValueError, match="order"):
         trend.render([(10000, tmp_path / "a"), (10000, tmp_path / "a")])
+
+
+def test_same_clock_live_view_holds_back_unmatched_scores(trend: Any, tmp_path: Path) -> None:
+    base = tmp_path / "base"
+    base.mkdir()
+    (base / "curve").mkdir()
+    point(base / "initial", 1.4)
+    point(base / "curve" / "A-0010000", 0.9)
+    point(base / "curve" / "B-0010000", 0.8)
+    rows = [(0, tmp_path / "init"), (10000, tmp_path / "a"), (900000, tmp_path / "b")]
+    for item, y in zip(rows, [1.4, 0.87, 0.49], strict=True):
+        point(item[1], y)
+    for path in [base / "initial" / "A.json", tmp_path / "init" / "A.json"]:
+        path.write_text(json.dumps({**json.loads(path.read_text()), "weights": "equal"}))
+    assert "pending" in trend.matched(rows[:1], base)
+    text = trend.matched(rows, base)
+    assert "10,000" in text
+    assert "900,000" not in text
+    assert "−0.03000" in text
+    point(tmp_path / "c", 0.2, panel="wrong")
+    with pytest.raises(ValueError, match="panel"):
+        trend.matched([*rows, (991200, tmp_path / "c")], base)
+    path = base / "initial" / "A.json"
+    path.write_text(json.dumps({**json.loads(path.read_text()), "weights": "changed"}))
+    with pytest.raises(ValueError, match="initial"):
+        trend.matched(rows, base)

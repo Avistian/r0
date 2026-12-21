@@ -247,7 +247,7 @@ def skill(root, total):
     )
 
 
-def panels(root, total):
+def panels(root, total, control=None):
     rows = [(0, root / "initial")]
     for folder in (root / "curve").glob("[ABC]-???????"):
         t = OFFSETS[folder.name[0]] + int(folder.name[2:])
@@ -283,22 +283,25 @@ def panels(root, total):
             name = f"{title} · {int(roc[k]['datasets'])} datasets"
             lines.append(line(name, pretty(float(roc[k]["auc"]))))
         break
-    lines.extend(["</section>", trend.render(rows), skill(root, total)])
+    lines.append("</section>")
+    if control:
+        lines.append(trend.matched(rows, control))
+    lines.extend([trend.render(rows), skill(root, total)])
     return "".join(lines)
 
 
-def render(root, meter, *, static=False):
+def render(root, meter, *, static=False, control=None):
     template = Path(__file__).resolve().parents[2] / "docs/verification/rehearsal/live.html.in"
     return Template(template.read_text()).substitute(
         stage=meter.stage,
-        status=meter.status,
+        status=meter.status + (" · Rising" if budget.RISING else " · Control"),
         refresh="" if static else '<meta http-equiv="refresh" content="12">',
         processed=f"{meter.total:,}",
         fraction=f"{meter.total / 10000:.3f}",
         applied=f"{meter.applied:,}",
         saved=f"{meter.saved:,}",
         remaining=f"{TOTAL - meter.total:,}",
-        validation=panels(root, meter.total),
+        validation=panels(root, meter.total, control),
         training=meter.training(),
         timestamp=datetime.now().astimezone().strftime("%Y-%m-%d %H:%M:%S %Z"),
         note="Saved reading. See the verified curve for the readiness decision."
@@ -314,6 +317,7 @@ def main():
     parser.add_argument("--stage", choices=OFFSETS)
     parser.add_argument("--start", type=int, help="initial global count, including earlier stages")
     parser.add_argument("--out", type=Path, help="operator display directory")
+    parser.add_argument("--control-root", type=Path, help="local-only comparison for rising")
     parser.add_argument("--static", action="store_true", help="save a reading from an existing log")
     args = parser.parse_args()
     cache = args.root / "shape_index.json"
@@ -324,11 +328,19 @@ def main():
     if not args.stage or args.start is None or not args.out:
         parser.error("supply --stage, --start and --out to read a stream")
     m = Meter(args.stage, args.start, json.loads(cache.read_bytes())[args.stage])
+    if args.control_root and not budget.RISING:
+        parser.error("only the rising arm can name a control")
+    args.out.mkdir(parents=True, exist_ok=True)
     out = args.out / "Progress.html"
 
     def write():
         tmp = out.with_suffix(".pending")
-        tmp.write_text(render(args.root, m, static=args.static))
+        page = render(args.root, m, static=args.static, control=args.control_root)
+        if args.control_root and not (args.out / "Development.html").exists():
+            page = page.replace('href="Development.html"', 'href="../Development.html"').replace(
+                "Explore the verified development curve", "Explore the control’s development curve"
+            )
+        tmp.write_text(page)
         tmp.replace(out)
         return time.monotonic()
 

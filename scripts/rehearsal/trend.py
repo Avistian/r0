@@ -57,3 +57,42 @@ font-variant-numeric:tabular-nums;border-spacing:.65em .3em">
 <small>Change from {before[0]:,} to {after[0]:,} tables. Negative means improvement.
 Local validation can finish out of order. Only scored checkpoints appear here.</small>
 </section>"""
+
+
+def matched(rows, control):
+    """Compare the latest shared total, even if the two runs are in different stages."""
+    paths = {0: control / "initial"}
+    offsets = {"A": 0, "B": 981200, "C": 997600}
+    for path in (control / "curve").glob("[ABC]-???????"):
+        t = offsets[path.name[0]] + int(path.name[2:])
+        if (path / "A.json").is_file():
+            if t in paths:
+                raise ValueError("duplicate control score")
+            paths[t] = path
+    first = json.loads((paths[0] / "A.json").read_bytes())
+    init = json.loads((rows[0][1] / "A.json").read_bytes())
+    if not first.get("weights") or first["weights"] != init.get("weights") or rows[0][0] != 0:
+        raise ValueError("different initial weights")
+    if first["scores"]["panel"] != init["scores"]["panel"]:
+        raise ValueError("different baseline panel")
+    newer = dict(history(rows))
+    old = dict(history([(t, paths[t]) for t in sorted(paths) if t in newer]))
+    total = max(old)
+    if not total:
+        return "<p>Control comparison pending a shared training checkpoint.</p>"
+    body = []
+    for label, x, y in zip(
+        ("Mean", "Binary", "Multiclass", "Regression"), old[total], newer[total], strict=True
+    ):
+        delta = f"{y - x:+.5f}".replace("-", "−")
+        body.append(
+            f"<tr><th scope='row'>{label}</th><td>{x:.5f}</td><td>{y:.5f}</td><td>{delta}</td></tr>"
+        )
+    return f"""<section>
+<h3>Matched results · {total:,} tables each</h3>
+<p>Relative loss with up to 4,096 context labels. A negative change favors the rising run.</p>
+<div style="overflow:auto"><table style="width:100%;text-align:right;font-size:.88em;
+font-variant-numeric:tabular-nums;border-spacing:.65em .3em">
+<thead><tr><th>Task</th><th>Control</th><th>Rising</th><th>Change</th></tr></thead>
+<tbody>{"".join(body)}</tbody></table></div>
+<small>Only checkpoints at identical training counts enter this comparison.</small></section>"""
