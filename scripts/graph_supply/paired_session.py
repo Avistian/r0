@@ -42,6 +42,8 @@ class Session:
         clock=time.monotonic,
     ):
         self.monitor = None
+        if layout is not None and reviewer is None:
+            raise ValueError("campaign allocation requires a development reviewer")
         if reviewer is not None:
             if not callable(reviewer) or validate is not None or panel is not None:
                 raise ValueError("use only the fixed validation protocol with a reviewer")

@@ -292,6 +292,8 @@ def advance_pair(root, windows, *, source_digest, evidence, layout=None, invento
 
         check_completion(state, layout, inventory)
     monitored = source["classification"]["plan"].get("validation_panel") == on_track.VERSION
+    if campaign_stage and not monitored:
+        raise ValueError("campaign transfer requires a full development review")
     if monitored:
         on_track.verify(
             (state.get("journal") or {}).get("validation", {}),

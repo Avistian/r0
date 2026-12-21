@@ -44,6 +44,7 @@ def review(rules: Any, scope: str, loss: float) -> dict[str, Any]:
             task: k for task, k in zip(rules.TASKS, rules.AT_CAP[scope], strict=True) if k
         },
         full_length_relative_loss=loss,
+        **({} if scope == "fast" else {"short_length_relative_loss": loss}),
         seconds=1.5,
         by_task=dict(binary=a, multiclass=a, regression=b),
         loss=fmean((loss, loss, loss)),
@@ -90,6 +91,19 @@ def test_separate_monitoring_clocks_and_reset_on_tie(modules: Any) -> None:
         ):
             with pytest.raises(ValueError, match="development|panel"):
                 rules.validate({**start, field: value}, stage)
+
+
+def test_stage_reports_are_checked_for_each_context_length(modules: Any) -> None:
+    rules = modules.review_rules
+    for scope in ("A", "B", "C"):
+        data = review(rules, scope, 0.5)
+        assert rules.validate(data, scope) == 0.5
+        for wrong in (0.25, -0.01, float("nan"), None):
+            with pytest.raises(ValueError, match="length"):
+                rules.validate(dict(data, short_length_relative_loss=wrong), scope)
+        data.pop("short_length_relative_loss")
+        with pytest.raises(ValueError, match="fields"):
+            rules.validate(data, scope)
 
 
 def pair(m: Any, stage: str = "A") -> Any:

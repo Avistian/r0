@@ -92,3 +92,42 @@ def test_failed_release_does_not_leave_decision(
     with pytest.raises(ValueError, match="monitor"):
         report.build(tmp_path, tmp_path, tmp_path, tmp_path, final)
     assert not final.exists()
+
+
+def test_budget_protects_the_remaining_cells_during_recovery() -> None:
+    from decimal import Decimal
+
+    budget = import_module("architecture35.budget")
+    follow = import_module("architecture35.continuation")
+    survey = dict(phase="survey", utc="hold")
+    cells: list[tuple[str, int]] = list(follow.PARENTS)
+    arm, seed = cells[0]
+    models = [a for a, _ in cells]
+    packet = dict(
+        funded_by="hold",
+        survey="app",
+        recipe=dict(arm=arm, seed=seed),
+        funding=dict.fromkeys(models, 2),
+        start=0,
+    )
+    attempt = budget.maximum("train")
+    budget.protect([survey], packet, 11 * attempt)
+    with pytest.raises(ValueError, match="paired"):
+        budget.protect([survey], packet, 11 * attempt - Decimal("0.001"))
+    previous = dict(phase="train", packet=packet)
+    first_retry = dict(packet, start=1000)
+    budget.protect([survey, previous], first_retry, 10 * attempt)
+    with pytest.raises(ValueError, match="paired"):
+        budget.protect(
+            [survey, previous, dict(phase="train", packet=first_retry)],
+            dict(packet, start=2000),
+            9 * attempt,
+        )
+    with pytest.raises(ValueError, match="funding"):
+        budget.protect(
+            [survey, previous],
+            dict(first_retry, funding=dict.fromkeys(models, 1)),
+            10 * attempt,
+        )
+    with pytest.raises(ValueError, match="funding"):
+        budget.protect([survey], dict(packet, funding={arm: 1}), 11 * attempt)

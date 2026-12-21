@@ -11,6 +11,7 @@ from unittest.mock import Mock
 import numpy as np
 import pytest
 import torch
+from test_graph_validation_gates import confidence, review
 
 
 @pytest.fixture
@@ -18,6 +19,7 @@ def study(monkeypatch: pytest.MonkeyPatch) -> Any:
     monkeypatch.setattr(sys, "path", ["scripts", "scripts/mixture366", *sys.path])
     names = (
         "campaign",
+        "on_track",
         "curriculum",
         "input_receipts",
         "input_replay",
@@ -45,6 +47,14 @@ def study(monkeypatch: pytest.MonkeyPatch) -> Any:
     )
     m.layout, m.case, m.series, m.inventory = layout, case, series, [receipt]
     m.device = torch.device("cpu")
+
+    def reviewed(path: Path, sha: str, scope: str) -> dict[str, Any]:
+        assert m.on_track.file_digest(path) == sha
+        return dict(sha256=sha, scores=review(m.on_track.review_rules, scope, 0.5))
+
+    m.reviewer = reviewed
+    probe = m.on_track.fixed_probe
+    monkeypatch.setattr(probe, "assess", Mock(return_value=confidence(probe)))
     return m
 
 
@@ -155,8 +165,7 @@ def test_full_declared_stage_can_advance_after_real_online_input_checks(
         tmp_path,
         w,
         {k: plan for k in w},
-        Mock(return_value={"holdout": 0.8}),
-        panel="synthetic",
+        reviewer=m.reviewer,
         inventory=m.inventory,
         layout=m.layout,
     )
@@ -194,6 +203,10 @@ def test_full_declared_stage_can_advance_after_real_online_input_checks(
     ):
         with pytest.raises(ValueError, match="allocation"):
             promote(wrong)
+    with monkeypatch.context() as patch:
+        patch.setattr(m.on_track, "VERSION", "changed-protocol")
+        with pytest.raises(ValueError, match="review"):
+            promote(m.layout)
     promote(m.layout)
     other = m.curriculum.Layout((200, 200, 49_999_600), 1)
     b = other.at(200)
@@ -207,8 +220,7 @@ def test_full_declared_stage_can_advance_after_real_online_input_checks(
             tmp_path / "B",
             incoming,
             {k: next_plan for k in incoming},
-            Mock(return_value={"holdout": 0.8}),
-            panel="synthetic",
+            reviewer=m.reviewer,
             inventory=[row],
             layout=other,
         )
@@ -287,12 +299,22 @@ def test_approved_replay_cannot_be_cleared_on_consumer_entry(study: Any, tmp_pat
         for k in (True, False)
     }
     plan = dict(stage="A", offset=m.case.offset, seed=1, version=m.input_replay.VERSION, steps=6)
+    with pytest.raises(ValueError, match="reviewer"):
+        m.paired_session.Session(
+            tmp_path,
+            models,
+            {k: plan for k in models},
+            Mock(return_value={"holdout": 0.8}),
+            panel="synthetic",
+            inventory=m.inventory,
+            layout=m.layout,
+        )
+    assert not list(tmp_path.iterdir())
     session = m.paired_session.Session(
         tmp_path,
         models,
         {k: plan for k in models},
-        Mock(return_value={"holdout": 0.8}),
-        panel="synthetic",
+        reviewer=m.reviewer,
         inventory=m.inventory,
         layout=m.layout,
     )

@@ -184,11 +184,14 @@ def test_shared_ledger_seals_first_phase_and_charges_all_attempts(
     assert records[-1]["screen_usd"] == "25.78676784"
     with pytest.raises(ValueError, match="sealed"):
         budget.next_record(records, "train", dict(profile="medium"))
-    training = dict(
-        packet, phase="train", survey="app", funded_by=records[budget.PARENT_COUNT]["utc"]
+    training: dict[str, Any] = dict(
+        packet, phase="train", survey="app", funded_by=records[-1]["utc"]
     )
-    for _ in range(12):
-        records.append(budget.next_record(records, "train", training))
+    cells: list[tuple[str, int]] = list(import_module("architecture35.continuation").PARENTS)
+    training["funding"] = dict.fromkeys([arm for arm, _ in cells], 2)
+    for arm, seed in cells * 2:
+        row = dict(training, recipe=dict(arm=arm, seed=seed))
+        records.append(budget.next_record(records, "train", row))
     assert records[-1]["screen_usd"] == "48.98601456"
     assert records[-1]["gross_usd"] == "413.95280904"
     with pytest.raises(ValueError, match="cap"):

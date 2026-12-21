@@ -156,6 +156,11 @@ def summarize(rows, scope):
         fields = ("rmse", "r2") if task == "regression" else ("log_loss", "normalized_accuracy")
         tasks[task] = {k: fmean(r[k] for r in group) for k in ("relative_loss", *fields)}
     full = [r for r in rows if r["context"] == CAPS[scope]]
+    lengths = {}
+    if scope != "fast":
+        lengths["short_length_relative_loss"] = fmean(
+            r["relative_loss"] for r in rows if r["context"] < CAPS[scope]
+        )
     loss = fmean(m["relative_loss"] for m in tasks.values())
     if not 0 <= loss < math.inf or not all(
         math.isfinite(x) for m in tasks.values() for x in m.values()
@@ -173,6 +178,7 @@ def summarize(rows, scope):
         full_length=dict(Counter(r["task"] for r in full if r["split"] == 0)),
         full_length_relative_loss=fmean(r["relative_loss"] for r in full) if full else None,
         by_task=tasks,
+        **lengths,
         loss=loss,
     )
 

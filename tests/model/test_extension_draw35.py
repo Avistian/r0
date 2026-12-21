@@ -70,8 +70,15 @@ def test_first_half_before_reusing_a_source(size: int, monkeypatch: pytest.Monke
     n = (size + 1) // 2
     members = [SimpleNamespace(key=i) for i in range(n)]
     positions = [(i, members[i % n]) for i in range(size)]
-    monkeypatch.setattr(draw.study, "check_slot", lambda *_: None)
-    monkeypatch.setattr(draw.design, "coordinates", lambda rows: np.array([[r.key] for r in rows]))
+
+    def coordinates(rows: list[SimpleNamespace]) -> np.ndarray[Any, np.dtype[np.float64]]:
+        return np.array([[int(r.key)] for r in rows], dtype=np.float64)
+
+    def check_slot(old: SimpleNamespace, new: SimpleNamespace) -> None:
+        assert old.key == new.key
+
+    monkeypatch.setattr(draw.study, "check_slot", check_slot)
+    monkeypatch.setattr(draw.design, "coordinates", coordinates)
     paired = draw.assign(positions, members, {i: [] for i in range(size)})
     assert [paired[i][1] for i in range(size)] == [0] * n + [2] * (size - n)
     assert [paired[i][0].key for i in range(size)] == [i % n for i in range(size)]

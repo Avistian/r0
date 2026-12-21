@@ -42,8 +42,11 @@ def validate(result, scope):
         min_context=620,
         full_length={task: k for task, k in zip(TASKS, AT_CAP[scope], strict=True) if k},
     )
-    if set(result) != set(expected) | {"by_task", "loss", "full_length_relative_loss", "seconds"}:
-        raise ValueError("unexpected development fields")
+    fields = {"by_task", "loss", "full_length_relative_loss", "seconds"}
+    if scope != "fast":
+        fields.add("short_length_relative_loss")
+    if set(result) != set(expected) | fields:
+        raise ValueError("unexpected development panel fields")
     if any(result.get(key) != value for key, value in expected.items()):
         raise ValueError("different panel, context or split count")
     by_task = result["by_task"]
@@ -71,6 +74,24 @@ def validate(result, scope):
         or not 0 < result["seconds"] < math.inf
     ):
         raise ValueError("invalid aggregate development receipt")
+    if scope != "fast":
+        # The unweighted mean across datasets must agree under either partition.
+        short = result["short_length_relative_loss"]
+        full_count = sum(AT_CAP[scope])
+        tasks_total = math.fsum(
+            by_task[t]["relative_loss"] * n for t, n in zip(TASKS, (29, 7, 12), strict=True)
+        )
+        if (
+            type(short) not in (int, float)
+            or not 0 <= short < math.inf
+            or not math.isclose(
+                tasks_total,
+                full_count * result["full_length_relative_loss"] + (48 - full_count) * short,
+                rel_tol=1e-12,
+                abs_tol=1e-12,
+            )
+        ):
+            raise ValueError("inconsistent development length breakdown")
     return loss
 
 

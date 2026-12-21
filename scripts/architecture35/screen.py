@@ -38,26 +38,38 @@ def horizon(seconds, remaining_usd):
     return max((n for n in train.HORIZONS if n * max(seconds.values()) <= capacity), default=0)
 
 
+def segments_per_arm(steps, seconds, overhead):
+    productive = budget.TIMEOUTS["train"] - 350
+    return {
+        arm: math.ceil((steps * cost + overhead[arm]) * 1.15 / productive)
+        for arm, cost in seconds.items()
+    }
+
+
+def continuation_segments(seconds, probes):
+    if (
+        not probes
+        or probes.keys() != seconds.keys()
+        or not all(0 < t < math.inf for t in probes.values())
+    ):
+        raise ValueError("missing or invalid fixed probe survey")
+    passes = 1 + continuation.STEPS // fixed_probe.EVERY
+    return segments_per_arm(
+        continuation.STEPS, seconds, {arm: passes * t for arm, t in probes.items()}
+    )
+
+
 def medium_horizon(seconds, remaining_usd, *, extend=False, probes=None):
     """Cost all six cells. Only the original survey requires a separate spare."""
     if set(seconds) != set(train.RETAINED) or not all(0 < x < math.inf for x in seconds.values()):
         raise ValueError("invalid or missing medium survey")
-    productive = budget.TIMEOUTS["train"] - 350
-    overhead = dict.fromkeys(seconds, 0)
     if extend:
-        if (
-            not probes
-            or probes.keys() != seconds.keys()
-            or not all(0 < t < math.inf for t in probes.values())
-        ):
-            raise ValueError("missing or invalid fixed probe survey")
-        passes = 1 + continuation.STEPS // fixed_probe.EVERY
-        overhead = {arm: passes * t for arm, t in probes.items()}
-    for steps in (continuation.STEPS,) if extend else reversed(train.LONG_STEPS):
-        segments = sum(
-            math.ceil((steps * s + overhead[a]) * 1.15 / productive) for a, s in seconds.items()
-        )
-        jobs = len(frozen.SCHEDULES) * segments + (0 if extend else 1)
+        counts = continuation_segments(seconds, probes)
+        jobs = len(frozen.SCHEDULES) * sum(counts.values())
+        return continuation.STEPS if jobs * budget.maximum("train") <= remaining_usd else 0
+    for steps in reversed(train.LONG_STEPS):
+        segments = sum(segments_per_arm(steps, seconds, dict.fromkeys(seconds, 0)).values())
+        jobs = len(frozen.SCHEDULES) * segments + 1
         if jobs * budget.maximum("train") <= remaining_usd:
             return steps
     return 0

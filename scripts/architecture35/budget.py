@@ -4,6 +4,7 @@ import fcntl
 import hashlib
 import json
 import os
+from collections import Counter
 from contextlib import ExitStack
 from datetime import UTC, datetime
 from decimal import Decimal
@@ -79,6 +80,29 @@ def pairing(records, phase, packet):
         raise ValueError("missing, stale or inconsistent survey funding")
 
 
+def protect(records, packet, remaining):
+    """Do not spend the outstanding pairs' allocation on excess retries for one model."""
+    from . import continuation
+
+    planned = packet.get("funding", {})
+    if set(planned) != {arm for arm, _ in continuation.PARENTS} or any(
+        type(n) is not int or n < 1 for n in planned.values()
+    ):
+        raise ValueError("incomplete paired funding")
+    counts = Counter()
+    for entry in [*(r["packet"] for r in records if r["phase"] == "train"), packet]:
+        recipe = entry["recipe"]
+        cell = (recipe["arm"], recipe["seed"])
+        if cell not in continuation.PARENTS or entry.get("funding") != planned:
+            raise ValueError("inconsistent paired funding")
+        counts[cell] += 1
+    outstanding = sum(
+        max(0, planned[arm] - counts[arm, seed]) for arm, seed in continuation.PARENTS
+    )
+    if outstanding * maximum("train") > remaining:
+        raise ValueError("insufficient remaining funds for the paired runs")
+
+
 def next_record(records, phase, packet):
     medium = packet.get("profile") == "medium"
     if packet.get("extend"):
@@ -110,6 +134,8 @@ def next_record(records, phase, packet):
         raise ValueError("architecture screen cap exceeded")
     if packet.get("extend"):
         pairing(records[PARENT_COUNT:], phase, packet)
+        if phase == "train":
+            protect(records[PARENT_COUNT:], packet, LIMIT - used)
     return dict(
         phase=phase,
         packet=packet,

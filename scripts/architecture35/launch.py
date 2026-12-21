@@ -119,7 +119,10 @@ def bind_survey(payload, folder, ledgers):
         raise ValueError("survey is missing from this ledger")
     payload["survey"] = plan["app"]
     if payload.get("extend"):
+        from . import screen
+
         payload["funded_by"] = reservation["utc"]
+        payload["funding"] = screen.continuation_segments(plan["seconds"], plan["probe_seconds"])
 
 
 def bind_pilot(payload, folder, ledgers):
