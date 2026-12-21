@@ -226,7 +226,7 @@ def build(root, ledgers, folder, *, through=None):
         folder,
         "refusals",
         (
-            dict(stage=s["stage"], reason=k, refused=v)
+            dict(stage=s["stage"], reason=k, refused=v, cpu_s=s["service"]["reason_cpu"][k])
             for s in stages
             for k, v in sorted(s["service"]["reasons"].items())
         ),

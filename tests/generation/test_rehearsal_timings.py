@@ -83,3 +83,32 @@ def test_refusals_cost_worker_time_and_extras_do_not_count(timing: Any) -> None:
     assert stats["refused"] == 1
     assert stats["speculative"] == 1
     assert stats["reasons"] == {"oob": 1}
+
+
+def test_group_numerical_refusals_without_dropping_their_cost(timing: Any) -> None:
+    service = timing.Service()
+    for part in ("0..197", "0..198", "4096..8192"):
+        service.add(
+            dict(
+                section="attempt",
+                group="typed",
+                status="refused",
+                reason="nonfinite graph rows " + part,
+                cpu=0.25,
+                wall=0.3,
+            )
+        )
+    service.add(
+        dict(
+            section="attempt",
+            group="equal",
+            status="refused",
+            reason="nonfinite graph component",
+            cpu=0.2,
+            wall=0.25,
+        )
+    )
+    result = service.stats()
+    assert result["reasons"] == {"nonfinite graph rows": 3, "nonfinite graph component": 1}
+    assert result["reason_cpu"]["nonfinite graph rows"] == pytest.approx(0.75)
+    assert sum(result["reason_cpu"].values()) == pytest.approx(result["refused_cpu_s"])

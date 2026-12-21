@@ -3,6 +3,7 @@
 import gzip
 import json
 import math
+import re
 from collections import Counter, defaultdict
 
 from graph_supply import demand, stability, step_training
@@ -14,6 +15,7 @@ class Service:
     def __init__(self):
         self.by = defaultdict(Counter)
         self.reasons = Counter()
+        self.reason_cpu = Counter()
         self.extra = Counter()
 
     def add(self, r):
@@ -30,7 +32,12 @@ class Service:
             group["accepted"] += 1
         elif r["status"] == "refused":
             group.update(dict(refused=1, refused_cpu_s=cpu, refused_wall_s=wall))
-            self.reasons[r["reason"]] += 1
+            reason = r["reason"]
+            if re.fullmatch(r"nonfinite graph rows [0-9]+\.\.[0-9]+", reason):
+                # Full slab ranges stay in the individual attempt receipts.
+                reason = "nonfinite graph rows"
+            self.reasons[reason] += 1
+            self.reason_cpu[reason] += cpu
         else:
             raise ValueError("unknown attempt")
 
@@ -38,7 +45,13 @@ class Service:
         combined = Counter()
         for row in self.by.values():
             combined.update(row)
-        return dict(**combined, **self.extra, reasons=self.reasons, by_group=self.by)
+        return dict(
+            **combined,
+            **self.extra,
+            reasons=self.reasons,
+            reason_cpu=self.reason_cpu,
+            by_group=self.by,
+        )
 
 
 def utilization(rows, flops, seconds):
