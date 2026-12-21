@@ -18,7 +18,7 @@ def text(x, y, label, size=14, *, anchor="start", bold=False):
     )
 
 
-def frame(title, note):
+def frame(title, note, *, arms=ARMS):
     items = [
         '<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="486" viewBox="0 0 1024 486" '
         'font-family="DejaVu Sans, sans-serif" fill="#213446" role="img">',
@@ -27,7 +27,8 @@ def frame(title, note):
         text(32, 38, title, 23, bold=True),
         text(32, 64, note),
     ]
-    for x, (label, color) in zip((34, 228, 440, 681), ARMS.values(), strict=True):
+    for x, name in zip((34, 228, 440, 681)[: len(arms)], arms, strict=True):
+        label, color = ARMS[name]
         items.extend(
             [
                 f'<rect x="{x}" y="84" width="16" height="16" rx="3" fill="{color}"/>',
@@ -38,10 +39,12 @@ def frame(title, note):
 
 
 def calibration(curves):
+    arms = {a: v for a, v in ARMS.items() if a in curves}
     items = frame(
         "Calibration on the development panel",
         "Each dot represents one confidence bin. Larger dots carry more weight. "
         "The diagonal marks perfect calibration.",
+        arms=arms,
     )
     for task, left in (("binary", 77), ("multiclass", 576)):
         items.append(text(left, 137, task.capitalize(), 17, bold=True))
@@ -62,7 +65,7 @@ def calibration(curves):
             ]
         )
         dots = []
-        for arm, (_, color) in ARMS.items():
+        for arm, (_, color) in arms.items():
             data = curves[arm][task]
             mass = sum(d["mass"] for d in data if d)
             if len(data) != 10 or not math.isclose(mass, 1):
@@ -86,12 +89,14 @@ def calibration(curves):
 
 
 def residuals(curves):
+    arms = {a: v for a, v in ARMS.items() if a in curves}
     items = frame(
         "Where the regression errors fall",
         "Residual equals prediction minus target, divided by the query target standard deviation. "
         "Bars show mass in each bin.",
+        arms=arms,
     )
-    values = {a: curves[a]["regression"] for a in ARMS}
+    values = {a: curves[a]["regression"] for a in arms}
     for v in values.values():
         if len(v) != 12 or not math.isclose(sum(v), 1) or min(v) < 0:
             raise ValueError("invalid residual probability mass")
@@ -113,7 +118,7 @@ def residuals(curves):
         )
     items.append('<g id="bins">')
     for i in range(12):
-        for j, (arm, (_, color)) in enumerate(ARMS.items()):
+        for j, (arm, (_, color)) in enumerate(arms.items()):
             x = 66 + i * 76 + 10 + j * 14
             h = 260 * values[arm][i] / top
             items.append(
@@ -130,11 +135,12 @@ def residuals(curves):
     return "\n".join(items)
 
 
-def effects(decision):
+def effects(decision, *, steps=5000):
     """Keep the average and each task on one Skill scale with paired percentile intervals."""
     data = []
+    arms = [a for a in ARMS if a in decision["cells"]]
     for group, task in enumerate(("overall", "binary", "multiclass", "regression")):
-        for i, arm in enumerate(list(ARMS)[1:]):
+        for i, arm in enumerate(arms[1:]):
             effect = decision["cells"][arm]["vs_control"]
             if group:
                 delta, interval = effect["by_task"][task], effect["task_ci95"][task]
@@ -155,9 +161,10 @@ def effects(decision):
         return round(211 + 485 * (100 * value - left) / (right - left), 1)
 
     items = frame(
-        "Skill difference from the control after 5,000 updates",
+        f"Skill difference from the control after {steps:,} updates",
         "Dots show paired means. Lines show 95% intervals from resampling datasets. "
         "Values to the right of zero favor the challenger.",
+        arms=arms,
     )
     items.extend(
         [

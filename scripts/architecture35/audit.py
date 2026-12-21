@@ -8,6 +8,8 @@ from pathlib import Path
 
 from . import budget, compute, frozen, monitors, screen, stability, train
 
+LOSS_PERIOD = 500
+
 
 def read(path):
     return json.loads(path.read_text())
@@ -237,7 +239,7 @@ def interval(recipe, entries, event, start):
     return position
 
 
-def learning(entries, events, period=500):
+def learning(entries, events, period=LOSS_PERIOD):
     """Reduce logged interval means with the number of active updates per specialist."""
     cursor, rows = 0, []
     counts, totals = Counter(), Counter()
@@ -274,6 +276,24 @@ def learning(entries, events, period=500):
     return rows
 
 
+def monitor_history(recipe, rows):
+    """Keep interim checks across restarts without selecting on early scores."""
+    if (
+        [e["step"] for e in rows] != [1500, recipe.steps // 2]
+        or any(
+            e["stage"] != "monitor"
+            or e.get("monitor") != monitors.DATA
+            or e["arm"] != recipe.arm
+            or e["seed"] != recipe.seed
+            or e["method"] != recipe.method
+            or e["passed"] != stability.passes(e["metrics"], profile=recipe.profile)
+            for e in rows
+        )
+        or rows[-1]["metrics"]["regression"]["spread"] < 0.001
+    ):
+        raise ValueError("unmatched or collapsed medium monitor")
+
+
 def cell(folders, recipe, meta, qualification):
     """Trace each activated specialist through the exact sequence of updates and resumes."""
     entries = frozen.ordered(meta, recipe.seed)
@@ -281,6 +301,7 @@ def cell(folders, recipe, meta, qualification):
     fingerprints = {}
     checkpoints = {}
     calls, training, devices = [], [], []
+    interim = []
     for index, folder in enumerate(folders):
         res, result, events = receipt(folder, allow_partial=index < len(folders) - 1)
         packet = res["packet"]
@@ -307,6 +328,10 @@ def cell(folders, recipe, meta, qualification):
                 clock += e["seconds"]
                 total_flops += e["forward_flops"]
                 training.append(e)
+            elif e["stage"] == "monitor":
+                if e["step"] != cursor:
+                    raise ValueError("wrong monitor step")
+                interim.append(e)
             elif e["stage"] == "checkpoint":
                 if e["step"] != cursor:
                     raise ValueError("wrong checkpoint step")
@@ -320,6 +345,8 @@ def cell(folders, recipe, meta, qualification):
         devices.append(events[0]["gpu"])
     if cursor != recipe.steps or cursor // 2 not in checkpoints:
         raise ValueError("incomplete run")
+    if recipe.profile == "medium":
+        monitor_history(recipe, interim)
     confirmation = None
     if recipe.method != "original":
         rows = [e for e in events if e["stage"] == "confirmation"]
@@ -342,6 +369,7 @@ def cell(folders, recipe, meta, qualification):
         fingerprints=fingerprints,
         checkpoints=checkpoints,
         confirmation=confirmation,
+        interim=interim,
         calls=calls,
         devices=devices,
         counts=counts,

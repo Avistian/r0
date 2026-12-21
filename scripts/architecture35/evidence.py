@@ -3,18 +3,35 @@
 import csv
 import json
 import math
+import re
 from collections import Counter
 from decimal import Decimal
 
 import numpy as np
 from mixture367.mixture_validation import relative_skill
 
-from . import audit, budget, compute, confirm, diagnostics, frozen, rank, stability, train
+from . import (
+    audit,
+    budget,
+    compute,
+    confirm,
+    diagnostics,
+    frozen,
+    monitors,
+    rank,
+    screen,
+    stability,
+    train,
+)
 
-KEYS = tuple((arm, seed) for arm in train.ARMS for seed in frozen.SCHEDULES)
+
+def keys(profile):
+    return tuple((arm, seed) for arm in train.arms(profile) for seed in frozen.SCHEDULES)
+
+
+KEYS = keys("small")
 ATTRIBUTES = ("categorical", "missing", "imbalanced")
 DIMS = ("features", "context", "queries")
-COLUMNS = ("number", "task", *DIMS, *ATTRIBUTES, "simple", *(f"{a}_{s}" for a, s in KEYS))
 
 
 def write_csv(path, rows):
@@ -28,12 +45,15 @@ def write_json(path, data):
     path.write_text(json.dumps(data, allow_nan=False, separators=(",", ":"), sort_keys=True) + "\n")
 
 
-def write_errors(path, reports):
+def write_errors(path, reports, *, profile="small"):
+    pairs = keys(profile)
+    if set(reports) != set(pairs):
+        raise ValueError("unpaired error reports")
     rows = []
-    for i, original in enumerate(reports[KEYS[0]]["rows"]):
+    for i, original in enumerate(reports[pairs[0]]["rows"]):
         fields = {k: original[k] for k in DIMS}
         flags = {k: int(original.get(k, False)) for k in ATTRIBUTES}
-        errors = {f"{a}_{s}": reports[a, s]["rows"][i]["error"] for a, s in KEYS}
+        errors = {f"{a}_{s}": reports[a, s]["rows"][i]["error"] for a, s in pairs}
         rows.append(
             dict(
                 number=i + 1,
@@ -47,10 +67,18 @@ def write_errors(path, reports):
     write_csv(path, rows)
 
 
-def read_errors(path):
+def read_errors(path, *, profile="small"):
+    columns = (
+        "number",
+        "task",
+        *DIMS,
+        *ATTRIBUTES,
+        "simple",
+        *(f"{a}_{s}" for a, s in keys(profile)),
+    )
     with path.open() as file:
         reader = csv.DictReader(file)
-        if tuple(reader.fieldnames or ()) != COLUMNS:
+        if tuple(reader.fieldnames or ()) != columns:
             raise ValueError("unmatched architecture columns")
         rows = list(reader)
     if [r["number"] for r in rows] != [str(i + 1) for i in range(48)] or Counter(
@@ -68,7 +96,7 @@ def read_errors(path):
                 raise ValueError("invalid episode dimensions")
         row["simple"] = float(row["simple"])
     values = {}
-    for arm in train.ARMS:
+    for arm in train.arms(profile):
         values[arm] = np.asarray(
             [
                 [relative_skill(float(r[f"{arm}_{s}"]), r["simple"]) for r in rows]
@@ -137,9 +165,9 @@ def hardware(survey):
     return matrix
 
 
-def check_training(records, steps):
+def check_training(records, steps, *, profile="small"):
     """Use total measured time including cold updates, never a cherry-picked interval."""
-    if [(r["arm"], int(r["seed"])) for r in records] != list(KEYS):
+    if [(r["arm"], int(r["seed"])) for r in records] != list(keys(profile)):
         raise ValueError("missing or duplicate training row")
     controls = {}
     for r in records:
@@ -168,7 +196,64 @@ def check_training(records, steps):
             raise ValueError("inconsistent training rate, flags or cost")
 
 
+def check_windows(training, windows, steps):
+    """Each seed must activate both specialists on the same updates across layouts."""
+    period = audit.LOSS_PERIOD
+    expected = [(r, end) for r in training for end in range(period, steps + 1, period)]
+    exposures = {}
+    totals = Counter()
+    for (record, end), row in zip(expected, windows, strict=True):
+        arm, seed = record["arm"], record["seed"]
+        if (row["arm"], row["seed"], int(row["end"])) != (arm, seed, end):
+            raise ValueError("unmatched loss window")
+        for task, metric in (("classification", "cross_entropy"), ("regression", "pinball")):
+            count = int(row[task])
+            if (
+                not 0 <= count <= period
+                or count != exposures.setdefault((seed, end, task), count)
+                or (count and not 0 <= float(row[metric]) < math.inf)
+                or (not count and row[metric] != "")
+            ):
+                raise ValueError("different task exposure or invalid loss")
+            totals[arm, seed, task] += count
+            if end == steps and totals[arm, seed, task] != int(record[task]):
+                raise ValueError("inconsistent specialist totals")
+        if int(row["classification"]) + int(row["regression"]) < period:
+            raise ValueError("missing specialist updates")
+
+
+def check_snapshots(rows, steps, profile):
+    """Require one record per checkpoint even when the opening weights are shared."""
+    expected = [(a, s, t) for t in (0, steps // 2, steps) for a, s in keys(profile)]
+    fields = ("fingerprint", "queries_sha256", "scores_sha256")
+    final = {}
+    for row, key in zip(rows, expected, strict=True):
+        if (
+            (row["arm"], int(row["seed"]), int(row["step"])) != key
+            or any(not re.fullmatch("[0-9a-f]{64}", row[k]) for k in fields)
+            or not 0 < float(row["prediction_and_score_s"]) < math.inf
+        ):
+            raise ValueError("unmatched development checkpoint")
+        if key[2] == steps:
+            final[key[:2]] = row["fingerprint"]
+    return final
+
+
 def verify_method(qualified, pilot):
+    if qualified["profile"] == "medium":
+        if (
+            pilot is not None
+            or qualified.get("pilot") is not None
+            or qualified["method"] != "muon"
+            or qualified.get("monitor") != monitors.DATA
+            or qualified["steps"] not in train.LONG_STEPS
+            or screen.medium_horizon(qualified["seconds"], Decimal(qualified["remaining_usd"]))
+            != qualified["steps"]
+        ):
+            raise ValueError("unmatched medium qualification or budget")
+        return
+    if pilot is None or qualified["profile"] != "small":
+        raise ValueError("missing stability qualification")
     selection = stability.select(pilot["outcomes"])
     if (
         selection is None
@@ -186,15 +271,27 @@ def verify_method(qualified, pilot):
 def replay(folder):
     """Check all public training-independent reductions using only the released folder."""
     qualified = audit.read(folder / "survey.json")
-    verify_method(qualified, audit.read(folder / "pilot.json"))
+    profile = qualified["profile"]
+    pilot = folder / "pilot.json"
+    verify_method(qualified, audit.read(pilot) if pilot.exists() else None)
     peaks = audit.capacity(qualified["capacity"], qualified["profile"])
     if peaks != qualified["peaks"]:
         raise ValueError("different capacity peaks")
     step = qualified["steps"]
     if step not in train.HORIZONS:
         raise ValueError("no qualified training horizon")
+    if profile == "medium":
+        interim = audit.read(folder / "interim.json")
+        if len(interim) != 2 * len(keys(profile)):
+            raise ValueError("missing interim monitor")
+        for i, (arm, seed) in enumerate(keys(profile)):
+            recipe = train.Recipe(arm, seed, profile, step, qualified["method"])
+            audit.monitor_history(recipe, interim[2 * i : 2 * i + 2])
     with (folder / "training.csv").open() as file:
-        check_training(list(csv.DictReader(file)), step)
+        training = list(csv.DictReader(file))
+        check_training(training, step, profile=profile)
+    with (folder / "losses.csv").open() as file:
+        check_windows(training, csv.DictReader(file), step)
     with (folder / "hardware.csv").open() as file:
         expected = [
             {k: "" if v is None else str(v) for k, v in row.items()} for row in hardware(qualified)
@@ -203,7 +300,7 @@ def replay(folder):
             raise ValueError("unmatched hardware survey table")
     scores, previous = {}, []
     for i in (0, step // 2, step):
-        rows, values = read_errors(folder / f"errors-{i}.csv")
+        rows, values = read_errors(folder / f"errors-{i}.csv", profile=profile)
         if scores and any(
             rows[j][k] != previous[j][k]
             for j in range(len(rows))
@@ -212,22 +309,25 @@ def replay(folder):
             raise ValueError("changing episodes or context-only baseline")
         previous = rows
         tasks = [r["task"] for r in rows]
-        scores[str(i)] = {a: rank.estimate(tasks, values[a])["overall"] for a in train.ARMS}
+        scores[str(i)] = {
+            a: rank.estimate(tasks, values[a], profile=profile)["overall"]
+            for a in train.arms(profile)
+        }
     checks = audit.read(folder / "confirmation.json")
     local = audit.read(folder / "cpu-confirmation.json")
     with (folder / "identities.csv").open() as file:
-        identities = {
-            (r["arm"], int(r["seed"])): r["fingerprint"]
-            for r in csv.DictReader(file)
-            if int(r["step"]) == step
-        }
+        identities = check_snapshots(csv.DictReader(file), step, profile)
     for gpu, cpu in zip(checks, local, strict=True):
-        confirm.check(gpu, cpu, identities[gpu["arm"], gpu["seed"]], qualified["data"])
+        confirm.check(
+            gpu, cpu, identities[gpu["arm"], gpu["seed"]], qualified["data"], profile=profile
+        )
     decision = rank.summarize(
         rows,
         values,
         peaks,
         method=qualified["method"],
+        profile=profile,
+        steps=step,
         checks=checks,
     )
     diagnostics.check_traces(rows, values, decision["order"], audit.read(folder / "traces.json"))

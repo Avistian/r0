@@ -5,7 +5,7 @@ from collections import Counter
 import numpy as np
 from mixture367.mixture_validation import relative_skill
 
-from . import evaluate, frozen, stability, train
+from . import evaluate, frozen, monitors, stability, train
 
 TASKS = dict(binary=29, multiclass=7, regression=12)
 CONTROL = "tabicl"
@@ -19,7 +19,7 @@ SLICES = {
 }
 
 
-def estimate(tasks, values):
+def estimate(tasks, values, *, profile="small"):
     """Resample datasets, always retaining the same seeds and condition pair."""
     if Counter(tasks) != TASKS or values.shape != (2, 48) or not np.isfinite(values).all():
         raise ValueError("expected the paired 48 development datasets and both seeds")
@@ -36,7 +36,7 @@ def estimate(tasks, values):
         sampled = subset.mean(axis=0)[ids].mean(axis=1)
         intervals[task] = np.quantile(sampled, [0.025, 0.975]).tolist()
         draws += sampled / 3
-    tail = 0.025 / (len(train.ARMS) - 1)
+    tail = 0.025 / (len(train.arms(profile)) - 1)
     return dict(
         overall=float(per_seed.mean()),
         by_task=per_task,
@@ -60,31 +60,38 @@ def admission(effect, peak):
     return dict(eligible=all(checks.values()), checks=checks)
 
 
-def ready(checks, method):
-    if method not in stability.METHODS or len(checks) != len(train.ARMS) * len(frozen.SCHEDULES):
+def ready(checks, method, *, profile="small", steps=train.RETRY_STEPS):
+    if profile == "medium":
+        if method != "muon" or steps not in train.LONG_STEPS:
+            return False
+    elif profile != "small" or method not in stability.METHODS or steps != train.RETRY_STEPS:
         return False
-    expected = {(a, s) for a in train.ARMS for s in frozen.SCHEDULES}
+    expected = {(a, s) for a in train.arms(profile) for s in frozen.SCHEDULES}
+    if len(checks) != len(expected):
+        return False
     return {(r["arm"], r["seed"]) for r in checks} == expected and all(
         r["method"] == method
-        and r["step"] == train.RETRY_STEPS
+        and r["step"] == steps
+        and (profile != "medium" or r.get("monitor") == monitors.DATA)
         and r["passed"]
-        and stability.passes(r["metrics"])
+        and stability.passes(r["metrics"], profile=profile)
         for r in checks
     )
 
 
-def summarize(rows, values, peaks, *, checks, method):
-    if not ready(checks, method):
+def summarize(rows, values, peaks, *, checks, method, profile="small", steps=train.RETRY_STEPS):
+    if not ready(checks, method, profile=profile, steps=steps):
         raise ValueError("architecture comparison blocked by stability checks")
     tasks = [r["task"] for r in rows]
-    if set(values) != set(train.ARMS) or set(peaks) != set(train.ARMS):
-        raise ValueError("expected all four architectures")
+    arms = train.arms(profile)
+    if set(values) != set(arms) or set(peaks) != set(arms):
+        raise ValueError("expected all registered architectures")
     cells = {}
-    for arm in train.ARMS:
+    for arm in arms:
         scores = values[arm]
-        stats = estimate(tasks, scores)
+        stats = estimate(tasks, scores, profile=profile)
         changes = scores - values[CONTROL]
-        contrast = estimate(tasks, changes)
+        contrast = estimate(tasks, changes, profile=profile)
         slices = {}
         for label, fn in SLICES.items():
             subset = [i for i, r in enumerate(rows) if fn(r)]
@@ -116,7 +123,8 @@ def matched(reports, qualification, runs, *, step):
     horizon = qualification["steps"]
     if step not in (0, horizon // 2, horizon):
         raise ValueError("unknown checkpoint")
-    expected = {(a, s) for a in train.ARMS for s in frozen.SCHEDULES}
+    arms = train.arms(qualification["profile"])
+    expected = {(a, s) for a in arms for s in frozen.SCHEDULES}
     if set(reports) != expected:
         raise ValueError("unpaired cells")
     fields = (
@@ -131,7 +139,7 @@ def matched(reports, qualification, runs, *, step):
     )
     reference = reports[CONTROL, min(frozen.SCHEDULES)]["rows"]
     values = {}
-    for arm in train.ARMS:
+    for arm in arms:
         data = []
         for seed in frozen.SCHEDULES:
             recipe = train.Recipe(

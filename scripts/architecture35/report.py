@@ -71,7 +71,7 @@ def runs(root, survey, ledger):
     if frozen.sha(root / "prepared/ranks.bin") != survey["data"]:
         raise ValueError("unmatched data archive")
     all_cells, controls = {}, {}
-    for arm, seed in evidence.KEYS:
+    for arm, seed in evidence.keys(survey["profile"]):
         recipe = train.Recipe(arm, seed, survey["profile"], survey["steps"], survey["method"])
         paths = segments(root / "cloud", survey, recipe, ledger)
         all_cells[arm, seed] = audit.cell(paths, recipe, meta, survey)
@@ -111,8 +111,8 @@ def training(cells):
     return records
 
 
-def evaluations(base, profile, step):
-    dirs = {key: base / f"{profile}-{key[0]}-{key[1]}-{step}" for key in evidence.KEYS}
+def evaluations(base, label, step, *, profile="small"):
+    dirs = {key: base / f"{label}-{key[0]}-{key[1]}-{step}" for key in evidence.keys(profile)}
     reports = {key: audit.read(folder / "metrics.json") for key, folder in dirs.items()}
     files = {key: folder / "queries.json" for key, folder in dirs.items()}
     return reports, files
@@ -140,10 +140,12 @@ def snapshots(reports, files, step):
 
 def results(out, root, survey, cells, tables):
     step = survey["steps"]
+    profile = survey["profile"]
+    arms = train.arms(profile)
     method = survey["method"]
     checks = [r["confirmation"] for r in cells.values() if r["confirmation"]]
     evidence.write_json(out / "confirmation.json", checks)
-    if method != "original" and not rank.ready(checks, method):
+    if method != "original" and not rank.ready(checks, method, profile=profile, steps=step):
         raise ValueError("stability failed. No comparison released")
     if method == "original":
         print("Original recipe excluded after label intervention. Reporting diagnostics only.")
@@ -153,7 +155,9 @@ def results(out, root, survey, cells, tables):
         for check in checks:
             arm, seed = check["arm"], check["seed"]
             cpu = audit.read(root / "confirm" / f"{label}-{arm}-{seed}.json")
-            confirm.check(check, cpu, cells[arm, seed]["fingerprints"][step], survey["data"])
+            confirm.check(
+                check, cpu, cells[arm, seed]["fingerprints"][step], survey["data"], profile=profile
+            )
             local.append(cpu)
         evidence.write_json(out / "cpu-confirmation.json", local)
     progress = {}
@@ -161,17 +165,25 @@ def results(out, root, survey, cells, tables):
     variation = []
     minority = []
     for checkpoint in (0, step // 2, step):
-        reports, files = evaluations(root / "eval", label, checkpoint)
+        reports, files = evaluations(root / "eval", label, checkpoint, profile=profile)
         rows, values = rank.matched(reports, survey, cells, step=checkpoint)
-        evidence.write_errors(out / f"errors-{checkpoint}.csv", reports)
+        evidence.write_errors(out / f"errors-{checkpoint}.csv", reports, profile=profile)
         tasks = [r["task"] for r in rows]
         progress[str(checkpoint)] = {
-            arm: rank.estimate(tasks, values[arm])["overall"] for arm in train.ARMS
+            arm: rank.estimate(tasks, values[arm], profile=profile)["overall"] for arm in arms
         }
         identities.extend(snapshots(reports, files, checkpoint))
         final = checkpoint == step
         ranking = (
-            rank.summarize(rows, values, survey["peaks"], checks=checks, method=method)
+            rank.summarize(
+                rows,
+                values,
+                survey["peaks"],
+                checks=checks,
+                method=method,
+                profile=profile,
+                steps=step,
+            )
             if final and method != "original"
             else None
         )
@@ -180,12 +192,12 @@ def results(out, root, survey, cells, tables):
         minority.extend(dict(step=checkpoint, **r) for r in diagnostics_data["minority"])
         if ranking:
             evidence.write_json(out / "decision.json", ranking)
-            (out / "effects.svg").write_text(plots.effects(ranking))
+            (out / "effects.svg").write_text(plots.effects(ranking, steps=step))
             evidence.write_json(out / "curves.json", diagnostics_data["curves"])
             plots.render(out, diagnostics_data["curves"])
             evidence.write_json(out / "traces.json", diagnostics_data["traces"])
             evidence.write_json(
-                out / "metrics.json", {arm: evidence.metrics(arm, reports) for arm in train.ARMS}
+                out / "metrics.json", {arm: evidence.metrics(arm, reports) for arm in arms}
             )
         print(f"verified {len(files) * len(rows)} raw query sets at step {checkpoint}", flush=True)
     evidence.write_json(out / "progress.json", progress)
@@ -205,16 +217,20 @@ def build(root, folder, ledgers, tables, out):
     import torch
 
     torch.set_num_threads(1)
-    ledger = [json.loads(row) for row in (ledgers / budget.LEDGER).read_text().splitlines()]
+    booking = audit.read(folder / "reservation.json")
+    filename = budget.ledger(booking["packet"]["profile"])
+    ledger = [json.loads(row) for row in (ledgers / filename).read_text().splitlines()]
     costs.entries(root, ledger)
-    if audit.read(folder / "reservation.json") not in ledger:
+    if booking not in ledger:
         raise ValueError("unaccounted hardware survey")
     out.mkdir(parents=True, exist_ok=False)
     survey = qualification(out, folder)
     if not survey["steps"]:
         print("No qualifying training horizon. Only hardware results are available.")
         return
-    if survey["method"] != "original":
+    if survey["profile"] == "medium":
+        evidence.verify_method(survey, None)
+    elif survey["method"] != "original":
         paths = [
             path.parent
             for path in (root / "cloud").glob("*/app.json")
@@ -226,6 +242,10 @@ def build(root, folder, ledgers, tables, out):
         evidence.verify_method(survey, proof)
         evidence.write_json(out / "pilot.json", proof)
     cells = runs(root, survey, ledger)
+    if survey["profile"] == "medium":
+        evidence.write_json(
+            out / "interim.json", [row for cell in cells.values() for row in cell["interim"]]
+        )
     evidence.write_csv(out / "training.csv", training(cells))
     evidence.write_csv(
         out / "losses.csv",

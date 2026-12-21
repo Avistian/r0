@@ -8,7 +8,7 @@ import torch
 
 from r0.modules import model
 
-from . import audit, evaluate, frozen, stability, train
+from . import audit, evaluate, frozen, monitors, stability, train
 
 
 def match_start(control, contender):
@@ -22,12 +22,14 @@ def match_start(control, contender):
             raise ValueError(f"unmatched shared initialization at {key}")
 
 
-def check(gpu, cpu, fingerprint, data):
+def check(gpu, cpu, fingerprint, data, *, profile="small"):
     if (
         any(cpu[k] != gpu[k] for k in ("arm", "seed", "step", "method"))
         or cpu["fingerprint"] != fingerprint
         or cpu["data"] != data
-        or cpu["passed"] != stability.passes(cpu["metrics"])
+        or cpu["passed"] != stability.passes(cpu["metrics"], profile=profile)
+        or gpu["passed"] != stability.passes(gpu["metrics"], profile=profile)
+        or (profile == "medium" and any(r.get("monitor") != monitors.DATA for r in (gpu, cpu)))
         or cpu["passed"] != gpu["passed"]
         or not gpu["passed"]
     ):
@@ -47,8 +49,11 @@ def replay(folder, cache, out):
         raise ValueError("expected a complete repaired cell")
     net = evaluate.load(recipe, folder, recipe.steps)
     meta = frozen.verify(cache)
-    data = frozen.read(cache / "ranks.bin", meta["data"], "cpu")
-    metrics = stability.assess(net, meta, data, confirm=True)
+    if recipe.profile == "medium":
+        metrics = stability.independent(net, cache, "cpu")
+    else:
+        data = frozen.read(cache / "ranks.bin", meta["data"], "cpu")
+        metrics = stability.assess(net, meta, data, confirm=True)
     record = dict(
         arm=recipe.arm,
         seed=recipe.seed,
@@ -57,13 +62,20 @@ def replay(folder, cache, out):
         fingerprint=model.weight_fingerprint(net),
         data=meta["data"],
         metrics=metrics,
-        passed=stability.passes(metrics),
+        passed=stability.passes(metrics, profile=recipe.profile),
+        **({"monitor": monitors.DATA} if recipe.profile == "medium" else {}),
     )
     out.parent.mkdir(parents=True, exist_ok=True)
     with out.open("x") as stream:
         json.dump(record, stream, allow_nan=False)
     print(json.dumps(record))
-    check(expected[0], record, model.weight_fingerprint(net), training["packet"]["data"])
+    check(
+        expected[0],
+        record,
+        model.weight_fingerprint(net),
+        training["packet"]["data"],
+        profile=recipe.profile,
+    )
 
 
 if __name__ == "__main__":

@@ -120,11 +120,13 @@ def main():
     parser.add_argument("--ledgers", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--staged", type=Path)
+    parser.add_argument("--profile", choices=("small", "medium"), default="small")
     parser.add_argument(
         "--posted", action="store_true", help="read only the authorized account usage"
     )
     args = parser.parse_args()
-    ledger = [json.loads(row) for row in (args.ledgers / budget.LEDGER).read_text().splitlines()]
+    path = args.ledgers / budget.ledger(args.profile)
+    ledger = [json.loads(row) for row in path.read_text().splitlines()]
     rows = entries(args.root, ledger)
     args.out.mkdir(exist_ok=False, parents=True)
     evidence.write_csv(args.out / "attempts.csv", rows)

@@ -7,7 +7,7 @@ from mixture367 import tabicl_queries as queries
 
 from r0.modules import comparison
 
-from . import evaluate, frozen, rank, train
+from . import evaluate, frozen, rank
 
 EDGES = [-float("inf"), -3, -2, -1, -0.5, -0.25, 0, 0.25, 0.5, 1, 2, 3, float("inf")]
 
@@ -155,14 +155,14 @@ def describe(reports, files, tables, values, ranking):
         key: queries.read(files[key], report["model"], report["private_sha256"])
         for key, report in reports.items()
     }
-    groups = {(a, t): [] for a in train.ARMS for t in rank.TASKS}
+    groups = {(a, t): [] for a in values for t in rank.TASKS}
     variation = {(a, s, t): [] for a, s in reports for t in rank.TASKS}
     imbalanced = {key: [] for key in reports}
     for i, spec in enumerate(comparison.arena_panel(evaluate.PANEL)):
         table = comparison.arena_table(tables, spec)
         for seed in frozen.SCHEDULES:
             samples = {}
-            for arm in train.ARMS:
+            for arm in values:
                 row = reports[arm, seed]["rows"][i]
                 sample = verify(table, raw[arm, seed][i], row)
                 variation[arm, seed, row["task"]].append(sample["spread"])
