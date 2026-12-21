@@ -84,6 +84,15 @@
 <p>Compare entry and exit weights on the same splits at each stage’s evaluation limit. Stages B and C start with fresh optimizers and the previous stage’s reviewed weights.</p></div></div>
 <div class="paper" id="boundary"></div>
 <p class="caption">Training ceilings are 4,096, 25,000 and 60,000 total rows. Review limits refer to labeled rows. Some datasets are shorter. Only five real datasets reach 60,000 labels, all classification tasks.</p>
+<div id="gridSection" hidden class="paper">
+<h3>Compare the same context at all three exits</h3>
+<label>Label ceiling <select id="gridCap"><option value="A">4,096 labels</option><option value="B">10,000 labels</option><option value="C">60,000 labels</option></select></label>
+<p id="gridNote" class="caption"></p>
+<div id="exitGrid"></div>
+<p class="caption">Lower relative loss is better. Each change uses the A exit with the same label ceiling. The at-ceiling column averages only the datasets that reached that limit. The full loss gives each task equal weight.</p>
+<details><summary>Compare task scores</summary><div id="taskGrid"></div>
+<p>R² uses every regression dataset in the panel. None has 60,000 context labels. The additional evaluations here are for diagnosis only.</p>
+</details></div>
 <details><summary>Inspect the scheduled checks</summary>
 <p>The 256-table synthetic panel runs every 1,000 combined updates, at entry and at the end of each stage. The scores give equal weight to all four heights. A loss of more than 0.02 in any task’s skill since entry stops the stage.</p>
 <div id="probes"></div>
@@ -135,6 +144,9 @@
 <div id="runCosts"></div><p class="callout" id="runSum"></p>
 <p>The supply estimate assumes all producers stay busy with no scheduling overhead. The demand rates use the observed mix of medium-model training FLOPs per table. They show how many accepted tables per second a faster GPU loop would need at each MFU target.</p>
 <div id="demand"></div>
+<details id="capacityNotes" hidden><summary>How much faster would each side need to get?</summary>
+<p>The 5% wait target requires producer throughput above 95% of the current full-queue learner rate. A faster learner raises the bar. Both sides need to sustain the target rate for 30% MFU.</p><div id="speeds"></div>
+<p class="caption">A multiplier of 1 means no speedup is required in the idealized rate model. Transfer costs and variance still matter. These are necessary rates under perfect overlap.</p></details>
 <p class="caption">These estimates keep one A100, 64 CPU cores and 48 GiB of RAM at $0.00169196/s. They exclude unsuccessful starts and non-worker charges. A different shape distribution, model or review cadence requires a new measurement.</p>
 </div>
 <p class="endnote">Compare a larger model at matching stages and evaluation limits. Its first million examples would all be in A. The 1M rehearsal reaches B and C early to test the full sequence. Use the curve as a diagnostic guide. A different capacity or schedule changes the expected trajectory.</p>

@@ -124,6 +124,33 @@ def check_pairs(curve, records):
             raise ValueError("paired changes do not match the development curve")
 
 
+def check_transfer(points, rows):
+    """Check all additional cells against the exit weights and the common loss clock."""
+    caps = {"A": 4096, "B": 10000, "C": 60000}
+    cells = {(r["stage"], r["scope"]): r for r in rows}
+    keys = {(s, k) for s in caps for k in caps}
+    if len(rows) != 9 or keys != cells.keys():
+        raise ValueError("incomplete transfer grid")
+    last = {r["stage"]: r for r in points}
+    for (stage, scope), r in cells.items():
+        first = cells["A", scope]
+        anchor = last[stage]
+        if (
+            r["weights"] != anchor["weights_sha256"]
+            or r["panel"] != first["panel"]
+            or int(r["context_cap"]) != caps[scope]
+            or not math.isclose(
+                float(cells[stage, "A"]["loss"]), float(anchor["relative_loss"]), abs_tol=1e-6
+            )
+            or not 0 <= float(r["loss"]) < math.inf
+            or not 0 <= float(r["at_cap"]) < math.inf
+            or float(r["vs_a_weights"]) != float(r["loss"]) - float(first["loss"])
+            or float(r["at_cap_vs_a_weights"]) != float(r["at_cap"]) - float(first["at_cap"])
+            or float(r["vs_4k_context"]) != float(r["loss"]) - float(cells[stage, "A"]["loss"])
+        ):
+            raise ValueError("different transfer grid")
+
+
 def load(root):
     summary = json.loads((root / "summary.json").read_bytes())
     data = {name: table(root, summary["files"], name) for name in TABLES}
@@ -134,6 +161,10 @@ def load(root):
     add_ranks(data["curve"], data["ranking"], summary["curve"] == "COMPLETE")
     data["paired"] = table(root, files, "paired") if "paired.csv" in files else []
     check_pairs(data["curve"], data["paired"])
+    data["transfer"] = table(root, files, "transfer") if "transfer.csv" in files else []
+    if data["transfer"]:
+        check_transfer(data["curve"], data["transfer"])
+    data["requirements"] = table(root, files, "requirements") if "requirements.csv" in files else []
     if sum(int(r["tables"]) for r in data["inventory"]) != summary["tables"]:
         raise ValueError("inconsistent stage inventory")
     if sum(int(r["delivered"]) for r in data["attempts"]) != summary["tables"]:
@@ -224,7 +255,12 @@ def render(root):
     page = (HERE / "lesson.html.in").read_text()
     for key, body in (
         ("__STYLES__", (HERE / "lesson.css").read_text()),
-        ("__SCRIPT__", (HERE / "lesson.js").read_text()),
+        (
+            "__SCRIPT__",
+            (HERE / "lesson.js")
+            .read_text()
+            .replace("/*STAGE_VIEW*/", (HERE / "stage_view.js").read_text()),
+        ),
         ("__CLOCKS__", (HERE / "clocks.js").read_text()),
         ("__RESULTS__", inline(data)),
     ):

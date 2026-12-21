@@ -117,3 +117,40 @@ def test_teaching_clock_rechecks_the_observed_rates_against_both_stage_budgets(
         lesson.clocks([dict(observed[0], end_lr=1.25e-4)])
     with pytest.raises(ValueError, match="clock"):
         lesson.clocks([*observed, observed[-1]])
+
+
+def test_course_joins_only_the_measured_exit_models(lesson: Any) -> None:
+    contexts = {"A": 4096, "B": 10000, "C": 60000}
+    curve = [
+        dict(stage=s, weights_sha256=s * 64, relative_loss=str(i + 0.125))
+        for i, s in enumerate(contexts)
+    ]
+    rows = [
+        dict(
+            stage=s,
+            scope=k,
+            context_cap=str(n),
+            weights=s * 64,
+            panel=k * 64,
+            loss=str(i + 0.125 + j / 16),
+            at_cap=str(i + 0.25 + j / 16),
+            vs_a_weights=str(i),
+            at_cap_vs_a_weights=str(i),
+            vs_4k_context=str(j / 16),
+        )
+        for i, s in enumerate(contexts)
+        for j, (k, n) in enumerate(contexts.items())
+    ]
+    lesson.check_transfer(curve, rows)
+    for change in (
+        dict(weights="z" * 64),
+        dict(panel="z" * 64),
+        dict(scope="A"),
+        dict(context_cap="4096"),
+        dict(loss="-1"),
+        dict(vs_a_weights="7.5"),
+    ):
+        with pytest.raises(ValueError, match="transfer"):
+            lesson.check_transfer(curve, [*rows[:-1], dict(rows[-1], **change)])
+    with pytest.raises(ValueError, match="transfer"):
+        lesson.check_transfer(curve, rows[:-1])

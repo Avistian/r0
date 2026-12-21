@@ -334,6 +334,7 @@
     table("demand","Producer demand in accepted tables per second",["Stage","Ideal supply","At 30% MFU","At 50% MFU","30% demand / supply"],
       d.pace.map(r=>[r.stage,decimal(r.capacity,2),decimal(r.demand_30,2),decimal(r.demand_50,2),decimal(r.supply_factor_30,2)+"×"]));
   }
+  /*STAGE_VIEW*/
   const moneyStats=el("dl",undefined,"values");
   defs(moneyStats,[["Worker calls",d.attempts.length],["Worker hours",decimal(sum(d.attempts,"worker_seconds")/3600,2)],
     ["Modeled worker cost",money(s.worker_modeled_usd)],["Gross reserved",money(s.reserved_usd)]]);

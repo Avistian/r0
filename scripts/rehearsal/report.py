@@ -10,7 +10,7 @@ from pathlib import Path
 
 from graph_supply import on_track, review_rules
 
-from . import budget, curve, delivery, history, paired, plan, requirements, roc, timings
+from . import budget, curve, delivery, history, paired, plan, requirements, roc, timings, transfer
 
 
 def failures(h):
@@ -189,6 +189,11 @@ def build(root, ledgers, folder, *, through=None):
     if complete:
         emit(folder, "reference", reference(points, ranks))
         emit(folder, "requirements", requirements.project_run(stages))
+        if all(
+            (curve.location(root, s, plan.COUNTS["ABC".index(s)]) / (k + ".json")).is_file()
+            for s, k in transfer.EXTRA
+        ):
+            emit(folder, "transfer", transfer.build(root))
     if complete and (root / "paired").exists():
         by_total = {p["tables"]: p for p in points}
         samples = {n: paired.capture(root, None, by_total[n]) for n in paired.ANCHORS}
