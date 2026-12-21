@@ -43,6 +43,11 @@
 <p>Relative loss is the model loss divided by a predictor fitted only to the context labels. For classification use log loss relative to class frequencies. For regression use RMSE relative to the context mean. Take the average within each task, then average the three tasks equally. One is a tie. Lower is better.</p>
 <p>Normalized accuracy subtracts the accuracy of uniform guessing and divides by the remaining headroom. R² measures the fraction of variation explained relative to the query mean. Higher is better for both metrics.</p>
 <div id="allpoints"></div></details>
+<details id="pairedSection" hidden><summary>Did the loss improve across datasets?</summary>
+<p>Compare two checkpoints on exactly the same development queries at the 4,096-label limit. Each change is the later loss ratio minus the earlier one. Negative values mean improvement. The overall mean gives equal weight to the three tasks. The counts give each dataset one vote.</p>
+<label>Task <select id="pairedTask"><option value="macro">All three tasks</option><option value="binary">Binary</option><option value="multiclass">Multiclass</option><option value="regression">Regression</option></select></label>
+<div id="pairedTable"></div>
+<p class="caption">The middle 95% of 10,000 resampled changes shows sensitivity to which datasets we include. Both splits of a dataset always travel together. The number of datasets per task stays fixed. Treat an interval spanning zero as weak evidence for the direction of change. This diagnostic uses one training seed and the development panel only.</p></details>
 <details><summary>Why does the training loss jump?</summary>
 <p>The learner switches between cross-entropy for classification and pinball loss for regression. Read each on its own scale. A few regression queries can be extremely far from the center of the context labels, especially when those labels have little variation. The maximum retains these events. The median describes a typical microbatch.</p>
 <p>The learning rate rises for roughly the first 1% of each specialist’s stage, then decays on a cosine to 0.0000001. It follows applied tables. Restoring a checkpoint within a stage preserves the clock. Each row covers one interval between saved checkpoints.</p>

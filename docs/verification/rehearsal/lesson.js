@@ -310,6 +310,16 @@
     d.targets.map(r=>[r.stage,count(r.measured),r.max_abs_z?count(Math.round(r.max_abs_z)):"—",
       +r.measured?count(r.over_1k):"—",decimal(r.loss_at_max)]));
   const held=s.production==="HOLD";
+  if(d.paired.length){
+    $("pairedSection").hidden=false;
+    const showPairs=()=>{
+      const rows=d.paired.filter(r=>r.task===$("pairedTask").value);
+      table("pairedTable","Paired development change",["From","To","Δ loss ratio","Lower","Upper","Better","Tied","Worse"],
+        rows.map(r=>[count(r.start),count(r.end),decimal(r.delta,6),decimal(r.lower,6),decimal(r.upper,6),r.better,r.tied,r.worse]));
+    };
+    $("pairedTask").addEventListener("change",showPairs);
+    showPairs();
+  }
   const terms={queue_stall:"queue stalls",wait:"input wait",mfu:"active MFU",underfill:"low memory use",peak:"memory limit"};
   $("finding").textContent=(held?"Keep the 50M run on hold. ":"The larger configuration still needs its own qualification. ")+
     stages.map(code=>s.failures[code].length ? "Stage "+code+" missed checks for "+s.failures[code].map(k=>terms[k]).join(", ")+". ":

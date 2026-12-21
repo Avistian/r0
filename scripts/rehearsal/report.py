@@ -10,7 +10,7 @@ from pathlib import Path
 
 from graph_supply import on_track
 
-from . import budget, delivery, history, plan, roc, timings
+from . import budget, delivery, history, paired, plan, roc, timings
 
 
 def failures(h):
@@ -158,6 +158,10 @@ def build(root, ledgers, folder, *, through=None):
     ranks = roc.collect(root, points, complete=complete)
     if ranks:
         emit(folder, "ranking", ranks)
+    if complete and (root / "paired").exists():
+        by_total = {p["tables"]: p for p in points}
+        samples = {n: paired.capture(root, None, by_total[n]) for n in paired.ANCHORS}
+        emit(folder, "paired", paired.compare(by_total, samples))
     emit(folder, "inventory", series)
     emit(folder, "dimensions", (s["dimensions"] for s in stages))
     emit(folder, "shapes", (row for s in stages for row in s["cells"]))

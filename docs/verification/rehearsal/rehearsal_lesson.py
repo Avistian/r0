@@ -98,6 +98,32 @@ def add_ranks(curve, ranks, complete):
         raise ValueError("missing ranking points")
 
 
+def check_pairs(curve, records):
+    points = {p["tables"]: p for p in curve}
+    sizes = dict(binary=29, multiclass=7, regression=12, macro=48)
+    seen = set()
+    for r in records:
+        a, b, task = key = r["start"], r["end"], r["task"]
+        counts = [int(r[k]) for k in ("better", "tied", "worse")]
+        delta, low, high = (float(r[k]) for k in ("delta", "lower", "upper"))
+        if (
+            a not in points
+            or b not in points
+            or int(a) >= int(b)
+            or key in seen
+            or min(counts) < 0
+            or sum(counts) != int(r["datasets"])
+            or sum(counts) != sizes.get(task)
+            or not -math.inf < low <= high < math.inf
+        ):
+            raise ValueError("invalid paired comparison")
+        seen.add(key)
+        k = "relative_loss" if task == "macro" else task + "_relative_loss"
+        measured = float(points[b][k]) - float(points[a][k])
+        if not math.isclose(measured, delta, abs_tol=2e-6):
+            raise ValueError("paired changes do not match the development curve")
+
+
 def load(root):
     summary = json.loads((root / "summary.json").read_bytes())
     data = {name: table(root, summary["files"], name) for name in TABLES}
@@ -106,6 +132,8 @@ def load(root):
     files = summary["files"]
     data["ranking"] = table(root, files, "ranking") if "ranking.csv" in files else []
     add_ranks(data["curve"], data["ranking"], summary["curve"] == "COMPLETE")
+    data["paired"] = table(root, files, "paired") if "paired.csv" in files else []
+    check_pairs(data["curve"], data["paired"])
     if sum(int(r["tables"]) for r in data["inventory"]) != summary["tables"]:
         raise ValueError("inconsistent stage inventory")
     if sum(int(r["delivered"]) for r in data["attempts"]) != summary["tables"]:

@@ -62,3 +62,32 @@ def test_rankings_bind_to_the_exact_weight_snapshot(lesson: Any) -> None:
         lesson.add_ranks([point], [], True)
     lesson.add_ranks([point], [measured], True)
     assert point == measured
+
+
+def test_paired_report_uses_validated_common_curve_points(lesson: Any) -> None:
+    points = [dict(tables="0", relative_loss="1.25"), dict(tables="50000", relative_loss="1.0")]
+    record = dict(
+        start="0",
+        end="50000",
+        task="macro",
+        datasets="48",
+        better="44",
+        worse="3",
+        tied="1",
+        delta="-0.25",
+        lower="-0.33",
+        upper="-0.15",
+    )
+    lesson.check_pairs(points, [record])
+    for changed in (
+        dict(delta="0.25"),
+        dict(upper="nan"),
+        dict(lower="0.08"),
+        dict(better="45"),
+        dict(end="49999"),
+        dict(start="50000", end="0"),
+    ):
+        with pytest.raises(ValueError, match="paired"):
+            lesson.check_pairs(points, [dict(record, **changed)])
+    with pytest.raises(ValueError, match="paired"):
+        lesson.check_pairs(points, [record, record])
