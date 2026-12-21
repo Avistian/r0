@@ -62,8 +62,7 @@ class Window:
             base = variable_pool.Screened(**asdict(base))
         if measured:
             base = measured_batches.apply(base)
-        offset = campaign.start(self.first)
-        campaign.start(self.end)
+        offset = campaign.window_start(self.first, self.count)
         if (
             not 0 < self.count <= base.count
             or self.first % 200

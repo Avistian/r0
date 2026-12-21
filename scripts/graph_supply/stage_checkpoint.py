@@ -25,7 +25,7 @@ def _identity(model, plan):
         peak=model.optimizer.peak,
         profile=model.net.config.profile,
         layout="v2",
-        optimizer="adamw-fused",
+        optimizer=getattr(model.optimizer, "identity", "adamw-fused"),
     )
 
 
@@ -236,7 +236,7 @@ def replay_inputs(root, series, *, inventory, previous=False, older=False):
         plan = state["identity"][name]["plan"]
         if planned.bind(plan) != plan:
             raise ValueError("missing input inventory")
-    initial = campaign.start(planned.first.first)
+    initial = campaign.window_start(planned.first.first, planned.count)
     begin = (series.cases[0].offset - initial) // campaign.STRIDE
     planned.verify(begin, series)
     if begin + series.total > state["cursor"]:

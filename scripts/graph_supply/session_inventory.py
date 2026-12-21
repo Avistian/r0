@@ -46,11 +46,11 @@ class Inventory:
                 or window.first % 200
                 or not window.count
                 or window.count % 200
-                or window.end > campaign.TABLES
                 or not isinstance(mark, str)
                 or not re.fullmatch("[0-9a-f]{64}", mark)
             ):
                 raise ValueError("invalid input inventory window")
+            campaign.window_start(window.first, window.count)
             if previous is None:
                 self.first = window
             elif (
@@ -87,7 +87,7 @@ class Inventory:
         stage = self.first.stage
         index = "ABC".index(stage)
         if (
-            self.first.first != sum(layout.counts[:index])
+            self.first.first != next(layout.windows()).first + sum(layout.counts[:index])
             or self.count != layout.counts[index]
             or any(w != layout.at(w.first) for w, _ in self._entries.values())
         ):
@@ -96,7 +96,7 @@ class Inventory:
     def bind(self, plan):
         if (
             plan.get("stage") != self.first.stage
-            or plan.get("offset") != campaign.start(self.first.first)
+            or plan.get("offset") != campaign.window_start(self.first.first, self.count)
             or plan.get("seed") != self.first.seed
             or plan.get("inventory_sha256", self.sha256) != self.sha256
         ):

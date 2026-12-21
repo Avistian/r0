@@ -1,0 +1,99 @@
+"""Lock the historical ledgers and book the entire one-shot reservation before submission."""
+
+import fcntl
+import hashlib
+import json
+import os
+from contextlib import ExitStack
+from datetime import UTC, datetime
+from decimal import Decimal
+
+SEALED = {
+    "issue367-paid": "065a5397edf4b9b197874f56a95dff12452ebfdcb8e1c40f31ae18c5412fdbe4",
+    "graph-supply-cpu": "50b7779e69b08a2692da6201c32130774915c1da1c08d4024f8d70ea5a4cca70",
+    "graph-supply-a100": "4ac0f659a9ab11a0e590012b2d471a4e66db756c2c6d8077befdb1e0650e063f",
+    "architecture35": "afbc0e1ca23ab1cb5d2fb355c72a50f3baf10ad01da15bb18d9d8a6c837083a1",
+    "architecture35-medium": "9f66b3872f71de3cb70dd96d6382a9c6a9c77c0bb6637fe76cd798d242df20fd",
+}
+PRIOR = Decimal("408.15299736")
+LEDGER = "rehearsal-1m-reservations.jsonl"
+LIMIT = Decimal(75)
+RAM = 48
+
+
+def resources(cores, timeout):
+    if (
+        type(cores) is not int
+        or type(timeout) is not int
+        or not (8 <= cores <= 64 and 300 <= timeout <= 12_000)
+    ):
+        raise ValueError("invalid rehearsal resources")
+    return dict(
+        gpu="A100-80GB",
+        cpu=[cores, cores],
+        memory=[RAM * 1024, RAM * 1024],
+        startup_timeout=180,
+        timeout=timeout,
+        retries=0,
+        scaledown_window=2,
+        single_use_containers=True,
+        max_containers=1,
+        min_containers=0,
+        buffer_containers=0,
+        block_network=True,
+    )
+
+
+def rate(cores):
+    return Decimal("0.000747") + cores * Decimal("0.0000131") + RAM * Decimal("0.00000222")
+
+
+def maximum(cores, timeout):
+    limits = resources(cores, timeout)
+    wall = timeout + limits["startup_timeout"] + limits["scaledown_window"] + 60
+    return wall * rate(cores) + Decimal("0.16")
+
+
+def record(packet, total, utc):
+    args = packet["cores"], packet["timeout"]
+    cost = maximum(*args)
+    return dict(
+        packet=packet,
+        utc=utc,
+        resources=resources(*args),
+        usd=str(cost),
+        reserved_usd=str(total + cost),
+        gross_usd=str(PRIOR + total + cost),
+    )
+
+
+def reserve(ledgers, packet):
+    with ExitStack() as stack:
+        for name, digest in SEALED.items():
+            f = stack.enter_context((ledgers / (name + "-reservations.jsonl")).open("rb"))
+            fcntl.flock(f, fcntl.LOCK_SH)
+            if hashlib.file_digest(f, "sha256").hexdigest() != digest:
+                raise ValueError("prior ledger changed")
+        path = ledgers / LEDGER
+        if path.is_symlink():
+            raise ValueError("unexpected ledger link")
+        with path.open("a+") as f:
+            fcntl.flock(f, fcntl.LOCK_EX)
+            total = Decimal(0)
+            f.seek(0)
+            ids = set()
+            for line in f:
+                row = json.loads(line)
+                if row != record(row["packet"], total, row["utc"]) or not line.endswith("\n"):
+                    raise ValueError("inconsistent reservation ledger")
+                total += Decimal(row["usd"])
+                ids.add(row["packet"]["job"])
+            if packet["job"] in ids:
+                raise ValueError("duplicate attempt")
+            new = record(packet, total, datetime.now(UTC).isoformat())
+            if Decimal(new["reserved_usd"]) > LIMIT:
+                raise ValueError("rehearsal cap exceeded")
+            f.write(json.dumps(new, sort_keys=True, allow_nan=False) + "\n")
+            f.flush()
+            os.fsync(f.fileno())
+            return new
