@@ -53,6 +53,27 @@
 <p>The learning rate rises for roughly the first 1% of each specialist’s stage, then decays on a cosine to 0.0000001. It follows applied tables. Restoring a checkpoint within a stage preserves the clock. Each row covers one interval between saved checkpoints.</p>
 <div class="tools"><label>Specialist <select id="specialist"><option value="classification">Classification</option><option value="regression">Regression</option></select></label></div>
 <div id="dynamics"></div><p class="caption">Loss statistics are per microbatch. The gradient norm and the spike count refer to accumulated optimizer steps. The learning rate is the last one applied in the interval.</p></details>
+<details id="rateLesson"><summary>How did TabICLv2 change the learning rate?</summary>
+<p>Choose a specialist and a stage. Both runs restart the schedule when a new stage begins. The released recipe measures progress in optimizer updates. The r0 rehearsal uses applied tables because the number of tables per update varies with the input shape.</p>
+<div class="tools">
+<label>Stage <select id="rateStage"><option>A</option><option selected>B</option><option>C</option></select></label>
+<label>Specialist <select id="rateTask"><option value="classification">Classification</option><option value="regression">Regression</option></select></label>
+<button id="rateZoom" type="button" aria-pressed="false">Inspect first 5%</button>
+</div>
+<div class="plotarea">
+<div class="graph"><svg id="ratePlot" role="img" aria-label="Learning rate against fraction of a stage"></svg>
+<label for="rateTime">Stage progress · <output id="ratePosition"></output></label>
+<input id="rateTime" type="range" min="0" max="1000" value="505" step="1">
+<div class="rateKey"><span>r0 schedule and measured endpoints</span><span>Released TabICLv2 schedule</span></div></div>
+<aside aria-live="polite">
+<span class="eyebrow">Learning rate</span>
+<dl><div><dt>r0</dt><dd id="rateOld"></dd></div><div><dt>TabICLv2</dt><dd id="rateReference"></dd></div></dl>
+<p id="rateFacts"></p></aside>
+</div>
+<p class="caption" id="rateCounts"></p>
+<p>The plots interpolate between actual updates. A dot marks the last measured rate in a saved window. At stage start there is no applied update yet. Both schedules end at 0.0000001. The released peaks drop from 0.0008 to 0.0001 and then 0.00002. The rehearsal matched A and used 25% higher peaks in B and C. That difference cannot explain why progress slowed during A.</p>
+<p class="caption">Read the upstream launch settings for <a href="https://github.com/soda-inria/tabicl/blob/main/scripts/train_v2_clf_stage1.sh">stage 1</a>, <a href="https://github.com/soda-inria/tabicl/blob/main/scripts/train_v2_clf_stage2.sh">stage 2</a> and <a href="https://github.com/soda-inria/tabicl/blob/main/scripts/train_v2_clf_stage3.sh">stage 3</a>. The <a href="https://github.com/soda-inria/tabicl/blob/main/src/tabicl/train/optim.py">scheduler</a> supports multiple cycles. The scripts choose one per stage.</p>
+</details>
 <details><summary>Inspect ROC AUC and coverage</summary>
 <p>For binary tasks AUC is the chance a randomly selected positive outranks a negative, with half credit for ties. For multiclass tasks compare each class against the rest and average the defined contrasts. Average splits within a dataset and then datasets equally. A value of 0.5 corresponds to random ranking.</p>
 <p>The local evaluator uses the same weights, examples and 4,096-label limit as the curve. A split without both outcomes has no defined AUC for that contrast. The table shows how many splits contribute a score. AUC is observational and never enters a training decision.</p>
@@ -122,4 +143,5 @@
 <footer><div class="wrap top"><span>r0 · Rehearsal record</span><a href="#top">Back to the beginning ↑</a></div></footer>
 <script id="data" type="application/json">__RESULTS__</script>
 <script>__SCRIPT__</script>
+<script>__CLOCKS__</script>
 </body></html>

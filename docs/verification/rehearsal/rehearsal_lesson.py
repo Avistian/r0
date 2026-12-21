@@ -170,13 +170,62 @@ def pace(timings):
     return output
 
 
+def clocks(rows):
+    """Expose the frozen v1 table budgets and compare the released per-update recipe."""
+    output = {}
+    for stage, control, reference, updates, heads in [
+        ("A", 8e-4, 8e-4, 500000, [(654171, 20459), (327029, 10230)]),
+        ("B", 1.25e-4, 1e-4, 40000, [(11070, 349), (5330, 171)]),
+        ("C", 2.5e-5, 2e-5, 10000, [(1620, 102), (780, 50)]),
+    ]:
+        output[stage] = {}
+        for task, (goal, ticks) in zip(("classification", "regression"), heads, strict=True):
+            warm = max(1, round(ticks / 100))
+            seen = steps = 0
+            points = []
+            for row in rows:
+                if row["stage"] != stage or row["task"] != task:
+                    continue
+                seen += int(row["tables"])
+                steps += int(row["steps"])
+                tick = max(1, seen * ticks / goal)
+                phase = (tick - warm) / (ticks - warm)
+                expected = (
+                    control * tick / warm
+                    if tick <= warm
+                    else 1e-7 + (control - 1e-7) * math.cos(phase * math.pi / 2) ** 2
+                )
+                actual = float(row["end_lr"])
+                if (
+                    not 0 < seen == int(row["applied"]) <= goal
+                    or not 1 <= steps <= ticks
+                    or not math.isclose(actual, expected, rel_tol=1e-10)
+                ):
+                    raise ValueError("inconsistent specialist clock")
+                points.append((seen / goal, actual))
+            output[stage][task] = dict(
+                goal=goal,
+                ticks=ticks,
+                control_peak=control,
+                reference_peak=reference,
+                reference_updates=updates,
+                warmup=warm / ticks,
+                actual_updates=steps,
+                applied=seen,
+                points=points,
+            )
+    return output
+
+
 def render(root):
     data = load(root)
     data["pace"] = pace(data["timings"])
+    data["clocks"] = clocks(data["training"])
     page = (HERE / "lesson.html.in").read_text()
     for key, body in (
         ("__STYLES__", (HERE / "lesson.css").read_text()),
         ("__SCRIPT__", (HERE / "lesson.js").read_text()),
+        ("__CLOCKS__", (HERE / "clocks.js").read_text()),
         ("__RESULTS__", inline(data)),
     ):
         if page.count(key) != 1:

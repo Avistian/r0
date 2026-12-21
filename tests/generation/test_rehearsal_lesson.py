@@ -91,3 +91,29 @@ def test_paired_report_uses_validated_common_curve_points(lesson: Any) -> None:
             lesson.check_pairs(points, [dict(record, **changed)])
     with pytest.raises(ValueError, match="paired"):
         lesson.check_pairs(points, [record, record])
+
+
+def test_teaching_clock_rechecks_the_observed_rates_against_both_stage_budgets(
+    lesson: Any,
+) -> None:
+    observed = [
+        dict(stage="B", task="classification", tables=11070, applied=11070, steps=198, end_lr=1e-7),
+        dict(stage="B", task="regression", tables=5330, applied=5330, steps=104, end_lr=1e-7),
+    ]
+    schedules = lesson.clocks(observed)
+    first = schedules["A"]["regression"]
+    assert first["reference_updates"] == 500000
+    assert first["actual_updates"] == 0
+    assert first["reference_peak"] == first["control_peak"] == 8e-4
+    second = schedules["B"]["classification"]
+    assert second["control_peak"] == 1.25e-4
+    assert second["reference_peak"] == 1e-4
+    assert second["actual_updates"] == 198
+    assert second["points"] == [(1, 1e-7)]
+    third = schedules["C"]["regression"]
+    assert third["warmup"] == 0.02
+    assert third["reference_peak"] == 2e-5
+    with pytest.raises(ValueError, match="clock"):
+        lesson.clocks([dict(observed[0], end_lr=1.25e-4)])
+    with pytest.raises(ValueError, match="clock"):
+        lesson.clocks([*observed, observed[-1]])

@@ -121,3 +121,11 @@ td,th{font-size:10px;padding:6px}
 #matrix th:first-child,#matrix td:first-child{position:sticky;left:0;background:#eff2ed}
 #matrix td{font-size:14px}
 #matrix td:last-child{font-weight:600}
+
+#ratePlot{display:block;width:100%;margin-bottom:14px}
+#rateTime{display:block;margin:6px 0 15px}
+#rateLesson aside{font-size:15px}
+#rateLesson aside dl div{flex-wrap:wrap}
+.rateKey{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--muted)}
+.rateKey span:before{content:"";display:inline-block;width:19px;border-top:3px solid var(--green);vertical-align:middle;margin-right:6px}
+.rateKey span+span:before{border-top:3px dashed var(--gold)}
