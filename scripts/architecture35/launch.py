@@ -9,7 +9,7 @@ import tempfile
 import time
 from pathlib import Path
 
-from . import budget, frozen, monitors, stage, train
+from . import budget, continuation, frozen, monitors, stage, train
 
 ROOT = Path(__file__).resolve().parents[2]
 ENVIRONMENT = "r0-367"
@@ -20,6 +20,7 @@ PAYLOAD = (
     "src/r0/modules/model",
     "scripts/graph_supply/__init__.py",
     "scripts/graph_supply/demand.py",
+    "scripts/graph_supply/fixed_probe.py",
     "scripts/graph_supply/learner.py",
     "scripts/graph_supply/step_training.py",
     "scripts/mixture367/tabicl_specialists.py",
@@ -29,8 +30,10 @@ PAYLOAD = (
         f"scripts/architecture35/{file}.py"
         for file in (
             "__init__",
+            "boundaries",
             "budget",
             "compute",
+            "continuation",
             "frozen",
             "monitors",
             "screen",
@@ -45,22 +48,44 @@ PAYLOAD = (
 FILES = {
     "events.jsonl": 8 << 20,
     "state.pt": 800 << 20,
+    "previous.pt": 800 << 20,
+    "older.pt": 800 << 20,
     "midpoint.pt": 260 << 20,
     "start.pt": 64 << 20,
 }
 
 
-def request(profile, arm, seed, steps, start, resume, method="original"):
+def request(
+    profile, arm, seed, steps, start, resume, method="original", *, extend=False, parent=None
+):
     if profile not in train.PROFILES:
         raise ValueError("unapproved profile")
     extra = dict(monitor=monitors.DATA) if profile == "medium" else {}
+    if extend:
+        if profile != "medium":
+            raise ValueError("only the medium study has a continuation")
+        extra["extend"] = True
+    if (parent is not None) != bool(extend and arm and not start):
+        raise ValueError("provide a parent only for a new continuation")
     if arm is None:
         if any(value is not None for value in (seed, steps, resume)) or start:
             raise ValueError("a survey takes only the model profile")
         if profile == "medium":
             extra["method"] = "muon"
-        return dict(phase="survey", profile=profile, cache=frozen.MANIFEST, **extra)
-    recipe = train.Recipe(arm, seed, profile, steps, method).record()
+        manifest = continuation.MANIFEST if extend else frozen.MANIFEST
+        return dict(phase="survey", profile=profile, cache=manifest, **extra)
+    recipe = train.Recipe(arm, seed, profile, steps, method, extend=extend).record()
+    if parent is not None:
+        from . import audit
+
+        binding, result, _ = audit.receipt(parent)
+        original = train.Recipe(arm, seed, "medium", continuation.PARENT_STEPS, "muon")
+        if (
+            binding["packet"]["recipe"] != original.record()
+            or result["step"] != original.steps
+            or result["files"]["state.pt"] != recipe["parent"]
+        ):
+            raise ValueError("wrong parent checkpoint")
     if not 0 <= start < steps or bool(start) != (resume is not None):
         raise ValueError("missing or unexpected resume checkpoint")
     checkpoint = None
@@ -93,6 +118,8 @@ def bind_survey(payload, folder, ledgers):
     ]:
         raise ValueError("survey is missing from this ledger")
     payload["survey"] = plan["app"]
+    if payload.get("extend"):
+        payload["funded_by"] = reservation["utc"]
 
 
 def bind_pilot(payload, folder, ledgers):
@@ -114,7 +141,7 @@ def packet(work, cache, opts):
 
     if git("status", "--porcelain", "--", *PAYLOAD):
         raise ValueError("commit the exact accelerator source before packing")
-    meta = frozen.verify(cache)
+    meta = frozen.verify(cache, extend=opts.get("extend", False))
     if opts["profile"] == "medium":
         monitors.verify(cache)
         if opts.get("monitor") != monitors.DATA:
@@ -166,7 +193,14 @@ def remote_body():
         finally:
             evidence.commit()
         files = {}
-        for name in ("events.jsonl", "state.pt", "midpoint.pt", "start.pt"):
+        for name in (
+            "events.jsonl",
+            "state.pt",
+            "previous.pt",
+            "older.pt",
+            "midpoint.pt",
+            "start.pt",
+        ):
             path = Path("/results") / name
             if path.is_file():
                 with path.open("rb") as stream:
@@ -224,7 +258,8 @@ def verify_volume(receipt, payload):
         raise ValueError("unapproved training inputs")
     volume = modal.Volume.from_id(record["volume"])
     entries = volume.listdir("/")
-    names = {f"part-{i:04}.z" for i in range((stage.SIZE + stage.CHUNK - 1) // stage.CHUNK)}
+    size = continuation.SIZE if payload.get("extend") else stage.SIZE
+    names = {f"part-{i:04}.z" for i in range((size + stage.CHUNK - 1) // stage.CHUNK)}
     if {item.path.lstrip("/") for item in entries} != names or sum(
         item.size for item in entries
     ) != record["bytes"]:
@@ -245,7 +280,7 @@ def submit(args, work, plan, inputs):
     with modal.Volume.ephemeral(environment_name=ENVIRONMENT) as evidence:
         runner = app.function(
             name="screen",
-            image=image(modal, work, args.cache, args.resume, args.profile),
+            image=image(modal, work, args.cache, args.resume or args.parent, args.profile),
             volumes={"/results": evidence, "/parts": inputs},
             serialized=True,
             include_source=False,
@@ -292,16 +327,32 @@ def main():
     mode.add_argument("--pilot", type=Path, help="qualify the common method selected by this pilot")
     parser.add_argument("--start", type=int, default=0)
     parser.add_argument("--resume", type=Path)
+    parser.add_argument("--extend", action="store_true", help="the 10k to 15k follow-up")
+    parser.add_argument("--parent", type=Path, help="exact 10k parent for the first segment")
     parser.add_argument("--submit", action="store_true")
     args = parser.parse_args()
     from . import audit
 
+    if args.extend:
+        from . import watch
+
+        watch.preflight()
     if (args.pilot or args.stability_pilot) and (
         args.profile != "small" or args.arm or args.survey
     ):
         parser.error("repairs are only for a small-width pilot or survey")
     method = audit.survey(args.survey)["method"] if args.survey else "original"
-    opts = request(args.profile, args.arm, args.seed, args.steps, args.start, args.resume, method)
+    opts = request(
+        args.profile,
+        args.arm,
+        args.seed,
+        args.steps,
+        args.start,
+        args.resume,
+        method,
+        extend=args.extend,
+        parent=args.parent,
+    )
     if args.stability_pilot:
         opts["purpose"] = "stability"
     with tempfile.TemporaryDirectory() as temp:

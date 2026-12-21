@@ -141,12 +141,15 @@ def main():
     parser.add_argument("--seed", type=int, required=True)
     parser.add_argument("--steps", type=int, required=True)
     parser.add_argument("--method", choices=train.METHODS, default="original")
+    parser.add_argument("--extend", action="store_true")
     parser.add_argument("--step", type=int, default=0)
     parser.add_argument("--folder", type=Path)
     parser.add_argument("--starts", type=Path, help="exact initial weights for --folder at step 0")
     parser.add_argument("--replay", action="store_true")
     args = parser.parse_args()
-    recipe = train.Recipe(args.arm, args.seed, args.profile, args.steps, args.method)
+    recipe = train.Recipe(
+        args.arm, args.seed, args.profile, args.steps, args.method, extend=args.extend
+    )
     evaluate(
         recipe,
         args.tables,

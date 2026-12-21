@@ -7,9 +7,9 @@ from contextlib import contextmanager
 from decimal import Decimal
 
 import torch
-from graph_supply import step_training
+from graph_supply import demand, fixed_probe, step_training
 
-from . import budget, compute, frozen, train
+from . import budget, compute, continuation, frozen, train
 
 HEIGHTS = (4096, 10240)
 
@@ -38,14 +38,27 @@ def horizon(seconds, remaining_usd):
     return max((n for n in train.HORIZONS if n * max(seconds.values()) <= capacity), default=0)
 
 
-def medium_horizon(seconds, remaining_usd):
-    """Cost the six paired cells including slower workers and a spare reservation."""
+def medium_horizon(seconds, remaining_usd, *, extend=False, probes=None):
+    """Cost all six cells. Only the original survey requires a separate spare."""
     if set(seconds) != set(train.RETAINED) or not all(0 < x < math.inf for x in seconds.values()):
         raise ValueError("invalid or missing medium survey")
     productive = budget.TIMEOUTS["train"] - 350
-    for steps in reversed(train.LONG_STEPS):
-        segments = sum(math.ceil(steps * s * 1.15 / productive) for s in seconds.values())
-        if (len(frozen.SCHEDULES) * segments + 1) * budget.maximum("train") <= remaining_usd:
+    overhead = dict.fromkeys(seconds, 0)
+    if extend:
+        if (
+            not probes
+            or probes.keys() != seconds.keys()
+            or not all(0 < t < math.inf for t in probes.values())
+        ):
+            raise ValueError("missing or invalid fixed probe survey")
+        passes = 1 + continuation.STEPS // fixed_probe.EVERY
+        overhead = {arm: passes * t for arm, t in probes.items()}
+    for steps in (continuation.STEPS,) if extend else reversed(train.LONG_STEPS):
+        segments = sum(
+            math.ceil((steps * s + overhead[a]) * 1.15 / productive) for a, s in seconds.items()
+        )
+        jobs = len(frozen.SCHEDULES) * segments + (0 if extend else 1)
+        if jobs * budget.maximum("train") <= remaining_usd:
             return steps
     return 0
 
@@ -77,7 +90,7 @@ def capacity_batch(rows, classification):
         if classification
         else torch.randn(1, rows, device="cuda", generator=generator)
     )
-    cut = 3 * rows // 4
+    cut = demand.context_size(rows)
     return x, y[:, :cut], y[:, cut:]
 
 
@@ -140,7 +153,7 @@ def verify_trace(trace, emit, recipe):
     verify_operators(recipe.method, records)
 
 
-def allocation(run, rows, classification, emit):
+def allocation(run, rows, classification, emit, *, repeats=3):
     recipe = run.recipe
     x, y, labels = capacity_batch(rows, classification)
     item = [(x, y, labels)]
@@ -148,9 +161,9 @@ def allocation(run, rows, classification, emit):
     run.net.train()
     run.update(item)
     t0 = start()
-    for _ in range(3):
+    for _ in range(repeats):
         value = run.update(item)
-    seconds = stop(t0) / 3
+    seconds = stop(t0) / repeats
     usage = memory()
     run.optim.zero_grad(set_to_none=True)
     run.net.eval()
@@ -158,9 +171,9 @@ def allocation(run, rows, classification, emit):
         if not run.predict(x, y).isfinite().all():
             raise ValueError("nonfinite evaluation")
         t0 = start()
-        for _ in range(3):
+        for _ in range(repeats):
             run.predict(x, y)
-        inference = stop(t0) / 3
+        inference = stop(t0) / repeats
         inference_peak = memory()["peak_gib"]
     run.net.train()
     emit(
@@ -204,6 +217,30 @@ def timing(run, stream, emit):
     return elapsed / 64
 
 
+def probe(run, emit, *, survey=False):
+    """Timing is outside MFU and includes all four lengths, even on the first cold call."""
+    emit(stage="probe_start", arm=run.recipe.arm, step=run.step)
+    start()
+    report = fixed_probe.assess({True: run.net.classification, False: run.net.regression})
+    scores = fixed_probe.verify(report)
+    reference = run.probes[0]["scores"] if run.probes else scores
+    alerts = fixed_probe.alarms(report, reference)
+    record = dict(
+        stage="probe_survey" if survey else "probe",
+        arm=run.recipe.arm,
+        seed=run.recipe.seed,
+        step=run.step,
+        scores=scores,
+        alerts=alerts,
+        **report,
+        **memory(),
+    )
+    emit(**record)
+    if not survey:
+        run.probes.append(record)
+        train.validate_probes(run.recipe, run.probes, run.step)
+
+
 def batch_flops(recipe, batch):
     return sum(
         compute.forward(
@@ -218,11 +255,13 @@ def release():
     torch.cuda.empty_cache()
 
 
-def survey(profile, folder, emit, method="original"):
+def survey(profile, folder, emit, method="original", *, extend=False):
     seed = min(frozen.SCHEDULES)
     steps = 10000 if method == "original" or profile == "medium" else train.RETRY_STEPS
+    if extend:
+        steps = continuation.STEPS
     for arm in train.arms(profile):
-        recipe = train.Recipe(arm, seed, profile, steps, method)
+        recipe = train.Recipe(arm, seed, profile, steps, method, extend=extend)
         run = train.Run(recipe, "cuda")
         emit(
             stage="capacity_start",
@@ -243,10 +282,12 @@ def survey(profile, folder, emit, method="original"):
             release()
         del run
         release()
-    emit(stage="loading", manifest=frozen.MANIFEST)
-    stream = frozen.Stream(folder, seed, "cuda")
+    emit(stage="loading", manifest=continuation.MANIFEST if extend else frozen.MANIFEST)
+    stream = frozen.Stream(folder, seed, "cuda", extend=extend)
     for arm in train.arms(profile):
-        run = train.Run(train.Recipe(arm, seed, profile, steps, method), "cuda")
+        run = train.Run(train.Recipe(arm, seed, profile, steps, method, extend=extend), "cuda")
         timing(run, stream, emit)
+        if extend:
+            probe(run, emit, survey=True)
         del run
         release()

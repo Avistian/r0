@@ -14,8 +14,8 @@ from r0.modules import comparison
 HERE = Path(__file__).resolve().parent / "medium"
 
 
-def read(name):
-    with (HERE / name).open() as stream:
+def read(name, folder=HERE):
+    with (folder / name).open() as stream:
         return list(csv.DictReader(stream))
 
 
@@ -33,18 +33,21 @@ def choices(context, classes, probabilities):
     }
 
 
-def run(base, tables):
-    checks = read("identities.csv")
-    evidence.check_snapshots(checks, 10000, "medium")
+def run(base, tables, release=HERE):
+    checks = read("identities.csv", release)
+    step = audit.read(release / "survey.json")["steps"]
+    evidence.check_snapshots(checks, step, "medium")
     specs = comparison.arena_panel(evaluate.PANEL)
     selected = {
         index: comparison.arena_table(tables, spec)
-        for index, (spec, row) in enumerate(zip(specs, read("errors-10000.csv"), strict=True))
+        for index, (spec, row) in enumerate(
+            zip(specs, read(f"errors-{step}.csv", release), strict=True)
+        )
         if row["imbalanced"] == "1"
     }
     if len(selected) != 16:
         raise ValueError("expected all 16 imbalanced datasets")
-    default = {(r["arm"], r["seed"], r["step"]): r for r in read("minority.csv")}
+    default = {(r["arm"], r["seed"], r["step"]): r for r in read("minority.csv", release)}
     for check in checks:
         arm, seed, step = check["arm"], check["seed"], check["step"]
         if step == "0":
@@ -96,5 +99,6 @@ if __name__ == "__main__":
     parser.add_argument("--eval", type=Path, required=True)
     parser.add_argument("--tables", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--release", type=Path, default=HERE)
     args = parser.parse_args()
-    evidence.write_csv(args.out, list(run(args.eval, args.tables)))
+    evidence.write_csv(args.out, list(run(args.eval, args.tables, args.release)))

@@ -341,7 +341,7 @@ def test_synthetic_assessment_preserves_the_training_graph_and_rng(
     heads = {k: w.trainer.net.train() for k, w in engines.items()}
     examples: list[tuple[int, str, torch.Tensor, torch.Tensor]] = []
     for task in p.TASKS:
-        x, y = p.sample(1024, task, 0)
+        x, y = p.sample(1024, task, 0, p.generator(1024, task, 0))
         examples.append((64, task, torch.as_tensor(x[:64])[None], torch.as_tensor(y[:64])[None]))
     monkeypatch.setattr(p, "COUNTS", {64: (1, 1, 1)})
     monkeypatch.setattr(p, "prepare", lambda: examples)

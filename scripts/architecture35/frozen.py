@@ -13,6 +13,8 @@ import torch
 
 from r0.modules import model
 
+from . import continuation
+
 SCHEDULES = {
     36701: "571b5e466967da6105689186d2e1c39073e9853a69da45b2a0f6c7476bd8361f",
     36702: "a234f6328dabc848bc14a3d4674d37049aceccfefd4e8b5835ded1189a6f853e",
@@ -62,13 +64,19 @@ def unpack(data, entry, context=CONTEXT, queries=QUERIES):
     return values, targets[:, :context], targets[:, context:]
 
 
-def verify(folder):
+def verify(folder, *, extend=False):
     manifest = folder / "cache.json"
-    if sha(manifest) != MANIFEST:
+    if sha(manifest) != (continuation.MANIFEST if extend else MANIFEST):
         raise ValueError("unapproved training manifest")
     meta = json.loads(manifest.read_text())
-    if meta["index"] != INDEX or meta["schedules"] != {str(k): v for k, v in SCHEDULES.items()}:
+    index = continuation.INDEX if extend else INDEX
+    schedules = continuation.SCHEDULES if extend else SCHEDULES
+    if meta["index"] != index or meta["schedules"] != {str(k): v for k, v in schedules.items()}:
         raise ValueError("unapproved training schedules")
+    if extend and (
+        meta["data"] != continuation.DATA or len(meta["entries"]) != continuation.STEPS * BATCH
+    ):
+        raise ValueError("unexpected continuation payload")
     return meta
 
 
@@ -79,10 +87,10 @@ def ordered(meta, seed):
 class Stream:
     """One-based random access makes segment boundaries independent of iteration state."""
 
-    def __init__(self, folder, seed, device):
+    def __init__(self, folder, seed, device, *, extend=False):
         if seed not in SCHEDULES:
             raise ValueError("unapproved seed")
-        meta = verify(folder)
+        meta = verify(folder, extend=extend)
         self.seed = seed
         self.entries = ordered(meta, seed)
         self.data = read(folder / "ranks.bin", meta["data"], device)

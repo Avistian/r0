@@ -58,7 +58,13 @@ def episodes(root, scope):
         prior = set()
         for split in SPLITS:
             e = comparison.arena_monitor(
-                root, spec, context_cap=CAPS[scope], split=split, expected_sha256=files[spec.did]
+                root,
+                spec,
+                context_cap=CAPS[scope],
+                split=split,
+                expected_sha256=files[spec.did],
+                query_rng=np.random.default_rng([35081, spec.did]),
+                support_rng=np.random.default_rng([35082, spec.did, split]),
             ).episode
             q = {row.id for row in e.queries}
             if len(q) != QUERIES or q & prior or q.intersection(row.id for row in e.context):

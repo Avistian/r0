@@ -15,6 +15,7 @@ from . import (
     budget,
     compute,
     confirm,
+    continuation,
     diagnostics,
     frozen,
     monitors,
@@ -240,14 +241,22 @@ def check_snapshots(rows, steps, profile):
 
 
 def verify_method(qualified, pilot):
+    extend = qualified.get("extend", False)
+    if extend and (qualified["profile"] != "medium" or qualified["data"] != continuation.DATA):
+        raise ValueError("unapproved continuation study")
     if qualified["profile"] == "medium":
         if (
             pilot is not None
             or qualified.get("pilot") is not None
             or qualified["method"] != "muon"
             or qualified.get("monitor") != monitors.DATA
-            or qualified["steps"] not in train.LONG_STEPS
-            or screen.medium_horizon(qualified["seconds"], Decimal(qualified["remaining_usd"]))
+            or qualified["steps"] not in ((continuation.STEPS,) if extend else train.LONG_STEPS)
+            or screen.medium_horizon(
+                qualified["seconds"],
+                Decimal(qualified["remaining_usd"]),
+                extend=extend,
+                probes=qualified.get("probe_seconds"),
+            )
             != qualified["steps"]
         ):
             raise ValueError("unmatched medium qualification or budget")
@@ -285,8 +294,10 @@ def replay(folder):
         if len(interim) != 2 * len(keys(profile)):
             raise ValueError("missing interim monitor")
         for i, (arm, seed) in enumerate(keys(profile)):
-            recipe = train.Recipe(arm, seed, profile, step, qualified["method"])
+            recipe = train.Recipe.qualified(arm, seed, qualified)
             audit.monitor_history(recipe, interim[2 * i : 2 * i + 2])
+            if recipe.extend:
+                audit.probe_history(recipe, audit.read(folder / f"probes-{arm}-{seed}.json"))
     with (folder / "training.csv").open() as file:
         training = list(csv.DictReader(file))
         check_training(training, step, profile=profile)
@@ -316,7 +327,24 @@ def replay(folder):
     checks = audit.read(folder / "confirmation.json")
     local = audit.read(folder / "cpu-confirmation.json")
     with (folder / "identities.csv").open() as file:
-        identities = check_snapshots(csv.DictReader(file), step, profile)
+        snapshots = list(csv.DictReader(file))
+        identities = check_snapshots(snapshots, step, profile)
+    if qualified.get("extend"):
+        from . import boundaries, continuity, draw, watch
+
+        if (
+            boundaries.validate(audit.read(folder / "boundaries.json"))
+            != qualified["boundaries_sha256"]
+        ):
+            raise ValueError("different long-context measurements")
+        draw.replay(folder)
+        continuity.verify(folder)
+        watch.preflight(endpoint=folder)
+        opening = {
+            (r["arm"], int(r["seed"])): r["fingerprint"] for r in snapshots if r["step"] == "0"
+        }
+        if opening != {k: v[1] for k, v in continuation.PARENTS.items()}:
+            raise ValueError("wrong continuation opening fingerprints")
     for gpu, cpu in zip(checks, local, strict=True):
         confirm.check(
             gpu, cpu, identities[gpu["arm"], gpu["seed"]], qualified["data"], profile=profile
@@ -329,6 +357,7 @@ def replay(folder):
         profile=profile,
         steps=step,
         checks=checks,
+        extend=qualified.get("extend", False),
     )
     diagnostics.check_traces(rows, values, decision["order"], audit.read(folder / "traces.json"))
     if scores != audit.read(folder / "progress.json") or decision != audit.read(

@@ -3,8 +3,10 @@
 import sys
 from importlib import import_module
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
+import numpy as np
 import pytest
 
 pytestmark = pytest.mark.usefixtures("architecture35_scripts")
@@ -60,3 +62,16 @@ def test_probe_overlap_forgets_row_and_column_order_and_labels() -> None:
         extra.check_probes([{signature}], problems)
     with pytest.raises(ValueError, match="incomplete"):
         extra.check_probes([], problems[:-1])
+
+
+@pytest.mark.parametrize("size", [1, 4, 5])
+def test_first_half_before_reusing_a_source(size: int, monkeypatch: pytest.MonkeyPatch) -> None:
+    draw = import_module("extension_draw")
+    n = (size + 1) // 2
+    members = [SimpleNamespace(key=i) for i in range(n)]
+    positions = [(i, members[i % n]) for i in range(size)]
+    monkeypatch.setattr(draw.study, "check_slot", lambda *_: None)
+    monkeypatch.setattr(draw.design, "coordinates", lambda rows: np.array([[r.key] for r in rows]))
+    paired = draw.assign(positions, members, {i: [] for i in range(size)})
+    assert [paired[i][1] for i in range(size)] == [0] * n + [2] * (size - n)
+    assert [paired[i][0].key for i in range(size)] == [i % n for i in range(size)]

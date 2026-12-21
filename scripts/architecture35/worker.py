@@ -7,11 +7,11 @@ import time
 from pathlib import Path
 
 import torch
-from graph_supply import step_training
+from graph_supply import fixed_probe, step_training
 
 from r0.modules import model
 
-from . import compute, frozen, monitors, screen, stability, stage, train
+from . import compute, continuation, frozen, monitors, screen, stability, stage, train
 
 SOURCE = Path("/packet")
 CACHE = Path("/tmp/training")
@@ -33,7 +33,11 @@ def log(file):
 
 def restore(plan):
     recipe = train.Recipe.decode(plan["recipe"])
-    if not 0 <= plan["start"] < recipe.steps:
+    if (
+        not 0 <= plan["start"] < recipe.steps
+        or recipe.extend != plan.get("extend", False)
+        or bool(plan["start"]) != bool(plan["resume"])
+    ):
         raise ValueError("unapproved training configuration")
     run = train.Run(recipe, "cuda")
     if plan["start"]:
@@ -41,6 +45,8 @@ def restore(plan):
         if frozen.sha(path) != plan["resume"]:
             raise ValueError("resume content differs from reservation")
         run.resume(path, plan["start"])
+    elif recipe.extend:
+        run.start_from(SOURCE / "resume.pt")
     return run
 
 
@@ -70,7 +76,9 @@ def segment(plan, emit):
         fingerprint=model.weight_fingerprint(run.net),
         counts=run.counts,
     )
-    stream = frozen.Stream(CACHE, recipe.seed, "cuda")
+    stream = frozen.Stream(CACHE, recipe.seed, "cuda", extend=recipe.extend)
+    if recipe.extend and run.step == 0:
+        screen.probe(run, emit)
     emit(stage="compiling", arm=recipe.arm, blocks=run.compile())
     stop_at = plan["stop_at"]
     t0 = screen.start()
@@ -105,6 +113,8 @@ def segment(plan, emit):
                 **screen.memory(),
                 **{k: sum(v) / len(v) for k, v in totals.items()},
             )
+            if recipe.extend and run.step % fixed_probe.EVERY == 0:
+                screen.probe(run, emit)
             if recipe.profile == "medium" and run.step in (1500, recipe.steps // 2):
                 metrics = stability.signal(run, stream, SOURCE, emit, confirm=False)
                 if run.step == recipe.steps // 2 and metrics["regression"]["spread"] < 0.001:
@@ -140,10 +150,12 @@ def main():
         )
         CACHE.mkdir()
         shutil.copyfile(SOURCE / "cache.json", CACHE / "cache.json")
-        meta = frozen.verify(CACHE)
+        extend = plan.get("extend", False)
+        meta = frozen.verify(CACHE, extend=extend)
         if meta["data"] != plan["data"]:
             raise ValueError("different rank cache in reservation")
-        stage.decode(Path("/parts"), CACHE / "ranks.bin", stage.SIZE, meta["data"])
+        size = continuation.SIZE if extend else stage.SIZE
+        stage.decode(Path("/parts"), CACHE / "ranks.bin", size, meta["data"])
         if plan["profile"] == "medium":
             monitors.verify(SOURCE)
             if plan.get("monitor") != monitors.DATA:
@@ -153,9 +165,19 @@ def main():
             if plan.get("purpose") == "stability":
                 stability.pilot(CACHE, emit)
             else:
-                screen.survey(plan["profile"], CACHE, emit, plan.get("method", "original"))
+                screen.survey(
+                    plan["profile"], CACHE, emit, plan.get("method", "original"), extend=extend
+                )
+                if extend:
+                    from . import boundaries
+
+                    boundaries.measure(plan["stop_at"], emit)
         elif plan["phase"] == "train":
-            segment(plan, emit)
+            try:
+                segment(plan, emit)
+            except Exception as exc:
+                emit(stage="training_failed", reason=type(exc).__name__)
+                raise
         else:
             raise ValueError("unknown phase")
         emit(stage="complete")

@@ -5,7 +5,7 @@ from collections import Counter
 import numpy as np
 from mixture367.mixture_validation import relative_skill
 
-from . import evaluate, frozen, monitors, stability, train
+from . import continuation, evaluate, frozen, monitors, stability, train
 
 TASKS = dict(binary=29, multiclass=7, regression=12)
 CONTROL = "tabicl"
@@ -19,7 +19,7 @@ SLICES = {
 }
 
 
-def estimate(tasks, values, *, profile="small"):
+def estimate(tasks, values, *, profile="small", extend=False):
     """Resample datasets, always retaining the same seeds and condition pair."""
     if Counter(tasks) != TASKS or values.shape != (2, 48) or not np.isfinite(values).all():
         raise ValueError("expected the paired 48 development datasets and both seeds")
@@ -36,7 +36,8 @@ def estimate(tasks, values, *, profile="small"):
         sampled = subset.mean(axis=0)[ids].mean(axis=1)
         intervals[task] = np.quantile(sampled, [0.025, 0.975]).tolist()
         draws += sampled / 3
-    tail = 0.025 / (len(train.arms(profile)) - 1)
+    looks = 2 if extend else 1
+    tail = 0.025 / ((len(train.arms(profile)) - 1) * looks)
     return dict(
         overall=float(per_seed.mean()),
         by_task=per_task,
@@ -51,18 +52,25 @@ def estimate(tasks, values, *, profile="small"):
     )
 
 
-def admission(effect, peak):
+def admission(effect, peak, *, extend=False):
     checks = dict(
         gain=effect["overall"] >= 0.01,
         task_floor=min(effect["by_task"].values()) >= -0.02,
         memory=peak is not None and 0 < peak <= 64,
     )
+    if extend:
+        checks.update(
+            both_seeds=min(effect["per_seed"]) > 0,
+            adjusted_lower=effect["family_ci"][0] > 0,
+        )
     return dict(eligible=all(checks.values()), checks=checks)
 
 
-def ready(checks, method, *, profile="small", steps=train.RETRY_STEPS):
+def ready(checks, method, *, profile="small", steps=train.RETRY_STEPS, extend=False):
+    if extend and profile != "medium":
+        return False
     if profile == "medium":
-        if method != "muon" or steps not in train.LONG_STEPS:
+        if method != "muon" or steps not in ((continuation.STEPS,) if extend else train.LONG_STEPS):
             return False
     elif profile != "small" or method not in stability.METHODS or steps != train.RETRY_STEPS:
         return False
@@ -79,8 +87,10 @@ def ready(checks, method, *, profile="small", steps=train.RETRY_STEPS):
     )
 
 
-def summarize(rows, values, peaks, *, checks, method, profile="small", steps=train.RETRY_STEPS):
-    if not ready(checks, method, profile=profile, steps=steps):
+def summarize(
+    rows, values, peaks, *, checks, method, profile="small", steps=train.RETRY_STEPS, extend=False
+):
+    if not ready(checks, method, profile=profile, steps=steps, extend=extend):
         raise ValueError("architecture comparison blocked by stability checks")
     tasks = [r["task"] for r in rows]
     arms = train.arms(profile)
@@ -89,9 +99,9 @@ def summarize(rows, values, peaks, *, checks, method, profile="small", steps=tra
     cells = {}
     for arm in arms:
         scores = values[arm]
-        stats = estimate(tasks, scores, profile=profile)
+        stats = estimate(tasks, scores, profile=profile, extend=extend)
         changes = scores - values[CONTROL]
-        contrast = estimate(tasks, changes, profile=profile)
+        contrast = estimate(tasks, changes, profile=profile, extend=extend)
         slices = {}
         for label, fn in SLICES.items():
             subset = [i for i, r in enumerate(rows) if fn(r)]
@@ -102,7 +112,7 @@ def summarize(rows, values, peaks, *, checks, method, profile="small", steps=tra
             skill=stats,
             vs_control=contrast,
             slices=slices,
-            decision=admission(contrast, peaks[arm]) if arm != CONTROL else None,
+            decision=admission(contrast, peaks[arm], extend=extend) if arm != CONTROL else None,
         )
     order = sorted(cells, key=lambda k: -cells[k]["skill"]["overall"])
     carry = [
@@ -142,9 +152,7 @@ def matched(reports, qualification, runs, *, step):
     for arm in arms:
         data = []
         for seed in frozen.SCHEDULES:
-            recipe = train.Recipe(
-                arm, seed, qualification["profile"], horizon, qualification["method"]
-            )
+            recipe = train.Recipe.qualified(arm, seed, qualification)
             check_model(
                 reports[arm, seed]["model"], recipe, step, runs[arm, seed]["fingerprints"][step]
             )

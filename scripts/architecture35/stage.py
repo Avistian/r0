@@ -9,7 +9,7 @@ import zlib
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from . import frozen
+from . import continuation, frozen
 
 CHUNK = 64 << 20
 SIZE = 6117769216
@@ -56,6 +56,7 @@ def decode(parts, target, size, digest, chunk=CHUNK):
 
 def upload(volume, source):
     size = 0
+    count = (source.stat().st_size + CHUNK - 1) // CHUNK
     for i, (name, data) in enumerate(encode(source), 1):
         for attempt in range(4):
             try:
@@ -69,7 +70,7 @@ def upload(volume, source):
                 print(f"stage=upload retry={attempt + 1} part={i}", flush=True)
                 time.sleep(2**attempt)
         size += len(data)
-        print(f"stage=upload parts={i}/{(SIZE + CHUNK - 1) // CHUNK} bytes={size}", flush=True)
+        print(f"stage=upload parts={i}/{count} bytes={size}", flush=True)
     return size
 
 
@@ -78,16 +79,22 @@ def main():
     parser.add_argument("--cache", type=Path, required=True)
     parser.add_argument("--receipt", type=Path, required=True)
     parser.add_argument("--upload", action="store_true")
+    parser.add_argument("--extend", action="store_true")
     args = parser.parse_args()
-    meta = frozen.verify(args.cache)
+    meta = frozen.verify(args.cache, extend=args.extend)
     source = args.cache / "ranks.bin"
-    if source.stat().st_size != SIZE or frozen.sha(source) != meta["data"]:
+    expected_size = continuation.SIZE if args.extend else SIZE
+    if source.stat().st_size != expected_size or frozen.sha(source) != meta["data"]:
         raise ValueError("unapproved training cache")
     if not args.upload:
         print("stage=verified")
         return
     if args.receipt.exists():
         raise ValueError("use a fresh staging receipt")
+    if args.extend:
+        from . import watch
+
+        watch.preflight()
     import modal
     from mixture367.modal_reference import personal_account
 

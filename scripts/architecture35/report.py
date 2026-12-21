@@ -2,20 +2,25 @@
 
 import argparse
 import json
+import tempfile
 from pathlib import Path
 
 from . import (
     audit,
     budget,
     confirm,
+    continuation,
+    continuity,
     costs,
     diagnostics,
+    draw,
     evaluate,
     evidence,
     frozen,
     plots,
     rank,
     train,
+    watch,
 )
 
 
@@ -67,20 +72,26 @@ def segments(cloud, survey, recipe, ledger):
 
 
 def runs(root, survey, ledger):
-    meta = frozen.verify(root / "prepared")
+    extend = survey.get("extend", False)
+    meta = frozen.verify(root / "prepared", extend=extend)
     if frozen.sha(root / "prepared/ranks.bin") != survey["data"]:
         raise ValueError("unmatched data archive")
     all_cells, controls = {}, {}
     for arm, seed in evidence.keys(survey["profile"]):
-        recipe = train.Recipe(arm, seed, survey["profile"], survey["steps"], survey["method"])
+        recipe = train.Recipe.qualified(arm, seed, survey)
         paths = segments(root / "cloud", survey, recipe, ledger)
         all_cells[arm, seed] = audit.cell(paths, recipe, meta, survey)
         if recipe.method != "original":
-            opening = evaluate.load(recipe, paths[0], 0).state_dict()
-            if arm == rank.CONTROL:
-                controls[seed] = opening
+            start = evaluate.load(recipe, paths[0], 0)
+            if extend:
+                from r0.modules import model
+
+                if model.weight_fingerprint(start) != continuation.PARENTS[arm, seed][1]:
+                    raise ValueError("unmatched opening weights")
+            elif arm == rank.CONTROL:
+                controls[seed] = start.state_dict()
             else:
-                confirm.match_start(controls[seed], opening)
+                confirm.match_start(controls[seed], start.state_dict())
     return all_cells
 
 
@@ -140,12 +151,15 @@ def snapshots(reports, files, step):
 
 def results(out, root, survey, cells, tables):
     step = survey["steps"]
+    extend = survey.get("extend", False)
     profile = survey["profile"]
     arms = train.arms(profile)
     method = survey["method"]
     checks = [r["confirmation"] for r in cells.values() if r["confirmation"]]
     evidence.write_json(out / "confirmation.json", checks)
-    if method != "original" and not rank.ready(checks, method, profile=profile, steps=step):
+    if method != "original" and not rank.ready(
+        checks, method, profile=profile, steps=step, extend=extend
+    ):
         raise ValueError("stability failed. No comparison released")
     if method == "original":
         print("Original recipe excluded after label intervention. Reporting diagnostics only.")
@@ -167,6 +181,8 @@ def results(out, root, survey, cells, tables):
     for checkpoint in (0, step // 2, step):
         reports, files = evaluations(root / "eval", label, checkpoint, profile=profile)
         rows, values = rank.matched(reports, survey, cells, step=checkpoint)
+        if extend and not checkpoint:
+            evidence.write_json(out / "continuity.json", continuity.match(reports, files))
         evidence.write_errors(out / f"errors-{checkpoint}.csv", reports, profile=profile)
         tasks = [r["task"] for r in rows]
         progress[str(checkpoint)] = {
@@ -174,6 +190,11 @@ def results(out, root, survey, cells, tables):
         }
         identities.extend(snapshots(reports, files, checkpoint))
         final = checkpoint == step
+        if final and extend:
+            evidence.write_csv(out / "identities.csv", identities)
+            watch.release(root / "validation" / "fast", out, extend=True)
+            watch.preflight(endpoint=out)
+            continuity.verify(out)
         ranking = (
             rank.summarize(
                 rows,
@@ -183,6 +204,7 @@ def results(out, root, survey, cells, tables):
                 method=method,
                 profile=profile,
                 steps=step,
+                extend=extend,
             )
             if final and method != "original"
             else None
@@ -192,7 +214,8 @@ def results(out, root, survey, cells, tables):
         minority.extend(dict(step=checkpoint, **r) for r in diagnostics_data["minority"])
         if ranking:
             evidence.write_json(out / "decision.json", ranking)
-            (out / "effects.svg").write_text(plots.effects(ranking, steps=step))
+            total = step + (continuation.PARENT_STEPS if extend else 0)
+            (out / "effects.svg").write_text(plots.effects(ranking, steps=total))
             evidence.write_json(out / "curves.json", diagnostics_data["curves"])
             plots.render(out, diagnostics_data["curves"])
             evidence.write_json(out / "traces.json", diagnostics_data["traces"])
@@ -201,30 +224,50 @@ def results(out, root, survey, cells, tables):
             )
         print(f"verified {len(files) * len(rows)} raw query sets at step {checkpoint}", flush=True)
     evidence.write_json(out / "progress.json", progress)
-    evidence.write_csv(out / "identities.csv", identities)
+    if not extend:
+        evidence.write_csv(out / "identities.csv", identities)
     evidence.write_csv(out / "spread.csv", variation)
     evidence.write_csv(out / "minority.csv", minority)
 
 
 def qualification(out, folder):
     survey = audit.survey(folder)
+    if survey.get("extend"):
+        _, _, events = audit.receipt(folder)
+        evidence.write_json(
+            out / "boundaries.json", [e for e in events if e["stage"] == "boundary"]
+        )
     evidence.write_json(out / "survey.json", survey)
     evidence.write_csv(out / "hardware.csv", evidence.hardware(survey))
     return survey
 
 
 def build(root, folder, ledgers, tables, out):
+    """Expose a decision only after every check and independent replay succeeds."""
+    out.parent.mkdir(parents=True, exist_ok=True)
+    if out.exists() or out.is_symlink():
+        raise FileExistsError(out)
+    with tempfile.TemporaryDirectory(dir=out.parent) as temp:
+        release = Path(temp) / "release"
+        result = _build(root, folder, ledgers, tables, release)
+        release.rename(out)
+        return result
+
+
+def _build(root, folder, ledgers, tables, out):
     import torch
 
     torch.set_num_threads(1)
     booking = audit.read(folder / "reservation.json")
     filename = budget.ledger(booking["packet"]["profile"])
     ledger = [json.loads(row) for row in (ledgers / filename).read_text().splitlines()]
-    costs.entries(root, ledger)
+    costs.entries(root, ledger, extend=booking["packet"].get("extend", False))
     if booking not in ledger:
         raise ValueError("unaccounted hardware survey")
     out.mkdir(parents=True, exist_ok=False)
     survey = qualification(out, folder)
+    if survey.get("extend"):
+        draw.release(root, out)
     if not survey["steps"]:
         print("No qualifying training horizon. Only hardware results are available.")
         return
@@ -242,6 +285,9 @@ def build(root, folder, ledgers, tables, out):
         evidence.verify_method(survey, proof)
         evidence.write_json(out / "pilot.json", proof)
     cells = runs(root, survey, ledger)
+    if survey.get("extend"):
+        for (arm, seed), run in cells.items():
+            evidence.write_json(out / f"probes-{arm}-{seed}.json", run["probes"])
     if survey["profile"] == "medium":
         evidence.write_json(
             out / "interim.json", [row for cell in cells.values() for row in cell["interim"]]

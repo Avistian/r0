@@ -1,17 +1,18 @@
 """One synthetic update, an exact cursor over the frozen stream, and resumable state."""
 
 import os
+import shutil
 from collections import Counter
 from contextlib import nullcontext
 from dataclasses import asdict, dataclass
 
 import torch
-from graph_supply import learner, step_training
+from graph_supply import fixed_probe, learner, step_training
 from mixture367 import tabicl_specialists as tasks
 
 from r0.modules import model
 
-from . import frozen
+from . import continuation, frozen
 
 RETAINED = ("tabicl", "axial", "latent-row")
 ARMS = (*RETAINED, "induced-icl")
@@ -35,6 +36,7 @@ class Recipe:
     profile: str
     steps: int
     method: str = "original"
+    extend: bool = False
 
     def __post_init__(self):
         if (
@@ -43,11 +45,15 @@ class Recipe:
             or self.profile not in (*PROFILES, "cpu")
             or self.method not in METHODS
             or type(self.steps) is not int
+            or type(self.extend) is not bool
             or self.steps < 2
             or (self.profile != "cpu" and self.steps not in HORIZONS)
         ):
             raise ValueError("invalid paired training recipe")
-        if self.profile == "medium":
+        if self.extend:
+            if (self.profile, self.method, self.steps) != ("medium", "muon", continuation.STEPS):
+                raise ValueError("invalid continuation recipe")
+        elif self.profile == "medium":
             if self.method != "muon" or self.steps not in LONG_STEPS:
                 raise ValueError("expected the longer Muon recipe")
         elif (
@@ -65,24 +71,47 @@ class Recipe:
             record["profile"],
             record["steps"],
             record.get("method", "original"),
+            record.get("extend", False),
         )
         if recipe.record() != record:
             raise ValueError("changed recipe")
         return recipe
 
+    @classmethod
+    def qualified(cls, arm, seed, survey):
+        return cls(
+            arm,
+            seed,
+            survey["profile"],
+            survey["steps"],
+            survey["method"],
+            extend=survey.get("extend", False),
+        )
+
+    @property
+    def peak(self):
+        return continuation.PEAK_LR if self.extend else PEAK_LR
+
     def record(self):
         spec = asdict(self)
         version = "r0-35-v3" if self.profile == "medium" else "r0-35-v2"
+        stream = continuation if self.extend else frozen
+        if self.extend:
+            version = "r0-35-v4"
+            spec["parent"] = continuation.PARENTS[self.arm, self.seed][0]
+            spec["probe"] = fixed_probe.SEAL
+        else:
+            del spec["extend"]
         if self.method == "original":
             del spec["method"]
             version = "r0-35-v1"
         return dict(
             **spec,
             version=version,
-            schedule=frozen.SCHEDULES[self.seed],
-            cache=frozen.MANIFEST,
+            schedule=stream.SCHEDULES[self.seed],
+            cache=stream.MANIFEST,
             optimizer="muon-v2-fp32" if self.method == "muon" else "fused-adamw-cosine",
-            lr=PEAK_LR,
+            lr=self.peak,
             clip=CLIP,
             batch=frozen.BATCH,
         )
@@ -114,21 +143,69 @@ def schedule(rows):
     )
 
 
+def validate_probes(recipe, rows, end):
+    if not recipe.extend or [r["step"] for r in rows] != list(range(0, end + 1, fixed_probe.EVERY)):
+        raise ValueError("incomplete synthetic probe sequence")
+    reference = fixed_probe.verify(rows[0])
+    for r in rows:
+        if (
+            r["stage"] != "probe"
+            or r["arm"] != recipe.arm
+            or r["seed"] != recipe.seed
+            or r["scores"] != fixed_probe.verify(r)
+            or r["alerts"] != fixed_probe.alarms(r, reference)
+            or (
+                r["step"]
+                and all(b["spread"] < 0.001 for b in r["buckets"] if b["task"] == "regression")
+            )
+        ):
+            raise ValueError("unmatched or collapsed synthetic probe")
+
+
+def rotate(tmp, path):
+    """Leave the current recovery intact until the new one can replace it."""
+    previous = path.with_name("previous.pt")
+    if path.exists():
+        for source, target in ((previous, path.with_name("older.pt")), (path, previous)):
+            if source.exists():
+                pending = target.with_suffix(".tmp")
+                shutil.copyfile(source, pending)
+                pending.replace(target)
+    tmp.replace(path)
+
+
 class Run:
     def __init__(self, recipe, device):
         self.recipe = recipe
         self.device = torch.device(device)
         self.step = 0
+        self.probes = []
         self.net = networks(recipe).to(self.device)
         if recipe.method == "muon":
             from mixture367.tabicl_optimization import FullMuon
 
-            self.optim = FullMuon(self.net, PEAK_LR, cosine_steps=recipe.steps, fp32=True)
+            self.optim = FullMuon(self.net, recipe.peak, cosine_steps=recipe.steps, fp32=True)
         else:
             self.optim = step_training.FusedAdamW(self.net, steps=recipe.steps, peak=PEAK_LR)
         self.counts = dict.fromkeys(tasks.TASKS, 0)
         if any(p.dtype != torch.float32 for p in self.net.parameters()):
             raise ValueError("expected FP32 parameters")
+
+    def start_from(self, path):
+        """One new schedule after the parent's cosine floor. Only the weights cross phases."""
+        recipe = self.recipe
+        if not recipe.extend or self.step:
+            raise ValueError("parent weights require an unopened continuation")
+        digest, expected = continuation.PARENTS[recipe.arm, recipe.seed]
+        if frozen.sha(path) != digest:
+            raise ValueError("unapproved parent checkpoint")
+        parent = Recipe(recipe.arm, recipe.seed, "medium", continuation.PARENT_STEPS, "muon")
+        state = torch.load(path, weights_only=True, map_location="cpu", mmap=True)
+        if state["step"] != parent.steps or state["recipe"] != parent.record():
+            raise ValueError("different parent recipe or cursor")
+        self.net.load_state_dict(state["weights"], strict=True)
+        if model.weight_fingerprint(self.net) != expected:
+            raise ValueError("parent weights differ from the measured checkpoint")
 
     def compile(self):
         return sum(step_training.compile_rows(getattr(self.net, t)) for t in tasks.TASKS)
@@ -195,11 +272,17 @@ class Run:
             cuda_rng=torch.cuda.get_rng_state() if self.device.type == "cuda" else None,
         )
         tmp = path.with_suffix(".tmp")
+        if self.recipe.extend:
+            validate_probes(self.recipe, self.probes, self.step)
+            payload["probes"] = self.probes
         with tmp.open("xb") as file:
             torch.save(payload, file)
             file.flush()
             os.fsync(file.fileno())
-        tmp.replace(path)
+        if self.recipe.extend:
+            rotate(tmp, path)
+        else:
+            tmp.replace(path)
 
     def resume(self, path, step):
         state = torch.load(path, weights_only=True, map_location="cpu")
@@ -211,6 +294,9 @@ class Run:
             or (state["cuda_rng"] is None) != (self.device.type == "cpu")
         ):
             raise ValueError("wrong resume cursor, configuration or stream")
+        if self.recipe.extend:
+            self.probes = state["probes"]
+            validate_probes(self.recipe, self.probes, step)
         self.net.load_state_dict(state["weights"], strict=True)
         self.optim.load_state_dict(state["optimizer"])
         self.counts = state["counts"]

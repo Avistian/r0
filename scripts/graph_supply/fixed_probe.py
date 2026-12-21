@@ -23,13 +23,16 @@ CLASSES = (2, 4, 0)
 COUNTS = {1024: (60, 60, 60), 4096: (18, 17, 17), 10240: (6, 6, 6), 60000: (2, 2, 2)}
 
 
-def sample(rows, task, draw):
+def generator(rows, task, draw):
+    return np.random.Generator(np.random.PCG64([35091, rows, TASKS.index(task), draw]))
+
+
+def sample(rows, task, draw, rng):
     """Fixed nonlinear, linear and discrete interactions, unrelated to the training sampler."""
     index = TASKS.index(task)
     if type(draw) is not int or not 0 <= draw < COUNTS[rows][index]:
         raise ValueError("outside fixed probe")
     context = context_size(rows)
-    rng = np.random.Generator(np.random.PCG64([35091, rows, index, draw]))
     raw = rng.integers(-256, 256, (rows, 9), dtype=np.int32)
     a, b, d, g = raw[:, :4].T
     # A discrete group and two neutral missing-value patterns.
@@ -72,7 +75,7 @@ def _prepare():
             for start in range(0, count, batch_size):
                 xs, ys = [], []
                 for i in range(start, min(start + batch_size, count)):
-                    x, y = sample(n, task, i)
+                    x, y = sample(n, task, i, generator(n, task, i))
                     h.update(f"{n}/{task}/{i}/".encode())
                     h.update(x.tobytes())
                     h.update(y.tobytes())

@@ -23,6 +23,8 @@ HISTORY = {
 LEDGER = "architecture35-reservations.jsonl"
 SMALL_SHA = "afbc0e1ca23ab1cb5d2fb355c72a50f3baf10ad01da15bb18d9d8a6c837083a1"
 MEDIUM_PRIOR = Decimal("364.96679448")
+PARENT_COUNT = 13
+PARENT_LEDGER = "d3e8dc4333b4411ade235a262110168433f7432fdacf3935db06bb245178a228"
 LIMIT = Decimal(50)
 TIMEOUTS = {"survey": 900, "train": 1650}
 COST = Decimal("0.000747") + 4 * Decimal("0.0000131") + 24 * Decimal("0.00000222")
@@ -58,8 +60,37 @@ def maximum(phase):
     return total
 
 
+def pairing(records, phase, packet):
+    """Keep the six-cell funding calculation current while holding the ledger lock."""
+    booked = [r["packet"] for r in records if r["phase"] == "train"]
+    if phase == "survey":
+        if booked:
+            raise ValueError("cannot replace the survey after training starts")
+        return
+    surveys = [r for r in records if r["phase"] == "survey"]
+    if (
+        not surveys
+        or not packet.get("survey")
+        or packet.get("funded_by") != surveys[-1]["utc"]
+        or any(
+            p["survey"] != packet["survey"] or p["funded_by"] != packet["funded_by"] for p in booked
+        )
+    ):
+        raise ValueError("missing, stale or inconsistent survey funding")
+
+
 def next_record(records, phase, packet):
     medium = packet.get("profile") == "medium"
+    if packet.get("extend"):
+        prefix = "".join(json.dumps(r, sort_keys=True) + "\n" for r in records[:PARENT_COUNT])
+        if (
+            not medium
+            or hashlib.sha256(prefix.encode()).hexdigest() != PARENT_LEDGER
+            or any(not r["packet"].get("extend") for r in records[PARENT_COUNT:])
+        ):
+            raise ValueError("unapproved continuation ledger")
+    elif any(r["packet"].get("extend") for r in records):
+        raise ValueError("the parent experiment is sealed")
     prior = MEDIUM_PRIOR if medium else PRIOR
     used = Decimal(0)
     for row in records:
@@ -77,6 +108,8 @@ def next_record(records, phase, packet):
     used += maximum(phase)
     if used > LIMIT or prior + used > (MEDIUM_PRIOR + LIMIT if medium else Decimal(375)):
         raise ValueError("architecture screen cap exceeded")
+    if packet.get("extend"):
+        pairing(records[PARENT_COUNT:], phase, packet)
     return dict(
         phase=phase,
         packet=packet,

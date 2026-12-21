@@ -11,6 +11,7 @@ import recover
 import scale_candidates as cat
 import scale_measure as measure
 import scale_publish as publish
+import scale_stock as stock
 from architecture35 import frozen
 
 PINS = Path(__file__).with_name("extension-regression.json")
@@ -18,7 +19,7 @@ IDENTITY = "2f7011faead3aca78f550d00d7cd649622eef15de7ad59a18bf762fd3a148267"
 
 
 def archive(base):
-    catalog = cat.stock.read(PINS, IDENTITY)
+    catalog = stock.read(PINS, IDENTITY)
     batches = {}
     locations = {}
     reasons = Counter()
@@ -31,7 +32,7 @@ def archive(base):
         _, *measurements = map(json.loads, path.read_bytes().splitlines())
         if name != "surplus":
             block = base / ("kept-reg-" + name.rsplit("-", 1)[1])
-            receipt = cat.stock.read(block / "receipt.json", header["receipt"])
+            receipt = stock.read(block / "receipt.json", header["receipt"])
             if frozen.sha(block / "ledger.jsonl") != receipt["ledger_sha256"]:
                 raise ValueError("unapproved raw regression block")
         for raw, record in zip(origins, measurements, strict=True):

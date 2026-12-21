@@ -31,11 +31,11 @@ def selected_errors(view, labels, keep, answers):
     return evaluate.relative_skill(error, simple)
 
 
-def run(base, tables):
+def run(base, tables, release=HERE):
     torch.set_num_threads(1)
-    with (HERE / "identities.csv").open() as stream:
+    with (release / "identities.csv").open() as stream:
         checks = list(csv.DictReader(stream))
-    evidence.check_snapshots(checks, 10000, "medium")
+    evidence.check_snapshots(checks, audit.read(release / "survey.json")["steps"], "medium")
     specs = comparison.arena_panel(evaluate.PANEL)
     panels = []
     counts = defaultdict(Counter)
@@ -89,7 +89,8 @@ if __name__ == "__main__":
     parser.add_argument("--eval", type=Path, required=True)
     parser.add_argument("--tables", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--release", type=Path, default=HERE)
     args = parser.parse_args()
-    values = run(args.eval, args.tables)
+    values = run(args.eval, args.tables, args.release)
     with args.out.open("x") as stream:
         stream.write(json.dumps(values, sort_keys=True, allow_nan=False, indent=2) + "\n")

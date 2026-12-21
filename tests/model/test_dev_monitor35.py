@@ -114,7 +114,13 @@ def test_disjoint_query_sets_nested_context_and_authenticated_table(tmp_path: Pa
 
     def split(k: int, n: int) -> Any:
         return comparison.arena_monitor(
-            tmp_path, spec, context_cap=n, split=k, expected_sha256=source
+            tmp_path,
+            spec,
+            context_cap=n,
+            split=k,
+            expected_sha256=source,
+            query_rng=np.random.default_rng([35081, spec.did]),
+            support_rng=np.random.default_rng([35082, spec.did, k]),
         ).episode
 
     a, b = split(0, 2048), split(0, 60000)

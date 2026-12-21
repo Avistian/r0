@@ -98,8 +98,8 @@ def assign(targets, members, adjacent):
     # Two equal assignments except that the final member in odd cells appears once.
     allocated = {}
     first_slot = {}
-    for side in (0, 1):
-        pairs = targets[side::2]
+    split = len(members)
+    for side, pairs in enumerate((targets[:split], targets[split:])):
         half = [item for _, item in pairs]
         if not half:
             continue

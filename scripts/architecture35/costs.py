@@ -24,7 +24,8 @@ def app_id(root, folder):
     return None
 
 
-def entries(root, ledger):
+def entries(root, ledger, *, extend=False):
+    """Audit the shared ledger in full and associate files only for the selected phase."""
     by_time = {}
     for path in (root / "cloud").glob("*/reservation.json"):
         reservation = audit.read(path)
@@ -32,7 +33,9 @@ def entries(root, ledger):
         if key in by_time or reservation not in ledger:
             raise ValueError("unmatched ledger and local reservation")
         by_time[key] = path.parent
-    if len(ledger) != len(by_time):
+    if not by_time or sum(r["packet"].get("extend", False) == extend for r in ledger) != len(
+        by_time
+    ):
         raise ValueError("missing local reservation for ledger")
     rows = []
     for i, record in enumerate(ledger):
@@ -40,6 +43,8 @@ def entries(root, ledger):
         expected = budget.next_record(ledger[:i], record["phase"], packet)
         if record != dict(expected, utc=record["utc"]):
             raise ValueError("different ledger reservation")
+        if packet.get("extend", False) != extend:
+            continue
         folder = by_time[record["utc"]]
         identity = app_id(root, folder)
         cpu = packet.get("purpose") == "reconstruct-start"
@@ -121,13 +126,14 @@ def main():
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--staged", type=Path)
     parser.add_argument("--profile", choices=("small", "medium"), default="small")
+    parser.add_argument("--extend", action="store_true")
     parser.add_argument(
         "--posted", action="store_true", help="read only the authorized account usage"
     )
     args = parser.parse_args()
     path = args.ledgers / budget.ledger(args.profile)
     ledger = [json.loads(row) for row in path.read_text().splitlines()]
-    rows = entries(args.root, ledger)
+    rows = entries(args.root, ledger, extend=args.extend)
     args.out.mkdir(exist_ok=False, parents=True)
     evidence.write_csv(args.out / "attempts.csv", rows)
     print(f"reserved={rows[-1]['screen_usd']} gross={rows[-1]['gross_usd']} attempts={len(rows)}")

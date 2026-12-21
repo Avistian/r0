@@ -65,14 +65,14 @@ def measure(net, data, entries, record):
 
 
 def evaluate_cell(job):
-    root, arm, seed = job
+    root, arm, seed, release = job
     torch.set_num_threads(1)
     cache = root / "prepared"
     entries = monitors.verify(cache)
     data = frozen.read(cache / "monitor.bin", monitors.DATA, "cpu")
-    path = Path(__file__).resolve().parent / "medium" / "cpu-confirmation.json"
+    path = release / "cpu-confirmation.json"
     records = json.loads(path.read_text())
-    recipe = train.Recipe(arm, seed, "medium", 10000, "muon")
+    recipe = train.Recipe.qualified(arm, seed, audit.read(release / "survey.json"))
     (folder,) = [
         p.parent
         for p in (root / "cloud").glob(f"medium-muon-{arm}-{seed}-*/result.json")
@@ -95,9 +95,12 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--release", type=Path, default=Path(__file__).resolve().parent / "medium")
     parser.add_argument("--workers", type=int, default=1, choices=range(1, 7))
     args = parser.parse_args()
-    jobs = [(args.root, arm, seed) for arm in train.RETAINED for seed in frozen.SCHEDULES]
+    jobs = [
+        (args.root, arm, seed, args.release) for arm in train.RETAINED for seed in frozen.SCHEDULES
+    ]
     with ProcessPoolExecutor(max_workers=args.workers) as pool:
         values = list(pool.map(evaluate_cell, jobs))
     with args.out.open("x") as stream:

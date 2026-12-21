@@ -114,3 +114,30 @@ minority recall, regression collapse, changes over time and measured
 throughput. If there is no supported winner, retain A as the reference
 and distinguish speed from predictive quality. No reporting panel
 enters the decision.
+
+## Additional measurements frozen before qualification
+
+Use the [validation plan](monitoring-plan.md) during the continuation.
+The 18 historical local checks at 0, 5k and 10k use two fixed splits
+of nine development datasets. All six histories passed. Pin their
+aggregate digests and require them before staging and submitting. For
+each continuation also run the same 256 synthetic problems at relative
+0, 1k, 2k, 3k, 4k and 5k. Include six such passes in the budget estimate.
+Flag a task drop greater than 0.02 and stop on nonfinite results or
+regression collapse across the four heights. These alerts are
+descriptive in #35. The paired production session blocks on a drop.
+Recheck the fast development protocol locally at 15k before considering
+the endpoint. Match the private 10k query digests by re-encoding each
+opening prediction file with the old model metadata.
+
+After the required survey and its timing measurements, use remaining
+time in the same reservation to check both heads of A, B and C1 at
+25,000 and 60,000 total rows by 512, in addition to the earlier 4,096
+and 10,240. Use fresh disposable models, the learner's normal context
+size (18,750 labeled rows at 25k and 48,000 at 60k),
+a warmup and a single timed training and inference pass per extra case.
+Record OOM and omit remaining cases explicitly if less than 100 seconds
+remain before the worker's internal deadline. There is no separate
+reservation, change to the ranking rule or evidence of predictive quality
+from random input tensors. Keep the 10,240 × 512 screen as the sole
+memory check in the promotion decision.

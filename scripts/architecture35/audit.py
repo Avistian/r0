@@ -6,7 +6,9 @@ from collections import Counter
 from decimal import Decimal
 from pathlib import Path
 
-from . import budget, compute, frozen, monitors, screen, stability, train
+from graph_supply import fixed_probe
+
+from . import budget, compute, continuation, frozen, monitors, screen, stability, train
 
 LOSS_PERIOD = 500
 
@@ -49,6 +51,12 @@ def capacity(events, profile):
     return results
 
 
+def check_exit(code, events):
+    """Only the supervisor deadline permits using a partial segment."""
+    if code not in (0, 124) or any(row["stage"] == "training_failed" for row in events):
+        raise ValueError("training failure cannot supply a continuation")
+
+
 def receipt(folder, *, allow_partial=False):
     reservation = read(folder / "reservation.json")
     result = read(folder / "result.json")
@@ -69,6 +77,15 @@ def receipt(folder, *, allow_partial=False):
     ):
         raise ValueError("different monitor inputs")
     if packet["phase"] == "train":
+        if packet.get("extend"):
+            check_exit(result["exit_code"], events)
+            saved = sum(e["stage"] == "checkpoint" for e in events)
+            for i, name in enumerate(("previous.pt", "older.pt"), 1):
+                path = folder / name
+                if (saved > i or name in result["files"]) and (
+                    not path.is_file() or frozen.sha(path) != result["files"].get(name)
+                ):
+                    raise ValueError("missing or different recovery state")
         state = folder / "state.pt"
         if not state.is_file() or frozen.sha(state) != result["files"].get(state.name):
             raise ValueError("missing or different saved state")
@@ -158,9 +175,11 @@ def survey(folder):
     packet = reservation["packet"]
     profile = packet["profile"]
     arms = train.arms(profile)
+    extend = packet.get("extend", False)
     if (
         packet["phase"] != "survey"
-        or packet["cache"] != frozen.MANIFEST
+        or packet["cache"] != (continuation.MANIFEST if extend else frozen.MANIFEST)
+        or (extend and (profile != "medium" or packet["data"] != continuation.DATA))
         or Counter(e["arm"] for e in events if e["stage"] == "dispatch") != dict.fromkeys(arms, 2)
     ):
         raise ValueError("incomplete survey")
@@ -169,12 +188,27 @@ def survey(folder):
     if [v["arm"] for v in timings] != list(arms):
         raise ValueError("unmatched survey timings")
     seconds = {v["arm"]: v["seconds_per_update"] for v in timings}
+    extra = {}
+    if extend:
+        from . import boundaries
+
+        extra["boundaries_sha256"] = boundaries.validate(
+            [e for e in events if e["stage"] == "boundary"]
+        )
+        probes = [e for e in events if e["stage"] == "probe_survey"]
+        if [v["arm"] for v in probes] != list(arms) or any(
+            fixed_probe.verify(v) != v["scores"] for v in probes
+        ):
+            raise ValueError("unmatched fixed probe survey")
+        extra["probe_seconds"] = {v["arm"]: v["seconds"] for v in probes}
     remaining = budget.LIMIT - Decimal(reservation["screen_usd"])
     method = packet.get("method", "original")
     if profile == "medium":
         if method != "muon" or packet.get("pilot"):
             raise ValueError("unqualified medium survey")
-        steps = screen.medium_horizon(seconds, remaining)
+        steps = screen.medium_horizon(
+            seconds, remaining, extend=extend, probes=extra.get("probe_seconds")
+        )
     else:
         if method not in train.METHODS or bool(packet.get("pilot")) != (method != "original"):
             raise ValueError("unqualified repair survey")
@@ -189,6 +223,7 @@ def survey(folder):
         profile=profile,
         method=method,
         pilot=packet.get("pilot"),
+        **({"extend": True} if extend else {}),
         **({"monitor": packet["monitor"]} if profile == "medium" else {}),
         steps=steps,
         remaining_usd=str(remaining),
@@ -198,6 +233,7 @@ def survey(folder):
         data=packet["data"],
         seconds=seconds,
         timing=timings,
+        **extra,
         capacity=[e for e in events if e["stage"] in ("capacity", "oom")],
         dispatch=[e for e in events if e["stage"] == "dispatch"],
         parameters={e["arm"]: e["parameters"] for e in events if e["stage"] == "capacity_start"},
@@ -213,6 +249,7 @@ def qualify(survey_result, recipe, tree, data):
         or survey_result["data"] != data
         or survey_result["profile"] != recipe.profile
         or survey_result["steps"] != recipe.steps
+        or survey_result.get("extend", False) != recipe.extend
         or survey_result.get("method", "original") != recipe.method
         or (recipe.profile == "medium" and survey_result.get("monitor") != monitors.DATA)
         or (recipe.profile == "paper" and recipe.steps < 5000)
@@ -294,11 +331,16 @@ def monitor_history(recipe, rows):
         raise ValueError("unmatched or collapsed medium monitor")
 
 
+def probe_history(recipe, rows):
+    train.validate_probes(recipe, rows, recipe.steps)
+
+
 def cell(folders, recipe, meta, qualification):
     """Trace each activated specialist through the exact sequence of updates and resumes."""
     entries = frozen.ordered(meta, recipe.seed)
     previous, cursor, total_flops, clock, worker = None, 0, 0, 0.0, 0.0
     fingerprints = {}
+    probes = []
     checkpoints = {}
     calls, training, devices = [], [], []
     interim = []
@@ -310,6 +352,7 @@ def cell(folders, recipe, meta, qualification):
         if (
             packet["survey"] != qualification["app"]
             or packet["data"] != meta["data"]
+            or packet.get("extend", False) != recipe.extend
             or packet["recipe"] != recipe.record()
             or packet["start"] != cursor
             or packet["resume"] != previous
@@ -318,6 +361,11 @@ def cell(folders, recipe, meta, qualification):
             or opened["seed"] != recipe.seed
             or opened["step"] != cursor
             or (cursor and opened["fingerprint"] != fingerprints[cursor])
+            or (
+                not cursor
+                and recipe.extend
+                and opened["fingerprint"] != continuation.PARENTS[recipe.arm, recipe.seed][1]
+            )
             or [e["arm"] for e in events if e["stage"] == "dispatch"] != [recipe.arm]
         ):
             raise ValueError("unmatched training continuation")
@@ -328,6 +376,10 @@ def cell(folders, recipe, meta, qualification):
                 clock += e["seconds"]
                 total_flops += e["forward_flops"]
                 training.append(e)
+            elif e["stage"] == "probe":
+                if cursor != e["step"]:
+                    raise ValueError("wrong fixed probe step")
+                probes.append(e)
             elif e["stage"] == "monitor":
                 if e["step"] != cursor:
                     raise ValueError("wrong monitor step")
@@ -347,6 +399,8 @@ def cell(folders, recipe, meta, qualification):
         raise ValueError("incomplete run")
     if recipe.profile == "medium":
         monitor_history(recipe, interim)
+    if recipe.extend:
+        probe_history(recipe, probes)
     confirmation = None
     if recipe.method != "original":
         rows = [e for e in events if e["stage"] == "confirmation"]
@@ -370,6 +424,7 @@ def cell(folders, recipe, meta, qualification):
         checkpoints=checkpoints,
         confirmation=confirmation,
         interim=interim,
+        probes=probes,
         calls=calls,
         devices=devices,
         counts=counts,

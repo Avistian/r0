@@ -59,7 +59,14 @@ def arena_table(root: Path, spec: ArenaDataset, *, target: str = "target") -> Ar
 
 
 def arena_monitor(
-    root: Path, spec: ArenaDataset, *, context_cap: int, split: int, expected_sha256: str
+    root: Path,
+    spec: ArenaDataset,
+    *,
+    context_cap: int,
+    split: int,
+    expected_sha256: str,
+    query_rng: np.random.Generator,
+    support_rng: np.random.Generator,
 ) -> ArenaTable:
     """Keep 128 fixed queries per split and nest contexts across validation stages."""
     if (
@@ -76,12 +83,11 @@ def arena_monitor(
     payload = path.read_bytes()
     if hashlib.sha256(payload).hexdigest() != expected_sha256:
         raise ValueError("development source changed")
-    queries = np.random.default_rng([35081, spec.did]).permutation(spec.rows)
+    queries = query_rng.permutation(spec.rows)
     held = queries[128 * split : 128 * (split + 1)]
     remaining = np.ones(spec.rows, dtype=bool)
     remaining[held] = False
-    rng = np.random.default_rng([35082, spec.did, split])
-    support = rng.permutation(np.flatnonzero(remaining))[:context_cap]
+    support = support_rng.permutation(np.flatnonzero(remaining))[:context_cap]
     return _load(payload, spec, [*support.tolist(), *held.tolist()], len(support), "target")
 
 

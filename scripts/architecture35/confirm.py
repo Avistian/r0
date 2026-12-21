@@ -48,7 +48,7 @@ def replay(folder, cache, out):
     ):
         raise ValueError("expected a complete repaired cell")
     net = evaluate.load(recipe, folder, recipe.steps)
-    meta = frozen.verify(cache)
+    meta = frozen.verify(cache, extend=recipe.extend)
     if recipe.profile == "medium":
         metrics = stability.independent(net, cache, "cpu")
     else:
