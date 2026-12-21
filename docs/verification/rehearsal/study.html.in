@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How should training tables grow? · r0</title>
+<style>%%CSS%%
+.tiers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:20px 0}
+.tier{padding:18px;border:1px solid var(--hair);border-radius:5px}
+.tier h3{margin:0;font:500 27px Georgia}
+.tier header{padding-bottom:12px;margin-bottom:16px}
+.tier header div{font-size:14px;color:var(--muted)}
+.period+.period{border-top:1px dotted var(--hair);margin-top:14px;padding-top:16px}
+.period strong{display:block;font:500 22px var(--mono);letter-spacing:-.04em;margin:4px 0 10px}
+.period small{color:var(--muted)}
+.period .track{height:8px;background:#eff2ed;overflow:hidden;border-radius:4px;margin:5px 0}
+.track i{display:block;height:8px}
+.row{background:var(--green)}.col{background:var(--blue)}
+.panelrow{display:flex;gap:20px 28px;align-items:center;flex-wrap:wrap}
+.budget{padding-bottom:14px}
+#cost strong{color:var(--green)}
+label{max-width:100%}
+caption{text-align:left;font-size:14px;color:var(--muted);padding:10px 0}
+fieldset{border:0;min-width:0;margin:0;padding:0}
+legend{font-size:14px;font-weight:600;margin:0 0 9px}
+@media(max-width:850px){.tiers{grid-template-columns:1fr}.times{display:flex;gap:14px}
+.period{flex:1}.period+.period{margin:0;padding:0;border:0}.period strong{font-size:18px}}
+@media(max-width:570px){.times{display:block}.period+.period{margin-top:15px}
+.tier{padding:13px}.selects button{font-size:14px;padding:8px 11px}}
+</style></head>
+<body>
+<header><div class="wrap top">
+<a class="brand" href="#top"><b>r0</b> Pretraining lab</a>
+<nav><a href="#coverage">Coverage</a><a href="#budget">Cost</a><a href="#design">Experiment</a></nav>
+</div></header>
+<main id="top" class="wrap">
+<p class="caps flag"><span>Curriculum design</span><span id="status">Offline projection · untrained</span></p>
+<h1>Should tables grow during training?</h1>
+<p class="lede">Choose which tables the model will see, then change when it sees them. Both orders use the same proposed optimizer updates. The experiment is separate from the live rehearsal.</p>
+<section class="paper" style="margin-top:28px">
+<div class="tools">
+<fieldset><legend>1 &nbsp; Size distribution</legend><div class="selects" id="sizes"></div></fieldset>
+<fieldset><legend>2 &nbsp; Order</legend><div class="selects" id="order"></div></fieldset>
+</div>
+<p class="caption" id="description"></p>
+<div aria-live="polite">
+<div class="tiers" id="tiers"></div>
+<div class="legend"><span><i class="row"></i>Mean rows relative to the stage ceiling</span><span><i class="col"></i>Mean predictors relative to 128</span></div>
+<p class="rule" id="finding"></p>
+</div>
+</section>
+<section id="coverage">
+<div class="heading"><span>01</span><div><h2>Check the tails</h2>
+<p>Averages can hide a missing corner. Inspect how often a table is both tall and wide and how often the model still sees small tables.</p></div></div>
+<div class="paper">
+<dl id="counts" class="values"></dl>
+<p class="caption" id="work"></p>
+<details><summary>Inspect all nine phases</summary>
+<div class="scroller"><table id="distribution">
+<caption>Each phase contains intact updates. Counts can differ slightly from the requested 30%, 30% and 40%.</caption>
+<thead><tr><th>Stage</th><th>Share</th><th>Tables</th><th>≤1,024 rows</th><th>≤16 features</th><th>≥128 features</th><th>Tall and wide</th><th>Updates</th></tr></thead>
+<tbody></tbody></table></div>
+<p class="caption">Tall and wide means at least half the stage ceiling and at least 128 predictors. The 25k × 256 summary above uses the same fixed threshold across all stages.</p>
+</details>
+</div>
+</section>
+<section id="budget">
+<div class="heading"><span>02</span><div><h2>Can it fit in the budget?</h2>
+<p>Scale each stage separately to 49,057,200, 822,400 and 120,400 tables. Set the share of the A100’s theoretical dense BF16 throughput sustained over the entire worker lifetime.</p></div></div>
+<div class="paper">
+<div class="panelrow budget">
+<label>Model <select id="profile"><option value="paper">Paper size</option><option value="medium">Medium rehearsal</option></select></label>
+<label>Worker budget <select id="limit"><option value="1250">$1,250</option><option value="900">$900</option></select></label>
+</div>
+<label class="slider" for="mfu">End-to-end MFU <output id="share"></output></label>
+<input id="mfu" type="range" min="1" max="60" step="0.5" value="30">
+<div aria-live="polite" id="cost"></div>
+<p class="caption">Assume one 312 TFLOP/s A100, 64 CPU cores and 48 GiB of RAM at $0.00169196 per second. Include generator stalls, startup and validation time in the selected MFU. Exclude failures and non-worker charges. The slider cannot predict achieved throughput.</p>
+</div>
+</section>
+<section id="design">
+<div class="heading"><span>03</span><div><h2>What would count as a win?</h2></div></div>
+<div class="paper">
+<p><b>Isolate order first.</b> Use the same frozen examples, run both shuffled and gradual orders with paired seeds, and keep each specialist’s optimizer schedule fixed. Check that the input digests match. Reordering proposed updates is free in the FLOP model, but enforcing their order on live workers may add waiting.</p>
+<p><b>Watch the end of the cosine.</b> Mix in a broad range of sizes throughout. Stop increasing difficulty around 60% of the stage so the large examples arrive before the learning rate reaches its floor.</p>
+<p><b>Require transfer.</b> Compare skill by context and feature count, small-table retention and the same development curve. Report at equal table counts, equal compute and equal spend. Preserve the final holdouts. Test the more expensive distribution only after live feasibility checks.</p>
+<details><summary>How the simulation works</summary>
+<p>Keep the shortest tenth of heights and their ties. Move the rest by table-weighted rank toward stage means of 2,000, 12,500 and 35,000 rows. The widest option also adds a random number of predictors in B and C, tapering to zero at 512, and leaves roughly one group in four unchanged.</p>
+<p>Form proposed updates from the new dynamic batches. Assign a random time to each update in the shuffled order. In the gradual order, combine the two size ranks with some jitter and mix in about 35% randomly timed updates. Randomize the final 40% of times. Each displayed phase is a separate average, so individual tables can be smaller or larger.</p>
+</details>
+</div></section>
+<p class="endnote">All counts describe scheduled positions. Admission, distinct functions, memory use, learning quality and speed need a live test.</p>
+</main>
+<script type="application/json" id="data">%%DATA%%</script>
+<script>%%JS%%</script></body></html>

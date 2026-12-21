@@ -119,3 +119,43 @@ python -m rehearsal.ramp --out outputs/size-study/ramp.csv
 cmp outputs/size-study/height.csv docs/verification/rehearsal/height.csv
 cmp outputs/size-study/ramp.csv docs/verification/rehearsal/ramp.csv
 ```
+
+## An alternative with rising averages across both transitions
+
+The [width variant](../../../scripts/rehearsal/width.py) starts from the taller
+inventory. Stage A stays as above. Independently keep each projected B and C
+microbatch unchanged with probability one quarter. Otherwise add a uniformly
+jittered increment, multiplied by (512 − current width) / 512 and rounded.
+The increment before tapering ranges from 10 to 70 predictors in B and 20
+to 140 in C. Recheck real batch capacity and divide the original group if
+necessary. Keep the same source slots, tasks and row counts. This alternative
+changes the aggregate width mix and therefore needs its own shuffled control.
+
+| Stage | First 30% | Next 30% | Last 40% | Mean predictors for the stage |
+| --- | ---: | ---: | ---: | ---: |
+| A | 1,408 × 18.6 | 1,953 × 25.5 | 2,479 × 39.8 | 29.1 |
+| B | 8,475 × 45.4 | 12,547 × 58.2 | 15,495 × 67.6 | 58.1 |
+| C | 25,943 × 74.8 | 34,461 × 80.8 | 42,298 × 90.7 | 82.9 |
+
+These are [nine increasing phase means](ascending.csv) on one fixed seed.
+The [new distribution](width.csv) has 24 tables with both at least 25,000
+rows and 256 predictors. At 30% end-to-end MFU the paper model would require
+about $1,348 of worker time. The $1,250 scenario needs 32.35% and the $900
+scenario needs 44.92%. Small microbatches and more difficult generator
+admissions could increase wall time substantially. No such rates have been
+established by this arithmetic.
+
+The experiment does not authorize any runs. Build the interactive comparison
+from the repository root using the same environment as above.
+
+```bash
+python -m rehearsal.width --out outputs/size-study/wider
+cmp outputs/size-study/wider/width.csv docs/verification/rehearsal/width.csv
+cmp outputs/size-study/wider/ascending.csv docs/verification/rehearsal/ascending.csv
+python docs/verification/rehearsal/size_study.py outputs/size-study/SizeStudy.html
+```
+
+The page checks each order against the independent stage totals, then shows
+coverage and the implied worker cost for any selected MFU. Changing order alone
+cannot change the modeled total. Measuring the additional cost of enforcing
+that order on the live queue is part of the future experiment.
