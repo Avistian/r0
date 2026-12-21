@@ -48,7 +48,10 @@ The reviewer runs synchronously in a separate CPU process. Its input
 is a digest-checked snapshot. Its return value contains a matching
 digest and strictly checked aggregates. The caller does not receive
 real training examples, labels or predictions. A missing, corrupt or
-unexpected result blocks progress. With a remote learner use an
+unexpected result blocks progress. An allocated campaign cannot start
+or resume using the older synthetic-only callback. A checkpoint made
+without the required reviews cannot advance to another stage.
+With a remote learner use an
 operator-side handoff implementing the same callable
 `(snapshot, sha256, scope)`. Never stage a development directory on
 the training worker. The #35 remote experiment instead ends its block
@@ -110,6 +113,11 @@ constant. Average the two splits per dataset, datasets per task, then
 the three tasks equally. For example, losses 0.50 → 0.52 → 0.51 → 0.53
 leave one consecutive increase. A further 0.54 blocks the next update.
 The decision uses the full set in scope, including shorter contexts.
+For the three boundary checks the reviewer also computes mean relative
+loss separately at the cap and below it. Each split has equal weight
+within each group. Recombining these two groups by dataset count must
+give the same mean as combining the three task means with weights
+29, 7 and 12. The stopping rule still gives each task equal weight.
 
 The fast slice uses three datasets per task, selected by size and
 width before scoring. The full panel always uses all 48. Real tables
@@ -151,3 +159,23 @@ excludes model cloning. This was an untrained CPU fixture on a busy
 machine. Use the actual training logs to estimate GPU overhead and
 charge the time spent waiting for any synchronous reviews. A 1–2%
 overhead is a target that must be measured for each configuration.
+
+## Check whether shorter contexts distort the conclusion
+
+The [second fixture](review-lengths.json) repeated the same model,
+256 synthetic problems and 306 development splits. The split digests
+and common development aggregates matched the earlier run exactly.
+A less busy host gave much shorter elapsed times. Compare the two
+timings before predicting overhead from a single CPU measurement.
+
+| Stage | Datasets at cap | Mean relative loss at cap | Shorter datasets | Mean relative loss below cap | CPU time with handoff |
+|---|---:|---:|---:|---:|---:|
+| A | 29 | 2.00017 | 19 | 1.32376 | 29.30 s |
+| B | 21 | 2.08051 | 27 | 1.46707 | 74.07 s |
+| C | 5 | 3.63028 | 43 | 1.51724 | 493.15 s |
+
+These figures exercise an untrained network. Membership changes with
+the cap, so this table cannot establish the effect of longer context
+on the same problem. The fast review retains its original summary
+fields and historical digest. Only the full stage reports add a
+separate loss for shorter contexts.

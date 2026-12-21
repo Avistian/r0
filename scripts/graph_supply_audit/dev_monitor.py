@@ -70,6 +70,8 @@ def summarize(run):
                 panel=result["panel"],
                 context_cap=cap,
                 full_length=result["full_length"],
+                full_length_relative_loss=result["full_length_relative_loss"],
+                short_length_relative_loss=result.get("short_length_relative_loss"),
                 datasets=result["datasets"],
                 splits=result["splits"],
                 queries=result["queries"],

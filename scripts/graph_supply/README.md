@@ -190,8 +190,9 @@ it to [the calibrated consumer](variable_gpu.py) as `session`. Its window
 objects must be the same ones passed to the consumer. For a new run,
 pass a separate stage folder and the isolated reviewer described in
 [training validation](../../docs/verification/graph-supply/monitoring.md).
-The older synthetic callback mode is available for reproducing prior
-experiments. For a campaign, pass the ordered rows for this stage from
+The older synthetic callback mode can reproduce diagnostics without a
+campaign allocation. A full allocation requires the reviewer on entry,
+recovery and transfer. For a campaign, pass the ordered rows for this stage from
 `windows.jsonl` as `inventory` when creating or restoring the session.
 Pass the same full `curriculum.Layout` as `layout` for all three stages.
 Start B and C with the exact trainers returned by the paired transfer.
