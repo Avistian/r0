@@ -74,3 +74,39 @@ def test_compute_excludes_validation_and_uses_actual_dimensions(modules: Any) ->
             "flops"
         ]
     )
+
+
+def test_curve_refresh_checks_reused_snapshots(tmp_path: Path, modules: Any) -> None:
+    from unittest.mock import Mock
+
+    curve = import_module("rehearsal.review")
+    source = tmp_path / "weights.pt"
+    states = {name: {"value": torch.ones(2)} for name in modules.on_track.HEADS.values()}
+    weights = modules.on_track.fingerprint(states)
+    modules.on_track._commit(source, dict(stage="A", step=9, weights=weights, states=states))
+    sha = modules.on_track.file_digest(source)
+    (tmp_path / "A.json").write_text(json.dumps(dict(weights="wrong", sha256=sha, scores={})))
+    callback = Mock()
+    with pytest.raises(ValueError, match="snapshot"):
+        curve.score(source, "A", callback)
+    callback.assert_not_called()
+
+
+def test_step_zero_loads_the_exact_reviewed_untrained_weights(tmp_path: Path, modules: Any) -> None:
+    plan = modules.plan
+    torch_cpu = torch.device("cpu")
+    _, windows = plan.create("C", plan.inventory("C"), torch_cpu)
+    path = tmp_path / "init.pt"
+    fingerprint = modules.write_initial(windows, path)
+    sha = modules.on_track.file_digest(path)
+    p = next(windows[True].trainer.net.parameters())
+    initial = p.detach().clone()
+    with torch.no_grad():
+        p.add_(1)
+    with pytest.raises(ValueError, match="digest"):
+        modules.load_initial(windows, path, "b" * 64, fingerprint)
+    with pytest.raises(ValueError, match="weights"):
+        modules.load_initial(windows, path, sha, "f" * 64)
+    assert not torch.equal(p, initial)
+    modules.load_initial(windows, path, sha, fingerprint)
+    assert torch.equal(p, initial)

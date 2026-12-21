@@ -239,6 +239,15 @@ def launch(args, work):
         parents=parents,
         baseline=cache,
     )
+    if not before:
+        import torch
+
+        _, windows = plan.create("A", plan.inventory("A"), torch.device("cpu"))
+        path = work / "initial.pt"
+        weights = runtime.write_initial(windows, path)
+        if any(result["weights"] != weights for result in cache.values()):
+            raise ValueError("local initialization differs from reviewed weights")
+        packet["initial"] = on_track.file_digest(path)
     folder = args.root / args.job
     folder.mkdir(exist_ok=False)
     reservation = budget.reserve(args.ledgers, packet)
@@ -261,6 +270,8 @@ def launch(args, work):
         torch_spec="torch==2.15.0",
         environment=gpu_budget.environment(compile_graphs=True),
     )
+    if not before:
+        image = image.add_local_file(work / "initial.pt", "/packet/initial.pt")
     runner = app.function(
         name="train",
         image=image,

@@ -134,6 +134,25 @@ def predecessors(storage, stage, cursor, parents):
     return seen, parent
 
 
+def write_initial(windows, path):
+    """Serialize only freshly initialized tensors. CPU RNG kernels can vary by host."""
+    stage_checkpoint._fresh(windows)
+    states = {name: windows[key].trainer.net.state_dict() for key, name in on_track.HEADS.items()}
+    on_track._commit(path, states)
+    return on_track.fingerprint(states)
+
+
+def load_initial(windows, path, sha, weights):
+    stage_checkpoint._fresh(windows)
+    if on_track.file_digest(path) != sha:
+        raise ValueError("unapproved initial digest")
+    states = torch.load(path, map_location="cpu", weights_only=True)
+    if set(states) != set(on_track.HEADS.values()) or on_track.fingerprint(states) != weights:
+        raise ValueError("different initial weights")
+    for key, name in on_track.HEADS.items():
+        windows[key].trainer.net.load_state_dict(states[name], strict=True)
+
+
 def prepare(packet, device):
     stage, cursor = packet["stage"], packet["cursor"]
     unique, parent = predecessors(STORAGE, stage, cursor, packet["parents"])
@@ -150,6 +169,13 @@ def prepare(packet, device):
             t.net.load_state_dict(parent["heads"][name]["model"], strict=True)
             t.review_required = True
             t.campaign_layout = plan.Layout()
+    else:
+        load_initial(
+            windows,
+            Path("/packet/initial.pt"),
+            packet["initial"],
+            packet["baseline"]["A"]["weights"],
+        )
     return folder, rows, plans, windows, unique
 
 
