@@ -6,7 +6,7 @@
   const sum = (rows, key) => rows.reduce((a,x) => a+x[key],0);
   const cap = {A:4096, B:25000, C:60000};
   const titles = {first_30:"First 30%",next_30:"Next 30%",last_40:"Last 40%"};
-  let population = 2, arm = "gradual";
+  let population = 0, arm = "gradual";
   function options(id, choices, chosen, act) {
     for (const [k,v] of choices) {
       const b = document.createElement("button");
@@ -42,6 +42,11 @@
     $("part").textContent=fmt(frac*100)+"%";
     $("weighting").textContent=population===0?"All positions retain the current size distribution.":
       fmt(100*frac)+"% use “"+data[population].name+"” in each stage. The remaining "+fmt(100*(1-frac))+"% retain current sizes.";
+    if(base.scheduled && frac<1){
+      $("weighting").textContent+= frac===0?
+        " Counts and work use the complete seeded 50M schedule.":
+        " The current-size component uses the complete seeded 50M schedule.";
+    }
     const unit=count(profile+"_usd_at_peak");
     $("exposure").innerHTML=base.counts.map((n,i)=>{
       const share=mix(base[profile][i],alt[profile][i])/unit;
@@ -83,6 +88,7 @@
   options("sizes",data.map((d,i)=>[i,d.name]),population,k=>{population=k;});
   options("order",[["shuffled","Shuffled"],["gradual","Gradual"]],arm,k=>{arm=k;});
   data[0].projections.forEach((s,i)=>$("split").add(new Option(s.name,i)));
+  $("split").selectedIndex=data[0].projections.length-1;
   $("tilt").addEventListener("input",budget);
   for(const id of ["profile","limit","split"]) $(id).addEventListener("change",budget);
   $("mfu").addEventListener("input",budget);

@@ -12,13 +12,13 @@ from graph_supply import a100, step_training, transport, variable_gpu
 
 from rehearsal import plan, runtime, worker
 
-from . import curriculum, measure, policy, session
+from . import measure, policy, session
 
 
 def accelerator(packet, fd, pipe):
     from torch._dynamo import config
 
-    series = curriculum.trial(packet["stage"], packet["mode"])
+    series = policy.trial(packet["mode"])
     case = series.cases[0]
     job = runtime.STORAGE / packet["job"]
     notes = []
@@ -57,8 +57,8 @@ def main():
                 raise
         return
     mode = packet["mode"]
-    if mode in curriculum.ARMS:
-        trial = curriculum.trial(packet["stage"], mode)
+    if mode in policy.LIVE:
+        trial = policy.trial(mode)
         worker.run_live(dict(packet, stop_at=stop), trial, "rehearsal.next_run.runner")
         return
     job = runtime.STORAGE / packet["job"]

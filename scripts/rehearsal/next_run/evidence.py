@@ -25,7 +25,7 @@ def identity(records):
     )
 
 
-def reconcile(series, accepted, records):
+def reconcile(series, accepted, records, *, stage="A"):
     """Check each actual accumulation window, including the last partial one per head."""
     goals = Counter(bool(a["classes"]) for a in accepted.values())
     applied, pending, updates = Counter(), Counter(), Counter()
@@ -79,7 +79,7 @@ def reconcile(series, accepted, records):
             updates[head] += 1
             applied[head] += window
             pending[head] = 0
-            rate = schedule.rate("A", applied[head], goals[head])
+            rate = schedule.rate(stage, applied[head], goals[head])
         if (
             r["stepped"] != step
             or r["window"] != window
@@ -130,13 +130,13 @@ def _tails(directory, records, files):
 
 
 def live(directory, p, files):
-    series = curriculum.trial(p["stage"], p["mode"])
+    series = policy.trial(p["mode"])
     accepted, refused, extra, records, hosts, detail = audit.trace(
         directory / "trace.jsonl.gz", series
     )
-    timings.dispatch(dict(start=0, stage="A", detail=detail))
+    timings.dispatch(dict(start=0, stage=p["stage"], detail=detail))
     audit.once(set(), accepted)
-    result = reconcile(series, accepted, records)
+    result = reconcile(series, accepted, records, stage=p["stage"])
     metrics = json.loads((directory / "metrics.json").read_bytes())
     summary = runtime.metrics(records, series)
     counts = content.count(accepted.values())
@@ -145,7 +145,7 @@ def live(directory, p, files):
         or summary != metrics["training"]
         or any(json.loads(json.dumps(v)) != metrics[k] for k, v in counts.items())
         or refused.total() != metrics["feeder"]["outcomes"].get("refused", 0)
-        or counts["equal"] * 200 != series.total * 13
+        or counts["equal"] * 200 != (series.total * 13 if p["stage"] == "A" else 0)
         or counts["additional"] + counts["fits"] + counts["equal"] != series.total
     ):
         raise ValueError("inconsistent diagnostic totals")
@@ -201,7 +201,7 @@ def verify(directory, row):
     archive = subprocess.check_output(["git", "archive", p["revision"], *launch.PAYLOAD])
     if hashlib.sha256(archive).hexdigest() != p["archive"]:
         raise ValueError("unreproducible diagnostic archive")
-    if p["mode"] in curriculum.ARMS:
+    if p["mode"] in policy.LIVE:
         if not {"trace.jsonl.gz", "metrics.json"}.issubset(files):
             raise ValueError("missing live evidence")
         launch.qualified(directory.parent, p["revision"])

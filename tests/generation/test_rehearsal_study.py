@@ -42,7 +42,7 @@ def test_control_and_trial_must_share_an_inventory(study: Any) -> None:
 def test_split_changes_tail_coverage_even_at_identical_shapes(study: Any) -> None:
     base, _, wide = study.data()
     for arm in (base, wide):
-        assert len(arm["projections"]) == 4
+        assert len(arm["projections"]) == 5
         for split in arm["projections"]:
             assert sum(split["counts"]) == 50000000
             assert all(n % 200 == 0 for n in split["counts"])
@@ -59,6 +59,17 @@ def test_split_changes_tail_coverage_even_at_identical_shapes(study: Any) -> Non
     assert more["long_wide"] == pytest.approx(24 * 250000 / 2400)
     assert middle["paper_usd_at_peak"] / 1250 == pytest.approx(0.1025, abs=0.0001)
     assert more["paper_usd_at_peak"] / 1250 == pytest.approx(0.4195, abs=0.0001)
+    proposal = base["projections"][-1]
+    assert proposal["counts"] == (45000000, 3500000, 1500000)
+    proportional = study.project(base["stages"], "initial", proposal["counts"])
+    assert proportional["over_25000"] == pytest.approx(267500)
+    assert proportional["paper_usd_at_peak"] / 0.3 == pytest.approx(1181.57, abs=0.01)
+    assert proposal["scheduled"] is True
+    assert proposal["over_25000"] == 264782
+    assert proposal["over_50000"] == 55225
+    assert proposal["long_wide"] == 3150
+    assert proposal["paper_usd_at_peak"] / 0.3 == pytest.approx(1216.30, abs=0.01)
+    assert wide["projections"][-1]["paper_usd_at_peak"] / 0.3 == pytest.approx(5035.86, abs=0.01)
     with pytest.raises(ValueError, match="split"):
         study.project(base["stages"], "wrong", (49057200, 822400, 120401))
 

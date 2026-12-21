@@ -14,6 +14,7 @@ SPLITS = {
     "97 / 2.5 / 0.5": (48500000, 1250000, 250000),
     "96.5 / 3 / 0.5": (48250000, 1500000, 250000),
     "TabICLv2 proportions": (45454600, 3636400, 909000),
+    "90 / 7 / 3": (45000000, 3500000, 1500000),
 }
 RATE = 0.00169196
 PEAK = 312e12
@@ -25,7 +26,16 @@ NAMES = {
 
 
 def value(key, text):
-    if key in {"stage", "population", "arm", "phase", "inventory", "sequence", "shape_sha256"}:
+    if key in {
+        "stage",
+        "population",
+        "arm",
+        "phase",
+        "inventory",
+        "sequence",
+        "shape_sha256",
+        "inventory_sha256",
+    }:
         return text
     if key == "all_chains_fit_pages":
         return text == "True"
@@ -99,6 +109,19 @@ def project(stages, name, counts):
     return out
 
 
+def candidate():
+    name = "90 / 7 / 3"
+    stages = list(read("followup/inventory-50.csv"))
+    counts = SPLITS[name]
+    if (
+        [r["stage"] for r in stages] != list(STAGES)
+        or tuple(r["tables"] for r in stages) != counts
+        or any(r["arm"] != "allocation-90-7-3-v1" or not r["all_chains_fit_pages"] for r in stages)
+    ):
+        raise ValueError("unexpected full schedule")
+    return dict(project(stages, name, counts), scheduled=True)
+
+
 def data():
     sizes = list(read("height.csv", "width.csv"))
     seq = list(read("ramp.csv", "ascending.csv"))
@@ -108,7 +131,10 @@ def data():
         schedule = [r for r in seq if r["population"] == key]
         check(stages, schedule)
         item = dict(name=name, stages=stages, schedule=schedule)
-        item["projections"] = [project(stages, k, v) for k, v in SPLITS.items()]
+        item["projections"] = [
+            candidate() if key == "original" and k == "90 / 7 / 3" else project(stages, k, v)
+            for k, v in SPLITS.items()
+        ]
         for profile in ("medium", "paper"):
             key = profile + "_usd_at_peak"
             item[key] = item["projections"][0][key]

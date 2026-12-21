@@ -58,8 +58,9 @@ inventory. Finite inventories can fluctuate, especially when b is large.
 
 Change the height distribution **before** applying the correction. The
 height projection targets a population mean of 2,000 rows for A, 12,500
-for B and 35,000 for C. The B and C proposals can also widen. Only A is
-eligible for these short live trials. Compare actual table-weighted means
+for B and 35,000 for C. The B and C proposals can also widen. The comparison of the larger law
+and its ordering uses A only. A separate timing sample covers all stages
+with the original shape law. Compare actual table-weighted means
 in the first 30%, next 30% and final 40%. Ready-first delivery can permute
 microbatches within each phase. Keep phase boundaries to retain the intended
 ordering, and include the exposed wait in the measurements.
@@ -95,12 +96,49 @@ on untreated targets before production use.
 The [schedule comparison](../learning-rate.md) explains the released
 TabICLv2 update clock. The diagnostic uses the same three peak rates,
 gradient limits and floor with a table clock for each specialist. A stage
-transition transfers weights and starts fresh optimizer state. A short
-A run tests execution at the A peak. It gives no evidence that the lower B
-or C peaks improve quality. The optimizer waits for at least 64 tables or
+transition transfers weights and starts fresh optimizer state. Each timing sample tests one rate schedule from a fresh start. None of
+these timing samples establishes that the peaks improve quality. The optimizer waits for at least 64 tables or
 the end of the specialist's stream. Large batches can cross the warmup in a
 single update. The audit reconstructs the clock from applied batches and
 compares every rate, even after ready-first reordering.
+
+## Question 5. How much does 90 / 7 / 3 buy?
+
+The proposal counts **tables**. A short table and a long table each count
+once. Their training times can differ by orders of magnitude. Keep the
+original conditional shape distributions when changing the stage shares.
+This isolates the proposed split from the separate larger-shape experiment.
+
+| Stage | Tables per million | Above 4,096 rows | Above 25,000 rows | Timing sample |
+| --- | ---: | ---: | ---: | ---: |
+| A | 900,000 | 0 | 0 | 18,000 |
+| B | 70,000 | 30,843 | 0 | 1,400 |
+| C | 30,000 | 15,537 | 4,939 | 600 |
+
+The [million-table inventory](inventory-1.csv) contains 58,500 Equal-weight
+tables in A. The other tables come from Graph SCM. C permits 60,000 rows.
+Only 1,030 tables exceed 50,000 rows. The [50M plan](inventory-50.csv) has
+its own seeds and window boundaries. Counting these shapes separately
+avoids amplifying the effect of a few large draws in a small sample.
+
+Select the [short samples](matched.csv) before training. Try 128 shape
+seeds per stage and minimize the root mean square of the relative
+differences from one fiftieth of the reference. Give one vote each to
+rows, columns, cells, medium model FLOPs and each stage's tail counts
+(above 2,048 in A, 10,000 in B, and 25,000 and 50,000 in C). The selected
+samples have discrepancies of 2.13%, 1.89% and 7.07%. This choice uses
+no generation results or development scores. Each sample has an independent
+learner. It can expose throughput and memory issues and cannot tell us how
+well one model would transfer between stages.
+
+Estimate dollars in two steps. Scale measured active seconds by the
+ratio of useful FLOPs, with the CPU supply estimate as a lower bound.
+Then add the measured final review once per stage and charge the other
+worker overhead once per planned invocation. Keep the alternative estimate
+that scales with the number of tables to illustrate sensitivity. Both
+assume the control's performance. A two-minute sweep cannot establish
+sustained full-run efficiency or the cost of retries. The paper-size
+columns use assumed end-to-end MFU, which already includes overhead.
 
 ## Reproduce the offline checks
 
@@ -110,7 +148,13 @@ each paid receipt from its own source revision with the matching private
 reservation history and local results directory.
 
 ```bash
+python -m rehearsal.candidate --scale 1 --out inventory-1.csv
+python -m rehearsal.candidate --scale 50 --out inventory-50.csv
+python -m rehearsal.next_run.match --inventory inventory-1.csv --out matched.csv
+python -m rehearsal.candidate --scale 1 --inventory inventory-1.csv \
+  --baseline "$verified_summary" --out pricing-1.csv
 python -m rehearsal.next_run.launch --mode sweep
+python -m rehearsal.next_run.launch --mode split-c
 python -m rehearsal.next_run.launch --mode gradual
 python -m rehearsal.next_run.evidence --root "$root" --ledgers "$ledgers" --job "$job"
 ```

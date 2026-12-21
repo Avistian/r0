@@ -73,7 +73,7 @@ legend{font-size:14px;font-weight:600;margin:0 0 9px}
 </section>
 <section id="budget">
 <div class="heading"><span>02</span><div><h2>Can it fit in the budget?</h2>
-<p>Fix the total at 50 million tables. Allocate them across stages, then set the share of the A100’s dense BF16 throughput sustained over the entire worker lifetime.</p></div></div>
+<p>The next candidate allocates 90%, 7% and 3% of 50 million tables to A, B and C. Change that split or set the share of the A100’s dense BF16 throughput sustained over the entire worker lifetime.</p></div></div>
 <div class="paper">
 <div class="panelrow budget">
 <label>Stage split <select id="split"></select></label>
@@ -91,7 +91,7 @@ legend{font-size:14px;font-weight:600;margin:0 0 9px}
 <div aria-live="polite" id="cost"></div>
 <dl class="facts" id="projected-coverage"></dl>
 <details><summary>What does this estimate mean?</summary>
-<p>Keep the mix of generators fixed within each stage. Only A includes Equal-weight tables. Each stage inherits its own expected cost per table and tail frequency from the 1M design above. Changing the share of larger tables interpolates between the two inventories in each stage. It does not rescale individual tables. Every count below the cost estimate is a projection. With so few examples near the largest shapes, the uncertainty can be large.</p>
+<p>Keep the mix of generators fixed within each stage. Only A includes Equal-weight tables. The 90 / 7 / 3 option at current sizes counts all 50M planned positions. Other options scale each stage separately from the 1M design above. Changing the share of larger tables interpolates between the two inventories in each stage. It does not rescale individual tables. Every count below the cost estimate is a projection. With so few examples near the largest shapes, the uncertainty can be large.</p>
 <p>The TabICLv2 option copies the proportions of the published 500k, 40k and 10k updates, rounded to blocks of 200 tables. Here the row caps, number of predictors and dynamic batches all differ from the paper. Each option prices only the r0 workload.</p>
 <p class="caption">Assume one 312 TFLOP/s A100, 64 CPU cores and 48 GiB of RAM at $0.00169196 per second. Include generator stalls, startup and validation time in the selected MFU. Exclude failures and non-worker charges. The slider cannot predict achieved throughput.</p>
 </details>

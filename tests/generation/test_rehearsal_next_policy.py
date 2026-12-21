@@ -26,10 +26,10 @@ def test_small_checks_expire_and_use_only_the_two_approved_worker_sizes(policy: 
         assert resources["retries"] == 0
         assert resources["block_network"]
         assert policy.budget.maximum(item["cores"], item["timeout"]) < 2
-        assert item["tables"] in (0, 10000)
+        assert item["tables"] in (0, 600, 1400, 10000, 18000)
         assert item["count_toward_pretraining"] is False
         if item["tables"]:
-            assert item["stage"] == "A"
+            assert item["stage"] in "ABC"
             assert item["source"] == "rehearsal-range"
     with pytest.raises(ValueError, match="unsupported"):
         policy.spec("pretrain")
@@ -89,3 +89,29 @@ def test_returned_diagnostic_is_bounded_and_verified_before_reading(
         launch.commit(tmp_path, {"observation.jsonl": sha}, {})
     launch.commit(tmp_path, {"observation.jsonl": sha}, valid)
     assert (tmp_path / "observation.jsonl").read_bytes() == contents
+
+
+def test_twenty_thousand_timing_positions_have_the_requested_90_7_3_exposure(policy: Any) -> None:
+    modes = ["split-a", "split-b", "split-c"]
+    plans = [policy.spec(x) for x in modes]
+    assert [r["tables"] for r in plans] == [18000, 1400, 600]
+    assert [r["stage"] for r in plans] == list("ABC")
+    assert [r["timeout"] for r in plans] == [720, 470, 545]
+    assert all(r["cores"] == 64 and not r["count_toward_pretraining"] for r in plans)
+    for mode, plan in zip(modes, plans, strict=True):
+        series = policy.trial(mode)
+        c = series.cases[0]
+        assert series.inventory == plan["inventory"]
+        assert c.workers == (61 if c.stage == "A" else 60)
+        assert [c.role(i)[0] for i in range(c.count)].count("equal") == (
+            1170 if c.stage == "A" else 0
+        )
+        assert sorted(s for g in series.groups for s in g.slots) == list(range(c.count))
+        assert c.stage == plan["stage"]
+        assert c.arm == "current"
+        if c.stage == "C":
+            assert sum(len(g.slots) for g in series.groups if g.rows > 50000) == 20
+            assert sum(len(g.slots) for g in series.groups if g.rows > 25000) == 92
+    assert len({r["inventory"] for r in plans}) == 3
+    with pytest.raises(ValueError, match="live"):
+        policy.trial("sweep")

@@ -13,7 +13,7 @@ from graph_supply import gpu_budget, modal_cpu
 
 from rehearsal import budget, launch
 
-from . import curriculum, funding, measure, policy
+from . import funding, measure, policy
 
 PAYLOAD = (
     *launch.PAYLOAD,
@@ -139,7 +139,7 @@ def submit(args, work):
         **policy.spec(args.mode),
     )
     policy.validate(packet)
-    if packet["mode"] in curriculum.ARMS:
+    if packet["mode"] in policy.LIVE:
         qualified(args.root, revision)
     folder = args.root / packet["job"]
     if folder.exists():

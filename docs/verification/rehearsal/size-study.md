@@ -182,6 +182,15 @@ the source quotas in each stage. Real transfers must still be measured.
 | 97 / 2.5 / 0.5 | 25% | 76,172 | 1,406 | 18.18% | 25.25% |
 | 97 / 2.5 / 0.5 | 100% | 170,938 | 2,500 | 41.95% | 58.26% |
 | 90.91 / 7.27 / 1.82 | 0% | 162,105 | 3,788 | 22.59% | 31.37% |
+| 90 / 7 / 3 | 0% | 264,782 | 3,150 | 29.19% | 40.54% |
+| 90 / 7 / 3 | 100% | 1,025,625 | 15,000 | 120.86% | 167.86% |
+
+The 90 / 7 / 3 row at current sizes uses all 50M positions in the
+[seeded schedule](followup/inventory-50.csv). This replaces a preliminary
+projection of 267,500 over 25k and 6,250 long and wide. The original 1M
+control had only ten long and wide positions, so its estimate of that tail
+was particularly uncertain. The worker cost at 30% end-to-end MFU changes
+from $1,182 to $1,216. This calculation covers shapes only.
 
 These projections use the r0 paper-size model. Within each stage multiply
 planned tables by the 1M design's work per table. Sum the products and divide
@@ -191,9 +200,12 @@ Each tail estimate scales a small observed design count. The widest cells have
 substantial sampling error. Recalculate from the final scheduled inventory
 before using these figures for a real allocation.
 
-The last row uses the [published proportions](learning-rate.md) rounded to
+The 90.91% row uses the [published proportions](learning-rate.md) rounded to
 blocks of 200. It changes neither the r0 architecture nor its shape laws.
-Keep the 97 / 2.5 / 0.5 split with unchanged sizes as a first comparison
-candidate. Test more coverage and a new ordering separately. The [measured
+The next candidate is **90 / 7 / 3**. Start with unchanged conditional
+sizes to isolate the allocation. That gives 900,000, 70,000 and 30,000 in
+a 1M design, or 45M, 3.5M and 1.5M at production scale. Combining this
+allocation with the full size increase would require more than the A100’s
+theoretical dense peak even at $1,250. Test the order separately. The [measured
 speed limit](../graph-supply/qualification.md) makes any budget claim
 conditional on more throughput.
