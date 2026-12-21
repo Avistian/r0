@@ -1,0 +1,71 @@
+{
+  "development": [
+    {
+      "context_cap": 2048,
+      "datasets": 9,
+      "full_length": {
+        "binary": 2,
+        "multiclass": 2,
+        "regression": 2
+      },
+      "panel": "52c502c7041283e6b661db3758afc0502adfad4934be131a8abe93cd183e1872",
+      "queries": 128,
+      "scope": "fast",
+      "seconds": 3.5069077799998922,
+      "splits": 2,
+      "with_handoff_s": 8.520852870002273
+    },
+    {
+      "context_cap": 4096,
+      "datasets": 48,
+      "full_length": {
+        "binary": 20,
+        "multiclass": 2,
+        "regression": 7
+      },
+      "panel": "d31840e39c486cc91a005547f24cb507e99c6c55c855173266ace3e3c063ce6b",
+      "queries": 128,
+      "scope": "A",
+      "seconds": 81.05035068000143,
+      "splits": 2,
+      "with_handoff_s": 90.54365939999843
+    },
+    {
+      "context_cap": 10000,
+      "datasets": 48,
+      "full_length": {
+        "binary": 14,
+        "multiclass": 1,
+        "regression": 6
+      },
+      "panel": "40c5f6eb3a443e182a00f684998b30c59665c7eb3f3385cdb2777a429e4b4a19",
+      "queries": 128,
+      "scope": "B",
+      "seconds": 278.08201908000046,
+      "splits": 2,
+      "with_handoff_s": 281.2347236700007
+    },
+    {
+      "context_cap": 60000,
+      "datasets": 48,
+      "full_length": {
+        "binary": 4,
+        "multiclass": 1
+      },
+      "panel": "3e1ef27adeaaef9397145785e7a4e2bf138a3d10c316dd0fc50278ba79cc9abe",
+      "queries": 128,
+      "scope": "C",
+      "seconds": 1073.5852068870008,
+      "splits": 2,
+      "with_handoff_s": 1078.6574741500008
+    }
+  ],
+  "purpose": "untrained CPU fixture only",
+  "synthetic": {
+    "buckets": 12,
+    "panel": "18c663b2705cc0fd5a21cb774a81a7d98bfa9086b1f6667a82e9ef9cf39bfccc",
+    "questions": 256,
+    "seconds": 297.18334791000234
+  },
+  "weights": "57a13f4e57b81646e171035c7d511ae8be7ea063b855837f43249718fab5d29a"
+}
