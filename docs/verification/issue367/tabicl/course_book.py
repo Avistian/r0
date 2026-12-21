@@ -7,6 +7,7 @@ import math
 from pathlib import Path
 from statistics import fmean
 
+import course_architecture
 import course_supply
 import matched_catalog
 import review_model
@@ -256,6 +257,14 @@ def build(
     scripts.append(content(source / "supply.js"))
     title = title.replace(
         '<a href="#sources">', '<a href="#supply">Measure training speed ↓</a><a href="#sources">'
+    )
+    data["architecture"] = course_architecture.load(folder.parents[1] / "issue35", data["files"])
+    for name in ("architecture", "architecture_decision"):
+        chapters.append(content(source / f"{name}.html.in"))
+        scripts.append(content(source / f"{name}.js"))
+    styles.append(content(source / "architecture.css"))
+    title = title.replace(
+        '<a href="#sources">', '<a href="#arch-study">Compare layouts ↓</a><a href="#sources">'
     )
     chapters.append(content(source / "credits.html.in"))
     body = "\n".join([title, *chapters])

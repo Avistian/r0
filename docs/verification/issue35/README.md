@@ -1,5 +1,10 @@
 # Which tabular transformer should r0 scale next?
 
+For teaching, use the [interactive offline reader](../issue367/tabicl/teaching.md),
+[class worksheet](../issue367/tabicl/course/architecture-worksheet.md) and
+[worked lesson](../issue367/tabicl/course/architecture.md). Each activity
+uses the recorded errors, health checks and timing measurements below.
+
 **[The longer comparison is complete.](medium/README.md)** At medium
 width another 5,000 updates helped all three retained models. Latent
 rows led by 0.00233 Skill at 10,000 steps. The lead reversed when

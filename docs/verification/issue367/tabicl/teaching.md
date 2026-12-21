@@ -1,5 +1,12 @@
 # Teach the mixture experiment
 
+The [architecture lab](course/architecture.md) adds a 75-minute class to
+the same offline reader. Give out the [worksheet](course/architecture-worksheet.md)
+before revealing the results. Students trace four attention layouts,
+diagnose a collapsed regressor, count distinct inputs and decide which
+model to retain under a fixed training budget. The worked solution
+includes the cases where a single dataset changes the ranking.
+
 The [45-minute follow-up](course/context-lesson.md) asks what a small
 positive change means for a training decision. It starts with the
 selected model, fixes the supervised questions, and varies how many
@@ -108,8 +115,9 @@ digests and work offline. The lab separates the timed A100 result from
 the paced generator tests and from the cost estimates.
 
 The [course reader](course_book.py) follows a prediction, the training
-schedule, the synthetic search, the six-way decision and the training
-repeat. The last two evaluations use the same 48 development datasets.
+schedule, the synthetic search, the six-way decision, the training
+repeat, the systems measurement and the architecture comparison.
+The architecture study reuses the 48 development datasets.
 It includes 18 worked examples from the exported control checkpoint, a score
 calculator, and a printable version. Build it from the committed aggregate
 records and synthetic examples. Open the output locally.

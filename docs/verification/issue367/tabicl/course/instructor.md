@@ -5,6 +5,12 @@ The reader includes all eight sections and the full-width CPU profiles.
 Use it to check whether the selected population can reach the learner
 at the intended training rate without changing its composition.
 
+Next, run the [architecture lab](architecture.md). Reserve 75 minutes.
+Give students the [separate worksheet](architecture-worksheet.md)
+before opening the reader at **Layouts**. Have one group explain why a
+lower loss could mean a worse model. Have another check whether a
+faster attention block gives enough evidence to change the reference.
+
 **Two practical sessions, 30 and 75 minutes.** Students should know how
 to read NumPy arrays and calculate an average. No model training or
 network access is needed for either exercise.

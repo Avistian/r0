@@ -27,5 +27,6 @@
 <h3>Sources and boundaries</h3>
 <p class="small"><a href="https://arxiv.org/html/2602.11139v1#S7">TabICLv2 paper</a> · <a href="https://arxiv.org/html/2602.11139v1#A2.SS1">Training stages</a> · <a href="https://arxiv.org/html/2602.11139v1#A5">Generation details</a> · <a href="https://github.com/soda-inria/tabicl/blob/0dbff3ec8fc68c123c87af77b0ea8b25cd2d23f3/src/tabicl/prior/_graph_scm.py#L115-L152">Graph sampler</a> · <a href="https://huggingface.co/jingang/TabICL/tree/4dcd344ece2c00be9e831fdd35bed57b5ad83e19">Checkpoint revision</a></p>
 <p class="small">The local experiment is smaller than the published pretraining run. The 48 datasets are for development. The protected reporting panel, the separate operator gate and any Mitra comparison are outside these results.</p>
-<details class="evidence"><summary>Inspect the source hashes for the opening experiments</summary><div id="files"></div></details>
+<p class="small">For the <a href="#arch-study">architecture comparison</a>, open <code>course/architecture.md</code> and <code>docs/verification/issue35</code>. Rebuild each decision from paired errors. Account for the failed runs even though their scores were excluded.</p>
+<details class="evidence"><summary>Inspect the source hashes for the course experiments</summary><div id="files"></div></details>
 </section>

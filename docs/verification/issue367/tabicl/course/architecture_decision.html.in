@@ -1,0 +1,75 @@
+<section class="leaf arch-lab" id="arch-inputs">
+<div class="kicker"><span>Architecture lab · 4 of 6</span><span>Count independent evidence</span></div>
+<h2>How many different problems did we train on?</h2>
+<p class="intro">The small screen kept A, B and C1. We initialized wider versions of all three. Every model sees the same frozen recipe. Within each seed even the order of the four views in each update is fixed.</p>
+<figure>
+<figcaption><strong>One source, four disjoint views</strong><span>Each colored block holds 768 labeled rows and 256 query rows. One source contributes 4,096 rows.</span></figcaption>
+<div class="arch-windows" aria-label="Four windows from one source">
+<div>View 1</div><div>View 2</div><div>View 3</div><div>View 4</div>
+</div>
+<p class="caption">Shuffle and partition labeled rows with class coverage. Assign every fourth query to a given view. No row belongs to two views.</p>
+<div class="supply-controls">
+<label>Which runs count?<select id="archReuse">
+<option value="1">One medium run at 10k</option><option value="2">Two seeds of one model</option><option value="6" selected>Three models × two seeds</option>
+</select></label>
+</div>
+<div class="arch-triplet" id="archSourceCount" aria-live="polite"></div>
+<p class="caption">One draw contains 9,351 graph sources and 649 Equal-weight sources. Independent training runs can reuse a problem. The controls deliberately do so.</p>
+</figure>
+<h3>Look inside each view</h3>
+<p>We sorted rows and hashed the model inputs. Even after dropping labels, all 40,000 training views were distinct. No monitor overlapped. Still, a query can have the same encoded features as a labeled row in its own table.</p>
+<div class="arch-scroll"><table><thead><tr><th>Set</th><th>Queries</th><th>Exact matches</th><th>Share</th></tr></thead><tbody id="archOverlap"></tbody></table></div>
+<p id="archNovel" class="caption"></p>
+<details><summary>Would 50 million deliveries mean 50 million functions?</summary>
+<p id="archProject"></p><p>Only eligible binary graph fits in stage A can supply up to four draws. B and C use fresh fits. A failed extra draw retires its fit. Every delivery needs a content fingerprint before we can claim campaign-wide uniqueness. Distinct content alone cannot prove distinct functions.</p>
+</details>
+<div class="finding"><strong>A fresh continuation takes more than a new filename.</strong><p>A second archived draw shared 6,654 of 10,000 sources with the first. To continue, exclude those sources, recover the original 51 groups, record each refusal and audit row disjointness. Keep the 96 synthetic health checks and all real evaluation data separate.</p></div>
+</section>
+<section class="leaf arch-lab" id="arch-decision">
+<div class="kicker"><span>Architecture lab · 5 of 6</span><span>Pair before averaging</span></div>
+<h2>Can one dataset change our decision?</h2>
+<p class="intro">Each development dataset contributes two paired results. Compare a challenger with the control for the same seed. Average within binary, multiclass and regression first. Give each task one third of the score.</p>
+<div class="supply-controls">
+<label>Experiment<select id="archPhase"><option value="small">Small · 5,000</option><option value="medium" selected>Medium · 10,000</option></select></label>
+<label>Challenger<select id="archArm"></select></label>
+<label>Training seed<select id="archSeed"><option value="both">Both</option><option>36701</option><option>36702</option></select></label>
+</div>
+<figure>
+<figcaption><strong>Paired change in Skill</strong><span>Each dot represents one dataset. Select a dot to see what happens if you omit it.</span></figcaption>
+<p class="caption" id="archScale"></p>
+<div class="arch-points" id="archPoints" role="group" aria-label="Omit a dataset to measure its influence"></div>
+<div class="supply-controls">
+<label>Omit one dataset<select id="archOmit"></select></label>
+<button id="archInfluence" type="button">Find largest shift</button>
+</div>
+<div class="arch-triplet" id="archScores" aria-live="polite"></div>
+<p class="caption" id="archExample"></p>
+</figure>
+<p>Skill = (constant error − model error) / (constant error + model error). Zero means a tie with the context-only constant. A dot at +0.01 means a difference of one hundredth of a Skill unit. Removing one of seven multiclass datasets can have a much larger effect than removing one of 29 binary datasets.</p>
+<div class="finding"><strong id="archVerdict"></strong><p id="archInterval"></p><p id="archGateText"></p></div>
+<p class="small">The recorded decision always uses the complete panel and both seeds. The interval pairs models and both seeds within each of 10,000 resamples of datasets by task. It does not estimate variation across all possible training seeds. A promotion requires a gain of at least 0.01, no task below −0.02 and peak allocation at most 64 GiB at 10,240 × 512.</p>
+</section>
+<section class="leaf arch-lab" id="arch-trade">
+<div class="kicker"><span>Architecture lab · 6 of 6</span><span>Separate the decisions</span></div>
+<h2>What would you pay for another 5,000 updates?</h2>
+<p class="intro">At 5,000 medium updates the leading layout was B. At 10,000 C1 led. Inspect what changed with more training, then ask what the hardware measurement can tell you.</p>
+<figure>
+<figcaption><strong>Medium models · both seeds</strong><span>Higher Skill is better. The two task specialists have separate weights.</span></figcaption>
+<div class="arch-scroll"><table><thead><tr id="archLearningHead"></tr></thead><tbody id="archLearning"></tbody></table></div>
+<p class="caption" id="archHistorical"></p>
+</figure>
+<h3>Training throughput and a wide-table check</h3>
+<div class="supply-controls">
+<label>Medium model<select id="archHardware"><option value="tabicl">A · Control</option><option value="axial">B · Interleaved</option><option value="latent-row" selected>C1 · Latent rows</option></select></label>
+<label>Specialist<select id="archSpecialist"><option value="classification">Classification</option><option value="regression">Regression</option></select></label>
+</div>
+<div class="arch-triplet" id="archSystem" aria-live="polite"></div>
+<p class="caption" id="archThroughput"></p>
+<p>The wide check measures a single table on one A100. During training each update processes four mostly narrow views in sequence. Extra free memory is useful only if packing more independent examples reduces wall time. Compare both against the <a href="#supply">separate throughput study</a>.</p>
+<h3>A model can rank cases well and miss most positives</h3>
+<p>For the selected model, look at 16 binary development problems with rare positives at 10,000 updates. The second rule calls the rare class whenever its probability exceeds its frequency in the labeled context.</p>
+<div class="arch-scroll"><table><thead><tr><th>Decision rule</th><th>Recall</th><th>False positives</th><th>Called rare</th></tr></thead><tbody id="archRare"></tbody></table></div>
+<p class="caption" id="archAuc"></p>
+<div class="finding"><strong>Account for timeouts before launching.</strong><p id="archCost"></p></div>
+<p><strong>Exit exercise.</strong> Recommend one reference architecture, one engineering experiment and one check that would stop you from scaling. Explain which result would make you change your mind. Use the complete comparison for your recommendation.</p>
+</section>

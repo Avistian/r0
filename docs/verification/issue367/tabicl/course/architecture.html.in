@@ -1,0 +1,64 @@
+<section class="leaf arch-lab" id="arch-study">
+<div class="kicker"><span>Architecture lab · 1 of 6</span><span>Follow one prediction</span></div>
+<h2>Where should a feature meet its neighbors?</h2>
+<p class="intro">Imagine predicting a missing price. A house has three bedrooms. The answer depends on how bedrooms interact with location and area. At what point can the model recognize that interaction?</p>
+<div class="supply-controls">
+<label>Attention layout<select id="archLayout">
+<option value="tabicl">A · TabICL-like control</option><option value="axial">B · Interleaved attention</option><option value="latent-row">C1 · Latent rows</option><option value="induced-icl">C2 · Compressed context</option>
+</select></label>
+<label>Number of features<select id="archWidth"><option>8</option><option selected>64</option><option>192</option><option>512</option></select></label>
+</div>
+<figure>
+<figcaption><strong>Trace the small model</strong><span>Select any stage to see the keys it can read. The diagram shows a few cells of a much larger table.</span></figcaption>
+<div id="archRoute" class="arch-route" role="group" aria-label="Select a processing stage"></div>
+<div class="arch-demo">
+<svg id="archTables" role="img" aria-labelledby="archCaption" viewBox="0 0 310 210"></svg>
+<div aria-live="polite"><h3 id="archCaption"></h3><p id="archExplain"></p><p id="archShape" class="caption"></p></div>
+</div>
+<div class="arch-legend"><span>Receiver</span><span>Information it can read</span><span>Excluded</span></div>
+</figure>
+<p>r0 ranks features relative to the labeled rows, embeds cyclic feature triples and adds context labels early and again after pooling. Four pooling tokens summarize each row. Each query may read its own features and the context. A different query cannot change that prediction. The classifier has ten logits. A separate regressor learns 999 quantiles.</p>
+<div class="finding"><strong id="archHypothesis"></strong><p id="archRisk"></p></div>
+<p class="small">Read the <a href="https://arxiv.org/html/2602.11139v2#S3">TabICLv2 design</a> and its row-attention ablation. <a href="https://arxiv.org/pdf/2510.21204#page=5">Mitra</a>, <a href="https://arxiv.org/pdf/2611.23001#page=3">Kumo Tabular</a> and <a href="https://arxiv.org/pdf/2509.03505#page=4">LimiX</a> motivate the two-axis comparison. <a href="https://proceedings.mlr.press/v139/jaegle21a.html">Perceiver</a> and <a href="https://proceedings.mlr.press/v97/lee19d.html">Set Transformer</a> motivate the two compression tests. Each row of evidence belongs to a controlled r0 implementation trained from scratch.</p>
+</section>
+<section class="leaf arch-lab" id="arch-collapse">
+<div class="kicker"><span>Architecture lab · 2 of 6</span><span>Diagnose a silent failure</span></div>
+<h2>Loss fell. Did the model learn the relationship?</h2>
+<p class="intro">The control’s pinball loss fell from 0.2785 to 0.2626. A regressor can predict reasonable marginal quantiles while giving almost every customer the same answer.</p>
+<figure>
+<figcaption><strong>Original small control · seed 36701</strong><span>Mean pinball loss over active regression updates in each 500-step window. The vertical scale starts at 0.26.</span></figcaption>
+<div id="archPinball" class="arch-bars"></div>
+<p class="caption">Earlier ← 7,500 updates → later. Lower is better. The model was still training when the line flattened.</p>
+</figure>
+<h3>Break one link in the prompt</h3>
+<p>Keep the features and target values fixed. Randomly reassign the 768 context labels to other context rows. The target distribution stays the same. A useful conditional predictor should usually make larger errors. Predict the result before changing the seed below.</p>
+<div class="supply-controls">
+<label>Original regressor<select id="archFailed"></select></label>
+<label>Intervention<select id="archShuffle"><option value="error">Correct labels</option><option value="shuffled_error">Shuffled labels</option></select></label>
+</div>
+<div class="arch-triplet" id="archCounter" aria-live="polite"></div>
+<p id="archDiagnosis" class="caption"></p>
+<div class="finding"><strong>Exclude the entire first comparison.</strong><p>Seven of eight regressors barely reacted. On real development data, <b id="archCollapseCount"></b> of 96 model–dataset pairs had prediction spread below 0.001 of target spread. The interleaved model with seed 36702 survived. Selecting just that run would confound training stability with architecture.</p></div>
+<p class="small">The intervention here uses 24 synthetic regression problems in an unused window. The 96 pairs are a separate measurement over eight models and twelve real regression datasets. Inspect both denominators.</p>
+</section>
+<section class="leaf arch-lab" id="arch-repair">
+<div class="kicker"><span>Architecture lab · 3 of 6</span><span>Qualify the common recipe</span></div>
+<h2>Repair training before ranking models</h2>
+<p class="intro">The first recipe combined fused AdamW with a cosine floor at 10% of peak. We kept the control and seed fixed and tried two repairs on synthetic problems alone. Each trial stopped at 1,500 updates.</p>
+<ol class="plain">
+<li><strong>Restore Muon.</strong> Update all parameters with the earlier FP32 Muon recipe. Restore its cosine floor of 10⁻⁷. Keep the original initialization.</li>
+<li><strong>Scale the residual paths.</strong> Keep AdamW and its schedule. Multiply the attention and feed-forward residual output weights by 0.1 at initialization.</li>
+</ol>
+<div class="supply-controls">
+<label>Task<select id="archTask"><option value="regression">Regression</option><option value="binary">Binary</option><option value="multiclass">Multiclass</option></select></label>
+</div>
+<figure>
+<figcaption><strong>Three checks on the same weights</strong><span>Positive differences favor using the correct labels. Every check must pass for every task.</span></figcaption>
+<div class="arch-scroll"><table><thead><tr><th>Requirement</th><th>Minimum</th><th>Muon</th><th>Scaled residuals</th></tr></thead><tbody id="archGate"></tbody></table></div>
+<p class="caption" id="archUnit"></p>
+</figure>
+<div class="finding"><strong>One change of recipe for all four models</strong><p>Muon passed. Scaling residual paths alone failed on regression. The successful intervention changed the optimizer and its learning-rate schedule together. Separating their effects would require another controlled experiment.</p></div>
+<h3>Repeat the failure test on different data</h3>
+<p>We restarted all eight small runs with the common repair. The near-constant count fell to <b id="archAfter"></b> of 96. We kept both seeds, checked shared starting tensors, replayed label shuffles in GPU BF16 and CPU FP32, and verified that deleting or changing other queries did not alter a prediction beyond tolerance.</p>
+<p>The medium runs consume all four windows, so the small-model diagnostic would leak training examples. We moved to 96 separate synthetic tables, 32 per task. The halfway regression check stops a collapsed run. Both final checks must pass before any ranking.</p>
+</section>
