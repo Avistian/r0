@@ -292,3 +292,45 @@ the three interrupted submissions had a matching line. Their charge
 is unknown. Posted amounts are **NOT_SETTLED** and can change.
 The gross guard never spends the difference between reservations
 and the current bill.
+
+## Repository and reader verification
+
+I checked the code, frozen results and lesson at `34a08b2e`.
+A clean source export with none of the private training inputs,
+development tables or model weights passed **198 tests** for the
+architecture, validation and course. All three architecture reports,
+the checkpoint trajectory and the interval summaries replayed.
+Regenerating the paired changes and the full reader gave byte-for-byte
+matches. The reader refused to overwrite an existing destination and
+rejected a one-byte change to the final error table.
+
+The [reader build](../issue367/tabicl/teaching.md#walk-through-the-training-experiment)
+binds 69 architecture inputs. The HTML has SHA-256
+`7334c966cf0f6e9277f3333e7c805dfdb6ab55e011152e8f3cb0bf25f2703fd6`.
+In offline Chromium the architecture exercises completed 1,978
+interactions and 3,986 numerical checks. These included both seeds,
+paired omissions, minority cutoffs, validation scenarios and elapsed
+times. Seven viewport widths from 320 to 1,280 pixels showed no
+page overflow. No external requests or script errors were observed.
+The classroom worksheets and guides are separate from the reader.
+
+`make check` passed the static checks and ran 6,753 passing tests,
+one skip and six deselections. Then `make smoke` passed the 100-step
+overfit check for seed 3201 with zero maximum difference in the
+recovery comparison. `make eval-smoke` produced the last two columns.
+These tests use the repository's tiny CPU configuration.
+
+| Task | Initial loss | Final loss | Smoke error | Second smoke metric |
+|---|---:|---:|---|---|
+| Regression | 0.20489564 | 0.00779308 | RMSE 1.6096635 | MAE 1.2452175 |
+| Binary | 1.01196468 | 0.00004971 | Brier 0.49116711 | Accuracy 0.75 |
+| Multiclass | 1.79978967 | 0.00007844 | Brier 1.9523922 | Accuracy 0 |
+
+The first full-suite attempt found draft copies of two test modules
+in a local output directory and stopped during collection. I moved
+the drafts outside the checkout and reran all six shards without
+changing the test selection. All 11,861 test IDs appeared once in the
+six receipts and in the matching JUnit reports. **11,860 passed,
+one skipped.** The skip was the CUDA case of
+`test_device_is_explicit_and_gpu_agrees_with_cpu` on this CPU-only
+host. The paid experiments never ran that separate test.
