@@ -43,6 +43,11 @@
 <p>Relative loss is the model loss divided by a predictor fitted only to the context labels. For classification use log loss relative to class frequencies. For regression use RMSE relative to the context mean. Take the average within each task, then average the three tasks equally. One is a tie. Lower is better.</p>
 <p>Normalized accuracy subtracts the accuracy of uniform guessing and divides by the remaining headroom. R² measures the fraction of variation explained relative to the query mean. Higher is better for both metrics.</p>
 <div id="allpoints"></div></details>
+<details><summary>Why does the training loss jump?</summary>
+<p>The learner switches between cross-entropy for classification and pinball loss for regression. Read each on its own scale. A few regression queries can be extremely far from the center of the context labels, especially when those labels have little variation. The maximum retains these events. The median describes a typical microbatch.</p>
+<p>The learning rate rises for roughly the first 1% of each specialist’s stage, then decays on a cosine to 0.0000001. It follows applied tables. Restoring a checkpoint within a stage preserves the clock. Each row covers one interval between saved checkpoints.</p>
+<div class="tools"><label>Specialist <select id="specialist"><option value="classification">Classification</option><option value="regression">Regression</option></select></label></div>
+<div id="dynamics"></div><p class="caption">Loss statistics are per microbatch. The gradient norm and the spike count refer to accumulated optimizer steps. The learning rate is the last one applied in the interval.</p></details>
 <details><summary>Inspect ROC AUC and coverage</summary>
 <p>For binary tasks AUC is the chance a randomly selected positive outranks a negative, with half credit for ties. For multiclass tasks compare each class against the rest and average the defined contrasts. Average splits within a dataset and then datasets equally. A value of 0.5 corresponds to random ranking.</p>
 <p>The local evaluator uses the same weights, examples and 4,096-label limit as the curve. A split without both outcomes has no defined AUC for that contrast. The table shows how many splits contribute a score. AUC is observational and never enters a training decision.</p>
@@ -56,6 +61,9 @@
 <details><summary>Inspect the scheduled checks</summary>
 <p>The 256-table synthetic panel runs every 1,000 combined updates, at entry and at the end of each stage. The scores give equal weight to all four heights. A loss of more than 0.02 in any task’s skill since entry stops the stage.</p>
 <div id="probes"></div>
+<p>Synthetic skill equals the constant predictor’s loss minus the model’s loss, divided by their sum. The probe uses Brier loss for classification and RMSE for regression. Zero is a tie. Inspect the sample sizes before interpreting changes at long contexts.</p>
+<label>Probe height <select id="probeHeight"><option value="1024">1,024 rows</option><option value="4096">4,096 rows</option><option value="10240">10,240 rows</option><option value="60000">60,000 rows</option></select></label>
+<div id="probeDetail"></div>
 <p>The nine-dataset slice runs at entry and every 5,000 updates. Two consecutive rises in its loss stop training. A worse full development loss at exit also stops a stage. The common-context curve above is for monitoring. D16 and issue #25 remain sealed.</p>
 <div id="fast"></div></details>
 </section>

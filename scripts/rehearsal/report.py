@@ -201,7 +201,9 @@ def build(root, ledgers, folder, *, through=None):
         "qualification",
         (dict(stage=r["stage"], **q) for r in stages for q in r["qualification"]),
     )
+    emit(folder, "training", (item for r in history_rows for item in r["training"]))
     emit(folder, "synthetic", (item for r in history_rows for item in r["checks"]))
+    emit(folder, "synthetic_sizes", (item for r in history_rows for item in r["synthetic_sizes"]))
     emit(folder, "reviews", (item for r in history_rows for item in r["reviews"]))
     emit(folder, "targets", (dict(stage=r["stage"], **r["tails"]) for r in history_rows))
     emit(

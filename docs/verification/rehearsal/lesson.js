@@ -189,6 +189,29 @@
     d.reviews.filter(r=>r.scope==="fast").map(r=>[r.stage,count(r.stage_updates),count(r.tables),decimal(r.loss,5)]));
   table("probes","Synthetic skill",["Stage","Stage updates","Tables","Binary","Multiclass","Regression"],
     d.synthetic.map(r=>[r.stage,count(r.stage_updates),count(r.tables),decimal(r.binary),decimal(r.multiclass),decimal(r.regression)]));
+  function training() {
+    const rows = d.training.filter(r=>r.task===$("specialist").value);
+    const loss = x => +x>10000 ? Number(x).toExponential(3) : decimal(x,5);
+    table("dynamics","Training loss by specialist and interval",["Stage","Through","Task tables","Rate","Median loss","Peak loss","Peak grad norm","Loss spikes"],
+      rows.map(r=>[r.stage,count(r.through),count(r.tables),decimal(r.end_lr,8),loss(r.median_loss),
+        loss(r.max_loss),decimal(r.max_norm,3),r.loss_spikes]));
+  }
+  $("specialist").onchange=training;
+  training();
+  function probeHeight() {
+    const rows = d.synthetic_sizes.filter(r=>r.rows===$("probeHeight").value);
+    const values=d.synthetic.map(record=>{
+      const group=rows.filter(r=>r.stage===record.stage&&r.tables===record.tables);
+      const value=task=>{
+        const m=group.find(r=>r.task===task);
+        return decimal(m.skill,4)+" ("+m.count+")";
+      };
+      return [record.stage,count(record.tables),value("binary"),value("multiclass"),value("regression")];
+    });
+    table("probeDetail","Synthetic skill with task counts",["Stage","Tables","Binary (n)","Multiclass (n)","Regression (n)"],values);
+  }
+  $("probeHeight").onchange=probeHeight;
+  probeHeight();
   function timing(stage) {
     const t=d.timings.find(row=>row.stage===stage);
     const band=el("div",undefined,"band"), legend=el("div",undefined,"legend");

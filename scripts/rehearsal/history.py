@@ -6,7 +6,7 @@ from pathlib import Path
 
 from graph_supply import checkpoint_store, fixed_probe, on_track, review_rules
 
-from . import curve, plan
+from . import curve, dynamics, plan
 
 
 def chronology(points):
@@ -92,6 +92,7 @@ def outline(root, stage, points):
     start = sum(plan.COUNTS[: "ABC".index(stage)])
     updates = []
     checks = []
+    sizes = []
     saved = {}
     synth = []
     scope = []
@@ -115,6 +116,10 @@ def outline(root, stage, points):
             if metric != item["scores"] or item["alerts"]:
                 raise ValueError("failed synthetic check")
             synth.append(dict(step=cstep + rstep, panel=item["panel"], scores=metric))
+            sizes.extend(
+                dict(stage=stage, tables=start + cursor, stage_updates=cstep + rstep, **bucket)
+                for bucket in item["buckets"]
+            )
             checks.append(
                 dict(
                     stage=stage,
@@ -171,8 +176,12 @@ def outline(root, stage, points):
     return dict(
         stage=stage,
         checks=checks,
+        synthetic_sizes=sizes,
         reviews=scope,
         tails=tails(updates),
+        training=dynamics.measure(
+            stage, state["identity"], updates, [p["stage_tables"] for p in actual_points], start
+        ),
         steps=dict(classification=cstep, regression=rstep),
     )
 

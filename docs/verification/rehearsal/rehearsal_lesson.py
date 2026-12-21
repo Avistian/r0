@@ -17,6 +17,8 @@ TABLES = (
     "shapes",
     "reviews",
     "synthetic",
+    "synthetic_sizes",
+    "training",
     "qualification",
     "targets",
     "producers",

@@ -63,3 +63,43 @@ def test_regression_statistics_cover_only_observed_batches(history: Any) -> None
     assert history.tails([base])["max_abs_z"] is None
     with pytest.raises(ValueError, match="tail"):
         history.tails([dict(rows[-1], classification=True)])
+
+
+def test_rates_follow_tables_including_uneven_accumulations(history: Any) -> None:
+    base = dict(count=1, lr=0.1, loss=0.5, window=1, stepped=False, grad_norm=None)
+    identity = dict(peak=0.0008, plan=dict(inventory_heads=[200, 400], steps=100))
+    step = dict(base, lr=0.0008, window=2, stepped=True, grad_norm=1.0, optimizer_step=1)
+    final = dict(step, count=198, window=198, lr=1e-7, optimizer_step=2)
+    result = history.dynamics.segment([base, step, final], identity, True, 0)
+    assert result["tables"] == 200
+    assert result["batches"] == 3
+    assert result["steps"] == 2
+    assert result["end_lr"] == pytest.approx(1e-7)
+    with pytest.raises(ValueError, match="learning rate"):
+        history.dynamics.segment([base, step, dict(final, lr=0.0008)], identity, True, 0)
+    with pytest.raises(ValueError, match="accumulation"):
+        history.dynamics.segment([base], identity, True, 0)
+    with pytest.raises(ValueError, match="accumulation"):
+        history.dynamics.segment([base, dict(step, window=1)], identity, True, 0)
+
+
+def test_separate_robust_loss_and_unhidden_peak(history: Any) -> None:
+    identity = dict(peak=0.0008, plan=dict(inventory_heads=[5, 6], steps=3))
+    rows = [
+        dict(
+            count=2,
+            classification=False,
+            lr=rate,
+            loss=loss,
+            grad_norm=0.3,
+            stepped=True,
+            window=2,
+            optimizer_step=i + 1,
+            loss_spike=loss > 1,
+        )
+        for i, (rate, loss) in enumerate([(0.0008, 0.1), (0.00040005, 2e17), (1e-7, 0.11)])
+    ]
+    result = history.dynamics.segment(rows, identity, False, 0)
+    assert result["median_loss"] == pytest.approx(0.11)
+    assert result["max_loss"] == pytest.approx(2e17)
+    assert result["loss_spikes"] == 1

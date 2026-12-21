@@ -148,3 +148,45 @@ reports sums before taking ratios.
 A performance miss remains an observed failure of the production criteria. Measuring later
 stages on this diagnostic run cannot promote the production campaign. The larger model
 needs its own live measurements, especially at the long contexts.
+
+## Follow a segment on the operator computer
+
+The [local display](../../../scripts/rehearsal/live.py) reads a console stream.
+Use a private working directory containing the operator's inventories, initial
+review, frozen curve points and logs. Build the batch index once before running
+the observer. It verifies all 35 shape hashes. The examples below read existing
+files only. Use the project environment and a fresh destination.
+
+```bash
+export PYTHONPATH=src:scripts:scripts/mixture366:scripts/mixture367
+root=outputs/rehearsal
+mkdir -p outputs/reading
+# Skip index creation if this directory already has the verified shape_index.json.
+python -m rehearsal.live --root "$root" --index
+python -m rehearsal.live --root "$root" --stage A --start 650000 \
+  --out outputs/reading --static < "$root/jobs/a-770.log"
+```
+
+For the refreshing version, omit `--static` and pipe the operator's log stream
+into the same reader. It copies messages to stdout. Pass the global count from
+the beginning of that segment as `--start`, including earlier stages. A checkpoint
+line may precede the last batch notice. It updates the saved count immediately.
+The matching batch then supplies the specialist diagnostics. Neither message can
+double the count. The first 290,000 tables predate the live counter suffix.
+Their training history comes from the full journals.
+
+The validation table labels each point by its actual training count. A change
+compares the two latest available points on the same panel and splits. Local
+CPU evaluation can lag training and finish out of order. An isolated increase
+does not by itself establish that learning has stopped. Compare a longer run
+of matched points and inspect the separate tasks. Synthetic skill uses a
+different loss and an independent clock.
+
+For each specialist, show the recent median of up to 50 batches separately
+from the latest loss and maximum. The audited report also records medians per
+window. Neither statistic caps or discards training examples. Reconstruct the
+learning rate from actual tables applied and check every recorded optimizer
+step against the [schedule](../../../scripts/rehearsal/dynamics.py).
+
+See the [shape study](size-study.md) for a separate, untrained comparison of
+changing the size distribution and changing the order of the same examples.
