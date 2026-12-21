@@ -156,6 +156,8 @@ def build(root, ledgers, folder, *, through=None):
         raise ValueError("different clocks in curve and input records")
     emit(folder, "curve", points)
     emit(folder, "inventory", series)
+    emit(folder, "dimensions", (s["dimensions"] for s in stages))
+    emit(folder, "shapes", (row for s in stages for row in s["cells"]))
     emit(folder, "attempts", costs)
     emit(
         folder,

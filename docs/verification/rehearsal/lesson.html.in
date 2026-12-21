@@ -76,6 +76,14 @@
 <div class="heading"><span>04</span><div><h2>What did we count?</h2>
 <p>A table is a distinct prepared feature matrix consumed by the learner. One fitted graph may provide up to four disjoint draws. Its siblings share a function, so the number of tables is larger than the number of fits.</p></div></div>
 <div class="paper"><div id="inventory"></div><p id="reconcile" class="callout"></p><div id="draws"></div></div>
+<div class="paper bysize">
+<h3>How large were the training tables?</h3>
+<p>Choose a stage and compare table counts with feature cells and actual model time. A few large inputs can take a substantial share of the work.</p>
+<div class="tools"><div class="selects" role="group" aria-label="Inspect input sizes" id="sizeTabs"></div>
+<label>Show <select id="volume"><option value="tables">Tables</option><option value="cells">Feature cells</option><option value="model_s">Model seconds</option></select></label></div>
+<dl class="values" id="sizeStats"></dl><div id="matrix"></div>
+<p class="caption">Columns group feature counts. Darker cells represent larger totals on a logarithmic color scale. Each training batch contributes its actual number of tables and its measured model time once. Qualification tensors contribute zero.</p>
+<p id="shapeNote" class="callout"></p></div>
 <details><summary>Inspect generator cost and training spikes</summary><div id="sources"></div>
 <p>The five refusal reasons with the highest total CPU cost across all completed stages are below. The counts include every rejected proposal assigned to a training slot.</p><div id="reasons"></div>
 <p>The rare-class quotas and quality checks can reject many candidates before a slot fills. Every failed attempt still costs CPU time. A hard regression query can also have a large normalized target if its context scale is tiny.</p>

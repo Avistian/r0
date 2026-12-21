@@ -112,3 +112,36 @@ def test_group_numerical_refusals_without_dropping_their_cost(timing: Any) -> No
     assert result["reasons"] == {"nonfinite graph rows": 3, "nonfinite graph component": 1}
     assert result["reason_cpu"]["nonfinite graph rows"] == pytest.approx(0.75)
     assert sum(result["reason_cpu"].values()) == pytest.approx(result["refused_cpu_s"])
+
+
+def test_shape_distributions_count_tables_but_charge_model_time_once(timing: Any) -> None:
+    small = dict(count=250, rows=512, width=16, model_s=0.25)
+    medium = dict(count=2, rows=25000, width=256, model_s=0.75)
+    large = dict(count=1, rows=60000, width=512, model_s=2.0)
+    stats, bins = timing.sizes.summarize("C", [small, medium, large])
+    assert stats["tables"] == 253
+    assert stats["median_rows"] == 512
+    assert stats["median_width"] == 16
+    assert stats["rows"] == 238000
+    assert stats["cells"] == 250 * 512 * 16 + 50000 * 256 + 60000 * 512
+    assert stats["over_25000"] == stats["over_50000"] == 1
+    assert stats["at_cap"] == 1
+    assert stats["long_wide"] == 3
+    assert sum(b["tables"] for b in bins) == stats["tables"]
+    assert sum(b["cells"] for b in bins) == stats["cells"]
+    assert sum(b["model_s"] for b in bins) == 3
+    assert {b["row_high"] for b in bins if b["tables"]} == {512, 25000, 60000}
+    assert [b["tables"] for b in bins if b["width_low"] == 256 and b["tables"]] == [2, 1]
+
+
+def test_shape_bounds_distinguish_qualification_from_joint_exposure(timing: Any) -> None:
+    first = dict(count=1, rows=4096, width=3, model_s=0.5)
+    second = dict(count=1, rows=512, width=512, model_s=0.1)
+    summary, _ = timing.sizes.summarize("A", [first, second])
+    assert summary["at_cap"] == 0
+    assert summary["median_rows"] == (512 + 4096) / 2
+    assert summary["median_width"] == (3 + 512) / 2
+    assert summary["width_512"] == 1
+    for bad in (dict(rows=4097), dict(width=513), dict(count=0), dict(model_s=float("nan"))):
+        with pytest.raises(ValueError, match="shape"):
+            timing.sizes.summarize("A", [dict(first, **bad)])

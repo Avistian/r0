@@ -5,6 +5,7 @@ import csv
 import hashlib
 import io
 import json
+import math
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -12,6 +13,8 @@ TABLES = (
     "curve",
     "timings",
     "inventory",
+    "dimensions",
+    "shapes",
     "reviews",
     "synthetic",
     "qualification",
@@ -57,10 +60,30 @@ def check(summary, points):
         raise ValueError("unmatched development protocol")
 
 
+def check_shapes(data):
+    stages = [row["stage"] for row in data["inventory"]]
+    cells = data["shapes"]
+    keys = {(r["stage"], r["row_high"], r["width_high"]) for r in cells}
+    if len(keys) != len(cells) or {r["stage"] for r in cells} != set(stages):
+        raise ValueError("unmatched shape grid")
+    for d, t, i in zip(data["dimensions"], data["timings"], data["inventory"], strict=True):
+        group = [r for r in cells if r["stage"] == i["stage"]]
+        if (
+            d["stage"] != i["stage"]
+            or t["stage"] != i["stage"]
+            or sum(int(r["tables"]) for r in group) != int(i["tables"])
+            or int(i["tables"]) != int(d["tables"])
+            or sum(int(r["cells"]) for r in group) != int(d["cells"])
+            or not math.isclose(sum(float(r["model_s"]) for r in group), float(t["model_s"]))
+        ):
+            raise ValueError("shape breakdown disagrees with training")
+
+
 def load(root):
     summary = json.loads((root / "summary.json").read_bytes())
     data = {name: table(root, summary["files"], name) for name in TABLES}
     check(summary, data["curve"])
+    check_shapes(data)
     if sum(int(r["tables"]) for r in data["inventory"]) != summary["tables"]:
         raise ValueError("inconsistent stage inventory")
     if sum(int(r["delivered"]) for r in data["attempts"]) != summary["tables"]:

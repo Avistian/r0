@@ -35,3 +35,19 @@ def test_lesson_requires_the_genuine_endpoints(lesson: Any) -> None:
         lesson.check(meta, [{"tables": 0}, {"tables": 1_000_000}])
     with pytest.raises(ValueError, match="count"):
         lesson.check(dict(meta, equal=1000), [])
+
+
+def test_shape_histograms_reconcile_tables_cells_and_runtime(lesson: Any) -> None:
+    data = {
+        "inventory": [dict(stage="C", tables=2)],
+        "timings": [dict(stage="C", model_s=1.5)],
+        "dimensions": [dict(stage="C", tables=2, cells=120)],
+        "shapes": [dict(stage="C", row_high=512, width_high=16, tables=2, cells=120, model_s=1.5)],
+    }
+    lesson.check_shapes(data)
+    for k in ("tables", "cells", "model_s"):
+        cells = [dict(data["shapes"][0], **{k: 0})]
+        with pytest.raises(ValueError, match="shape"):
+            lesson.check_shapes(dict(data, shapes=cells))
+    with pytest.raises(ValueError, match="shape"):
+        lesson.check_shapes(dict(data, shapes=data["shapes"] * 2))

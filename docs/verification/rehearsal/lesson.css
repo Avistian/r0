@@ -114,3 +114,10 @@ section{padding-top:25px}
 .scroller{overflow:visible}
 td,th{font-size:10px;padding:6px}
 }
+.bysize{margin-top:16px}
+.bysize h3{margin:0;font:normal 28px Georgia,serif}
+.bysize p{max-width:860px}
+.bysize .tools,.bysize .values{margin:20px 0}
+#matrix th:first-child,#matrix td:first-child{position:sticky;left:0;background:#eff2ed}
+#matrix td{font-size:14px}
+#matrix td:last-child{font-weight:600}

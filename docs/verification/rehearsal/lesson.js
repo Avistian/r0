@@ -47,6 +47,7 @@
     }
     wrapper.append(t);
     $(id).replaceChildren(wrapper);
+    return t;
   }
   function options(id, choices, change, value) {
     const group = $(id);
@@ -226,6 +227,39 @@
     count(s.refusals)+" refused candidates.";
   table("draws","Distribution of accepted draws per fit",["Stage","1 draw","2 draws","3 draws","4 draws","Total fits"],
     d.inventory.map(r=>[r.stage,...[1,2,3,4].map(i=>count(r["draws_"+i])),count(r.fits)]));
+  function sizeCard(code) {
+    const stats=d.dimensions.find(r=>r.stage===code), bins=d.shapes.filter(r=>r.stage===code);
+    const measure=$("volume").value;
+    defs($("sizeStats"),[["Median rows",count(stats.median_rows)],["Mean rows",decimal(stats.mean_rows,1)],
+      ["Median features",count(stats.median_width)],["Mean feature cells",count(Math.round(stats.mean_cells))]]);
+    const label=(lo,hi)=>count(lo)+"–"+count(hi);
+    const keys = new Map(), widths = new Map();
+    for(const r of bins){
+      const key=label(r.row_low,r.row_high);
+      if(!keys.has(key))keys.set(key,[]);
+      keys.get(key).push(+r[measure]);
+      widths.set(r.width_high,label(r.width_low,r.width_high));
+    }
+    const display = value=>measure==="model_s" ? decimal(value,2) : count(value);
+    const t=table("matrix","Training table coverage",["Rows",...widths.values(),"Total"],
+      Array.from(keys,([label,row])=>[label,...row.map(display),display(row.reduce((x,y)=>x+y,0))]));
+    const max=Math.log1p(Math.max(...bins.map(r=>+r[measure])));
+    let index=0;
+    for(const tr of t.tBodies[0].rows) {
+      for(const td of [...tr.cells].slice(1,-1)){
+        const value=+bins[index++][measure];
+        const weight=Math.log1p(value)/max;
+        td.style.backgroundColor="rgba(0,105,94,"+weight+")";
+        td.style.color=weight>.57?"white":value?"#172c33":"#637479";
+      }
+    }
+    $("shapeNote").textContent="Of "+count(stats.tables)+" tables, "+count(stats.over_4096)+
+      " exceeded 4,096 rows and "+count(stats.over_50000)+" exceeded 50,000. "+
+      count(stats.long_wide)+" had at least 25,000 rows and 256 features. "+
+      count(stats.at_cap)+" reached both the stage height limit and 512 columns together.";
+    $("volume").onchange=()=>sizeCard(code);
+  }
+  options("sizeTabs",stages,sizeCard,"A");
   table("sources","Generation time by group",["Stage","Group","Accepted","Refused","CPU hours","Spent on refusals"],
     d.producers.map(r=>[r.stage,r.group,count(r.accepted),count(r.refused),decimal(r.cpu_s/3600,2),
       pct(r.refused_cpu_s/r.cpu_s)]));

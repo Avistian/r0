@@ -8,7 +8,7 @@ from collections import Counter, defaultdict
 
 from graph_supply import demand, stability, step_training
 
-from . import audit, delivery, plan
+from . import audit, delivery, plan, sizes
 
 
 class Service:
@@ -159,6 +159,10 @@ def stage(root, jobs):
                 elif item["section"] == "update":
                     records.append(item)
     hardware = utilization(records, flops, seconds)
+    dimensions, cells = sizes.summarize(name, records)
+    for k in ("over_4096", "over_25000", "width_512"):
+        if totals[k] != dimensions[k]:
+            raise ValueError("stage shape totals differ from the input audit")
     work = service.stats()
     if (
         len(cores) != 1
@@ -185,6 +189,8 @@ def stage(root, jobs):
         max_gradient=max(r["grad_norm"] for r in records if r["stepped"]),
         max_loss=max(r["loss"] for r in records),
         hardware=hardware,
+        dimensions=dimensions,
+        cells=cells,
         startup_s=cold,
         max_host_gib=max(j["max_host_gib"] for j in jobs),
         qualification=shapes,
