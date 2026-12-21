@@ -127,7 +127,24 @@ def trace(path, series):
     return accepted, refused, extra, records, host, detail
 
 
-def verify(directory, stage_root):
+def once(seen, accepted):
+    if not seen.isdisjoint(accepted):
+        raise ValueError("repeated generator address between segments")
+    for item in accepted.values():
+        if item["part"]:
+            initial = accepted.get(item["origin"])
+            if (
+                not initial
+                or initial["part"] != 0
+                or initial["classes"] != 2
+                or initial["group"] != "typed"
+                or initial["gid"] != item["gid"]
+            ):
+                raise ValueError("graph sibling outside its original binary microbatch")
+    seen.update(accepted)
+
+
+def verify(directory, stage_root, *, seen=None):
     packet, receipt = stored(directory)
     stage, cur = packet["stage"], packet["cursor"]
     state = checkpoint_store._load(stage_root, previous=False)
@@ -192,6 +209,7 @@ def verify(directory, stage_root):
     ):
         raise ValueError("incomplete input evidence")
     counts = content.count(accepted[a] for a in addresses)
+    once(set() if seen is None else seen, accepted)
     if (
         len(expected.order) != len(records)
         or any(json.loads(json.dumps(v)) != metrics[k] for k, v in counts.items())
