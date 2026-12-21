@@ -22,13 +22,22 @@ def lesson(monkeypatch: pytest.MonkeyPatch) -> ModuleType:
     return import_module("course_architecture")
 
 
-def test_offline_class_contains_six_linked_activities_and_only_public_outputs(lesson: ModuleType):
+def test_offline_class_contains_linked_activities_and_only_public_outputs(lesson: ModuleType):
     book = import_module("course_book")
     html = book.build(book.HERE)
     assert 'href="#arch-study"' in html
-    for target in ("study", "collapse", "repair", "inputs", "decision", "trade"):
+    for target in ("study", "collapse", "repair", "inputs", "decision", "trade", "watch"):
         assert html.count(f'id="arch-{target}"') == 1
-    for target in ("Layout", "Shuffle", "Task", "Reuse", "Influence", "Specialist"):
+    for target in (
+        "Layout",
+        "Shuffle",
+        "Task",
+        "Reuse",
+        "Influence",
+        "Specialist",
+        "Scenario",
+        "Cap",
+    ):
         assert html.count(f'id="arch{target}"') == 1
     assert "fetch(" not in html
     assert "<script src=" not in html
@@ -124,3 +133,19 @@ def test_same_grid_checks_both_seed_pairing_and_cpu_confirmation(lesson: ModuleT
     raw["medium/cpu-confirmation.json"].pop()
     with pytest.raises(ValueError, match="checks"):
         lesson.phase(raw, "medium", 10000)
+
+
+def test_review_lab_checks_the_grid_and_only_counts_full_contexts(lesson: ModuleType):
+    inputs = lesson.inputs(EVIDENCE, {})
+    monitoring = lesson.monitoring(inputs)
+    scopes = monitoring["scopes"]
+    counts = [sum(r["full_length"].values()) for r in scopes]
+    assert counts == [6, 29, 21, 5]
+    assert not scopes[3]["full_length"].get("regression", 0)
+    for history in zip(*monitoring["checks"], strict=True):
+        prior = [r["fast"]["loss"] for r in history[:3]]
+        assert prior[0] > prior[1] > prior[2]
+        assert all(r["fast"]["panel"] == scopes[0]["panel"] for r in history)
+    inputs["medium/fast-10000.json"][0]["fingerprint"] = "different"
+    with pytest.raises(ValueError, match="weights"):
+        lesson.monitoring(inputs)

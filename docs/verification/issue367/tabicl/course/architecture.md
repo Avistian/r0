@@ -310,3 +310,7 @@ filename. Open **Layouts** and choose **Medium · 10,000**, **C1**,
 **Both**, then **Find largest shift**. The signed differences should
 be +0.00233 and −0.00253. Use the [independent command-line replay](../../../issue35/longer-replay.md)
 to check the decisions against the published errors.
+
+Continue with [when to stop training](validation.md). Have teams
+predict what happens on two consecutive increases, an intervening tie
+and a failed full-stage check before using the simulator.

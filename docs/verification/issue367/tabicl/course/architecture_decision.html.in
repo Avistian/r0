@@ -1,5 +1,5 @@
 <section class="leaf arch-lab" id="arch-inputs">
-<div class="kicker"><span>Architecture lab · 4 of 6</span><span>Count independent evidence</span></div>
+<div class="kicker"><span>Architecture lab · 4 of 7</span><span>Count independent evidence</span></div>
 <h2>How many different problems did we train on?</h2>
 <p class="intro">The small screen kept A, B and C1. We initialized wider versions of all three. Every model sees the same frozen recipe. Within each seed even the order of the four views in each update is fixed.</p>
 <figure>
@@ -24,9 +24,20 @@
 <p id="archProject"></p><p>Only eligible binary graph fits in stage A can supply up to four draws. B and C use fresh fits. A failed extra draw retires its fit. Every delivery needs a content fingerprint before we can claim campaign-wide uniqueness. Distinct content alone cannot prove distinct functions.</p>
 </details>
 <div class="finding"><strong>A fresh continuation takes more than a new filename.</strong><p>A second archived draw shared 6,654 of 10,000 sources with the first. To continue, exclude those sources, recover the original 51 groups, record each refusal and audit row disjointness. Keep the 96 synthetic health checks and all real evaluation data separate.</p></div>
+<details><summary>Read the lab notebook · 21 December 2026</summary>
+<h3>10:09 UTC · Prepare fresh data</h3>
+<p>We had accepted 1,105 binary candidates after 9,159 attempts against 3,008 requested slots. We had recovered 1,600 of 1,695 supplemental regression sources. Both A checkpoints matched all 96 previous monitor results. Binary generation and overlap checks were the main wait. A candidate still needed measurement before it could enter the draw.</p>
+<h3>What still had to happen</h3>
+<p>Verify all six starts, seal 20,000 new views, qualify one A100 and train each retained layout under both seeds for 5,000 more updates. The GPU was idle. Posted usage was $10.90 and $25.51 of the $50 gross allowance remained available for new reservations.</p>
+<p>At 15,000 updates we would recheck collapse, minority recall, paired uncertainty, speed and cost on the same 48 local development tasks. We started building these exercises during generation, before seeing the outcome. The decision rule was already fixed.</p>
+<h3>10:44 UTC · Check the evidence again</h3>
+<p>All six parent replays and all 1,695 regression recoveries had finished. There were 1,631 accepted binary candidates, 16,381 attempts and one exhausted slot. This is a progress record. The final draw depends on the completed inventory.</p>
+<h3>11:05 UTC · Recheck the learning curves</h3>
+<p>All 18 fast checks matched their checkpoint fingerprints. Each run improved at both intervals. Mean relative development loss fell from 1.325 to 0.535 to 0.510. <a href="#arch-watch">Test the safety rule</a> on the saved measurements.</p>
+</details>
 </section>
 <section class="leaf arch-lab" id="arch-decision">
-<div class="kicker"><span>Architecture lab · 5 of 6</span><span>Pair before averaging</span></div>
+<div class="kicker"><span>Architecture lab · 5 of 7</span><span>Pair before averaging</span></div>
 <h2>Can one dataset change our decision?</h2>
 <p class="intro">Each development dataset contributes two paired results. Compare a challenger with the control for the same seed. Average within binary, multiclass and regression first. Give each task one third of the score.</p>
 <div class="supply-controls">
@@ -50,7 +61,7 @@
 <p class="small">The recorded decision always uses the complete panel and both seeds. The interval pairs models and both seeds within each of 10,000 resamples of datasets by task. It does not estimate variation across all possible training seeds. A promotion requires a gain of at least 0.01, no task below −0.02 and peak allocation at most 64 GiB at 10,240 × 512.</p>
 </section>
 <section class="leaf arch-lab" id="arch-trade">
-<div class="kicker"><span>Architecture lab · 6 of 6</span><span>Separate the decisions</span></div>
+<div class="kicker"><span>Architecture lab · 6 of 7</span><span>Separate the decisions</span></div>
 <h2>What would you pay for another 5,000 updates?</h2>
 <p class="intro">At 5,000 medium updates the leading layout was B. At 10,000 C1 led. Inspect what changed with more training, then ask what the hardware measurement can tell you.</p>
 <figure>

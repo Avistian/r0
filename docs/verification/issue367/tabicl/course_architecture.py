@@ -36,12 +36,17 @@ FILES = [
     "medium/thresholds.csv",
     "medium/attempts.csv",
     "medium/posted.json",
+    "medium/fast-0.json",
+    "medium/fast-5000.json",
+    "medium/fast-10000.json",
+    "medium/identities.csv",
+    "../graph-supply/review-fixture.json",
     "../graph-supply/screen-inventory.csv",
     "../graph-supply/long-screen-cpu-supply.csv",
 ]
 for phase, horizon in PHASES.items():
     FILES.extend(f"{phase}/{name}" for name in (*COMMON, f"errors-{horizon}.csv"))
-SEAL = "2a9bc453cc2e4d22412700b2d4291964bb8c77e8cf77d8a79ecb15975624faa4"
+SEAL = "7e969989ef8cc9c0bf583c3184ddee8929ec660ad3c55c95c4f469cf05b8f3c9"
 
 
 def inputs(folder, files):
@@ -209,6 +214,38 @@ def costs(data, name):
     )
 
 
+def monitoring(data):
+    scopes = data["../graph-supply/review-fixture.json"]["development"]
+    if [r["context_cap"] for r in scopes] != [2048, 4096, 10000, 60000] or sum(
+        r["datasets"] * r["splits"] for r in scopes
+    ) != 306:
+        raise ValueError("incomplete monitoring coverage")
+    keys = [(a, s) for a in ARMS[:3] for s in SEEDS]
+    checks = []
+    for step in (0, 5000, 10000):
+        subset = data[f"medium/fast-{step}.json"]
+        weights = {
+            (r["arm"], int(r["seed"])): r["fingerprint"]
+            for r in data["medium/identities.csv"]
+            if int(r["step"]) == step
+        }
+        if [(r["arm"], r["seed"]) for r in subset] != keys:
+            raise ValueError("incomplete development trajectory")
+        for r in subset:
+            result = r["fast"]
+            if (
+                r["step"] != step
+                or weights[r["arm"], r["seed"]] != r["fingerprint"]
+                or result["panel"] != scopes[0]["panel"]
+                or (result["datasets"], result["splits"], result["queries"]) != (9, 2, 128)
+                or result["seconds"] <= 0
+            ):
+                raise ValueError("unmatched monitored weights or split")
+            checked(fmean(result["by_task"][t]["relative_loss"] for t in TASKS), result["loss"])
+        checks.append(subset)
+    return dict(checks=checks, scopes=scopes)
+
+
 def load(root, files):
     data = inputs(root, files)
     phases = {k: phase(data, k, n) for k, n in PHASES.items()}
@@ -236,5 +273,6 @@ def load(root, files):
         thresholds=data["medium/thresholds.csv"],
         reference=data["medium/duration.json"]["reference"],
         projection=projection(data),
+        monitoring=monitoring(data),
         costs={"medium": costs(data, "medium")},
     )

@@ -78,3 +78,26 @@ The constant predictor uses labeled rows only. Skill equals
 largest uncertainty, one matched follow-up experiment, one engineering
 risk and a condition that would make you stop. Label any forecast
 clearly and report the evidence against your own preferred design.
+
+## Follow-up · Would you stop this run?
+
+Open **How soon would we notice another collapse?** Pick one of the
+six recorded runs. Work independently for three minutes before
+comparing answers.
+
+1. Reconstruct the 10k loss from the three relative losses. Why would
+   an average of raw log loss and RMSE change if housing prices were
+   reported in thousands of dollars?
+2. Record the streak, best update and decision after two simulated
+   rises. Change the scenario to put a tie between increases. Does
+   the rule still stop? Is returning to the best snapshot an exact
+   training resume?
+3. Draw the data boundary. Mark the 256 synthetic problems, the 96
+   shuffled-label checks, the nine-dataset fast slice, the full 48
+   development datasets, D16 and #25. Which metrics or inputs may
+   reach the training process?
+4. Select stage C. How many datasets actually use 60,000 context
+   rows? What claim about regression would the panel fail to support?
+5. A team reports 1% review overhead. Identify the numerator and
+   denominator you would need to verify that claim. State how you
+   would count a local review after the accelerator has shut down.

@@ -1,5 +1,5 @@
 <section class="leaf arch-lab" id="arch-study">
-<div class="kicker"><span>Architecture lab · 1 of 6</span><span>Follow one prediction</span></div>
+<div class="kicker"><span>Architecture lab · 1 of 7</span><span>Follow one prediction</span></div>
 <h2>Where should a feature meet its neighbors?</h2>
 <p class="intro">Imagine predicting a missing price. A house has three bedrooms. The answer depends on how bedrooms interact with location and area. At what point can the model recognize that interaction?</p>
 <div class="supply-controls">
@@ -22,7 +22,7 @@
 <p class="small">Read the <a href="https://arxiv.org/html/2602.11139v2#S3">TabICLv2 design</a> and its row-attention ablation. <a href="https://arxiv.org/pdf/2510.21204#page=5">Mitra</a>, <a href="https://arxiv.org/pdf/2611.23001#page=3">Kumo Tabular</a> and <a href="https://arxiv.org/pdf/2509.03505#page=4">LimiX</a> motivate the two-axis comparison. <a href="https://proceedings.mlr.press/v139/jaegle21a.html">Perceiver</a> and <a href="https://proceedings.mlr.press/v97/lee19d.html">Set Transformer</a> motivate the two compression tests. Each row of evidence belongs to a controlled r0 implementation trained from scratch.</p>
 </section>
 <section class="leaf arch-lab" id="arch-collapse">
-<div class="kicker"><span>Architecture lab · 2 of 6</span><span>Diagnose a silent failure</span></div>
+<div class="kicker"><span>Architecture lab · 2 of 7</span><span>Diagnose a silent failure</span></div>
 <h2>Loss fell. Did the model learn the relationship?</h2>
 <p class="intro">The control’s pinball loss fell from 0.2785 to 0.2626. A regressor can predict reasonable marginal quantiles while giving almost every customer the same answer.</p>
 <figure>
@@ -42,7 +42,7 @@
 <p class="small">The intervention here uses 24 synthetic regression problems in an unused window. The 96 pairs are a separate measurement over eight models and twelve real regression datasets. Inspect both denominators.</p>
 </section>
 <section class="leaf arch-lab" id="arch-repair">
-<div class="kicker"><span>Architecture lab · 3 of 6</span><span>Qualify the common recipe</span></div>
+<div class="kicker"><span>Architecture lab · 3 of 7</span><span>Qualify the common recipe</span></div>
 <h2>Repair training before ranking models</h2>
 <p class="intro">The first recipe combined fused AdamW with a cosine floor at 10% of peak. We kept the control and seed fixed and tried two repairs on synthetic problems alone. Each trial stopped at 1,500 updates.</p>
 <ol class="plain">

@@ -6,6 +6,9 @@ before revealing the results. Students trace four attention layouts,
 diagnose a collapsed regressor, count distinct inputs and decide which
 model to retain under a fixed training budget. The worked solution
 includes the cases where a single dataset changes the ranking.
+Follow it with the [20-minute validation exercise](course/validation.md).
+Use the six saved learning curves and simulate a worsening run. The
+learner, the monitor and the final exam have different data access.
 
 The [45-minute follow-up](course/context-lesson.md) asks what a small
 positive change means for a training decision. It starts with the

@@ -259,7 +259,7 @@ def build(
         '<a href="#sources">', '<a href="#supply">Measure training speed ↓</a><a href="#sources">'
     )
     data["architecture"] = course_architecture.load(folder.parents[1] / "issue35", data["files"])
-    for name in ("architecture", "architecture_decision"):
+    for name in ("architecture", "architecture_decision", "architecture_watch"):
         chapters.append(content(source / f"{name}.html.in"))
         scripts.append(content(source / f"{name}.js"))
     styles.append(content(source / "architecture.css"))
