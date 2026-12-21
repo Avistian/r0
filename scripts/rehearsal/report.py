@@ -8,9 +8,9 @@ import tempfile
 from decimal import Decimal
 from pathlib import Path
 
-from graph_supply import on_track
+from graph_supply import on_track, review_rules
 
-from . import budget, delivery, history, paired, plan, roc, timings
+from . import budget, curve, delivery, history, paired, plan, roc, timings
 
 
 def failures(h):
@@ -137,6 +137,34 @@ def summarize(results, costs, series, *, complete):
     )
 
 
+def reference(points, ranks):
+    """Join validated observations. Never project a score onto another run's clock."""
+    schedule = curve.points()
+    if len(points) != len(schedule) or len(ranks) != len(schedule):
+        raise ValueError("incomplete on-track reference")
+    records = []
+    for p, r, expected in zip(points, ranks, schedule, strict=True):
+        stage, cursor, _ = expected
+        if (
+            (p["stage"], p["stage_tables"], p["tables"]) != expected
+            or p["context_cap"] != review_rules.CAPS["A"]
+            or any(p[key] != r[key] for key in ("tables", "stage", "snapshot_sha256"))
+        ):
+            raise ValueError("unmatched on-track reference")
+        target = plan.COUNTS["ABC".index(stage)]
+        records.append(
+            dict(
+                **p,
+                stage_target=target,
+                stage_fraction=cursor / target,
+                panel_sha256=review_rules.PANELS["A"],
+                binary_auc=r["binary_auc"],
+                multiclass_auc=r["multiclass_auc"],
+            )
+        )
+    return records
+
+
 def build(root, ledgers, folder, *, through=None):
     complete = through is None
     records = select(root, ledgers, through)
@@ -158,6 +186,8 @@ def build(root, ledgers, folder, *, through=None):
     ranks = roc.collect(root, points, complete=complete)
     if ranks:
         emit(folder, "ranking", ranks)
+    if complete:
+        emit(folder, "reference", reference(points, ranks))
     if complete and (root / "paired").exists():
         by_total = {p["tables"]: p for p in points}
         samples = {n: paired.capture(root, None, by_total[n]) for n in paired.ANCHORS}

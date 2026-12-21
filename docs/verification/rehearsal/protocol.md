@@ -221,3 +221,20 @@ the entire curve and all seven anchors.
 python -m rehearsal.paired --root "$root" --tables "$local_development" \
   --threads 4 --out outputs/reading/paired.csv
 ```
+
+## Carry the reference forward
+
+The [aggregate report](../../../scripts/rehearsal/report.py) writes
+`reference.csv` only after all 36 curve points and all 36 sets of rankings
+match. The file joins task scores, both AUC measures, the stage and cumulative
+optimizer clocks, training counts, the stage fraction, and identifiers for
+the panel, weights and snapshot. Only the matching 4,096-label development
+scores belong in this series. The entry and exit reviews at longer context
+limits remain in `reviews.csv`.
+
+For a new run, check the panel digest, label cap, query count, split count
+and metric definitions first. Mark observed points by both cumulative table
+count and stage fraction. Compare within a stage. A table count alone can
+align entirely different training and learning-rate regimes. The rehearsal
+provides a measured reference. The big run still needs its own entry reviews,
+validation history and cost approval.
