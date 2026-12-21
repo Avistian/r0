@@ -110,3 +110,27 @@ def test_step_zero_loads_the_exact_reviewed_untrained_weights(tmp_path: Path, mo
     assert not torch.equal(p, initial)
     modules.load_initial(windows, path, sha, fingerprint)
     assert torch.equal(p, initial)
+
+
+def test_publication_keeps_referenced_generations_including_step_zero(
+    tmp_path: Path, modules: Any
+) -> None:
+    src = tmp_path / "local"
+    dest = tmp_path / "cloud"
+    (src / "reviews").mkdir(parents=True)
+    (src / "reviews" / "index.json").write_text("{}")
+    (src / "events.jsonl").write_text("start\n")
+    slots: list[dict[str, str]] = []
+    for i in range(2):
+        f = src / f"stage-{i}.pt"
+        f.write_text(f"weights {i}")
+        slots.append(dict(name=f.name, sha256=modules.on_track.file_digest(f)))
+    (src / "latest.json").write_text(
+        json.dumps(dict(current=slots[1], previous=slots[0], older=None))
+    )
+    modules.publish(src, dest)
+    assert modules.checkpoint_store.latest(dest)[1] == slots[1]
+    assert modules.checkpoint_store.latest(dest, previous=True)[1] == slots[0]
+    (dest / "stage-0.pt").write_text("corrupted")
+    modules.publish(src, dest)
+    assert modules.checkpoint_store.latest(dest, previous=True)[1] == slots[0]

@@ -184,9 +184,16 @@ def publish(root, dest):
     dest.mkdir(exist_ok=True, parents=True)
     old = dest / "latest.json"
     snapshots = sorted((root / "reviews").glob("*.pt"))
-    current, _ = checkpoint_store.latest(root)
+    manifest = json.loads((root / "latest.json").read_bytes())
+    copies = []
+    for entry in manifest.values():
+        if entry:
+            path = root / entry["name"]
+            if path.parent != root or on_track.file_digest(path) != entry["sha256"]:
+                raise ValueError("invalid generation before publication")
+            copies.append(path)
     for p in (
-        current,
+        *copies,
         root / "events.jsonl",
         *snapshots,
         root / "reviews" / "index.json",
@@ -195,7 +202,7 @@ def publish(root, dest):
         target = dest / p.relative_to(root)
         target.parent.mkdir(exist_ok=True)
         if (
-            p in snapshots
+            (p in snapshots or p in copies)
             and target.is_file()
             and on_track.file_digest(p) == on_track.file_digest(target)
         ):
