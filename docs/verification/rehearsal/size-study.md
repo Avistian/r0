@@ -159,3 +159,41 @@ The page checks each order against the independent stage totals, then shows
 coverage and the implied worker cost for any selected MFU. Changing order alone
 cannot change the modeled total. Measuring the additional cost of enforcing
 that order on the live queue is part of the future experiment.
+
+## Separate the number of large-stage tables from their size
+
+Move tables from A to B or C while holding all the conditional size laws
+fixed. This changes the fraction of optimization devoted to long contexts.
+Increasing B alone cannot add examples with more than 25,000 rows. Moving
+more training into C can. A third variable is the probability of choosing the
+larger size law *within* each stage. The calculator interpolates expected work
+and counts in table units. It never interpolates individual shapes.
+
+For example, consider 48.5M, 1.25M and 250k tables across A, B and C. Assign
+25% of each stage to the taller and wider distribution. The expected means are
+932, 7,347 and 17,749 rows. Ordering those tables progressively would be a
+separate intervention. A live sampler must correct for capacity and preserve
+the source quotas in each stage. Real transfers must still be measured.
+
+| A / B / C by tables (%) | Larger share | Over 25k | At least 25k × 256 | Worker MFU for $1,250 | Worker MFU for $900 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 98.1144 / 1.6448 / 0.2408 | 0% | 21,471 | 502 | 7.92% | 11.01% |
+| 97 / 2.5 / 0.5 | 0% | 44,583 | 1,042 | 10.25% | 14.24% |
+| 97 / 2.5 / 0.5 | 25% | 76,172 | 1,406 | 18.18% | 25.25% |
+| 97 / 2.5 / 0.5 | 100% | 170,938 | 2,500 | 41.95% | 58.26% |
+| 90.91 / 7.27 / 1.82 | 0% | 162,105 | 3,788 | 22.59% | 31.37% |
+
+These projections use the r0 paper-size model. Within each stage multiply
+planned tables by the 1M design's work per table. Sum the products and divide
+by 312 trillion FLOPs per second, then multiply by the modeled worker price.
+Divide this full-utilization cost by the budget for the required end-to-end MFU.
+Each tail estimate scales a small observed design count. The widest cells have
+substantial sampling error. Recalculate from the final scheduled inventory
+before using these figures for a real allocation.
+
+The last row uses the [published proportions](learning-rate.md) rounded to
+blocks of 200. It changes neither the r0 architecture nor its shape laws.
+Keep the 97 / 2.5 / 0.5 split with unchanged sizes as a first comparison
+candidate. Test more coverage and a new ordering separately. The [measured
+speed limit](../graph-supply/qualification.md) makes any budget claim
+conditional on more throughput.

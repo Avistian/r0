@@ -37,3 +37,35 @@ def test_control_and_trial_must_share_an_inventory(study: Any) -> None:
     item["schedule"][0]["medium_flops"] += 1
     with pytest.raises(ValueError, match="work"):
         study.check(item["stages"], item["schedule"])
+
+
+def test_split_changes_tail_coverage_even_at_identical_shapes(study: Any) -> None:
+    base, _, wide = study.data()
+    for arm in (base, wide):
+        assert len(arm["projections"]) == 4
+        for split in arm["projections"]:
+            assert sum(split["counts"]) == 50000000
+            assert all(n % 200 == 0 for n in split["counts"])
+            assert sum(split["paper"]) == pytest.approx(split["paper_usd_at_peak"])
+            assert split["equal"] == split["counts"][0] // 200 * 13
+        assert arm["projections"][0]["paper_usd_at_peak"] == arm["paper_usd_at_peak"]
+    original = base["projections"][0]
+    middle = base["projections"][1]
+    more = wide["projections"][1]
+    assert original["over_25000"] == pytest.approx(428 * 120400 / 2400)
+    assert middle["over_25000"] == pytest.approx(428 * 250000 / 2400)
+    assert more["over_25000"] == pytest.approx(1641 * 250000 / 2400)
+    assert middle["long_wide"] == pytest.approx(10 * 250000 / 2400)
+    assert more["long_wide"] == pytest.approx(24 * 250000 / 2400)
+    assert middle["paper_usd_at_peak"] / 1250 == pytest.approx(0.1025, abs=0.0001)
+    assert more["paper_usd_at_peak"] / 1250 == pytest.approx(0.4195, abs=0.0001)
+    with pytest.raises(ValueError, match="split"):
+        study.project(base["stages"], "wrong", (49057200, 822400, 120401))
+
+
+def test_projection_page_preserves_the_original_planning_table(study: Any) -> None:
+    html = study.page()
+    ids = {x.split('"')[0] for x in html.split(' id="')[1:]}
+    assert {"distribution", "coverage", "projected-coverage", "tilt", "split"} <= ids
+    assert len(ids) == html.count(' id="')
+    assert "%%" not in html

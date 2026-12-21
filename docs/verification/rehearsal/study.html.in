@@ -18,6 +18,14 @@
 .panelrow{display:flex;gap:20px 28px;align-items:center;flex-wrap:wrap}
 .budget{padding-bottom:14px}
 #cost strong{color:var(--green)}
+#cost .over{color:#9e3e1f}
+select{max-width:100%}
+#profile,#split{display:block}
+#exposure{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;margin:12px 0}
+#exposure div{padding:10px 0;border-top:2px solid var(--hair)}
+#exposure strong,#exposure span{display:block;font-family:var(--mono)}
+#exposure span{color:var(--green);font-size:14px}
+@media(max-width:570px){#exposure{grid-template-columns:1fr;gap:4px}}
 label{max-width:100%}
 caption{text-align:left;font-size:14px;color:var(--muted);padding:10px 0}
 fieldset{border:0;min-width:0;margin:0;padding:0}
@@ -65,16 +73,28 @@ legend{font-size:14px;font-weight:600;margin:0 0 9px}
 </section>
 <section id="budget">
 <div class="heading"><span>02</span><div><h2>Can it fit in the budget?</h2>
-<p>Scale each stage separately to 49,057,200, 822,400 and 120,400 tables. Set the share of the A100’s theoretical dense BF16 throughput sustained over the entire worker lifetime.</p></div></div>
+<p>Fix the total at 50 million tables. Allocate them across stages, then set the share of the A100’s dense BF16 throughput sustained over the entire worker lifetime.</p></div></div>
 <div class="paper">
 <div class="panelrow budget">
+<label>Stage split <select id="split"></select></label>
 <label>Model <select id="profile"><option value="paper">Paper size</option><option value="medium">Medium rehearsal</option></select></label>
 <label>Worker budget <select id="limit"><option value="1250">$1,250</option><option value="900">$900</option></select></label>
 </div>
+<div id="mix">
+<label class="slider" for="tilt">Tables drawn at the larger sizes <output id="part"></output></label>
+<input id="tilt" type="range" min="0" max="100" step="5" value="100">
+</div>
+<p class="caption" id="weighting"></p>
+<div id="exposure"></div>
 <label class="slider" for="mfu">End-to-end MFU <output id="share"></output></label>
 <input id="mfu" type="range" min="1" max="60" step="0.5" value="30">
 <div aria-live="polite" id="cost"></div>
+<dl class="facts" id="projected-coverage"></dl>
+<details><summary>What does this estimate mean?</summary>
+<p>Keep the mix of generators fixed within each stage. Only A includes Equal-weight tables. Each stage inherits its own expected cost per table and tail frequency from the 1M design above. Changing the share of larger tables interpolates between the two inventories in each stage. It does not rescale individual tables. Every count below the cost estimate is a projection. With so few examples near the largest shapes, the uncertainty can be large.</p>
+<p>The TabICLv2 option copies the proportions of the published 500k, 40k and 10k updates, rounded to blocks of 200 tables. Here the row caps, number of predictors and dynamic batches all differ from the paper. Each option prices only the r0 workload.</p>
 <p class="caption">Assume one 312 TFLOP/s A100, 64 CPU cores and 48 GiB of RAM at $0.00169196 per second. Include generator stalls, startup and validation time in the selected MFU. Exclude failures and non-worker charges. The slider cannot predict achieved throughput.</p>
+</details>
 </div>
 </section>
 <section id="design">

@@ -33,7 +33,24 @@
   }
   function budget(){
     const mfu=Number($("mfu").value), limit=Number($("limit").value);
-    const unit=data[population][$("profile").value+"_usd_at_peak"];
+    const idx=Number($("split").value), profile=$("profile").value;
+    const base=data[0].projections[idx], alt=data[population].projections[idx];
+    const frac=population===0?0:Number($("tilt").value)/100;
+    const mix=(a,b)=>a*(1-frac)+b*frac;
+    const count=k=>mix(base[k],alt[k]);
+    $("mix").hidden=population===0;
+    $("part").textContent=fmt(frac*100)+"%";
+    $("weighting").textContent=population===0?"All positions retain the current size distribution.":
+      fmt(100*frac)+"% use “"+data[population].name+"” in each stage. The remaining "+fmt(100*(1-frac))+"% retain current sizes.";
+    const unit=count(profile+"_usd_at_peak");
+    $("exposure").innerHTML=base.counts.map((n,i)=>{
+      const share=mix(base[profile][i],alt[profile][i])/unit;
+      return '<div><b>Stage '+"ABC"[i]+'</b> · '+fmt(n/500000,2)+'% of tables'+
+        '<strong>'+fmt(n)+'</strong><span>'+fmt(share*100,1)+'% of work</span></div>';
+    }).join("");
+    $("projected-coverage").innerHTML=stat("Over 25k rows",fmt(count("over_25000")))+
+      stat("Over 50k rows",fmt(count("over_50000")))+
+      stat("At least 25k × 256",fmt(count("long_wide")))+stat("Equal-weight tables",fmt(base.equal));
     const cost=unit*100/mfu;
     $("share").textContent=fmt(mfu,1)+"%";
     $("cost").innerHTML='<dl class="facts">'+
@@ -41,7 +58,7 @@
       stat("MFU required",fmt(100*unit/limit,2)+"%")+
       stat("Worker hours",fmt(cost/0.00169196/3600,1))+
       stat("Cost per million","$"+fmt(cost/50,2))+
-      '</dl><p class="callout"><strong>'+ (cost>limit?"Over budget by ":"Remaining before other costs ")+"$"+fmt(Math.abs(cost-limit),2)+'</strong> at this assumed rate. The same scheduled work is charged for either order.</p>';
+      '</dl><p class="callout"><strong class="'+(cost>limit?"over":"within")+'">'+ (cost>limit?"Over budget by ":"Remaining before other costs ")+"$"+fmt(Math.abs(cost-limit),2)+'</strong> at this assumed rate. The same scheduled work is charged for either order.</p>';
   }
   function draw(){
     const item=data[population], stages=item.stages;
@@ -65,7 +82,9 @@
   }
   options("sizes",data.map((d,i)=>[i,d.name]),population,k=>{population=k;});
   options("order",[["shuffled","Shuffled"],["gradual","Gradual"]],arm,k=>{arm=k;});
-  for(const id of ["profile","limit"]) $(id).addEventListener("change",budget);
+  data[0].projections.forEach((s,i)=>$("split").add(new Option(s.name,i)));
+  $("tilt").addEventListener("input",budget);
+  for(const id of ["profile","limit","split"]) $(id).addEventListener("change",budget);
   $("mfu").addEventListener("input",budget);
   draw();
 })();

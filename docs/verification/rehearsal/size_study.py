@@ -9,6 +9,12 @@ from pathlib import Path
 HERE = Path(__file__).parent
 STAGES = "ABC"
 COUNTS = (49057200, 822400, 120400)
+SPLITS = {
+    "Production plan": COUNTS,
+    "97 / 2.5 / 0.5": (48500000, 1250000, 250000),
+    "96.5 / 3 / 0.5": (48250000, 1500000, 250000),
+    "TabICLv2 proportions": (45454600, 3636400, 909000),
+}
 RATE = 0.00169196
 PEAK = 312e12
 NAMES = {
@@ -75,6 +81,24 @@ def check(stages, schedule):
             raise ValueError("invalid paired orders")
 
 
+def project(stages, name, counts):
+    """Each counted table has a stage. Scaling the grand total would price the wrong work."""
+    if len(counts) != 3 or sum(counts) != 50000000 or any(n <= 0 or n % 200 for n in counts):
+        raise ValueError("invalid 50M split")
+
+    def scale(key):
+        return [r[key] * n / r["tables"] for n, r in zip(counts, stages, strict=True)]
+
+    out = dict(name=name, counts=counts, equal=counts[0] // 200 * 13)
+    for profile in ("medium", "paper"):
+        amounts = [work / PEAK * RATE for work in scale(profile + "_flops")]
+        out[profile] = amounts
+        out[profile + "_usd_at_peak"] = sum(amounts)
+    for key in ("over_25000", "over_50000", "long_wide"):
+        out[key] = sum(scale(key))
+    return out
+
+
 def data():
     sizes = list(read("height.csv", "width.csv"))
     seq = list(read("ramp.csv", "ascending.csv"))
@@ -84,11 +108,10 @@ def data():
         schedule = [r for r in seq if r["population"] == key]
         check(stages, schedule)
         item = dict(name=name, stages=stages, schedule=schedule)
+        item["projections"] = [project(stages, k, v) for k, v in SPLITS.items()]
         for profile in ("medium", "paper"):
-            work = sum(
-                r[profile + "_flops"] * n / r["tables"] for n, r in zip(COUNTS, stages, strict=True)
-            )
-            item[profile + "_usd_at_peak"] = work / PEAK * RATE
+            key = profile + "_usd_at_peak"
+            item[key] = item["projections"][0][key]
         result.append(item)
     return result
 
