@@ -1,0 +1,73 @@
+{
+  "cross_set_matches": 0,
+  "monitor": {
+    "keys": 96,
+    "tasks": {
+      "binary": {
+        "all_match": 2,
+        "also_same_target": 1738,
+        "any_match": 9,
+        "matches": 1746,
+        "maximum": 256,
+        "queries": 8192,
+        "raw_matches": 1746,
+        "views": 32
+      },
+      "multiclass": {
+        "all_match": 0,
+        "also_same_target": 740,
+        "any_match": 8,
+        "matches": 887,
+        "maximum": 248,
+        "queries": 8192,
+        "raw_matches": 887,
+        "views": 32
+      },
+      "regression": {
+        "all_match": 1,
+        "also_same_target": 519,
+        "any_match": 5,
+        "matches": 825,
+        "maximum": 256,
+        "queries": 8192,
+        "raw_matches": 825,
+        "views": 32
+      }
+    }
+  },
+  "training": {
+    "keys": 40000,
+    "tasks": {
+      "binary": {
+        "all_match": 0,
+        "also_same_target": 69513,
+        "any_match": 1822,
+        "matches": 71844,
+        "maximum": 247,
+        "queries": 3414016,
+        "raw_matches": 55889,
+        "views": 13336
+      },
+      "multiclass": {
+        "all_match": 0,
+        "also_same_target": 46403,
+        "any_match": 1824,
+        "matches": 55765,
+        "maximum": 157,
+        "queries": 3412992,
+        "raw_matches": 54276,
+        "views": 13332
+      },
+      "regression": {
+        "all_match": 0,
+        "also_same_target": 17151,
+        "any_match": 1735,
+        "matches": 52357,
+        "maximum": 138,
+        "queries": 3412992,
+        "raw_matches": 52234,
+        "views": 13332
+      }
+    }
+  }
+}

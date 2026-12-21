@@ -40,6 +40,12 @@ and overlap with a monitor. This is a check for exact duplication in
 the model representation. It cannot detect all feature permutations,
 small perturbations or equivalent data-generating functions.
 
+I then [removed the column-order assumption](overlap.md) and found
+the same 40,000 distinct views. Within those tables, 1.76% of query
+vectors matched at least one labeled row. This is a separate risk
+from whole-table duplication. Longer training improved Skill on all
+three layouts after excluding such queries on the development panel.
+
 ## How that differs from a 50M campaign
 
 The [three-stage schedule](../graph-supply/screen-inventory.csv)

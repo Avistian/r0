@@ -109,6 +109,13 @@ of target spread in 62 of 72 model–dataset pairs at initialization.
 The lowest final spread ratio was 0.420. The [prediction intervals](metrics.json)
 covered 92.2–92.4% of regression targets on average for nominal 90% coverage.
 
+**Could the models just match rows?** On the 48 development datasets,
+2,390 of 40,837 queries had an exact match for all encoded features in
+the same context. I [excluded those queries](../overlap.md) and rescored
+the other 38,447. All three models still improved with more training.
+Final Skill on this subset was 0.32987 for A, 0.33238 for B and 0.33246
+for C1. The original decision uses all queries.
+
 **Rare-class decisions still need work.** These figures average over the
 16 imbalanced binary datasets and both seeds. The final column counts
 dataset–seed pairs with no correctly identified minority example.

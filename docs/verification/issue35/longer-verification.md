@@ -178,3 +178,37 @@ uses completed hours. The last worker returned and the volume was
 released before the end of the interval. These amounts are
 **NOT_SETTLED**. They exclude later adjustments and charges without
 a matching object identifier.
+
+## Repository checks
+
+`make check` passed, including type, import, lint and formatting checks.
+The fast suite recorded 6,689 passed, one skipped and six deselected.
+I then ran `make smoke` and `make eval-smoke` in order. Seed 3201 passed
+the 100-step overfit check. Regression loss fell from 0.20489564 to
+0.00779308, binary from 1.01196468 to 0.00004971 and multiclass from
+1.79978967 to 0.00007844. The recovery comparison had zero maximum
+difference. These are checks of the repository's tiny CPU configuration.
+
+| Smoke task | Metric | Value |
+|---|---|---:|
+| Regression | RMSE | 1.6096635 |
+| Regression | MAE | 1.2452175 |
+| Binary | Brier | 0.49116711 |
+| Binary | Accuracy | 0.75 |
+| Multiclass | Brier | 1.9523922 |
+| Multiclass | Accuracy | 0 |
+
+From a clean source export at `1e4d8757` I ran the 124 architecture tests
+without a training cache, checkpoints, raw predictions or real data.
+All passed. The two architecture decisions replayed. The duration
+file and single-file page matched byte for byte. The renderer refused a
+modified decision input and an existing destination. The generated
+page has SHA-256 `bd5fdd91ec48d5e4d1e4bd82ce88ecbe4946bd0fd66f81d8bfc8d21af16de11e`.
+
+The full suite ran all 11,787 collected cases exactly once across six
+shards. There were **11,786 passes and one skip**. The JUnit records
+identify the skipped case as the local CUDA variant of
+`test_device_is_explicit_and_gpu_agrees_with_cpu`. The A100 training
+was a separate experiment. It did not run that test. The additional
+[row checks](overlap.md) are separate CPU replays using the published
+10,000-step checkpoints.

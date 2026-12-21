@@ -1,0 +1,114 @@
+{
+  "counts": {
+    "binary": {
+      "any_match": 15,
+      "datasets": 29,
+      "fully_matched": 0,
+      "matched": 1266,
+      "queries": 26080,
+      "unseen": 24814
+    },
+    "multiclass": {
+      "any_match": 4,
+      "datasets": 7,
+      "fully_matched": 0,
+      "matched": 694,
+      "queries": 5060,
+      "unseen": 4366
+    },
+    "regression": {
+      "any_match": 8,
+      "datasets": 12,
+      "fully_matched": 0,
+      "matched": 430,
+      "queries": 9697,
+      "unseen": 9267
+    }
+  },
+  "results": [
+    {
+      "all": 0.3144390614431199,
+      "arm": "tabicl",
+      "seed": "36701",
+      "step": 5000,
+      "unseen": 0.3076302835798447
+    },
+    {
+      "all": 0.32092531357948334,
+      "arm": "tabicl",
+      "seed": "36702",
+      "step": 5000,
+      "unseen": 0.31151195308710283
+    },
+    {
+      "all": 0.32118424267536133,
+      "arm": "axial",
+      "seed": "36701",
+      "step": 5000,
+      "unseen": 0.3135842231346491
+    },
+    {
+      "all": 0.31999824057810106,
+      "arm": "axial",
+      "seed": "36702",
+      "step": 5000,
+      "unseen": 0.3121770713567021
+    },
+    {
+      "all": 0.32264283084871653,
+      "arm": "latent-row",
+      "seed": "36701",
+      "step": 5000,
+      "unseen": 0.3156830689364566
+    },
+    {
+      "all": 0.317406390261247,
+      "arm": "latent-row",
+      "seed": "36702",
+      "step": 5000,
+      "unseen": 0.3129939746906405
+    },
+    {
+      "all": 0.343875478461575,
+      "arm": "tabicl",
+      "seed": "36701",
+      "step": 10000,
+      "unseen": 0.33573449181811266
+    },
+    {
+      "all": 0.333603375379306,
+      "arm": "tabicl",
+      "seed": "36702",
+      "step": 10000,
+      "unseen": 0.3239957244445735
+    },
+    {
+      "all": 0.34552025634134326,
+      "arm": "axial",
+      "seed": "36701",
+      "step": 10000,
+      "unseen": 0.33900898883177616
+    },
+    {
+      "all": 0.3341448584419176,
+      "arm": "axial",
+      "seed": "36702",
+      "step": 10000,
+      "unseen": 0.32575616666825774
+    },
+    {
+      "all": 0.34658860443411954,
+      "arm": "latent-row",
+      "seed": "36701",
+      "step": 10000,
+      "unseen": 0.33828454878769837
+    },
+    {
+      "all": 0.3355527194772386,
+      "arm": "latent-row",
+      "seed": "36702",
+      "step": 10000,
+      "unseen": 0.3266357183138944
+    }
+  ]
+}
