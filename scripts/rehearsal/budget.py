@@ -27,16 +27,18 @@ RISING = ARM == "rising"
 # Closed control and short checks. A separate ledger funds the rising curriculum.
 PREVIOUS_SEAL = "d6d7007133bcbb6369aa8812f1f05d02230a44b1f2a6e6da883f7f13dfec3d80"
 PREVIOUS_RESERVED = Decimal("67.68893956")
-# The first rising schedule stopped at 66,482 tables. Its two reservations
-# remain charged in full. A new stage A must start with the original tensors.
+# Both rising schedules halted in stage A. Charge all four reservations
+# in full. The new stage A must start with the original tensors.
 STOPPED_SEAL = "c867c2adae44b35ed2c7eaf70e46df5b40f26c1df73e7226ce76e87b64218fe8"
-STOPPED_RESERVED = Decimal("6.04559264")
+STOPPED_V2_SEAL = "1f65648d8908d37a170e6f7995f0c2ea0c170494332a64964979b4fe9d697365"
+STOPPED_RESERVED = Decimal("12.09118528")
 if RISING:
     SEALED["rehearsal-1m"] = PREVIOUS_SEAL
     SEALED["rehearsal-rising"] = STOPPED_SEAL
+    SEALED["rehearsal-rising-v2"] = STOPPED_V2_SEAL
     if not 0 < PREVIOUS_RESERVED <= 75 or not 0 < STOPPED_RESERVED < 150:
         raise ValueError("invalid prior reservations")
-    LEDGER = "rehearsal-rising-v2-reservations.jsonl"
+    LEDGER = "rehearsal-rising-v3-reservations.jsonl"
     LIMIT = Decimal(150) - STOPPED_RESERVED
     PRIOR += PREVIOUS_RESERVED + STOPPED_RESERVED
 

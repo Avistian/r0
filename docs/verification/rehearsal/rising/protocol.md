@@ -68,8 +68,8 @@ The qualification tensors at exactly 512 columns stay outside the count.
   whole-worker MFU, as well as exposed transfer, supply wait, device peaks,
   fill and host memory. Retain the 72 GiB allocation ceiling.
 * Start with the [three published peaks](../learning-rate.md) and a 1%
-  ramp. After the safety stop below, use 0.0004 with an 8% ramp for stage
-  A regression only. Keep the cosine to 0.0000001. Count applied tables
+  ramp. After the two safety stops below, use 0.0004 with a one-third ramp
+  for A regression only. Keep the cosine to 0.0000001. Count applied tables
   for each specialist. Accumulate at least 64 before an update unless the window
   ends. Preserve moments across a resume within the stage and start fresh
   optimizer state on transfer. Hold the clipping limits at 10, 10 and 1.
@@ -117,6 +117,39 @@ the previous receipts, including their 50,164 fitted graphs, 12,024
 additional draws and 4,294 Equal-weight inputs. Charge the complete
 $6.04559264 reservation against the same $150 allowance, leaving at most
 $143.95440736. Separate the ledgers, working directories and volumes.
+
+## Second stop and the third schedule
+
+The 8% ramp delayed the alarm. This run applied 128,309 distinct tables
+and committed 90,000 to complete windows. The journal contains 97,208
+fitted graphs, 22,748 extra disjoint draws and 8,353 Equal-weight tables.
+The next 72 regression tables never reached the optimizer. At steps
+140, 142 and 144, gradient norms of 2.123, 1.861 and 1.467 exceeded
+limits of 0.990, 1.027 and 1.071. The last loss was 0.337, below its
+limit of 0.702. Counting only losses would have missed the stop.
+
+We copied each frozen model into a CPU process and averaged gradients
+on the same prefix of 256 synthetic linear regression tasks with 128 rows
+and six features. There were no optimizer updates. At batch sizes 16
+and 256 the second stopped model had gradient norms of 1.660 and 1.517.
+Its earlier 90k checkpoint measured 0.108 and 0.113. This change persists
+on a fixed input distribution. Increasing the batch alone looks unlikely
+to solve it. This small stress test cannot establish a unique cause.
+
+The third run starts at zero from the original random parameters. After
+selecting all shapes, split large A regression groups into nearly equal
+parts and shuffle. Limit a part to 32 tables before position 250,000,
+64 up to 490,000 and 128 up to 730,000. Then return to full capacity.
+This limits how far a single update can advance the table clock. For
+example the first phase usually accumulates 64–95 tables per update.
+It costs some memory utilization. Keep the exact shape and role at each
+slot. Classification, B and C retain their full dynamic capacities.
+
+Raise the regression learning rate linearly over 99,990 regression
+tables in A, then follow the existing cosine. Preserve all alarm
+thresholds and stage gates. Neither stopped run contributes any
+training credit. Retain the full $12.09118528 reserved for their four
+jobs. The fresh ledger can reserve at most $137.90881472.
 
 ## How to read the evaluation
 

@@ -10,7 +10,7 @@ from graph_supply import campaign, curriculum, demand, observation, size_law, va
 from .next_run import curriculum as medium
 from .next_run import packing
 
-VERSION = "rising-million-v2"
+VERSION = "rising-million-v3"
 SEED = 3691001
 COUNTS = (900000, 70000, 30000)
 LENGTHS = {
@@ -110,6 +110,22 @@ def discrepancy(groups, target):
     return (rows - 1) ** 2 + (width - 1) ** 2 + 0.3 * (grid - 1) ** 2
 
 
+def partition(w, classification, groups):
+    """Bound the table-clock jump after selection without redrawing any shapes."""
+    start = w.first - campaign.REHEARSAL
+    if classification or w.stage != "A" or start >= 730_000:
+        yield from groups
+        return
+    limit = 32 if start < 250_000 else 64 if start < 490_000 else 128
+    for g in groups:
+        n = len(g.slots)
+        pieces = (n + limit - 1) // limit
+        # Balance each split to avoid a single tiny remainder.
+        for i in range(pieces):
+            slots = g.slots[i * n // pieces : (i + 1) * n // pieces]
+            yield variable.Group(g.rows, g.width, slots)
+
+
 def _generate(case, *, select):
     w = next(w for w in windows() if w.seed == case.seed)
     if (case.count, case.stage, case.offset) != (
@@ -140,7 +156,7 @@ def _generate(case, *, select):
             pick = int(PICKS[2 * w.index + int(head)])
             groups = proposal(pick)
         picks.append(str(pick))
-        out.extend(groups)
+        out.extend(partition(w, head, groups))
     np.random.default_rng([w.seed, 2]).shuffle(out)
     return tuple(out), "".join(picks)
 

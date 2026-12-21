@@ -57,6 +57,39 @@ def test_rising_shape_replay_covers_every_slot_without_changing_role(
     assert len({g.rows for g in groups}) >= 8
 
 
+@pytest.mark.parametrize(
+    ("position", "limit"),
+    [
+        (0, 32),
+        (210000, 32),
+        (250000, 64),
+        (490000, 128),
+        (730000, None),
+        (900000, None),
+        (970000, None),
+    ],
+)
+def test_ramp_limits_only_early_regression_after_shape_selection(
+    rising: Any, position: int, limit: int | None
+) -> None:
+    w = next(w for w in rising.windows() if w.first - rising.campaign.REHEARSAL == position)
+    original = rising.variable.Group(128, 6, tuple(range(1025)))
+    assert list(rising.partition(w, True, [original])) == [original]
+    split = list(rising.partition(w, False, [original]))
+    if limit is None:
+        assert split == [original]
+    else:
+        sizes = [len(g.slots) for g in split]
+        assert len(split) == (1025 + limit - 1) // limit
+        assert max(sizes) <= limit
+        assert min(sizes) >= limit // 2
+        assert all((g.rows, g.width) == (128, 6) for g in split)
+        assert tuple(s for g in split for s in g.slots) == original.slots
+        case = rising.case(w)
+        regression = [g for g in case.series() if not case.role(g.slots[0])[1]]
+        assert max(len(g.slots) for g in regression) <= limit
+
+
 def test_second_run_is_opt_in_and_cannot_debit_the_control(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Any
 ) -> None:
@@ -77,17 +110,21 @@ assert plan.VERSION==VERSION
 from pathlib import Path
 import sys
 from decimal import Decimal
-assert budget.LIMIT + Decimal("6.04559264") == 150
-assert budget.LEDGER=="rehearsal-rising-v2-reservations.jsonl"
+from math import isclose
+assert budget.LIMIT + Decimal("12.09118528") == 150
+assert budget.LEDGER=="rehearsal-rising-v3-reservations.jsonl"
+assert budget.SEALED["rehearsal-rising-v2"] == (
+    "1f65648d8908d37a170e6f7995f0c2ea0c170494332a64964979b4fe9d697365"
+)
 assert "rehearsal-rising" in budget.SEALED
-assert launch.VOLUME == "r0-rehearsal-rising-3691001-v2"
-assert VERSION=="rising-million-v2"
+assert launch.VOLUME == "r0-rehearsal-rising-3691001-v3"
+assert VERSION=="rising-million-v3"
 assert plan.COUNTS==(900000,70000,30000)
 assert live.OFFSETS==dict(A=0,B=900000,C=970000)
 assert plan.TARGET==dict(A=64,B=64,C=64)
 assert plan.OPTIMIZER==schedule.RISING_VERSION
-assert live.Meter("A", 0, dict(steps=[100,100], goals=[100,100], peak=.0008,
-    windows=[dict(start=0, values=[1,1], batches=[])])).rate(0)==.00005
+assert isclose(live.Meter("A", 0, dict(steps=[100,100], goals=[100,100], peak=.0008,
+    windows=[dict(start=0, values=[1,1], batches=[])])).rate(0),.000012)
 assert len(list(plan.Layout().windows()))==80
 assert "scripts/rehearsal/next_run/clock.py" in launch.PAYLOAD
 assert not any("scorecard.py" in k for k in launch.PAYLOAD)

@@ -44,7 +44,11 @@ def check(summary, points):
     if summary["tables"] != sum(summary[k] for k in ("fits", "additional", "equal")):
         raise ValueError("inconsistent table count")
     complete = summary["curve"] == "COMPLETE"
-    expected = 81 if summary.get("version") in {"rising-million-v1", "rising-million-v2"} else 36
+    expected = (
+        81
+        if summary.get("version") in {"rising-million-v1", "rising-million-v2", "rising-million-v3"}
+        else 36
+    )
     values = [int(r["tables"]) for r in points]
     if (
         summary["curve"] not in ("COMPLETE", "PARTIAL")
@@ -206,7 +210,7 @@ def pace(timings):
     return output
 
 
-def clocks(rows, *, rising=False, revised=False):
+def clocks(rows, *, rising=False, revised=False, partitioned=False):
     """Compare frozen table budgets with the released per-update recipe."""
     output = {}
     for stage, control, reference, updates, heads in [
@@ -223,7 +227,7 @@ def clocks(rows, *, rising=False, revised=False):
             warm = ticks / 100 if rising else max(1, round(ticks / 100))
             if revised and stage == "A" and task == "regression":
                 control = 4e-4
-                warm = ticks * 0.08
+                warm = ticks / 3 if partitioned else ticks * 0.08
             seen = steps = 0
             points = []
             for row in rows:
@@ -264,9 +268,12 @@ def render(root):
     data = load(root)
     data["pace"] = pace(data["timings"])
     version = data["summary"].get("version")
-    revised = version == "rising-million-v2"
+    partitioned = version == "rising-million-v3"
+    revised = partitioned or version == "rising-million-v2"
     rising = revised or version == "rising-million-v1"
-    data["clocks"] = clocks(data["training"], rising=rising, revised=revised)
+    data["clocks"] = clocks(
+        data["training"], rising=rising, revised=revised, partitioned=partitioned
+    )
     page = (HERE / "lesson.html.in").read_text()
     if rising:
         page = page.replace("The million-table rehearsal", "The rising curriculum")
@@ -286,6 +293,14 @@ def render(root):
                 "The number and size of the actual optimizer updates still differ.",
                 "After a safety stop, A regression uses a peak of 0.0004 with an 8% ramp. "
                 "Other specialists and stages retain the released peaks and 1% ramp.",
+            )
+        if partitioned:
+            page = page.replace(
+                "8% of stage A in regression", "one third of stage A in regression"
+            ).replace(
+                "After a safety stop, A regression uses a peak of 0.0004 with an 8% ramp.",
+                "After two safety stops, the regression rate rises to 0.0004 over 99,990 "
+                "regression tables. Small initial microbatches give the optimizer more steps.",
             )
         page = page.replace(
             "The maximum retains these events.",

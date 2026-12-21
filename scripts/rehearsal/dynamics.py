@@ -17,7 +17,7 @@ def rate(used, goal, steps, peak, *, early_regression=False):
     if early_regression:
         if not budget.RISING or peak != 0.0004:
             raise ValueError("wrong stage A regression peak")
-        warm = steps * 8 / 100
+        warm = steps / 3
     if tick <= warm:
         return peak * tick / warm
     phase = (tick - warm) / (steps - warm)

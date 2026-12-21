@@ -184,10 +184,13 @@ def test_second_course_prices_the_actual_rising_window_counts_and_rates(lesson: 
 def test_course_distinguishes_the_stopped_ramp_from_the_revised_clock(lesson: Any) -> None:
     old = lesson.clocks([], rising=True)
     revised = lesson.clocks([], rising=True, revised=True)
+    current = lesson.clocks([], rising=True, revised=True, partitioned=True)
+    assert current["A"]["regression"]["warmup"] == pytest.approx(1 / 3)
+    assert current["A"]["regression"]["control_peak"] == 4e-4
     assert old["A"]["regression"]["warmup"] == 0.01
     assert revised["A"]["regression"]["warmup"] == pytest.approx(0.08)
     assert revised["A"]["regression"]["control_peak"] == 4e-4
     for stage in "ABC":
         for task in ("classification", "regression"):
             if (stage, task) != ("A", "regression"):
-                assert revised[stage][task] == old[stage][task]
+                assert current[stage][task] == revised[stage][task] == old[stage][task]

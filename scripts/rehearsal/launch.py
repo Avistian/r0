@@ -23,7 +23,7 @@ from graph_supply import (
 from . import budget, plan, runtime
 
 ENVIRONMENT = modal_cpu.ENVIRONMENT
-VOLUME = "r0-rehearsal-rising-3691001-v2" if budget.RISING else "r0-rehearsal-1m-3678001-v1"
+VOLUME = "r0-rehearsal-rising-3691001-v3" if budget.RISING else "r0-rehearsal-1m-3678001-v1"
 PAYLOAD = (
     *modal_a100.PAYLOAD,
     ":(exclude)scripts/graph_supply/dev_worker.py",
