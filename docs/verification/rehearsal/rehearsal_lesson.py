@@ -113,8 +113,38 @@ def load(root):
     return dict(summary=summary, **data)
 
 
+def pace(timings):
+    """Scale successful worker seconds by stage. Keep the smaller model fixed."""
+    observed = [(r["stage"], int(r["tables"])) for r in timings]
+    if observed != [("A", 981200), ("B", 16400), ("C", 2400)]:
+        return []
+    output = []
+    for row, planned in zip(timings, (49057200, 822400, 120400), strict=True):
+        model, active, worker = (float(row[k]) for k in ("model_s", "active_s", "worker_s"))
+        n, work, supply = int(row["tables"]), int(row["flops"]), float(row["capacity_tps"])
+        if not (0 < model <= active <= worker < math.inf and work > 0 and 0 < supply < math.inf):
+            raise ValueError("invalid performance clock")
+        amount = planned / n * 0.00169196
+        at_peak = 312e12 * n / work
+        output.append(
+            dict(
+                stage=row["stage"],
+                planned=planned,
+                model_usd=amount * model,
+                active_usd=amount * active,
+                worker_usd=amount * worker,
+                capacity=supply,
+                demand_30=0.3 * at_peak,
+                demand_50=0.5 * at_peak,
+                supply_factor_30=0.3 * at_peak / supply,
+            )
+        )
+    return output
+
+
 def render(root):
     data = load(root)
+    data["pace"] = pace(data["timings"])
     page = (HERE / "lesson.html.in").read_text()
     for key, body in (
         ("__STYLES__", (HERE / "lesson.css").read_text()),

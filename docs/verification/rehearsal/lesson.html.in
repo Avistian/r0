@@ -103,6 +103,14 @@
 </section>
 <section id="decision"><div class="heading"><span>05</span><div><h2>Should we scale to 50 million?</h2><p id="finding"></p></div></div>
 <div class="paper"><div id="spending"></div><p id="caution" class="caption"></p></div>
+<div id="scale" hidden>
+<h3>What would 50M cost at the same medium-model speed?</h3>
+<p>Apply each measured stage rate to its own 50M allocation. The worker scenario repeats the same startup, saves and review overhead per table. The active scenario counts the model and exposed input wait. The model-only scenario removes waiting too.</p>
+<div id="runCosts"></div><p class="callout" id="runSum"></p>
+<p>The supply estimate assumes all producers stay busy with no scheduling overhead. The demand rates use the observed mix of medium-model training FLOPs per table. They show how many accepted tables per second a faster GPU loop would need at each MFU target.</p>
+<div id="demand"></div>
+<p class="caption">These estimates keep one A100, 64 CPU cores and 48 GiB of RAM at $0.00169196/s. They exclude unsuccessful starts and non-worker charges. A different shape distribution, model or review cadence requires a new measurement.</p>
+</div>
 <p class="endnote">Compare a larger model at matching stages and evaluation limits. Its first million examples would all be in A. The 1M rehearsal reaches B and C early to test the full sequence. Use the curve as a diagnostic guide. A different capacity or schedule changes the expected trajectory.</p>
 </section>
 </main>

@@ -314,6 +314,16 @@
   $("finding").textContent=(held?"Keep the 50M run on hold. ":"The larger configuration still needs its own qualification. ")+
     stages.map(code=>s.failures[code].length ? "Stage "+code+" missed checks for "+s.failures[code].map(k=>terms[k]).join(", ")+". ":
     "Stage "+code+" passed the measured hardware checks. ").join("");
+  if(full && d.pace.length===3){
+    $("scale").hidden=false;
+    table("runCosts","Medium-model cost scenarios",["Stage","Tables","Model only","Active","Whole worker"],
+      d.pace.map(r=>[r.stage,count(r.planned),money(r.model_usd),money(r.active_usd),money(r.worker_usd)]));
+    $("runSum").textContent="Across 50M tables the timed worker scenario is "+money(sum(d.pace,"worker_usd"))+
+      ". Counting only active time gives "+money(sum(d.pace,"active_usd"))+
+      ". Model time alone costs "+money(sum(d.pace,"model_usd"))+".";
+    table("demand","Producer demand in accepted tables per second",["Stage","Ideal supply","At 30% MFU","At 50% MFU","30% demand / supply"],
+      d.pace.map(r=>[r.stage,decimal(r.capacity,2),decimal(r.demand_30,2),decimal(r.demand_50,2),decimal(r.supply_factor_30,2)+"×"]));
+  }
   const moneyStats=el("dl",undefined,"values");
   defs(moneyStats,[["Worker calls",d.attempts.length],["Worker hours",decimal(sum(d.attempts,"worker_seconds")/3600,2)],
     ["Modeled worker cost",money(s.worker_modeled_usd)],["Gross reserved",money(s.reserved_usd)]]);
