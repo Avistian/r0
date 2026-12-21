@@ -69,9 +69,11 @@ def test_second_run_is_opt_in_and_cannot_debit_the_control(
     assert old.LEDGER == "rehearsal-1m-reservations.jsonl"
     env = dict(os.environ, R0_REHEARSAL_ARM="rising", PYTHONPATH=os.pathsep.join(sys.path))
     code = """
-from rehearsal import budget,launch,plan,live
+from rehearsal.rising import VERSION
 from rehearsal.next_run import funding,schedule
+from rehearsal import budget,launch,plan,live
 from graph_supply import session_inventory
+assert plan.VERSION==VERSION
 from pathlib import Path
 import sys
 assert budget.LIMIT==150 and budget.LEDGER=="rehearsal-rising-reservations.jsonl"
@@ -81,6 +83,13 @@ assert live.OFFSETS==dict(A=0,B=900000,C=970000)
 assert plan.TARGET==dict(A=64,B=64,C=64)
 assert plan.OPTIMIZER==schedule.VERSION
 assert len(list(plan.Layout().windows()))==80
+assert "scripts/rehearsal/next_run/clock.py" in launch.PAYLOAD
+assert not any("scorecard.py" in k for k in launch.PAYLOAD)
+for key in ("A","B","C"):
+    w = plan.selected(key)[0]
+    case = plan.case(w)
+    assert case==plan.Layout().expected_case(w,plan.POLICY)
+    assert case!=w.case(**plan.POLICY)
 try: budget.reserve(Path(sys.argv[1]),dict(job="control",timeout=600,cores=64))
 except ValueError as exc: assert "arm" in str(exc)
 else: raise AssertionError("debit without rising identity")

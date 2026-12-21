@@ -22,6 +22,7 @@ PAYLOAD = (
         f"scripts/rehearsal/next_run/{name}.py"
         for name in (
             "__init__",
+            "clock",
             "curriculum",
             "packing",
             "runner",

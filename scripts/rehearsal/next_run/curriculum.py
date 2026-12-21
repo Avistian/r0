@@ -16,8 +16,6 @@ from graph_supply import (
     variable_pool,
 )
 
-from rehearsal import height, plan, ramp, width
-
 from . import packing
 
 VERSION = "paired-law-c128m6-v2"
@@ -31,6 +29,8 @@ def heights(stage):
     Use the same monotone midrank projection as the offline study. Fit it
     to the shape law, independent of the widths or a particular finite draw.
     """
+    from rehearsal import height
+
     cap = demand.STAGES["ABC".index(stage)]
     mass = size_law.heights(observation.RECIPE, cap)
     hist = {n: round(float(p) * 10**13) for n, p in enumerate(mass) if p > 0}
@@ -43,6 +43,8 @@ def heights(stage):
 
 
 def _draw(case, rng):
+    from rehearsal import width
+
     stage = case.stage
     current = case.arm == "current"
     p = size_law.heights(case.recipe, getattr(case, "cap", 4096)) if current else heights(stage)
@@ -66,6 +68,8 @@ def _draw(case, rng):
 
 
 def groups(case):
+    from rehearsal import ramp
+
     rng = np.random.default_rng([368225, case.seed])
     role = case.role
     out = []
@@ -138,6 +142,8 @@ class Trial(relay.Series):
 
 def trial(stage, arm, *, cores=64):
     """Reuse the first rehearsal address range deliberately, with a new shape seed stream."""
+    from rehearsal import plan
+
     if stage not in plan.TARGET or arm not in ARMS:
         raise ValueError("unknown curriculum check")
     source = plan.case(plan.selected(stage)[0], cores)

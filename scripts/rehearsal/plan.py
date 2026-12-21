@@ -118,10 +118,10 @@ class Muon(FullMuon):
 
 OPTIMIZER = Muon.identity
 if budget.RISING:
-    from .next_run import schedule
+    from .next_run import clock
 
-    OPTIMIZER = schedule.VERSION
-    TARGET = dict.fromkeys("ABC", schedule.TARGET)
+    OPTIMIZER = clock.VERSION
+    TARGET = dict.fromkeys("ABC", clock.TARGET)
 
 
 def create(stage, rows, device):
@@ -133,6 +133,8 @@ def create(stage, rows, device):
     _, peak, clip = stability.STAGES[stage]
     for head in (True, False):
         if budget.RISING:
+            from .next_run import schedule
+
             steps = inv.goal(head)
             windows[head] = schedule.create(stage, head, steps, device=device, profile=PROFILE)
         else:

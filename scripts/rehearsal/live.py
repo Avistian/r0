@@ -52,7 +52,7 @@ def index(root):
             raise ValueError("different stage counts")
         peak = 0.0008 if stage == "A" else stability.STAGES[stage][1]
         if budget.RISING:
-            peak = plan.schedule.PEAK[stage]
+            peak = plan.clock.PEAK[stage]
             steps = totals.copy()
         result[stage] = dict(peak=peak, windows=windows, steps=steps, goals=totals)
     if offset != TOTAL:

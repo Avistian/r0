@@ -42,7 +42,15 @@ if budget.RISING:
         ),
         *(
             f"scripts/rehearsal/next_run/{name}.py"
-            for name in ("__init__", "curriculum", "packing", "targets", "retain", "schedule")
+            for name in (
+                "__init__",
+                "clock",
+                "curriculum",
+                "packing",
+                "targets",
+                "retain",
+                "schedule",
+            )
         ),
     )
 

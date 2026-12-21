@@ -6,11 +6,7 @@ from graph_supply import learner, stability
 
 from rehearsal import plan
 
-PEAK = dict(A=8e-4, B=1e-4, C=2e-5)
-CLIP = dict(A=10, B=10, C=1)
-FLOOR = 1e-7
-TARGET = 64
-VERSION = "tabiclv2-peaks-table-cosine-v2"
+from .clock import CLIP, FLOOR, PEAK, TARGET, VERSION
 
 
 def rate(stage, completed, total):
