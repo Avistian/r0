@@ -21,15 +21,15 @@ LENGTHS = {
 # Endpoint means of the continuous, table-weighted proposal. The shape
 # distribution is fixed for one window at its midpoint. All tails remain.
 RANGES = {
-    "A": ((575, 1225), (21, 29)),
-    "B": ((4300, 7550), (29, 32)),
-    "C": ((8500, 15750), (34, 43)),
+    "A": ((575, 1225), (25, 35)),
+    "B": ((4300, 7550), (35, 38)),
+    "C": ((8500, 15750), (38, 44)),
 }
 # Two shape-only proposal numbers per window, regression then classification.
 # Generate with selection() before booking. Never inspect a generator result.
 PICKS = (
-    "57505230356367126350065611450261132237401172353224616003676112420327701736470336"
-    "77053701125365110542103275676105751604552545633523422170230460461565534001127011"
+    "23605073357404166355765541446231130330001172053431616003374712230377701736070336"
+    "77055705125065670542103276675105451602552045633525413140230362311565502001127011"
 )
 POLICY = dict(recipe=observation.RECIPE, balanced=True, measured=True, screened=True)
 

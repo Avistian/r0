@@ -32,9 +32,16 @@ untouched.
 
 | Stage | Windows | Context ceiling in training | Proposed mean rows | Proposed mean predictors |
 | --- | ---: | ---: | ---: | ---: |
-| A | 24 | 4,096 | 575 → 1,225 | 21 → 29 |
-| B | 30 | 25,000 | 4,300 → 7,550 | 29 → 32 |
-| C | 26 | 60,000 | 8,500 → 15,750 | 34 → 43 |
+| A | 24 | 4,096 | 575 → 1,225 | 25 → 35 |
+| B | 30 | 25,000 | 4,300 → 7,550 | 35 → 38 |
+| C | 26 | 60,000 | 8,500 → 15,750 | 38 → 44 |
+
+An earlier proposal started A at 21 columns and ended it at 29. Its finite
+mean of 24.9 fell below the control’s 29.1. Before training, we also
+computed a wider series. It preserved the increasing height schedule,
+raised the A mean to 29.9 and still fit the reservation limit. The wider
+series above is the one selected. No labels or development results entered
+that choice.
 
 The [sampler](../../../../scripts/rehearsal/rising.py) chooses an expected
 height and width at each window's midpoint, measured in tables. The
