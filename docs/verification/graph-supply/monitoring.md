@@ -54,9 +54,12 @@ without the required reviews cannot advance to another stage.
 With a remote learner use an
 operator-side handoff implementing the same callable
 `(snapshot, sha256, scope)`. Never stage a development directory on
-the training worker. The #35 remote experiment instead ends its block
-at each 5,000-update checkpoint and reviews it locally before another
-block may start. The general session does not provide a remote transport.
+the training worker. In #35 the first three fast assessments used
+checkpoints already saved at 0, 5,000 and 10,000 updates. These
+retrospective checks blocked a new submission if the history failed.
+The last 5,000-update block ended before the local 15k check, which
+had to pass before ranking. No GPU waited for those scores. The
+general session does not provide a remote transport.
 
 Keep the three most recent recovery states, their journal and the
 manifest together. They contain both specialists, optimizer states,

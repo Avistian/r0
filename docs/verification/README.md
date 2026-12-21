@@ -29,6 +29,7 @@ cannot link to them as proof.
 | `laws/network-beta-prior-v1.summary.json` | `scripts/write_verification_summary.py` | `tests/priors/test_verification_summaries.py` |
 | `seed-atlas/summary.json` | `scripts/build_seed_atlas.py` (see `seed-atlas/README.md`) | `tests/generation/test_seed_atlas.py` (tiny runs) |
 | [Issue 35 architecture screen](issue35/README.md) and [longer training](issue35/medium/README.md) | [Paired screen report](../../scripts/architecture35/report.py), [initial replay](issue35/reproduce.md) and [medium replay](issue35/longer-replay.md) | [Initial checks](../../tests/model/test_release35.py) and [duration checks](../../tests/model/test_duration35.py) |
+| [Issue 35 follow-up at 15k](issue35/extended/README.md) | [Paired changes](../../scripts/architecture35/endpoints.py), [continuation replay](issue35/extension-replay.md) and [full review timing](issue35/review-timing.md) | [Release checks](../../tests/model/test_continuation_release35.py) and [course checks](../../tests/workflows/test_tabicl_course_architecture.py) |
 
 The Beta summary re-runs every `docs/contracts/laws/network-beta-*.json` contract
 (see `docs/contracts/README.md`) with the same checker as the contract tests:

@@ -5,11 +5,17 @@ For teaching, use the [interactive offline reader](../issue367/tabicl/teaching.m
 [worked lesson](../issue367/tabicl/course/architecture.md). Each activity
 uses the recorded errors, health checks and timing measurements below.
 
-**[The longer comparison is complete.](medium/README.md)** At medium
-width another 5,000 updates helped all three retained models. Latent
-rows led by 0.00233 Skill at 10,000 steps. The lead reversed when
-one dataset was omitted. Keep the control as the reference. See the
-[input audit](uniqueness.md) for the distinction between training
+**[Keep A after 15,000 updates.](extended/README.md)** Latent rows
+led by 0.00233 Skill at [10k](medium/README.md) and 0.00074 at 15k.
+One seed favored each layout at 15k. Neither challenger passed the
+predeclared promotion rule. The 60k × 512 timing makes C1 worth
+testing for speed. It does not settle the accuracy question.
+
+Follow the [fresh draw](extension-data.md), [training and validation
+record](extended-verification.md), [timing study](review-timing.md)
+and [replay guide](extension-replay.md). The [15-minute continuation
+lesson](../issue367/tabicl/course/continuation.md) explains the paired
+calculation. The [input audit](uniqueness.md) distinguishes training
 views, sources and the proposed 50M-table campaign.
 
 ## Initial small comparison

@@ -36,6 +36,39 @@ and exit review on the *same* stage. No production stage advances on
 this evidence. The [small untrained fixture](../graph-supply/monitoring.md)
 remains a separate test of the implementation.
 
+## What the three reviews cost
+
+The [aggregate receipts](extended/review-timing.json) refer to the
+same control weights at update 15,000 and the same two held-out
+sets of 128 queries in each dataset. All 288 splits finished.
+This is 36,864 predictions across three caps. They repeat 12,288
+distinct query positions. The local process used three Torch
+threads. The outer timer includes the snapshot, subprocess startup,
+model loading, scoring, handoff and integrity checks.
+
+| Scope | Labeled cap | At cap | Below cap | Inner seconds | End-to-end seconds | Minutes |
+|---|---:|---:|---:|---:|---:|---:|
+| A | 4,096 | 29 | 19 | 304.21 | 307.24 | 5.12 |
+| B | 10,000 | 21 | 27 | 1592.73 | 1599.87 | 26.66 |
+| C | 60,000 | 5 | 43 | 4819.48 | 4832.65 | 80.54 |
+
+One pass through the three scopes took **112.33 minutes** on
+this workstation. Only five datasets supplied 60,000 labels, four
+binary and one multiclass. None of the 12 regression datasets
+reached that limit. The receipt gives separate losses for the
+full-length and shorter groups. Their compositions differ, so a
+difference in loss between the two cannot be attributed to length.
+
+The long review used an already returned checkpoint. Waiting for
+a synchronous review like this on a paid accelerator could add
+substantial cost. For a stage transition, finish and persist the
+checkpoint, release expensive compute, run the review separately
+and authorize the next stage only after receiving a valid decision.
+No GPU was running for the 60k review. Concurrent load varied,
+especially for the earlier reviews. The table measures one execution
+of each scope. It cannot predict latency on another host, nor does
+it establish a new accuracy ranking.
+
 ## Reproduce the timing measurement
 
 Use the local environment and variables from the
