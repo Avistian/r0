@@ -5,6 +5,7 @@ import csv
 import hashlib
 import io
 import json
+import math
 from datetime import datetime, timedelta
 from decimal import Decimal
 from pathlib import Path
@@ -143,6 +144,50 @@ def load_arm(root, digest, billing, arm):
     return data
 
 
+def feasibility(costs, ratio, budget, efficiency):
+    """What constant model-only utilization would fit at the measured supply rates?"""
+    if (
+        len(costs) != 3
+        or not 0 < efficiency <= 1
+        or not 0 < budget < math.inf
+        or (ratio is not None and not 0 < ratio < math.inf)
+    ):
+        raise ValueError("invalid price scenario")
+    stages = []
+    overhead = 0.0
+    for row in costs:
+        peak = float(row["at_30_usd"]) * 0.30
+        cpu = float(row["supply_floor_usd"])
+        extra = float(row["budgeted_worker_usd"]) - float(row["active_usd"])
+        if not (0 < peak < math.inf and 0 < cpu < math.inf and 0 <= extra < math.inf):
+            raise ValueError("invalid price input")
+        stages.append((peak, cpu))
+        overhead += extra
+
+    def phase(rate):
+        return sum(max(gpu / rate, cpu) for gpu, cpu in stages)
+
+    minimum = None
+    if ratio is not None and ratio * (overhead + phase(1)) <= budget:
+        left, right = 0.0, 1.0
+        for _ in range(60):
+            mid = (left + right) / 2
+            if ratio * (overhead + phase(mid)) > budget:
+                left = mid
+            else:
+                right = mid
+        minimum = right
+    return dict(
+        budget=budget,
+        efficiency=efficiency,
+        compute=sum(x for x, _ in stages) / efficiency,
+        overlap=phase(efficiency),
+        overhead=overhead,
+        billed=None if ratio is None else ratio * (overhead + phase(efficiency)),
+        break_even=minimum,
+    )
+
+
 def load(control, rising, comparison, first, second):
     seal = json.loads((comparison / "comparison.json").read_bytes())
     d = {
@@ -175,6 +220,20 @@ def load(control, rising, comparison, first, second):
         or len(d["overlap"]) != 1
     ):
         raise ValueError("incomplete comparison")
+    d["scenarios"] = [
+        dict(
+            arm=arm,
+            **feasibility(
+                [x for x in d["costs"] if x["arm"] == arm],
+                d[arm]["charges"]["ratio"],
+                budget,
+                efficiency,
+            ),
+        )
+        for arm in VERSIONS
+        for budget in (900, 1250)
+        for efficiency in (0.30, 0.50)
+    ]
     return d
 
 

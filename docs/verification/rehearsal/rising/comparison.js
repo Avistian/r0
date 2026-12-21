@@ -228,7 +228,7 @@ table("bills",["Run","Posted training","Apps with hours","Worker model","Booked 
 $("as-of").textContent="¹ Checks and staging are separate posted items. The provider may revise all charges. Hourly cutoffs in UTC were "+arms.map(a=>D[a].charges.through.replace("T"," ").slice(0,16)).join(" and ")+". Bookings are limits. Only covered successful app charges contribute to the projection ratio.";
 function pricing(){
  const m=+$("efficiency").value, cap=+$("budget").value;
- const comments=[];
+ const comments=[]; const ranges=[];
  const rows=arms.map(a=>{
   const q=D.costs.filter(r=>r.arm===a),cal=D[a].charges.ratio;
   const worker=add(q,"budgeted_worker_usd");
@@ -238,9 +238,15 @@ function pricing(){
   const needed=add(q,"paper_min_mfu_"+cap);
   const mark=x=>x<=cap?"fits":"exceeds";
   comments.push(name(a)+" at "+m+"% MFU "+mark(ideal)+" the "+money(cap)+" budget under ideal overlap. Its larger model would need at least "+ratio(needed)+" MFU from compute alone.");
+  const trial=D.scenarios.find(v=>v.arm===a&&v.budget===cap&&v.efficiency===m/100);
+  if(Math.abs(trial.overlap-ideal)>.001||Math.abs(trial.compute-compute)>.001)throw Error("different price clocks");
+  const required=cal===null?"Pending":trial.break_even===null?"Over at 100%":ratio(trial.break_even);
+  ranges.push([name(a),money(trial.overhead),nf(cal,3),money(trial.billed),required,
+    trial.billed===null?"Pending":money(cap-trial.billed)]);
   return [name(a),money(add(q,"active_usd")),money(worker),money(billed),money(compute),money(add(q,"supply_floor_usd")),money(ideal)];
  });
  table("prices",["Schedule","Small active","Small worker","Small bill est.","Large compute","Supply floor","Large + supply"],rows);
+ table("limits",["Large-model scenario","Extra worker time¹","Bill factor","Bill est.","MFU needed","Budget left"],ranges);
  $("implication").textContent=comments.join(" ");
 }
 $("budget").onchange=pricing;

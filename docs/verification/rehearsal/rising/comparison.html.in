@@ -97,7 +97,8 @@
 <div class="paper"><div class="tools"><label>Large-model MFU assumption <select id="efficiency"><option value="30">30%</option><option value="50">50%</option></select></label>
 <label>Training budget <select id="budget"><option value="1250">$1,250</option><option value="900">$900</option></select></label></div>
 <div id="prices"></div>
-<p id="implication"></p></div>
+<p id="implication"></p><div id="limits"></div>
+<p class="caption">¹ In dollars, assuming the small model’s setup, checkpoint and review times repeat. This scenario uses perfect overlap of compute and generation within each stage. The last two columns incorporate the extra time and the billing factor. The MFU needed is a constant model-only rate across stages.</p></div>
 <p>For the small model, scale the measured stage clocks to their target table counts. Include one full exit per stage and a fast development check per 5,000 projected updates. The billed estimate multiplies this worker projection by the observed ratio of posted successful job charges to their modeled seconds cost.</p>
 <p>For the larger model, use operation counts and the selected hypothetical MFU. Apply the observed producer capacity separately to each stage with perfect overlap. Real queues, validation, storage, failures and retraining can only make that scenario more expensive at the same rates. This scenario has no measured large-model throughput.</p>
 <p class="caption">A budget estimate gives no spending authority. The linked notebooks contain the development data and stage timings behind each result.</p>

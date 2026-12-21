@@ -64,3 +64,26 @@ def test_two_run_endpoints_must_use_the_expected_grid(lesson: Any) -> None:
         lesson.check_reference([dict(tables="0"), dict(tables="1000000")], "control")
     with pytest.raises(ValueError, match="grid"):
         lesson.check_reference([dict(tables="0")] * 81, "rising")
+
+
+def test_apply_supply_within_each_stage_before_adding_overhead_and_billing(lesson: Any) -> None:
+    def stage(peak: float, cpu: float) -> dict[str, float]:
+        return dict(
+            at_30_usd=peak / 0.3, supply_floor_usd=cpu, active_usd=40, budgeted_worker_usd=42
+        )
+
+    costs = [stage(60, 300), stage(30, 10), stage(90, 10)]
+    reading = lesson.feasibility(costs, 1.1, 900, 0.3)
+    # Stage A is CPU limited. The two other stages are compute limited.
+    assert reading["compute"] == pytest.approx(600)
+    assert reading["overlap"] == pytest.approx(700)
+    assert reading["overhead"] == pytest.approx(6)
+    assert reading["billed"] == pytest.approx(776.6)
+    assert reading["break_even"] == pytest.approx(120 / (900 / 1.1 - 306))
+    assert reading["budget"] == 900
+    assert lesson.feasibility(costs, 1.1, 450, 0.3)["break_even"] is None
+    assert lesson.feasibility(costs, None, 900, 0.5)["billed"] is None
+    with pytest.raises(ValueError, match="price"):
+        lesson.feasibility(costs, -1, 900, 0.5)
+    with pytest.raises(ValueError, match="price"):
+        lesson.feasibility(costs[:2], 1.1, 900, 0.5)
