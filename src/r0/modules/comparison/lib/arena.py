@@ -52,12 +52,45 @@ class ArenaTable:
 def arena_table(root: Path, spec: ArenaDataset, *, target: str = "target") -> ArenaTable:
     """Load one local Parquet file. Seed 367 selects disjoint positional row IDs."""
     payload = (root / f"{spec.did}.parquet").read_bytes()
-    table = import_module("pyarrow.parquet").read_table(BytesIO(payload), use_threads=False)
-    if table.shape != (spec.rows, spec.predictors + 1) or target not in table.column_names:
-        raise ValueError(f"{spec.did} does not match descriptor or target")
     count = 4096 if spec.rows >= 4096 else min(spec.rows, 2560)
     context = 3072 if count == 4096 else count * 3 // 5
     indices = np.random.default_rng(367).permutation(spec.rows)[:count].tolist()
+    return _load(payload, spec, indices, context, target)
+
+
+def arena_monitor(
+    root: Path, spec: ArenaDataset, *, context_cap: int, split: int, expected_sha256: str
+) -> ArenaTable:
+    """Keep 128 fixed queries per split and nest contexts across validation stages."""
+    if (
+        type(split) is not int
+        or split not in (0, 1)
+        or type(context_cap) is not int
+        or context_cap not in (2048, 4096, 10000, 60000)
+        or spec.rows <= 256
+    ):
+        raise ValueError("invalid development split")
+    path = root / f"{spec.did}.parquet"
+    if path.is_symlink() or not path.is_file():
+        raise ValueError("development source must be a regular file")
+    payload = path.read_bytes()
+    if hashlib.sha256(payload).hexdigest() != expected_sha256:
+        raise ValueError("development source changed")
+    queries = np.random.default_rng([35081, spec.did]).permutation(spec.rows)
+    held = queries[128 * split : 128 * (split + 1)]
+    remaining = np.ones(spec.rows, dtype=bool)
+    remaining[held] = False
+    rng = np.random.default_rng([35082, spec.did, split])
+    support = rng.permutation(np.flatnonzero(remaining))[:context_cap]
+    return _load(payload, spec, [*support.tolist(), *held.tolist()], len(support), "target")
+
+
+def _load(
+    payload: bytes, spec: ArenaDataset, indices: list[int], context: int, target: str
+) -> ArenaTable:
+    table = import_module("pyarrow.parquet").read_table(BytesIO(payload), use_threads=False)
+    if table.shape != (spec.rows, spec.predictors + 1) or target not in table.column_names:
+        raise ValueError(f"{spec.did} does not match descriptor or target")
     subset: dict[str, list[Any]] = table.take(indices).to_pydict()
     kinds = import_module("pyarrow").types
     compute = import_module("pyarrow.compute")

@@ -21,6 +21,7 @@ from r0.modules.model.lib.learner import TinyLearner as TinyLearner
 from r0.modules.model.lib.preprocessing import PackedInput as PackedInput
 from r0.modules.model.lib.preprocessing import pack as pack
 from r0.modules.model.lib.preprocessing import pack_input as pack_input
+from r0.modules.model.lib.preprocessing import pack_monitor as pack_monitor
 from r0.modules.model.lib.preprocessing import pack_targets as pack_targets
 from r0.modules.model.lib.shape_windows import shape_microbatches as shape_microbatches
 from r0.modules.model.lib.tabicl import TabICLv2 as TabICLv2

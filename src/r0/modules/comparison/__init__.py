@@ -2,6 +2,7 @@
 
 from .lib.arena import ArenaDataset as ArenaDataset
 from .lib.arena import ArenaTable as ArenaTable
+from .lib.arena import arena_monitor as arena_monitor
 from .lib.arena import arena_panel as arena_panel
 from .lib.arena import arena_table as arena_table
 from .lib.arena_queries import audit_arena_pair as audit_arena_pair
