@@ -98,6 +98,28 @@ better. A score of one matches the context-only constants on average. Normalized
 uses (K × accuracy − 1) / (K − 1). R² uses the query variance. These measures come from
 the [local evaluator](../../../scripts/graph_supply/dev_panel.py).
 
+### Local ranking diagnostics
+
+The first curve points retained aggregate losses. They contained no probabilities.
+After the request for live ROC AUC, the [local scorer](../../../scripts/rehearsal/roc.py)
+re-evaluated saved weights on the same panel and required the original task metrics to
+match within numeric tolerance. Subsequent points derive the two sets of metrics from
+the same forward pass. Check the original split identifiers, class counts and snapshot
+digest. Neither raw targets nor query scores leave the local evaluator.
+
+For a binary task order the queries by the logit difference. For each multiclass label
+order by its log probability against the remaining classes. Count the fraction of
+positive and negative pairs in the correct order, granting half credit for each tie.
+Average the defined one-vs-rest comparisons per split, then splits per dataset, then
+datasets within task. Expose all undefined counts. This extra ranking score has no
+role in optimizer, stopping or promotion decisions.
+
+The input-size heatmap uses every consumed microbatch from the audited logs.
+Table counts add the batch size. Feature cells add batch size times rows times
+predictors. Model seconds are charged once per microbatch. The shape summaries
+give table-weighted means and medians. Maximum height and maximum width are
+reported separately from reaching both caps together.
+
 ## Read the clocks correctly
 
 Each invocation requests one A100 80 GB, 64 CPU cores and 48 GiB of host memory.

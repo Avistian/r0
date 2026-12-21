@@ -79,11 +79,31 @@ def check_shapes(data):
             raise ValueError("shape breakdown disagrees with training")
 
 
+def add_ranks(curve, ranks, complete):
+    by_key = {(p["stage"], p["tables"], p["snapshot_sha256"]): p for p in curve}
+    seen = set()
+    for r in ranks:
+        key = (r["stage"], r["tables"], r["snapshot_sha256"])
+        if key not in by_key or key in seen:
+            raise ValueError("unmatched ranking point")
+        seen.add(key)
+        for task in ("binary", "multiclass"):
+            k = task + "_auc"
+            if not 0 <= float(r[k]) <= 1:
+                raise ValueError("invalid ranking measurement")
+            by_key[key][k] = r[k]
+    if complete and len(seen) != len(curve):
+        raise ValueError("missing ranking points")
+
+
 def load(root):
     summary = json.loads((root / "summary.json").read_bytes())
     data = {name: table(root, summary["files"], name) for name in TABLES}
     check(summary, data["curve"])
     check_shapes(data)
+    files = summary["files"]
+    data["ranking"] = table(root, files, "ranking") if "ranking.csv" in files else []
+    add_ranks(data["curve"], data["ranking"], summary["curve"] == "COMPLETE")
     if sum(int(r["tables"]) for r in data["inventory"]) != summary["tables"]:
         raise ValueError("inconsistent stage inventory")
     if sum(int(r["delivered"]) for r in data["attempts"]) != summary["tables"]:

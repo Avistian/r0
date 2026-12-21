@@ -51,3 +51,14 @@ def test_shape_histograms_reconcile_tables_cells_and_runtime(lesson: Any) -> Non
             lesson.check_shapes(dict(data, shapes=cells))
     with pytest.raises(ValueError, match="shape"):
         lesson.check_shapes(dict(data, shapes=data["shapes"] * 2))
+
+
+def test_rankings_bind_to_the_exact_weight_snapshot(lesson: Any) -> None:
+    point = dict(stage="B", tables=983600, snapshot_sha256="one")
+    measured = dict(point, binary_auc=0.721, multiclass_auc=0.756)
+    with pytest.raises(ValueError, match="ranking"):
+        lesson.add_ranks([point], [dict(measured, snapshot_sha256="two")], True)
+    with pytest.raises(ValueError, match="ranking"):
+        lesson.add_ranks([point], [], True)
+    lesson.add_ranks([point], [measured], True)
+    assert point == measured

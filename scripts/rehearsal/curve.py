@@ -132,12 +132,21 @@ def main():
     parser.add_argument("--stage", choices=plan.TARGET)
     parser.add_argument("--threads", type=int, default=4)
     parser.add_argument("--complete", action="store_true")
+    parser.add_argument("--roc", action="store_true", help="add local ranking diagnostics")
     args = parser.parse_args()
     if args.stage:
         if not args.tables:
             parser.error("--tables is required to score weights")
         paths = extract(args.root, args.stage)
-        callback = dev_worker.LocalReviewer(args.tables, threads=args.threads)
+        if args.roc:
+            from functools import partial
+
+            from . import roc
+
+            torch.set_num_threads(args.threads)
+            callback = partial(roc.score, tables=args.tables)
+        else:
+            callback = dev_worker.LocalReviewer(args.tables, threads=args.threads)
         for path in paths:
             print(f"stage=point folder={path.parent.name}", flush=True)
             review.score(path, "A", callback)

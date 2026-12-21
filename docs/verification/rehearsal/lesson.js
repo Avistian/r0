@@ -18,6 +18,10 @@
   const stages = d.inventory.map(r => r.stage);
   const metrics = $("measure");
   const slide = $("moment");
+  if (d.ranking.length===points.length) {
+    metrics.add(new Option("Binary ROC AUC","binary_auc"));
+    metrics.add(new Option("Multiclass ROC AUC","multiclass_auc"));
+  }
   const caps = {A:"4,096", B:"25,000", C:"60,000"};
   const defs = (node, values) => {
     node.replaceChildren();
@@ -169,6 +173,12 @@
   table("allpoints","All matched checkpoints",["Stage","Tables","Updates","Relative loss","Binary loss","Multiclass loss","R²"],
     points.map(p=>[p.stage,count(p.tables),count(p.updates),decimal(p.relative_loss,5),decimal(p.binary_log_loss,4),
       decimal(p.multiclass_log_loss,4),decimal(p.regression_r2,4)]));
+  if (d.ranking.length) {
+    const coverage = (r,k) => r[k+"_splits"]+" / "+(+r[k+"_splits"] + +r[k+"_undefined_splits"]);
+    table("rankings","Measured ROC AUC",["Stage","Tables","Binary AUC","Splits","Multiclass AUC","Splits","Undefined class contrasts"],
+      d.ranking.map(r=>[r.stage,count(r.tables),decimal(r.binary_auc,5),coverage(r,"binary"),
+        decimal(r.multiclass_auc,5),coverage(r,"multiclass"),+r.multiclass_undefined_classes + +r.binary_undefined_classes]));
+  } else $("rankings").textContent="The local scoring pass is pending.";
   table("boundary","Paired stage evaluations",["Stage","Training cap","Review cap","Entry loss","Exit loss","Change"],
     stages.map(code=>{
       const [a,b]=d.reviews.filter(r=>r.scope===code);

@@ -43,6 +43,10 @@
 <p>Relative loss is the model loss divided by a predictor fitted only to the context labels. For classification use log loss relative to class frequencies. For regression use RMSE relative to the context mean. Take the average within each task, then average the three tasks equally. One is a tie. Lower is better.</p>
 <p>Normalized accuracy subtracts the accuracy of uniform guessing and divides by the remaining headroom. R² measures the fraction of variation explained relative to the query mean. Higher is better for both metrics.</p>
 <div id="allpoints"></div></details>
+<details><summary>Inspect ROC AUC and coverage</summary>
+<p>For binary tasks AUC is the chance a randomly selected positive outranks a negative, with half credit for ties. For multiclass tasks compare each class against the rest and average the defined contrasts. Average splits within a dataset and then datasets equally. A value of 0.5 corresponds to random ranking.</p>
+<p>The local evaluator uses the same weights, examples and 4,096-label limit as the curve. A split without both outcomes has no defined AUC for that contrast. The table shows how many splits contribute a score. AUC is observational and never enters a training decision.</p>
+<div id="rankings"></div></details>
 </section>
 <section id="stages">
 <div class="heading"><span>02</span><div><h2>Did the longer contexts help?</h2>

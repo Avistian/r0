@@ -10,7 +10,7 @@ from pathlib import Path
 
 from graph_supply import on_track
 
-from . import budget, delivery, history, plan, timings
+from . import budget, delivery, history, plan, roc, timings
 
 
 def failures(h):
@@ -155,6 +155,9 @@ def build(root, ledgers, folder, *, through=None):
     if points[-1]["updates"] != summary["steps"] or points[-1]["tables"] != summary["tables"]:
         raise ValueError("different clocks in curve and input records")
     emit(folder, "curve", points)
+    ranks = roc.collect(root, points, complete=complete)
+    if ranks:
+        emit(folder, "ranking", ranks)
     emit(folder, "inventory", series)
     emit(folder, "dimensions", (s["dimensions"] for s in stages))
     emit(folder, "shapes", (row for s in stages for row in s["cells"]))
