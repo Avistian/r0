@@ -311,6 +311,25 @@ filename. Open **Layouts** and choose **Medium · 10,000**, **C1**,
 be +0.00233 and −0.00253. Use the [independent command-line replay](../../../issue35/longer-replay.md)
 to check the decisions against the published errors.
 
+For a classroom calculation, copy [paired_changes.py](paired_changes.py)
+and the two medium error tables. In the packaged lesson use the
+commands on the Evidence page. In the checkout run the following
+from the repository root.
+
+```bash
+DOC=docs/verification/issue367/tabicl/course
+MEDIUM=docs/verification/issue35/medium
+python "$DOC/paired_changes.py" "$MEDIUM/errors-5000.csv" "$MEDIUM/errors-10000.csv"
+```
+
+Only Python 3.10 or later is needed. The optional `--intervals`
+flag uses NumPy. Read `gain` as a change within the model and
+`lead` as its difference from A at the endpoint. The `low` and
+`high` pairs show which dataset was omitted and the remaining lead.
+Have teams explain why the same omission removes two observations.
+The 98.75% interval is for the follow-up with two medium endpoints.
+It did not determine the original 10k decision.
+
 Continue with [when to stop training](validation.md). Have teams
 predict what happens on two consecutive increases, an intervening tie
 and a failed full-stage check before using the simulator.

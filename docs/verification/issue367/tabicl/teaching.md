@@ -1,5 +1,10 @@
 # Teach the mixture experiment
 
+The [paired calculation](course/paired_changes.py) reconstructs gains
+and leads using two anonymized CSVs and Python. See the [classroom
+instructions](course/architecture.md#replay-the-lesson) for the
+experiment and the optional bootstrap replay.
+
 The [architecture lab](course/architecture.md) adds a 75-minute class to
 the same offline reader. Give out the [worksheet](course/architecture-worksheet.md)
 before revealing the results. Students trace four attention layouts,

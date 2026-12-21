@@ -34,8 +34,11 @@ from graph_supply.dev_worker import LocalReviewer
 from graph_supply.paired_session import Session
 
 session = Session(
-    stage_dir, windows, plans,
-    inventory=stage_inventory, layout=allocation,
+    stage_dir,
+    windows,
+    plans,
+    inventory=stage_inventory,
+    layout=allocation,
     reviewer=LocalReviewer(local_development_directory, threads=1),
 )
 ```
