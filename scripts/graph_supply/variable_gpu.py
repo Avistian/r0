@@ -262,6 +262,7 @@ def _overlap(case, series, pages, pipe, device, windows, boundary, session):
         groups=groups,
         ready_first=ready_first,
         record_inputs=session is not None,
+        prepare=getattr(session, "prepare_batch", None),
     )
 
 

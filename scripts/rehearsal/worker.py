@@ -190,9 +190,13 @@ class Audit:
 
 
 def run(packet):
+    run_live(packet, series_for(packet), "rehearsal.worker")
+
+
+def run_live(packet, series, module):
+    """Use one identical farm, measurement and process lifecycle for timing checks."""
     from threadpoolctl import threadpool_limits
 
-    series = series_for(packet)
     case = series.cases[0]
     job = runtime.STORAGE / packet["job"]
     job.mkdir()
@@ -216,7 +220,7 @@ def run(packet):
             sys.executable,
             "-BPu",
             "-m",
-            "rehearsal.worker",
+            module,
             sys.argv[1],
             str(f.fileno()),
             str(child.fileno()),

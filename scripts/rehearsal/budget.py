@@ -67,7 +67,7 @@ def record(packet, total, utc):
     )
 
 
-def reserve(ledgers, packet):
+def reserve(ledgers, packet, *, expected_ledger=None):
     with ExitStack() as stack:
         for name, digest in SEALED.items():
             f = stack.enter_context((ledgers / (name + "-reservations.jsonl")).open("rb"))
@@ -81,6 +81,10 @@ def reserve(ledgers, packet):
             fcntl.flock(f, fcntl.LOCK_EX)
             total = Decimal(0)
             f.seek(0)
+            if expected_ledger is not None:
+                if hashlib.sha256(f.read().encode()).hexdigest() != expected_ledger:
+                    raise ValueError("reservation history changed before booking")
+                f.seek(0)
             ids = set()
             for line in f:
                 row = json.loads(line)

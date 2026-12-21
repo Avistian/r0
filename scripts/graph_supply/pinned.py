@@ -13,8 +13,9 @@ from . import input_replay, learner
 class Copy:
     """Only the loader thread writes staging memory. Each DMA finishes before its reuse."""
 
-    def __init__(self, device):
+    def __init__(self, device, *, prepare=None):
         self.device = device
+        self.prepare = prepare
         self.stream = torch.cuda.Stream(device=device) if device.type == "cuda" else None
         self.storage = {}
 
@@ -32,9 +33,13 @@ class Copy:
         return view.to(self.device, non_blocking=True)
 
     def transfer(self, batch):
-        if self.stream is None:
+        if self.prepare is None and self.stream is None:
             return learner.tensors(batch, device=self.device)
-        cpu = learner.borrowed(batch)
+        cpu = learner.borrowed(batch) if self.prepare is None else self.prepare(batch)
+        if self.stream is None:
+            return learner.Tensors(
+                *(t.to(self.device, copy=True) for t in (cpu.values, cpu.support, cpu.labels))
+            )
         with torch.cuda.stream(self.stream):
             data = learner.Tensors(
                 self._upload("x", cpu.values),
@@ -87,14 +92,23 @@ class Prepared:
 
 
 def consume(
-    steps, pipe, slots, device, update, *, groups=None, ready_first=False, record_inputs=False
+    steps,
+    pipe,
+    slots,
+    device,
+    update,
+    *,
+    groups=None,
+    ready_first=False,
+    record_inputs=False,
+    prepare=None,
 ):
     """Report only the unhidden input wait to the learner clock.
 
     Also retain the entire overlapped validation, staging and copy duration
     for each step. The training clock synchronizes only its own stream.
     """
-    copy = Copy(device)
+    copy = Copy(device, prepare=prepare)
     cancelled = Event()
     seen = set()
 

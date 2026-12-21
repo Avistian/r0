@@ -52,11 +52,21 @@ def supply(seconds, workers, model, tables):
     )
 
 
+def training_log(ledgers):
+    """An appended short check cannot alter the training prefix or count as a window."""
+    raw = (ledgers / budget.LEDGER).read_bytes()
+    if any("kind" in json.loads(line)["packet"] for line in raw.splitlines()):
+        from .next_run import funding
+
+        return funding.history(raw)[0]
+    return raw
+
+
 def sealed(root, ledgers):
     """Recreate all reservations, including attempts with no optimizer updates."""
     reserved = Decimal(0)
     names, apps, calls = set(), set(), set()
-    for line in (ledgers / budget.LEDGER).read_text().splitlines(keepends=True):
+    for line in training_log(ledgers).decode().splitlines(keepends=True):
         row = json.loads(line)
         p = row["packet"]
         folder = root / p["job"]
