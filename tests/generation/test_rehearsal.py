@@ -136,3 +136,23 @@ def test_trained_graph_parts_must_be_contiguous(modules: Any) -> None:
     for bad in ([a, b, b], [b], [a, dict(b, part=4)], [a, dict(b, part=2)]):
         with pytest.raises(ValueError, match="repeated|missing|invalid"):
             content.count(bad)
+
+
+def test_outlier_counter_matches_pinball_scale_and_leaves_targets_untouched(modules: Any) -> None:
+    labels = torch.tensor([[0.5, 1.5], [1.0, 3.0]], dtype=torch.float32)
+    batch = SimpleNamespace(
+        support=torch.tensor([[-1.0, 1.0], [-1.0, 1.0]]).numpy(),
+        labels=labels.numpy(),
+        records=[
+            dict(classes=0, location=1, scale=0.5, address=125),
+            dict(classes=0, location=1, scale=1e-6, address=126),
+        ],
+    )
+    before = labels.clone()
+    row = modules.content.tails(batch)
+    assert row["max_abs_z"] == pytest.approx(2e6)
+    assert row["zero_pinball"] == pytest.approx(250000.25)
+    assert row["max_address"] == 126
+    assert row["over_1k"] == 1
+    assert torch.equal(before, labels)
+    assert modules.content.tails(SimpleNamespace(records=[dict(classes=2)])) == {}

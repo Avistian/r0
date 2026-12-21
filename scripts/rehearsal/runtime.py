@@ -242,7 +242,12 @@ class Session(paired_session.Session):
         if section == "update":
             torch.cuda.current_stream().synchronize()
             self.model_s = time.monotonic() - self.started
-            result.update(features=self.keys, model_s=self.model_s, **a100.memory())
+            result.update(
+                features=self.keys,
+                model_s=self.model_s,
+                query_stats=self.query_stats,
+                **a100.memory(),
+            )
             if result["peak_gib"] > 72:
                 raise stability.Stop("peak exceeded 72 GiB")
         else:
@@ -254,7 +259,7 @@ class Session(paired_session.Session):
         super()._log(section, **result)
 
     def add(self, batch, *, source, **kwargs):
-        self.keys = self.pages.pending.pop(source.gid)
+        self.keys, self.query_stats = self.pages.pending.pop(source.gid)
         if len(self.keys) != len(batch.values):
             raise ValueError("missing feature identifiers")
         torch.cuda.reset_peak_memory_stats()

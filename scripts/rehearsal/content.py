@@ -41,6 +41,32 @@ class Unique:
         return keys
 
 
+def tails(batch):
+    """Diagnose pinball spikes without screening, clipping or changing inputs.
+
+    Regression uses support location and scale. The mean pinball loss of
+    the identically zero quantile vector is exactly half the mean absolute
+    standardized query target. These numbers are only written to the log.
+    """
+    if batch.records[0]["classes"]:
+        return {}
+    loc = np.array([r["location"] for r in batch.records], dtype=np.float64)
+    scale = np.array([r["scale"] for r in batch.records], dtype=np.float64)
+    if not (np.isfinite(scale) & (scale > 0)).all():
+        raise ValueError("invalid regression scale")
+    absolute = np.abs((batch.labels.astype(np.float64) - loc[:, None]) / scale[:, None])
+    maxima = absolute.max(axis=1)
+    worst = int(maxima.argmax())
+    return dict(
+        max_abs_z=float(maxima[worst]),
+        zero_pinball=float(absolute.mean() / 2),
+        max_address=batch.records[worst]["address"],
+        scale=float(scale[worst]),
+        over_1k=int((maxima > 1000).sum()),
+        over_10=int((maxima > 10).sum()),
+    )
+
+
 class Pages(transport.Pages):
     """Fingerprint while the page is leased. Publish only keys actually consumed."""
 
@@ -51,7 +77,7 @@ class Pages(transport.Pages):
 
     def read(self, group, job):
         batch = super().read(group, job)
-        self.pending[job["gid"]] = self.unique.admit(batch.values)
+        self.pending[job["gid"]] = self.unique.admit(batch.values), tails(batch)
         return batch
 
 
