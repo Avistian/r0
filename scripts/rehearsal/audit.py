@@ -217,7 +217,13 @@ def verify(directory, stage_root, *, seen=None):
         or sources["equal"] != (series.total // 200 * 13 if stage == "A" else 0)
     ):
         raise ValueError("wrong generator census")
+    checks = {}
+    if packet.get("arm") == "rising":
+        from . import target_audit
+
+        checks["targets"] = target_audit.segment(directory, packet, receipt["files"], records)
     return dict(
+        **checks,
         job=directory.name,
         stage=stage,
         start=cur,

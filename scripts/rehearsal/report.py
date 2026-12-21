@@ -246,6 +246,10 @@ def build(root, ledgers, folder, *, through=None):
     emit(folder, "synthetic", (item for r in history_rows for item in r["checks"]))
     emit(folder, "synthetic_sizes", (item for r in history_rows for item in r["synthetic_sizes"]))
     emit(folder, "reviews", (item for r in history_rows for item in r["reviews"]))
+    if budget.RISING:
+        emit(
+            folder, "bounded", (dict(job=j["job"], stage=j["stage"], **j["targets"]) for j in jobs)
+        )
     emit(folder, "targets", (dict(stage=r["stage"], **r["tails"]) for r in history_rows))
     emit(
         folder,

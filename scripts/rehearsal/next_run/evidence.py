@@ -10,9 +10,9 @@ from bisect import bisect_right
 from collections import Counter
 from pathlib import Path
 
-from rehearsal import audit, budget, content, runtime, timings
+from rehearsal import audit, budget, content, runtime, target_audit, timings
 
-from . import curriculum, funding, launch, measure, policy, retain, schedule
+from . import curriculum, funding, launch, measure, policy, schedule
 
 
 def identity(records):
@@ -104,31 +104,6 @@ def reconcile(series, accepted, records, *, stage="A"):
     )
 
 
-def _tails(directory, records, files):
-    batches = [r for r in records if not r["classification"]]
-    if not batches or any(r["query_stats"] for r in records if r["classification"]):
-        raise ValueError("missing or misplaced target diagnostics")
-    top = max(batches, key=lambda x: x["query_stats"]["max_abs_z"])
-    peak = top["query_stats"]["max_abs_z"]
-    bounded = sum(r["query_stats"]["bounded_tables"] for r in batches)
-    if bounded:
-        if not {"tail.json", retain.FILE}.issubset(files):
-            raise ValueError("missing original target")
-        info = json.loads((directory / "tail.json").read_bytes())
-        sample = retain.restore(directory, info)
-        if (
-            info["batch_sha256"] != top["input_sha256"]
-            or info["max_abs_z"] != peak
-            or sample.records[0]["address"] != top["query_stats"]["max_address"]
-        ):
-            raise ValueError("wrong original target")
-    elif {"tail.json", retain.FILE}.intersection(files):
-        raise ValueError("surplus target evidence")
-    stats = [r["query_stats"] for r in batches]
-    aggregate = {k: sum(r[k] for r in stats) for k in ("bounded_queries", "queries", "over_1k")}
-    return dict(bounded_tables=bounded, max_abs_z=peak, **aggregate)
-
-
 def live(directory, p, files):
     series = policy.trial(p["mode"])
     accepted, refused, extra, records, hosts, detail = audit.trace(
@@ -154,7 +129,7 @@ def live(directory, p, files):
         **identity(records),
         **counts,
         **audit.hardware(records, summary["flops"]),
-        **_tails(directory, records, files),
+        **target_audit.retained(directory, records, files),
         refused=refused.total(),
         extra=dict(extra),
         pretraining_credit=0,

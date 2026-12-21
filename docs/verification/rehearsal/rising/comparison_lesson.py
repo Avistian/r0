@@ -132,6 +132,12 @@ def load_arm(root, digest, billing, arm):
     if len(data["transfer"]) != 9:
         raise ValueError("missing context comparisons")
     jobs = csv_rows(root, manifest, "attempts")
+    if arm == "rising":
+        data["bounded"] = csv_rows(root, manifest, "bounded")
+        if [r["job"] for r in data["bounded"]] != [
+            j["job"] for j in jobs if not int(j["exit_code"])
+        ]:
+            raise ValueError("unmatched bounded target history")
     data["charges"] = charges(jobs, json.loads(billing.read_bytes()))
     data["summary"] = summary
     return data

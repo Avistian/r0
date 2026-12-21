@@ -192,6 +192,13 @@ const training=arms.flatMap(a=>["A","B","C"].flatMap(s=>["classification","regre
  return [name(a)+" · "+s,t,n(add(subset,"steps")),max("max_lr").toExponential(2),nf(max("max_loss"),3),nf(max("max_norm"),3),n(add(subset,"loss_spikes")),n(add(subset,"gradient_spikes"))];
 })));
 table("training",["Run","Specialist","Updates","Peak LR","Max loss","Max grad norm","Loss spikes","Grad spikes"],training);
+const bounded=D.rising.bounded;
+const affected=add(bounded,"bounded_queries");
+$("bounded-note").textContent="The rising recipe bounded "+n(affected)+" of "+n(add(bounded,"queries"))+" regression query targets. The check used each input before bounding. We kept the largest affected example per worker invocation in private storage.";
+table("bounded",["Rising stage","Regression tables","Tables affected","Queries affected","Raw max |z|","Raw tables above 1k"],D.rising.inventory.map(r=>{
+ const reports=bounded.filter(t=>r.stage===t.stage);
+ return [r.stage,n(r.regression),n(add(reports,"bounded_tables")),n(add(reports,"bounded_queries")),Math.max(...reports.map(t=>+t.max_abs_z)).toExponential(3),n(add(reports,"over_1k"))];
+}));
 function transfer(){
  const k=$("scope").value;
  const stages=["A","B","C"];
