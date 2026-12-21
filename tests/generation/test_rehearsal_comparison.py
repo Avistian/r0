@@ -118,3 +118,13 @@ def test_measured_windows_count_examples_and_exposed_wait(prices: Any) -> None:
         timing.measured_windows("A", rows, [3, 1, 1, 1])
     with pytest.raises(ValueError, match="window"):
         timing.measured_windows("A", rows, [4, 3])
+
+
+def test_price_the_elapsed_review_on_the_reserved_worker(prices: Any) -> None:
+    # Separate hosts can report different elapsed values for the same review.
+    # The worker waits for the response, which includes upload and IPC.
+    assert prices.paid_review(dict(seconds="4352.177", worker_seconds="4091.605")) == 4091.605
+    assert prices.paid_review(dict(seconds="99.016", worker_seconds="115.185")) == 115.185
+    for extra in ({}, {"worker_seconds": "nan"}, {"worker_seconds": "0"}):
+        with pytest.raises(ValueError, match="worker"):
+            prices.paid_review(dict(seconds="400", **extra))

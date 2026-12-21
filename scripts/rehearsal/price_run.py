@@ -100,6 +100,14 @@ def inventory(arm, stage):
     return height.summarize(arm, [(c, c.series()) for c in cases])
 
 
+def paid_review(row):
+    """Use the worker clock for a worker projection. The local evaluator has its own clock."""
+    seconds = float(row.get("worker_seconds", "nan"))
+    if not 0 < seconds < math.inf:
+        raise ValueError("invalid review duration on reserved worker")
+    return seconds
+
+
 def project(root, arm, fast_check_s):
     version = plan.VERSION if arm == "control" else rising.VERSION
     if json.loads((root / "summary.json").read_bytes())["version"] != version:
@@ -132,8 +140,8 @@ def project(root, arm, fast_check_s):
             target=target,
             steps=steps,
             paper=shape["paper_flops"],
-            exit_s=float(exits[0]["seconds"]),
-            fast_s=sum(float(r["seconds"]) for r in micro),
+            exit_s=paid_review(exits[0]),
+            fast_s=sum(paid_review(r) for r in micro),
             fast_check_s=fast_check_s,
         )
         yield dict(arm=arm, stage=s, **times)
@@ -141,7 +149,7 @@ def project(root, arm, fast_check_s):
 
 def estimate(control, rising_root):
     durations = [
-        float(r["seconds"])
+        paid_review(r)
         for root in (control, rising_root)
         for r in table(root, "reviews")
         if r["scope"] == "fast" and int(r["stage_updates"]) > 0

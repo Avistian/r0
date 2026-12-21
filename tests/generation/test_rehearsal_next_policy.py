@@ -115,3 +115,28 @@ def test_twenty_thousand_timing_positions_have_the_requested_90_7_3_exposure(pol
     assert len({r["inventory"] for r in plans}) == 3
     with pytest.raises(ValueError, match="live"):
         policy.trial("sweep")
+
+
+def test_volume_delivery_is_bounded_and_atomic(policy: Any, tmp_path: Path) -> None:
+    launch = import_module("rehearsal.next_run.launch")
+    value = b"abc" * 50000
+    sha = hashlib.sha256(value).hexdigest()
+    seen: list[str] = []
+
+    class Volume:
+        def read_file(self, path: str) -> list[bytes]:
+            seen.append(path)
+            return [value[:77], value[77:]]
+
+    vol = Volume()
+    with pytest.raises(ValueError, match="unrecognized"):
+        launch.read_evidence(vol, tmp_path, {"outside": sha})
+    assert not seen
+    with pytest.raises(ValueError, match="digest"):
+        launch.read_evidence(vol, tmp_path, {"observation.jsonl": sha, "trace.jsonl.gz": "f" * 64})
+    assert not list(tmp_path.iterdir())
+    with pytest.raises(ValueError, match="size"):
+        launch.read_evidence(vol, tmp_path, {"observation.jsonl": sha}, limit=len(value) - 1)
+    launch.read_evidence(vol, tmp_path, {"observation.jsonl": sha})
+    assert seen[-1] == tmp_path.name + "/observation.jsonl"
+    assert (tmp_path / "observation.jsonl").read_bytes() == value

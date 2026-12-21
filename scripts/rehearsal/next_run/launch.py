@@ -1,4 +1,4 @@
-"""Capped, single-use checks with no checkpoint volume or access to the real review panel."""
+"""Single-use checks with an empty temporary volume and no access to the real review panel."""
 
 import argparse
 import hashlib
@@ -39,7 +39,7 @@ FILES = {"observation.jsonl", "metrics.json", "trace.jsonl.gz", "synthetic-tail.
 
 
 def remote():
-    def worker(lease, packet):
+    def worker(lease, evidence, packet):
         import hashlib
         import json
         import os
@@ -60,7 +60,8 @@ def remote():
         with tarfile.open(source) as tar:
             tar.extractall("/opt/r0", filter="data")
         output = Path("/results")
-        output.mkdir()
+        if not output.is_dir() or (output / packet["job"]).exists():
+            raise ValueError("expected a fresh evidence destination")
         request = Path("/tmp/diagnostic.json")
         request.write_text(json.dumps(dict(packet, stop_at=limit - 15)))
         with subprocess.Popen(
@@ -74,15 +75,18 @@ def remote():
                 os.killpg(process.pid, signal.SIGKILL)
                 process.wait()
                 code = 124
-        data = {}
+        files = {}
         remaining = 64 << 20
         for path in (output / packet["job"]).glob("*"):
             if path.is_symlink() or not path.is_file() or path.stat().st_size > remaining:
                 raise ValueError("unrecognized diagnostic output")
-            data[path.name] = path.read_bytes()
-            remaining -= len(data[path.name])
-        files = {k: hashlib.sha256(v).hexdigest() for k, v in data.items()}
-        return dict(exit_code=code, seconds=time.monotonic() - start, data=data, files=files)
+            with path.open("rb") as f:
+                files[path.name] = hashlib.file_digest(f, "sha256").hexdigest()
+            remaining -= path.stat().st_size
+        evidence.commit()
+        # Returning the contents can trigger an object-store upload from the
+        # isolated container. Return a small receipt and fetch the files locally.
+        return dict(exit_code=code, seconds=time.monotonic() - start, files=files)
 
     return worker
 
@@ -97,6 +101,23 @@ def commit(folder, files, data):
     for k, content in data.items():
         with (folder / k).open("xb") as f:
             f.write(content)
+
+
+def read_evidence(volume, folder, files, *, limit=64 << 20):
+    """Fetch only known names and check every digest before publishing any file."""
+    if files.keys() - FILES:
+        raise ValueError("unrecognized evidence")
+    remaining = limit
+    data = {}
+    for key in files:
+        raw = bytearray()
+        for chunk in volume.read_file(folder.name + "/" + key):
+            if len(chunk) > remaining:
+                raise ValueError("evidence size exceeds allowance")
+            raw.extend(chunk)
+            remaining -= len(chunk)
+        data[key] = raw
+    commit(folder, files, data)
 
 
 def qualified(root, revision):
@@ -163,27 +184,32 @@ def submit(args, work):
         torch_spec="torch==2.15.0",
         environment=gpu_budget.environment(compile_graphs=True),
     )
-    runner = app.function(
-        name="check", image=image, serialized=True, include_source=False, **options
-    )(remote())
-    with (
-        modal.enable_output(),
-        app.run(environment_name=launch.ENVIRONMENT),
-        modal.Dict.ephemeral(environment_name=launch.ENVIRONMENT) as lease,
-    ):
-        (folder / "app.json").write_text(json.dumps(dict(id=app.app_id)))
-        call = runner.spawn(lease, packet)
-        (folder / "call.json").write_text(json.dumps(dict(id=call.object_id)))
-        result = launch.wait(
-            call,
-            lease,
-            None,
-            modal.exception.ConnectionError,
-            time.monotonic() + packet["timeout"] + 450,
-        )
-    data = result.pop("data")
+    with modal.Volume.ephemeral(environment_name=launch.ENVIRONMENT) as evidence:
+        runner = app.function(
+            name="check",
+            image=image,
+            serialized=True,
+            include_source=False,
+            volumes={"/results": evidence},
+            **options,
+        )(remote())
+        with (
+            modal.enable_output(),
+            app.run(environment_name=launch.ENVIRONMENT),
+            modal.Dict.ephemeral(environment_name=launch.ENVIRONMENT) as lease,
+        ):
+            (folder / "app.json").write_text(json.dumps(dict(id=app.app_id)))
+            call = runner.spawn(lease, evidence, packet)
+            (folder / "call.json").write_text(json.dumps(dict(id=call.object_id)))
+            result = launch.wait(
+                call,
+                lease,
+                None,
+                modal.exception.ConnectionError,
+                time.monotonic() + packet["timeout"] + 450,
+            )
+        read_evidence(evidence, folder, result["files"])
     result.update(app=app.app_id, call=call.object_id, actual_usd="NOT_MEASURED")
-    commit(folder, result["files"], data)
     (folder / "result.json").write_text(json.dumps(result, indent=2, allow_nan=False))
     print("stage=return", json.dumps(result), flush=True)
     return result["exit_code"]

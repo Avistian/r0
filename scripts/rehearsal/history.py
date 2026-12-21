@@ -144,6 +144,7 @@ def outline(root, stage, points):
                     at_cap=record["full_length_relative_loss"],
                     under_cap=record.get("short_length_relative_loss"),
                     seconds=record["seconds"],
+                    worker_seconds=item["seconds"],
                     **{k: v["relative_loss"] for k, v in record["by_task"].items()},
                 )
             )
