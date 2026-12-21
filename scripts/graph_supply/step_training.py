@@ -72,7 +72,7 @@ def flash():
     return sdpa_kernel(SDPBackend.FLASH_ATTENTION)
 
 
-def verify(keys):
+def verify_attention(keys):
     if any(
         "for_cpu" in k
         or "attention_math" in k
@@ -86,10 +86,15 @@ def verify(keys):
         any("flash_attention" in k and "backward" in k for k in keys),
         any("CompiledFunction" in k and "Backward" not in k for k in keys),
         any("CompiledFunctionBackward" in k for k in keys),
-        any("_fused_adamw_" in k for k in keys),
     )
     if not all(evidence):
-        raise ValueError(f"missing Flash, compiler or fused optimizer proof {evidence}")
+        raise ValueError(f"missing Flash or compiler proof {evidence}")
+
+
+def verify(keys):
+    verify_attention(keys)
+    if not any("_fused_adamw_" in k for k in keys):
+        raise ValueError("missing fused optimizer proof")
 
 
 def proof(trainer, batch, options, emit, *, compile_fn=compile_rows, trace_device=False):

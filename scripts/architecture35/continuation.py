@@ -1,0 +1,40 @@
+"""Allow only the six measured 10k parents and the sealed follow-up mixture."""
+
+STEPS = 5000
+PARENT_STEPS = 10000
+PEAK_LR = 0.0001
+MANIFEST = "367c2703329d314715d71f8aeed32b5c12fcc95a72f522e3b746eabaaa125dfa"
+INDEX = "e41aa3268b72287112f66583c8d64d5123a9155d3ad203931b77ee392c983767"
+DATA = "ef28f53bd517062459f1f009036af44dbd78c945f15fc49a7dcdf1bdf8ca8faa"
+DRAW = "91eb2cd575c0169a3a5e5aa022c91b2bfc712672a3088160572393ef7f4bd087"
+SIZE = 2811740160
+SCHEDULES = {
+    36701: "251301ed18c8d78194ad95ca7caf4d9dee9aacd2c2d5acf317042375d0244e51",
+    36702: "f9cfed7e02beec57396a23481495a76b647d5a902793ce56fa2c0661d66960d4",
+}
+PARENTS = {
+    ("tabicl", 36701): (
+        "d79aafa80399dc2590bf16208cefb2c47b7542bae613345fa3df909b3df66a60",
+        "58feb4c0ba27fe5ae30d6864e7020ec32e446ac254671cdd8b7555a6bc6337b7",
+    ),
+    ("tabicl", 36702): (
+        "0bf48e4d31c9a50cd49280c9341874abc692408ab6fe10f59941673d3fedf63b",
+        "eb20193a59caa3600368e024161c35613d0dfd20f8e245fdd08fec98349db8a5",
+    ),
+    ("axial", 36701): (
+        "9ca57dd98ddf7dcafbeddca6902bf77482a9310478f501c27b80f506fb6ac823",
+        "6da196f316e6bfcf3e98b81036ef173aa93c65af9b46b0cd74a7275ff73cbe10",
+    ),
+    ("axial", 36702): (
+        "d84819a89f828335afd81b64229faca734354003d905460bd574102410a8989d",
+        "c4069502052c0abb44e8be574a6152210038b31fcd7dd809532efa2453008598",
+    ),
+    ("latent-row", 36701): (
+        "802ec64dc9d36c62f853b8f697ac56a2f893d4970bf968b11824a4b17691e9db",
+        "dabe4209fb7a92e77b5202d89943eabe7bf61d945119d49cf62910bc50a23238",
+    ),
+    ("latent-row", 36702): (
+        "2f6f60d560fbb440c979ea452fb598d93ff75e6fd35054a10c27b9564987ea98",
+        "d76da556a439ea70e6b9b1b7a7604c7ce98052af1d244eb5cd42f471c3dc4e3f",
+    ),
+}

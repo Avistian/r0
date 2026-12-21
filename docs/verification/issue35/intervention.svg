@@ -1,0 +1,158 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="486" viewBox="0 0 1024 486" font-family="DejaVu Sans, sans-serif" fill="#213446" role="img">
+<title>Do predictions depend on context labels?</title><desc>Mean RMSE on the same 24 synthetic regression tables. The colored dot uses the correct labels. The ring uses shuffled labels.</desc>
+<rect width="1024" height="486" rx="14" fill="#F8FAFC"/>
+<text x="32" y="38" text-anchor="start" font-size="23" font-weight="650">Do predictions depend on context labels?</text>
+<text x="32" y="64" text-anchor="start" font-size="14" font-weight="400">Mean RMSE on the same 24 synthetic regression tables. The colored dot uses the correct labels. The ring uses shuffled labels.</text>
+<rect x="34" y="84" width="16" height="16" rx="3" fill="#1D497F"/>
+<text x="58" y="97" text-anchor="start" font-size="15" font-weight="650">A   Control</text>
+<rect x="228" y="84" width="16" height="16" rx="3" fill="#CB5216"/>
+<text x="252" y="97" text-anchor="start" font-size="15" font-weight="650">B   Interleaved</text>
+<rect x="440" y="84" width="16" height="16" rx="3" fill="#007968"/>
+<text x="464" y="97" text-anchor="start" font-size="15" font-weight="650">C1   Latent rows</text>
+<rect x="681" y="84" width="16" height="16" rx="3" fill="#8750A1"/>
+<text x="705" y="97" text-anchor="start" font-size="15" font-weight="650">C2   Compressed context</text>
+<text x="32" y="138" text-anchor="start" font-size="14" font-weight="650">Arm</text>
+<text x="91" y="138" text-anchor="start" font-size="14" font-weight="650">Seed</text>
+<path d="M32 157H987" stroke="#D8DFE8"/>
+<text x="32" y="179" text-anchor="start" font-size="14" font-weight="650">A</text>
+<text x="89" y="179" text-anchor="start" font-size="14" font-weight="400">36701</text>
+<text x="32" y="214" text-anchor="start" font-size="14" font-weight="650">A</text>
+<text x="89" y="214" text-anchor="start" font-size="14" font-weight="400">36702</text>
+<path d="M32 227H987" stroke="#D8DFE8"/>
+<text x="32" y="249" text-anchor="start" font-size="14" font-weight="650">B</text>
+<text x="89" y="249" text-anchor="start" font-size="14" font-weight="400">36701</text>
+<text x="32" y="284" text-anchor="start" font-size="14" font-weight="650">B</text>
+<text x="89" y="284" text-anchor="start" font-size="14" font-weight="400">36702</text>
+<path d="M32 297H987" stroke="#D8DFE8"/>
+<text x="32" y="319" text-anchor="start" font-size="14" font-weight="650">C1</text>
+<text x="89" y="319" text-anchor="start" font-size="14" font-weight="400">36701</text>
+<text x="32" y="354" text-anchor="start" font-size="14" font-weight="650">C1</text>
+<text x="89" y="354" text-anchor="start" font-size="14" font-weight="400">36702</text>
+<path d="M32 367H987" stroke="#D8DFE8"/>
+<text x="32" y="389" text-anchor="start" font-size="14" font-weight="650">C2</text>
+<text x="89" y="389" text-anchor="start" font-size="14" font-weight="400">36701</text>
+<text x="32" y="424" text-anchor="start" font-size="14" font-weight="650">C2</text>
+<text x="89" y="424" text-anchor="start" font-size="14" font-weight="400">36702</text>
+<text x="180" y="138" text-anchor="start" font-size="16" font-weight="650">AdamW  ·  7,500 updates</text>
+<text x="557" y="138" text-anchor="end" font-size="13" font-weight="400">RMSE</text>
+<path d="M180 157V437" stroke="#D8DFE8"/>
+<text x="180" y="456" text-anchor="middle" font-size="12" font-weight="400">0.00</text>
+<path d="M255 157V437" stroke="#D8DFE8"/>
+<text x="255" y="456" text-anchor="middle" font-size="12" font-weight="400">0.25</text>
+<path d="M330 157V437" stroke="#D8DFE8"/>
+<text x="330" y="456" text-anchor="middle" font-size="12" font-weight="400">0.50</text>
+<path d="M405 157V437" stroke="#D8DFE8"/>
+<text x="405" y="456" text-anchor="middle" font-size="12" font-weight="400">0.75</text>
+<path d="M480 157V437" stroke="#D8DFE8"/>
+<text x="480" y="456" text-anchor="middle" font-size="12" font-weight="400">1.00</text>
+<text x="600" y="138" text-anchor="start" font-size="16" font-weight="650">Muon  ·  5,000 updates</text>
+<text x="977" y="138" text-anchor="end" font-size="13" font-weight="400">RMSE</text>
+<path d="M600 157V437" stroke="#D8DFE8"/>
+<text x="600" y="456" text-anchor="middle" font-size="12" font-weight="400">0.00</text>
+<path d="M675 157V437" stroke="#D8DFE8"/>
+<text x="675" y="456" text-anchor="middle" font-size="12" font-weight="400">0.25</text>
+<path d="M750 157V437" stroke="#D8DFE8"/>
+<text x="750" y="456" text-anchor="middle" font-size="12" font-weight="400">0.50</text>
+<path d="M825 157V437" stroke="#D8DFE8"/>
+<text x="825" y="456" text-anchor="middle" font-size="12" font-weight="400">0.75</text>
+<path d="M900 157V437" stroke="#D8DFE8"/>
+<text x="900" y="456" text-anchor="middle" font-size="12" font-weight="400">1.00</text>
+<g id="effects">
+<g><title>tabicl 36701 · 0.956769 / 0.956769</title>
+<path d="M467.0 174H467.0" stroke="#1D497F" stroke-width="2.5"/>
+<circle cx="467.0" cy="174" r="8" fill="#F8FAFC" stroke="#556475" stroke-width="2"/>
+<circle cx="467.0" cy="174" r="5" fill="#1D497F"/>
+<text x="557" y="179" text-anchor="end" font-size="14" font-weight="650">0.957</text>
+</g>
+<g><title>tabicl 36702 · 0.957431 / 0.957433</title>
+<path d="M467.2 209H467.2" stroke="#1D497F" stroke-width="2.5"/>
+<circle cx="467.2" cy="209" r="8" fill="#F8FAFC" stroke="#556475" stroke-width="2"/>
+<circle cx="467.2" cy="209" r="5" fill="#1D497F"/>
+<text x="557" y="214" text-anchor="end" font-size="14" font-weight="650">0.957</text>
+</g>
+<g><title>axial 36701 · 0.957630 / 0.957630</title>
+<path d="M467.3 244H467.3" stroke="#CB5216" stroke-width="2.5"/>
+<circle cx="467.3" cy="244" r="8" fill="#F8FAFC" stroke="#556475" stroke-width="2"/>
+<circle cx="467.3" cy="244" r="5" fill="#CB5216"/>
+<text x="557" y="249" text-anchor="end" font-size="14" font-weight="650">0.958</text>
+</g>
+<g><title>axial 36702 · 0.735105 / 0.963625</title>
+<path d="M400.5 279H469.1" stroke="#CB5216" stroke-width="2.5"/>
+<circle cx="469.1" cy="279" r="8" fill="#F8FAFC" stroke="#556475" stroke-width="2"/>
+<circle cx="400.5" cy="279" r="5" fill="#CB5216"/>
+<text x="557" y="284" text-anchor="end" font-size="14" font-weight="650">0.735</text>
+</g>
+<g><title>latent-row 36701 · 0.957190 / 0.957190</title>
+<path d="M467.2 314H467.2" stroke="#007968" stroke-width="2.5"/>
+<circle cx="467.2" cy="314" r="8" fill="#F8FAFC" stroke="#556475" stroke-width="2"/>
+<circle cx="467.2" cy="314" r="5" fill="#007968"/>
+<text x="557" y="319" text-anchor="end" font-size="14" font-weight="650">0.957</text>
+</g>
+<g><title>latent-row 36702 · 0.957110 / 0.957110</title>
+<path d="M467.1 349H467.1" stroke="#007968" stroke-width="2.5"/>
+<circle cx="467.1" cy="349" r="8" fill="#F8FAFC" stroke="#556475" stroke-width="2"/>
+<circle cx="467.1" cy="349" r="5" fill="#007968"/>
+<text x="557" y="354" text-anchor="end" font-size="14" font-weight="650">0.957</text>
+</g>
+<g><title>induced-icl 36701 · 0.957423 / 0.957424</title>
+<path d="M467.2 384H467.2" stroke="#8750A1" stroke-width="2.5"/>
+<circle cx="467.2" cy="384" r="8" fill="#F8FAFC" stroke="#556475" stroke-width="2"/>
+<circle cx="467.2" cy="384" r="5" fill="#8750A1"/>
+<text x="557" y="389" text-anchor="end" font-size="14" font-weight="650">0.957</text>
+</g>
+<g><title>induced-icl 36702 · 0.958689 / 0.958685</title>
+<path d="M467.6 419H467.6" stroke="#8750A1" stroke-width="2.5"/>
+<circle cx="467.6" cy="419" r="8" fill="#F8FAFC" stroke="#556475" stroke-width="2"/>
+<circle cx="467.6" cy="419" r="5" fill="#8750A1"/>
+<text x="557" y="424" text-anchor="end" font-size="14" font-weight="650">0.959</text>
+</g>
+<g><title>tabicl 36701 · 0.553834 / 0.961660</title>
+<path d="M766.2 174H888.5" stroke="#1D497F" stroke-width="2.5"/>
+<circle cx="888.5" cy="174" r="8" fill="#F8FAFC" stroke="#556475" stroke-width="2"/>
+<circle cx="766.2" cy="174" r="5" fill="#1D497F"/>
+<text x="977" y="179" text-anchor="end" font-size="14" font-weight="650">0.554</text>
+</g>
+<g><title>tabicl 36702 · 0.557647 / 0.961984</title>
+<path d="M767.3 209H888.6" stroke="#1D497F" stroke-width="2.5"/>
+<circle cx="888.6" cy="209" r="8" fill="#F8FAFC" stroke="#556475" stroke-width="2"/>
+<circle cx="767.3" cy="209" r="5" fill="#1D497F"/>
+<text x="977" y="214" text-anchor="end" font-size="14" font-weight="650">0.558</text>
+</g>
+<g><title>axial 36701 · 0.539973 / 0.959494</title>
+<path d="M762.0 244H887.8" stroke="#CB5216" stroke-width="2.5"/>
+<circle cx="887.8" cy="244" r="8" fill="#F8FAFC" stroke="#556475" stroke-width="2"/>
+<circle cx="762.0" cy="244" r="5" fill="#CB5216"/>
+<text x="977" y="249" text-anchor="end" font-size="14" font-weight="650">0.540</text>
+</g>
+<g><title>axial 36702 · 0.562513 / 0.960631</title>
+<path d="M768.8 279H888.2" stroke="#CB5216" stroke-width="2.5"/>
+<circle cx="888.2" cy="279" r="8" fill="#F8FAFC" stroke="#556475" stroke-width="2"/>
+<circle cx="768.8" cy="279" r="5" fill="#CB5216"/>
+<text x="977" y="284" text-anchor="end" font-size="14" font-weight="650">0.563</text>
+</g>
+<g><title>latent-row 36701 · 0.560195 / 0.965751</title>
+<path d="M768.1 314H889.7" stroke="#007968" stroke-width="2.5"/>
+<circle cx="889.7" cy="314" r="8" fill="#F8FAFC" stroke="#556475" stroke-width="2"/>
+<circle cx="768.1" cy="314" r="5" fill="#007968"/>
+<text x="977" y="319" text-anchor="end" font-size="14" font-weight="650">0.560</text>
+</g>
+<g><title>latent-row 36702 · 0.558119 / 0.960210</title>
+<path d="M767.4 349H888.1" stroke="#007968" stroke-width="2.5"/>
+<circle cx="888.1" cy="349" r="8" fill="#F8FAFC" stroke="#556475" stroke-width="2"/>
+<circle cx="767.4" cy="349" r="5" fill="#007968"/>
+<text x="977" y="354" text-anchor="end" font-size="14" font-weight="650">0.558</text>
+</g>
+<g><title>induced-icl 36701 · 0.604783 / 0.957236</title>
+<path d="M781.4 384H887.2" stroke="#8750A1" stroke-width="2.5"/>
+<circle cx="887.2" cy="384" r="8" fill="#F8FAFC" stroke="#556475" stroke-width="2"/>
+<circle cx="781.4" cy="384" r="5" fill="#8750A1"/>
+<text x="977" y="389" text-anchor="end" font-size="14" font-weight="650">0.605</text>
+</g>
+<g><title>induced-icl 36702 · 0.613514 / 0.965215</title>
+<path d="M784.1 419H889.6" stroke="#8750A1" stroke-width="2.5"/>
+<circle cx="889.6" cy="419" r="8" fill="#F8FAFC" stroke="#556475" stroke-width="2"/>
+<circle cx="784.1" cy="419" r="5" fill="#8750A1"/>
+<text x="977" y="424" text-anchor="end" font-size="14" font-weight="650">0.614</text>
+</g>
+</g>
+</svg>

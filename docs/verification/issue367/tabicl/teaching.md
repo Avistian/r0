@@ -1,5 +1,24 @@
 # Teach the mixture experiment
 
+The [paired calculation](course/paired_changes.py) reconstructs gains
+and leads using two anonymized CSVs and Python. See the [classroom
+instructions](course/architecture.md#replay-the-lesson) for the
+experiment and the optional bootstrap replay.
+
+The [architecture lab](course/architecture.md) adds a 75-minute class to
+the same offline reader. Give out the [worksheet](course/architecture-worksheet.md)
+before revealing the results. Students trace four attention layouts,
+diagnose a collapsed regressor, count distinct inputs and decide which
+model to retain under a fixed training budget. The worked solution
+includes the cases where a single dataset changes the ranking.
+Follow it with the [20-minute validation exercise](course/validation.md).
+Use the six saved learning curves and simulate a worsening run. The
+learner, the monitor and the final exam have different data access.
+Close with the [15-minute continuation](course/continuation.md).
+Students audit a rejected draw, count how many new problems reached
+each model and test whether a challenger gained ground by 15k.
+The complete architecture sequence takes 110 minutes.
+
 The [45-minute follow-up](course/context-lesson.md) asks what a small
 positive change means for a training decision. It starts with the
 selected model, fixes the supervised questions, and varies how many
@@ -108,8 +127,9 @@ digests and work offline. The lab separates the timed A100 result from
 the paced generator tests and from the cost estimates.
 
 The [course reader](course_book.py) follows a prediction, the training
-schedule, the synthetic search, the six-way decision and the training
-repeat. The last two evaluations use the same 48 development datasets.
+schedule, the synthetic search, the six-way decision, the training
+repeat, the systems measurement and the architecture comparison.
+The architecture study reuses the 48 development datasets.
 It includes 18 worked examples from the exported control checkpoint, a score
 calculator, and a printable version. Build it from the committed aggregate
 records and synthetic examples. Open the output locally.

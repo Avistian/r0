@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>Did longer training help? · r0 study 35</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#172f40;--quiet:#4c6374;--line:#d5dfdf;--sea:#00695d;--blue:#184c87;--rust:#ae4614}
+body{margin:0;background:#f2f5f4;color:var(--ink);font:16px/1.53 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1110px,93%);margin:0 auto 60px}
+header{margin:28px 0 22px}
+header span,h3{font-size:12px;letter-spacing:.11em;text-transform:uppercase;font-weight:750;color:var(--sea)}
+h1{font:700 clamp(32px,4.7vw,54px)/1.07 Georgia,serif;letter-spacing:-.03em}
+h1,h2,h3,p{margin:0 0 10px}
+h2{font-size:23px;line-height:1.24;letter-spacing:-.025em}
+p{max-width:84ch}
+#intro{max-width:86ch;font-size:18px}
+section{padding:24px;border:1px solid var(--line);border-radius:16px;background:white;margin:0 0 18px}
+label,button,select{font:600 14px system-ui}
+label{color:var(--quiet);display:inline-flex;gap:7px;align-items:center}
+select,button{padding:9px 13px;min-height:40px;cursor:pointer;border:1px solid #aebfc6;border-radius:8px;color:var(--ink);background:white}
+select:focus-visible,button:focus-visible{outline:3px solid #128f81;outline-offset:3px}
+button[aria-pressed=true]{background:#183c54;border-color:#183c54;color:white}
+nav,.pick{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:15px 0}
+.note,caption{font-size:14px;color:var(--quiet);text-align:left}
+.note{margin-top:10px}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:18px 0}
+.card{background:#f7f9fa;padding:14px;border:1px solid var(--line);border-top:4px solid var(--arm);border-radius:10px}
+.card h3{color:var(--arm);font-size:14px;text-transform:none;letter-spacing:0}
+.card strong{font:700 29px/1.1 Georgia,serif}
+.card svg{display:block;width:100%;margin-top:4px}
+.card small{display:block;font-size:14px;color:var(--quiet)}
+.table{overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:15px;white-space:nowrap;margin-top:8px}
+th,td{text-align:right;padding:8px 11px;border-bottom:1px solid var(--line)}
+thead th{font-size:13px;font-weight:650;color:var(--quiet);background:#f4f7f8}
+th:first-child{text-align:left}
+tbody tr:last-child>*{border-bottom:0}
+caption{padding:0 0 8px}
+#window{width:min(48vw,320px);accent-color:#00695d}
+.highlight{margin-top:16px;border-left:3px solid var(--sea);padding-left:14px}
+#examples{margin-top:16px}
+#dotlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(53px,1fr));gap:5px;margin:12px 0}
+#dotlist button{padding:5px 0;font-size:13px;min-height:43px;line-height:1.35;border:1px solid transparent}
+#dotlist .gain{background:#ddf0eb;color:#004e41}
+#dotlist .drop{background:#ffe5d4;color:#802900}
+#dotlist .mixed{background:#e8eef4;color:#2c4b65}
+#dotlist [aria-pressed=true]{border:2px solid #142e42}
+details{margin-top:10px}
+summary{cursor:pointer;color:var(--blue);font-weight:620;padding:6px}
+@media(max-width:850px){.cards{grid-template-columns:repeat(auto-fit,minmax(min(255px,100%),1fr))}}
+@media(max-width:560px){section{padding:15px}main{width:94%}label{flex-wrap:wrap}th,td{padding:8px}header{margin-top:20px}.card{padding:12px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<span>r0 &nbsp; / &nbsp; Architecture study 35 &nbsp; / &nbsp; Medium width</span>
+<h1>Did longer training help?</h1>
+<p id="intro"></p>
+<p class="note">10,000 synthetic tables · Four disjoint views per table · 40,000 training views per run · Two seeds · 48 real development datasets</p>
+</header>
+<section>
+<h2>Follow the same model for another 5,000 updates</h2>
+<p>Each chart follows one layout through training. The large number measures the change from halfway to the end. All charts share a scale. Higher Skill means lower prediction error relative to a constant based on the labeled rows.</p>
+<nav>
+<label>Task <select id="task"><option value="all">Task-balanced mean</option><option value="binary">Binary · 29</option><option value="multiclass">Multiclass · 7</option><option value="regression">Regression · 12</option></select></label>
+<label>Seed <select id="seed"><option value="both">Mean of both</option><option>36701</option><option>36702</option></select></label>
+<label><input id="opening" type="checkbox"> Include step 0 in charts</label>
+</nav>
+<div class="cards" id="cards" aria-live="polite"></div>
+<div class="table"><table>
+<caption id="tabletitle"></caption>
+<thead><tr><th>Layout</th><th>Step 0</th><th>5,000</th><th>10,000</th><th>Second half</th><th>Final vs A</th></tr></thead>
+<tbody id="scores"></tbody>
+</table></div>
+<p class="note">Skill = (constant error − model error) / (constant error + model error). Classification uses Brier score and regression uses RMSE. The overall score gives each task equal weight. The changes use unrounded scores.</p>
+<div id="references" class="highlight"></div>
+<p class="note">The historical paper-width control used the corrected draw. The released TabICLv2 predictor used its own weights and preprocessing. Both reference numbers use all available seeds for that reference and follow the task selector only.</p>
+</section>
+<section>
+<h2>Which datasets gained from more training?</h2>
+<p>Choose a layout. Each tile shows the dataset number and its mean second-half change across both seeds. Green indicates two gains, orange two losses and blue a tie or mixed signs.</p>
+<div class="pick">
+<label>Layout <select id="arm"><option value="tabicl">A · Control</option><option value="axial">B · Interleaved</option><option value="latent-row">C1 · Latent rows</option></select></label>
+<button id="best">Highest Δ Skill</button><button id="worst">Lowest Δ Skill</button>
+</div>
+<p id="counts" class="note"></p>
+<div id="dotlist"></div>
+<div id="examples" class="highlight" aria-live="polite"></div>
+<p class="note">The task selector filters these tiles. Each layout sees the same queries and class order on a fixed dataset. Raw error is comparable within each dataset. The experiment keeps actual row identities private.</p>
+</section>
+<section>
+<h2>How much confidence should we place in the lead?</h2>
+<p>The decision uses all 48 development datasets and both training seeds, regardless of the selectors above. Intervals come from 10,000 paired resamples of datasets within each task. They leave the two seeds together. The wider 97.5% interval accounts for comparing two challengers to the control.</p>
+<div class="table"><table>
+<thead><tr><th>Layout</th><th>Second half</th><th>95% interval</th><th>Final vs A</th><th>95% interval</th><th>97.5% interval</th><th>Decision</th></tr></thead>
+<tbody id="uncertainty"></tbody></table></div>
+<p class="note">Promotion requires at least +0.01 overall Skill, a change of at least −0.02 in each task and a peak of at most 64 GiB at 10,240 × 512. The 48 datasets informed earlier decisions. Two seeds leave considerable uncertainty about future runs.</p>
+</section>
+<section>
+<h2>How did training progress?</h2>
+<p>Each point averages loss over active updates in a 500-step window. Lower is better. Solid lines show seed 36701 and dashed lines show seed 36702. Use the slider to compare the same window across layouts.</p>
+<div class="pick">
+<label>Loss <select id="loss"><option value="cross_entropy">Classification · cross entropy</option><option value="pinball">Regression · pinball</option></select></label>
+<label>Window ending at <input type="range" min="500" step="500" max="10000" value="5000" id="window"><output id="end" for="window"></output></label>
+</div>
+<div class="cards" id="training"></div>
+<p class="note">The lines use synthetic training views. The two seeds shuffle the same tables differently. To check generalization, use the development scores above and the independent synthetic tasks below.</p>
+</section>
+<section>
+<h2>Do predictions still depend on the labeled examples?</h2>
+<p>Shuffle context labels while keeping features and query targets fixed. A model that uses the associations should make larger errors. Each row uses 32 independent synthetic regression tables. The last two columns describe the 16 imbalanced binary development datasets.</p>
+<div class="table"><table>
+<thead><tr><th>Layout · seed</th><th>Correct labels</th><th>Shuffled</th><th>Constant</th><th>Spread</th><th>ROC AUC</th><th>Minority recall</th></tr></thead>
+<tbody id="monitor"></tbody></table></div>
+<p class="note">Regression uses RMSE in context-standardized units. Spread is the median ratio of prediction to query-target standard deviation. Minority recall uses default decision thresholds. ROC AUC measures ranking across thresholds.</p>
+<details><summary>What happens if we lower the threshold?</summary>
+<p>Call the minority class when its predicted probability exceeds its share of labeled rows. This catches many more cases and raises false alarms sharply. The table averages both seeds on the 16 imbalanced datasets at step 10,000. This diagnostic came after model selection.</p>
+<div class="table"><table>
+<thead><tr><th>Layout</th><th>Default recall</th><th>Default false positives</th><th>Lower threshold · recall</th><th>Lower threshold · false positives</th></tr></thead>
+<tbody id="cutoffs"></tbody></table></div>
+<p class="note">False positives are a percentage of actual majority cases. Any production rule needs independent validation.</p>
+</details>
+</section>
+<section>
+<h2>What did each run require?</h2>
+<div class="table"><table>
+<thead><tr><th>Layout · seed</th><th>Updates</th><th>Train minutes</th><th>Views/s</th><th>Peak GiB</th><th>MFU</th><th>Worker USD</th></tr></thead>
+<tbody id="compute"></tbody></table></div>
+<p class="note">Worker estimates use measured execution time and published rates. Training time includes cold training steps and excludes setup and evaluation. The peak includes cached inputs. Hardware variants can differ between segments.</p>
+<details><summary>Inspect the 10,240 × 512 capacity measurements</summary>
+<div class="table"><table>
+<thead><tr><th>Layout · head</th><th>Update time</th><th>Predict time</th><th>Peak GiB</th><th>MFU</th></tr></thead>
+<tbody id="hardware"></tbody></table></div>
+<p class="note">One random table per step on an A100 80 GB. Three timed updates per cell after warmup. These tests are separate from training and scoring.</p>
+</details>
+</section>
+</main>
+<script>
+"use strict";
+const data=@@DATA@@;
+const $=id=>document.getElementById(id);
+const arms=["tabicl","axial","latent-row"], seeds=["36701","36702"];
+const names={tabicl:"A · Control",axial:"B · Interleaved","latent-row":"C1 · Latent rows"};
+const colors=["#184c87","#ae4614","#00695d"];
+const tasks=["binary","multiclass","regression"], steps=[0,5000,10000];
+const rows=n=>data["errors-"+n];
+const pick=()=> $("task").value, seed=()=> $("seed").value;
+const mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
+const fmt=(x,k=4)=>Number(x).toFixed(k).replace("-","−");
+const delta=(x,k=4)=>(x>0?"+":"")+fmt(x,k);
+const interval=a=>"["+delta(a[0])+", "+delta(a[1])+"]";
+const tr=a=>"<tr><th>"+a[0]+"</th>"+a.slice(1).map(x=>"<td>"+x+"</td>").join("")+"</tr>";
+const skill=(r,a,s)=>{
+  const c=+r.simple, e=+r[a+"_"+s];
+  return c+e?(c-e)/(c+e):0;
+};
+function score(a,n){
+  const kinds=pick()==="all"?tasks:[pick()], use=seed()==="both"?seeds:[seed()];
+  return mean(kinds.map(t=>mean(rows(n).filter(r=>r.task===t).map(r=>mean(use.map(s=>skill(r,a,s)))))));
+}
+function plot(a,ys,min,max,show){
+  const i=arms.indexOf(a), height=v=>125-(v-min)/(max-min)*94;
+  const labels=show?["0","5k","10k"]:["5k","10k"];
+  const xs=show?[34,139,244]:[34,244];
+  const points=ys.map((v,k)=>[xs[k],height(v)]);
+  let svg='<svg role="img" aria-label="'+names[a]+' Skill '+ys.map(v=>fmt(v)).join(' to ')+'" viewBox="0 0 278 166">';
+  for(let j=0;j<=4;j++){
+    const y=31+23.5*j;
+    svg+='<path d="M22 '+y+'h234" stroke="#d7e1e4"/>';
+  }
+  if(min<0&&max>0)svg+='<path d="M22 '+height(0)+'h234" stroke="#718792" stroke-dasharray="4 4"/>';
+  svg+='<polyline stroke="'+colors[i]+'" stroke-width="3.5" points="'+points.map(p=>p.join(",")).join(" ")+'" fill="none"/>';
+  points.forEach(([x,y],k)=>{
+    svg+='<circle cx="'+x+'" cy="'+y+'" r="5" fill="'+colors[i]+'"/>'+
+      '<g text-anchor="middle" fill="#172f40" font-weight="650" font-size="14">'+
+      '<text x="'+x+'" y="'+(y-12)+'">'+fmt(ys[k],3)+'</text>'+
+      '<text x="'+x+'" y="151" fill="#4c6374" font-size="13">'+labels[k]+'</text></g>';
+  });
+  return svg+"</svg>";
+}
+function refresh(){
+  const show=$("opening").checked, s=arms.map(a=>steps.map(n=>score(a,n)));
+  const visible=s.map(ys=>show?ys:ys.slice(1));
+  const min=Math.min(...visible.flat()), max=Math.max(...visible.flat(),min+.001);
+  $("cards").innerHTML=arms.map((a,i)=>{
+    const y=s[i], diff=y[2]-y[1];
+    return '<div class="card" style="--arm:'+colors[i]+'"><h3>'+names[a]+'</h3>'+
+      '<strong>'+delta(diff)+'</strong> <small>Skill change since step 5,000</small>'+
+      plot(a,visible[i],min,max,show)+'</div>';
+  }).join("");
+  $("tabletitle").textContent=$("task").selectedOptions[0].text+" · "+$("seed").selectedOptions[0].text;
+  $("scores").innerHTML=s.map((y,i)=>tr([names[arms[i]],...y.map(v=>fmt(v,5)),
+    delta(y[2]-y[1],5),i?delta(y[2]-s[0][2],5):"—"])).join("");
+  const ref=k=>{const r=data.duration.reference[k];return fmt(pick()==="all"?r.overall:r.by_task[pick()],5)};
+  $("references").textContent="Earlier paper-width control, step 5,000 → 10,000 · "+ref("paper-5000")+" → "+ref("paper-10000")+
+    ". Released TabICLv2 · "+ref("released")+".";
+}
+let group=[];
+function selectRow(item){
+  const a=$("arm").value, half=rows(5000)[item.index], final=rows(10000)[item.index];
+  for(const button of $("dotlist").children)button.setAttribute("aria-pressed",button.dataset.index==item.index);
+  $("examples").innerHTML="<b>Dataset "+half.number+" · "+half.task+" · "+names[a]+"</b>"+
+   '<p class="note">'+half.features+" features · "+half.context+" context rows · "+half.queries+" queries · "+
+   (half.task==="regression"?"RMSE":"Brier score")+" for the constant "+fmt(half.simple,5)+"</p>"+
+   '<div class="table"><table><thead><tr><th>Seed</th><th>Error 5k</th><th>Error 10k</th><th>Skill 5k</th><th>Skill 10k</th><th>Change</th></tr></thead><tbody>'+
+   seeds.map((s,i)=>tr([s,fmt(half[a+"_"+s],5),fmt(final[a+"_"+s],5),
+    fmt(skill(half,a,s),5),fmt(skill(final,a,s),5),delta(item.d[i],5)])).join("")+"</tbody></table></div>";
+}
+function tiles(){
+  const a=$("arm").value;
+  group=rows(10000).map((row,index)=>{
+    const d=seeds.map(s=>skill(row,a,s)-skill(rows(5000)[index],a,s));
+    const status=Math.min(...d)>0?"gain":Math.max(...d)<0?"drop":"mixed";
+    return {index,row,d,v:mean(d),status};
+  }).filter(r=>pick()==="all"||pick()===r.row.task);
+  const count=status=>group.filter(r=>r.status===status).length;
+  $("counts").textContent=group.length+" datasets · "+count("gain")+" improved on both seeds · "+count("drop")+" declined on both seeds · "+count("mixed")+" mixed or tied";
+  $("dotlist").replaceChildren(...group.map(r=>{
+    const b=document.createElement("button");
+    b.className=r.status;
+    b.dataset.index=r.index;
+    b.setAttribute("aria-label","Dataset "+r.row.number+" · "+r.status+" · "+delta(r.v,5));
+    b.innerHTML="<b>"+r.row.number+"</b><br>"+delta(r.v,3);
+    b.onclick=()=>selectRow(r);
+    return b;
+  }));
+  selectRow(group[0]);
+}
+function historyPlot(){
+  const key=$("loss").value, end=+$("window").value, k=end/500-1;
+  $("end").textContent=end.toLocaleString("en-US");
+  const max=Math.max(...data.losses.map(r=>+r[key]));
+  const x=i=>12+254*i/19, y=v=>115-98*v/max;
+  $("training").innerHTML=arms.map((a,i)=>{
+    const color=colors[i], series=seeds.map(s=>data.losses.filter(r=>r.arm===a&&r.seed===s).map(r=>+r[key]));
+    const label=series.map((v,j)=>seeds[j]+" · "+fmt(v[k])).join("　");
+    const lines=series.map((v,j)=>
+      '<polyline points="'+v.map((p,n)=>x(n)+","+y(p)).join(" ")+'" fill="none" stroke="'+color+
+      '" stroke-width="2.4" stroke-dasharray="'+(j?"5 3":"none")+'"/>'+
+      '<circle cx="'+x(k)+'" cy="'+y(v[k])+'" r="'+(j?3:5)+'" stroke="'+color+'" fill="'+(j?"white":color)+'"/>'
+    ).join("");
+    return '<div class="card" style="--arm:'+color+'"><h3>'+names[a]+'</h3>'+
+      '<svg viewBox="0 0 278 143" role="img" aria-label="'+label+'">'+
+      '<path stroke="#d7e1e4" d="M12 17H266 M12 66H266 M12 115H266"/>'+
+      '<path stroke="#667b8a" d="M'+x(k)+' 8V115"/>'+lines+
+      '<g fill="#4c6374" font-size="12"><text x="7" y="134">500</text><text x="119" y="134">5k</text><text x="248" y="134">10k</text></g></svg>'+
+      '<small>'+label+'</small></div>';
+  }).join("");
+}
+function summary(){
+  const decision=data.decision, eligible=decision.eligible, top=decision.order[0];
+  const retained=decision.within_one_point.map(a=>names[a]).join(", ");
+  $("intro").textContent=names[top]+" finished highest at "+fmt(decision.cells[top].skill.overall,5)+" Skill. "+
+    (eligible.length?"The promotion rule admitted "+eligible.map(a=>names[a]).join(", ")+".":"No challenger met the promotion rule.")+
+    " Within 0.01 of the lead — "+retained+".";
+  $("uncertainty").innerHTML=arms.map((a,i)=>{
+    const gain=data.duration.halfway_to_end[a];
+    const c=decision.cells[a].vs_control;
+    const label=!i?"Control":eligible.includes(a)?"Eligible":decision.within_one_point.includes(a)?"Retain":"Drop";
+    return tr([names[a],delta(gain.overall,5),interval(gain.ci95),i?delta(c.overall,5):"—",
+      i?interval(c.ci95):"—",i?interval(c.family_ci):"—",label]);
+  }).join("");
+  $("monitor").innerHTML=data.confirmation.map(r=>{
+    const b=data.minority.find(m=>m.arm===r.arm&&+m.seed===r.seed&&+m.step===10000);
+    const g=r.metrics.regression;
+    return tr([names[r.arm]+" · "+r.seed,...[g.error,g.shuffled,g.baseline,g.spread].map(x=>fmt(x,3)),
+      fmt(b.roc_auc,3),fmt(b.recall*100,1)+"%"]);
+  }).join("");
+  $("cutoffs").innerHTML=arms.map(a=>tr([names[a],...["default","context"].flatMap(rule=>{
+    const both=data.thresholds.filter(r=>r.arm===a&&r.step==="10000"&&r.rule===rule);
+    return ["recall","false_positive_rate"].map(k=>fmt(100*mean(both.map(r=>+r[k])),2)+"%");
+  })])).join("");
+  $("compute").innerHTML=data.training.map(r=>tr([names[r.arm]+" · "+r.seed,
+    Number(r.steps).toLocaleString("en-US"),fmt(r.train_s/60,1),fmt(r.tables_s,2),fmt(r.peak_gib,2),
+    fmt(r.mfu*100,2)+"%",fmt(r.modeled_compute_usd,2)])).join("");
+  $("hardware").innerHTML=data.hardware.filter(r=>+r.rows===10240).map(r=>tr([names[r.arm]+" · "+r.task,
+    fmt(r.training_s*1000,0)+" ms",fmt(r.inference_s*1000,0)+" ms",fmt(Math.max(+r.peak_gib,+r.inference_peak_gib),2),fmt(r.mfu*100,2)+"%"])).join("");
+}
+$("best").onclick=()=>selectRow(group.reduce((x,y)=>x.v>=y.v?x:y));
+$("worst").onclick=()=>selectRow(group.reduce((x,y)=>x.v<=y.v?x:y));
+$("arm").onchange=tiles;
+$("task").onchange=()=>{refresh();tiles()};
+$("seed").onchange=refresh;
+$("opening").onchange=refresh;
+$("loss").onchange=historyPlot;
+$("window").oninput=historyPlot;
+historyPlot();
+summary();
+refresh();
+tiles();
+</script>
+</body>
+</html>

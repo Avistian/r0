@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="486" viewBox="0 0 1024 486" font-family="DejaVu Sans, sans-serif" fill="#213446" role="img">
+<title>Where the regression errors fall</title><desc>Residual equals prediction minus target, divided by the query target standard deviation. Bars show mass in each bin.</desc>
+<rect width="1024" height="486" rx="14" fill="#F8FAFC"/>
+<text x="32" y="38" text-anchor="start" font-size="23" font-weight="650">Where the regression errors fall</text>
+<text x="32" y="64" text-anchor="start" font-size="14" font-weight="400">Residual equals prediction minus target, divided by the query target standard deviation. Bars show mass in each bin.</text>
+<rect x="34" y="84" width="16" height="16" rx="3" fill="#1D497F"/>
+<text x="58" y="97" text-anchor="start" font-size="15" font-weight="650">A   Control</text>
+<rect x="228" y="84" width="16" height="16" rx="3" fill="#CB5216"/>
+<text x="252" y="97" text-anchor="start" font-size="15" font-weight="650">B   Interleaved</text>
+<rect x="440" y="84" width="16" height="16" rx="3" fill="#007968"/>
+<text x="464" y="97" text-anchor="start" font-size="15" font-weight="650">C1   Latent rows</text>
+<path d="M66 407h912" stroke="#D8DFE8"/>
+<text x="58" y="411" text-anchor="end" font-size="12" font-weight="400">0.0%</text>
+<path d="M66 342h912" stroke="#D8DFE8"/>
+<text x="58" y="346" text-anchor="end" font-size="12" font-weight="400">10.0%</text>
+<path d="M66 277h912" stroke="#D8DFE8"/>
+<text x="58" y="281" text-anchor="end" font-size="12" font-weight="400">20.0%</text>
+<path d="M66 212h912" stroke="#D8DFE8"/>
+<text x="58" y="216" text-anchor="end" font-size="12" font-weight="400">30.0%</text>
+<path d="M66 147h912" stroke="#D8DFE8"/>
+<text x="58" y="151" text-anchor="end" font-size="12" font-weight="400">40.0%</text>
+<path d="M66 407v6" stroke="#74859B"/>
+<text x="66" y="434" text-anchor="middle" font-size="13" font-weight="400">−∞</text>
+<path d="M142 407v6" stroke="#74859B"/>
+<text x="142" y="434" text-anchor="middle" font-size="13" font-weight="400">−3</text>
+<path d="M218 407v6" stroke="#74859B"/>
+<text x="218" y="434" text-anchor="middle" font-size="13" font-weight="400">−2</text>
+<path d="M294 407v6" stroke="#74859B"/>
+<text x="294" y="434" text-anchor="middle" font-size="13" font-weight="400">−1</text>
+<path d="M370 407v6" stroke="#74859B"/>
+<text x="370" y="434" text-anchor="middle" font-size="13" font-weight="400">−0.5</text>
+<path d="M446 407v6" stroke="#74859B"/>
+<text x="446" y="434" text-anchor="middle" font-size="13" font-weight="400">−0.25</text>
+<path d="M522 407v6" stroke="#74859B"/>
+<text x="522" y="434" text-anchor="middle" font-size="13" font-weight="400">0</text>
+<path d="M598 407v6" stroke="#74859B"/>
+<text x="598" y="434" text-anchor="middle" font-size="13" font-weight="400">0.25</text>
+<path d="M674 407v6" stroke="#74859B"/>
+<text x="674" y="434" text-anchor="middle" font-size="13" font-weight="400">0.5</text>
+<path d="M750 407v6" stroke="#74859B"/>
+<text x="750" y="434" text-anchor="middle" font-size="13" font-weight="400">1</text>
+<path d="M826 407v6" stroke="#74859B"/>
+<text x="826" y="434" text-anchor="middle" font-size="13" font-weight="400">2</text>
+<path d="M902 407v6" stroke="#74859B"/>
+<text x="902" y="434" text-anchor="middle" font-size="13" font-weight="400">3</text>
+<path d="M978 407v6" stroke="#74859B"/>
+<text x="978" y="434" text-anchor="middle" font-size="13" font-weight="400">+∞</text>
+<g id="bins">
+<rect x="76" y="406.79" width="12" height="0.21" fill="#1D497F"/>
+<rect x="90" y="406.67" width="12" height="0.33" fill="#CB5216"/>
+<rect x="104" y="406.71" width="12" height="0.29" fill="#007968"/>
+<rect x="152" y="403.70" width="12" height="3.30" fill="#1D497F"/>
+<rect x="166" y="404.18" width="12" height="2.82" fill="#CB5216"/>
+<rect x="180" y="403.83" width="12" height="3.17" fill="#007968"/>
+<rect x="228" y="380.70" width="12" height="26.30" fill="#1D497F"/>
+<rect x="242" y="380.95" width="12" height="26.05" fill="#CB5216"/>
+<rect x="256" y="380.43" width="12" height="26.57" fill="#007968"/>
+<rect x="304" y="354.56" width="12" height="52.44" fill="#1D497F"/>
+<rect x="318" y="352.58" width="12" height="54.42" fill="#CB5216"/>
+<rect x="332" y="356.85" width="12" height="50.15" fill="#007968"/>
+<rect x="380" y="346.13" width="12" height="60.87" fill="#1D497F"/>
+<rect x="394" y="341.82" width="12" height="65.18" fill="#CB5216"/>
+<rect x="408" y="342.96" width="12" height="64.04" fill="#007968"/>
+<rect x="456" y="260.42" width="12" height="146.58" fill="#1D497F"/>
+<rect x="470" y="265.63" width="12" height="141.37" fill="#CB5216"/>
+<rect x="484" y="259.99" width="12" height="147.01" fill="#007968"/>
+<rect x="532" y="213.42" width="12" height="193.58" fill="#1D497F"/>
+<rect x="546" y="212.47" width="12" height="194.53" fill="#CB5216"/>
+<rect x="560" y="211.34" width="12" height="195.66" fill="#007968"/>
+<rect x="608" y="326.61" width="12" height="80.39" fill="#1D497F"/>
+<rect x="622" y="330.72" width="12" height="76.28" fill="#CB5216"/>
+<rect x="636" y="330.84" width="12" height="76.16" fill="#007968"/>
+<rect x="684" y="344.69" width="12" height="62.31" fill="#1D497F"/>
+<rect x="698" y="342.10" width="12" height="64.90" fill="#CB5216"/>
+<rect x="712" y="344.14" width="12" height="62.86" fill="#007968"/>
+<rect x="760" y="384.10" width="12" height="22.90" fill="#1D497F"/>
+<rect x="774" y="383.99" width="12" height="23.01" fill="#CB5216"/>
+<rect x="788" y="383.78" width="12" height="23.22" fill="#007968"/>
+<rect x="836" y="406.18" width="12" height="0.82" fill="#1D497F"/>
+<rect x="850" y="406.26" width="12" height="0.74" fill="#CB5216"/>
+<rect x="864" y="406.43" width="12" height="0.57" fill="#007968"/>
+<rect x="912" y="406.68" width="12" height="0.32" fill="#1D497F"/>
+<rect x="926" y="406.63" width="12" height="0.37" fill="#CB5216"/>
+<rect x="940" y="406.68" width="12" height="0.32" fill="#007968"/>
+</g>
+<text x="520" y="465" text-anchor="middle" font-size="14" font-weight="400">Standardized residual bin boundaries</text>
+</svg>

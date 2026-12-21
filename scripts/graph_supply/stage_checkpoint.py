@@ -1,39 +1,14 @@
 """Bounded recovery at optimizer boundaries on a deterministic input schedule."""
 
-import hashlib
 import json
 import math
-import os
-import tempfile
 import time
-from pathlib import Path
 
 import torch
 
-from . import campaign, event_journal, stability
-
-_NAMES = tuple(f"stage-{i}.pt" for i in range(3))
-
-
-def _digest(path):
-    if path.is_symlink() or not path.is_file():
-        raise ValueError("invalid stage checkpoint file")
-    with path.open("rb") as f:
-        return hashlib.file_digest(f, "sha256").hexdigest()
-
-
-def latest(root, *, previous=False):
-    index = root / "latest.json"
-    if index.is_symlink():
-        raise ValueError("invalid stage checkpoint index")
-    head = json.loads(index.read_bytes())
-    entry = head["previous" if previous else "current"]
-    if not entry or entry["name"] not in _NAMES:
-        raise ValueError("no requested stage checkpoint")
-    path = root / entry["name"]
-    if _digest(path) != entry["sha256"]:
-        raise ValueError("stage checkpoint digest mismatch")
-    return path, entry
+from . import campaign, event_journal, on_track, stability
+from .checkpoint_store import _commit, _digest, _load, _recovery
+from .checkpoint_store import latest as latest
 
 
 def _identity(model, plan):
@@ -54,22 +29,8 @@ def _identity(model, plan):
     )
 
 
-def _check_finite(tree):
-    if isinstance(tree, torch.Tensor):
-        if not bool(torch.isfinite(tree).all()):
-            raise ValueError("nonfinite state")
-    elif isinstance(tree, float) and not math.isfinite(tree):
-        raise ValueError("nonfinite state")
-    elif isinstance(tree, dict):
-        for value in tree.values():
-            _check_finite(value)
-    elif isinstance(tree, (tuple, list)):
-        for value in tree:
-            _check_finite(value)
-
-
 def save(root, model, watch, plan, *, step, cursor):
-    """Keep the two committed generations. A crash may leave an unreferenced third file."""
+    """Keep three generations. A crash may leave an unreferenced fourth file."""
     if (
         watch.halted
         or type(step) is not int
@@ -96,104 +57,10 @@ def _snapshot(model, watch):
     )
 
 
-def _parent(root, trainers):
-    """Only explicit restoration of this exact index may replace a damaged head.
-
-    Keep both named files untouched until the repaired manifest is durable.
-    A healthy head retains its ordinary progress check.
-    """
-    index = root / "latest.json"
-    tags = {getattr(t, "recovery_index", None) for t in trainers}
-    if len(tags) != 1:
-        raise ValueError("inconsistent checkpoint recovery")
-    tag = tags.pop()
-    if tag is not None and _digest(index) != tag:
-        raise ValueError("checkpoint index changed since recovery")
-    if not index.exists():
-        if any(root.glob("stage-*.pt")):
-            raise ValueError("unrecognized previous stage files")
-        return None, set()
-    head = json.loads(index.read_bytes())
-    current, previous = head["current"], head["previous"]
-    names = {e["name"] for e in (current, previous) if e}
-    if not current or not names <= set(_NAMES) or len(names) != 1 + bool(previous):
-        raise ValueError("invalid checkpoint slots")
-    if tag is not None:
-        _, recovered = latest(root, previous=True)
-        if current["identity"] != recovered["identity"]:
-            raise ValueError("checkpoint recovery identity changed")
-        path = root / current["name"]
-        if path.is_symlink():
-            raise ValueError("invalid stage checkpoint file")
-        if not path.exists() or _digest(path) != current["sha256"]:
-            return recovered, names
-        # A readable parameter file alone is insufficient. A journal that
-        # no longer verifies also disqualifies this head from being a parent.
-        try:
-            _load(root, previous=False)
-        except ValueError:
-            return recovered, names
-        return current, names
-    return latest(root)[1], names
-
-
-def _commit(root, state, trainers):
-    _check_finite(state)
-    identity, step, cursor = state["identity"], state["step"], state["cursor"]
-    root.mkdir(exist_ok=True, parents=True)
-    index = root / "latest.json"
-    if root.is_symlink() or index.is_symlink():
-        raise ValueError("invalid checkpoint root")
-    active, occupied = _parent(root, trainers)
-    if active and (
-        active["identity"] != identity or step <= active["step"] or cursor <= active["cursor"]
-    ):
-        raise ValueError("checkpoint identity changed or progress reversed")
-    name = next(n for n in _NAMES if n not in occupied)
-    with tempfile.TemporaryDirectory(dir=root) as work:
-        new = Path(work) / name
-        with new.open("xb") as file:
-            torch.save(state, file)
-            file.flush()
-            os.fsync(file.fileno())
-        entry = dict(name=name, sha256=_digest(new), identity=identity, step=step, cursor=cursor)
-        manifest = Path(work) / "latest.json"
-        with manifest.open("x") as file:
-            json.dump(dict(current=entry, previous=active), file, allow_nan=False)
-            file.flush()
-            os.fsync(file.fileno())
-        new.replace(root / name)
-        _sync(root)
-        manifest.replace(index)
-        _sync(root)
-    for trainer in trainers:
-        trainer.recovery_index = None
-    return entry
-
-
-def _sync(root):
-    fd = os.open(root, os.O_DIRECTORY | os.O_RDONLY)
-    try:
-        os.fsync(fd)
-    finally:
-        os.close(fd)
-
-
-def _load(root, *, previous):
-    path, entry = latest(root, previous=previous)
-    state = torch.load(path, map_location="cpu", weights_only=True)
-    if any(entry[k] != state[k] for k in ("identity", "step", "cursor")):
-        raise ValueError("checkpoint identity mismatch")
-    if state.get("journal") is not None:
-        event_journal.verify(root, state["journal"])
-    _check_finite(state)
-    return state
-
-
-def resume(root, model, plan, *, previous=False):
+def resume(root, model, plan, *, previous=False, older=False):
     """Same stage only. Input order is determined by the plan and the next cursor."""
-    recovery = _digest(root / "latest.json") if previous else None
-    state = _load(root, previous=previous)
+    recovery = _recovery(root, previous, older)
+    state = _load(root, previous=previous, older=older)
     if state["identity"] != _identity(model, plan):
         raise ValueError("resume identity mismatch")
     _restore(model, state)
@@ -302,6 +169,8 @@ def save_pair(root, windows, plans, *, journal=None):
             raise ValueError("halted specialist")
         states[name] = dict(step=w.step, tables=w.tables, **_snapshot(t, t.watch))
     step, cursor = _pair_progress(identity, states)
+    if plans[True].get("validation_panel") == on_track.VERSION:
+        _verify_reviews(journal, plans, states, step)
     return _commit(
         root,
         dict(identity=identity, step=step, cursor=cursor, heads=states, journal=journal),
@@ -309,22 +178,43 @@ def save_pair(root, windows, plans, *, journal=None):
     )
 
 
-def resume_pair(root, windows, plans, *, previous=False):
+def _verify_reviews(journal, plans, states, step):
+    marker = (journal or {}).get("validation", {})
+    on_track.verify(
+        marker,
+        plans[True]["stage"],
+        step,
+        states={name: row["model"] for name, row in states.items()},
+    )
+    initial = marker["synthetic"][0]["scores"]
+    for key, name in _HEADS.items():
+        expected = {k: v for k, v in initial.items() if (k != "regression") == key}
+        if states[name]["reference"] != expected:
+            raise ValueError("different synthetic reference in checkpoint")
+    if not marker.get("final") and all(
+        states[name]["step"] == plans[k]["steps"] for k, name in _HEADS.items()
+    ):
+        raise stability.Stop("missing full stage review")
+
+
+def resume_pair(root, windows, plans, *, previous=False, older=False):
     """Resume both specialists into fresh windows or raise before starting further work."""
-    return restore_pair(root, windows, plans, previous=previous)[0]
+    return restore_pair(root, windows, plans, previous=previous, older=older)[0]
 
 
-def restore_pair(root, windows, plans, *, previous):
+def restore_pair(root, windows, plans, *, previous, older=False):
     """Return the cursor and journal marker from the same verified checkpoint."""
     identity = _pair_identity(windows, plans)
     _fresh(windows)
-    recovery = _digest(root / "latest.json") if previous else None
-    state = _load(root, previous=previous)
+    recovery = _recovery(root, previous, older)
+    state = _load(root, previous=previous, older=older)
     if state["identity"] != identity or _pair_progress(identity, state["heads"]) != (
         state["step"],
         state["cursor"],
     ):
         raise ValueError("paired checkpoint identity mismatch")
+    if plans[True].get("validation_panel") == on_track.VERSION:
+        _verify_reviews(state["journal"], plans, state["heads"], state["step"])
     for k, name in _HEADS.items():
         saved = state["heads"][name]
         _restore(windows[k].trainer, saved)
@@ -334,11 +224,11 @@ def restore_pair(root, windows, plans, *, previous):
     return state["cursor"], state["journal"]
 
 
-def replay_inputs(root, series, *, inventory, previous=False):
+def replay_inputs(root, series, *, inventory, previous=False, older=False):
     """Rebuild the delivery order for complete, committed campaign windows."""
     from .session_inventory import Inventory
 
-    state = _load(root, previous=previous)
+    state = _load(root, previous=previous, older=older)
     planned = Inventory(inventory)
     if not state.get("journal") or not state.get("heads"):
         raise ValueError("missing paired input journal")
@@ -401,11 +291,23 @@ def advance_pair(root, windows, *, source_digest, evidence, layout=None, invento
         from .session_inventory import check_completion
 
         check_completion(state, layout, inventory)
+    monitored = source["classification"]["plan"].get("validation_panel") == on_track.VERSION
+    if campaign_stage and not monitored:
+        raise ValueError("campaign transfer requires a full development review")
+    if monitored:
+        on_track.verify(
+            (state.get("journal") or {}).get("validation", {}),
+            expected,
+            state["step"],
+            final_states={key: entry["model"] for key, entry in heads.items()},
+        )
     reasons = stability.blockers(stage, evidence)
     if reasons:
         raise stability.Stop(", ".join(reasons))
     for k, name in _HEADS.items():
         windows[k].trainer.net.load_state_dict(heads[name]["model"], strict=True)
+        if monitored:
+            windows[k].trainer.review_required = True
         if campaign_stage:
             windows[k].trainer.campaign_layout = layout
 

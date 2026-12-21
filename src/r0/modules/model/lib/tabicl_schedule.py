@@ -7,6 +7,9 @@ from typing import TYPE_CHECKING
 import torch
 from torch.utils.checkpoint import checkpoint  # pyright: ignore[reportUnknownVariableType] -- upstream torch stub
 
+from .tabicl_attention import Block, InducedColumn
+from .tabicl_axial import interleave
+
 if TYPE_CHECKING:
     from .tabicl import TabICLv2
 
@@ -92,6 +95,8 @@ def _columns(
             )
 
         for i, block in enumerate(net.column):
+            if i and net.config.trunk == "axial":
+                break
             if i == 0 and schedule.checkpoint_first:
                 # The two-table 4k case is just over the retention limit.
                 # Recompute one block without checkpointing either full stack.
@@ -117,19 +122,43 @@ def encode_rows(
 ) -> torch.Tensor:
     """Pass all feature tokens per row, retaining only the four pooled states."""
     b, n = groups.shape[:2]
+    columns = _columns(net, groups, labels, schedule)
+    cls = net.cls.to(torch.bfloat16) if schedule.bf16_grid else net.cls
+    axial = net.config.trunk == "axial"
+    if axial:
+        for i in range(1, len(net.column)):
+            row, column = net.row[i - 1], net.column[i]
+            assert isinstance(row, Block)
+            assert isinstance(column, InducedColumn)
+            columns, cls = interleave(columns, cls, labels.size(1), row, column, schedule)
+        columns = torch.cat((cls.expand(b * n, -1, -1), columns.flatten(0, 1)), dim=1)
 
     def pool(x: torch.Tensor) -> torch.Tensor:
-        cls = net.cls.to(torch.bfloat16) if schedule.bf16_grid else net.cls
-        tokens = torch.cat((cls.expand(len(x), -1, -1), x), dim=1)
+        # Sixteen states repeatedly read the original feature sequence. Only
+        # these states evolve, so no layer computes feature-by-feature scores.
+        latent = net.row_memory
+        if axial:
+            tokens = x
+        elif latent is None:
+            tokens = torch.cat((cls.expand(len(x), -1, -1), x), dim=1)
+        else:
+            tokens = torch.cat((cls, latent.to(cls.dtype))).expand(len(x), -1, -1)
         for i, block in enumerate(net.row):
+            if axial and i < len(net.row) - 1:
+                continue
             last = schedule.pooled and i == len(net.row) - 1
+            source = None if latent is None else torch.cat((tokens, x), dim=1)
             tokens = block(
-                tokens, pooled=last, packed=schedule.packed, bf16_grid=schedule.bf16_grid
+                tokens,
+                source,
+                pooled=last,
+                packed=schedule.packed,
+                bf16_grid=schedule.bf16_grid,
+                row_slots=0 if latent is None else latent.size(0),
             )
         return net.row_norm(tokens[:, :4]).flatten(1)
 
-    columns = _columns(net, groups, labels, schedule)
-    batches = torch.split(columns.flatten(0, 1), schedule.rows)
+    batches = torch.split(columns if axial else columns.flatten(0, 1), schedule.rows)
     rows = torch.cat([schedule.apply(pool, x) for x in batches])
     return rows.reshape(b, n, -1)
 
@@ -139,6 +168,14 @@ def encode_context(
 ) -> torch.Tensor:
     """Keep support keys in every block. Only predictions need the final update."""
     for i, block in enumerate(net.icl):
+        if i == 0 and net.context_memory is not None:
+            # Queries keep a direct read of the complete labeled set. Deeper
+            # layers can only read the compressed, query-independent prefix.
+            memory = net.context_memory.expand(rows.size(0), -1, -1)
+            receivers = torch.cat((memory, rows[:, context:]), dim=1)
+            rows = block(receivers, rows[:, :context], packed=compact_queries)
+            context = memory.size(1)
+            continue
         if compact_queries and i == len(net.icl) - 1:
             return block(rows[:, context:], rows[:, :context], packed=True)
         rows = block(rows, context=context, packed=compact_queries)

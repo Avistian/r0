@@ -133,6 +133,29 @@ def pack(
         raise ValueError("episode shape exceeds configured context/query/feature caps")
     if len(view.classes) > config.max_classes:
         raise ValueError("declared class count exceeds configured cap")
+    return _pack_rows(view, device, c if all_categories else config.category_capacity)
+
+
+def pack_monitor(view: PredictorView) -> Packed:
+    """Prepare a bounded offline inference view, with queries outside the support budget.
+
+    The training packers retain the 60,000 total row limit. The local validation
+    reader may score up to 128 additional queries against 60,000 context rows.
+    """
+    if type(view) is not PredictorView:
+        raise TypeError("validation requires a predictor view without query targets")
+    if not (
+        0 < view.context_count <= 60000
+        and 0 < len(view.queries) <= 128
+        and 0 < len(view.features) <= 256
+        and len(view.classes) <= 10
+    ):
+        raise ValueError("outside the local monitoring envelope")
+    return _pack_rows(view, torch.device("cpu"), LearnerConfig().category_capacity)
+
+
+def _pack_rows(view: PredictorView, device: torch.device, category_limit: int) -> Packed:
+    c, f = len(view.context), len(view.features)
     rows = view.context + view.queries
     numbers = np.zeros((len(rows), f), dtype=np.float32)
     row_ids = tuple(row.id for row in rows)
@@ -144,8 +167,7 @@ def pack(
         observed = [row.values[j] for row in view.context if row.values[j] is not None]
         if feature.kind == "categorical":
             counts = Counter(cast(list[str], observed))
-            limit = c if all_categories else config.category_capacity
-            vocabulary = sorted(counts, key=lambda x: (-counts[x], x))[:limit]
+            vocabulary = sorted(counts, key=lambda x: (-counts[x], x))[:category_limit]
             mapping = {value: i + 3 for i, value in enumerate(vocabulary)}
             for i, row in enumerate(rows):
                 value = row.values[j]

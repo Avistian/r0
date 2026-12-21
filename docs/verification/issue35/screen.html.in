@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>Which architecture should r0 scale? · Frozen mixture study</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#172e3e;--muted:#506777;--teal:#007267;--line:#c8d6dc;--paper:#f5f8fa;--win:#00796b;--lose:#aa3e33;--mix:#956100}
+body{margin:0;color:var(--ink);font:16px/1.53 system-ui,sans-serif;background:var(--paper);font-variant-numeric:tabular-nums}
+main{width:min(1120px,93%);margin:0 auto 48px}
+header{padding:28px 0 16px}
+h1,h2,h3,p{margin:0 0 10px}
+h1{font:700 clamp(29px,4vw,47px)/1.08 Georgia,serif;letter-spacing:-.03em}
+h2{font-size:23px;line-height:1.28;letter-spacing:-.025em}
+h3{font-size:17px}
+p{max-width:83ch}
+header p{font-size:17px}
+small,.small{font-size:14px;color:var(--muted)}
+.kicker{font-size:12px;letter-spacing:.13em;text-transform:uppercase;font-weight:750;color:var(--teal);margin-bottom:10px}
+section,.box{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px;margin-bottom:16px}
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+button,select{border:1px solid #aebfc6;border-radius:8px;background:white;color:var(--ink);font:600 14px system-ui;padding:9px 13px;cursor:pointer;min-height:39px}
+button:hover,select:hover{border-color:var(--teal);background:#effaf8}
+button[aria-pressed=true]{color:white;background:#154656;border-color:#154656}
+button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #168bc0;outline-offset:3px}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:8px}
+.metrics div{background:#eaf3f3;border-radius:10px;padding:12px 15px;min-width:0}
+.metrics strong{font-size:25px;display:block;font-weight:680;letter-spacing:-.02em}
+.metrics span{font-size:13px;font-weight:550;color:#315563}
+.grid{display:grid;grid-template-columns:1.3fr 1fr;gap:22px;align-items:start}
+.grid>div{min-width:0}
+svg{display:block;width:100%;height:auto}
+figure{margin:12px 0}
+#scatter circle{cursor:pointer;stroke:white;stroke-width:1.1;fill-opacity:.82}
+#scatter circle:hover{stroke:#172e3e;stroke-width:2}
+.details{border-left:3px solid #3e827e;padding:3px 0 0 18px}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:10px 0}
+td,th{padding:7px 4px;text-align:right;border-bottom:1px solid #e4eaed}
+th{font-size:13px;color:var(--muted)}
+td:first-child,th:first-child{text-align:left}
+#summary{font-size:15px;margin-top:12px}
+#caption{font-size:14px;min-height:23px}
+.legend{display:flex;gap:13px;flex-wrap:wrap;font-size:13px;font-weight:650;margin-top:3px}
+.legend span:before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;background:currentColor}
+label{display:flex;align-items:center;gap:7px;font-weight:600;font-size:14px}
+@media(max-width:520px){#scatter text{font-size:16px}.controls label{flex:1;justify-content:space-between}}
+details{border-top:1px solid var(--line);padding-top:12px;margin-top:16px}
+summary{font-weight:700;cursor:pointer;color:var(--teal);margin-bottom:12px}
+.callout{padding:13px 15px;border-radius:8px;background:#fcf4e3;color:#704519;font-size:14px}
+footer{padding:6px;color:var(--muted);font-size:14px}
+@media(max-width:850px){.metrics{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}.details{padding-left:12px}}
+@media(max-width:520px){header{padding-top:20px}section{padding:14px}table{font-size:12px}th{font-size:12px}.metrics div{padding:9px}.metrics strong{font-size:22px}button,select{padding:8px 10px}#scatter{font-size:16px}.scroll{overflow-x:auto}.scroll svg{min-width:700px}}
+@media print{body{background:white}main{width:100%}section,figure,.grid{break-inside:avoid}.controls button[aria-pressed=false]{display:none}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="kicker">r0 &nbsp; / &nbsp; Study 35 &nbsp; / &nbsp; 20 December 2026</div>
+<h1>Which tabular transformer should r0 scale?</h1>
+<p>Keep the control. Interleaving led by only <b>0.00077 Skill</b> and changed sign across seeds.
+Carry the control, interleaving and latent rows into the next width check.</p>
+<div class="small">Frozen #367 draw · 10,000 synthetic tables · 5,000 updates per run · 2 seeds · 48 development datasets</div>
+</header>
+<section>
+<h2>Compare a challenger with the TabICL-like control</h2>
+<div class="controls" id="arms" role="group" aria-label="Challenger">
+<button data-arm="axial" aria-pressed="true">B &nbsp; Interleaved attention</button>
+<button data-arm="latent-row" aria-pressed="false">C1 &nbsp; Latent rows</button>
+<button data-arm="induced-icl" aria-pressed="false">C2 &nbsp; Compressed context</button>
+</div>
+<p class="small" id="method"></p>
+<div class="metrics" aria-live="polite">
+<div><span>Control Skill</span><strong id="baseline"></strong></div>
+<div><span>Challenger Skill</span><strong id="score"></strong></div>
+<div><span>Difference</span><strong id="delta"></strong></div>
+<div><span>Paired 95% interval</span><strong id="ci" style="font-size:19px;padding:5px 0"></strong></div>
+</div>
+<p id="caption"></p>
+<div class="grid">
+<div>
+<h3>Do the two seeds agree?</h3>
+<p class="small">Each dot is one dataset. The upper right favors the challenger on both seeds. Select a dot to inspect its errors.</p>
+<div class="legend"><span id="win" style="color:var(--win)"></span><span id="mix" style="color:var(--mix)"></span><span id="lose" style="color:var(--lose)"></span></div>
+<svg id="scatter" viewBox="0 0 540 345" role="img" aria-label="Paired differences from control on each dataset"></svg>
+<small>The filters affect the plot and example only. The scores above always use all 48 datasets.</small>
+</div>
+<div class="details">
+<div class="controls">
+<label for="task">Task<select id="task"><option value="">All tasks</option><option value="binary">Binary</option><option value="multiclass">Multiclass</option><option value="regression">Regression</option></select></label>
+<label for="row">Dataset<select id="row"></select></label>
+</div>
+<div class="controls">
+<button id="best">Highest Δ Skill</button><button id="worst">Lowest Δ Skill</button>
+</div>
+<div aria-live="polite">
+<h3 id="title"></h3>
+<div id="shape" class="small"></div>
+<table>
+<thead><tr><th id="error"></th><th>Control</th><th id="arm"></th><th>Δ Skill</th></tr></thead>
+<tbody id="body"></tbody>
+</table>
+<p id="summary"></p>
+</div>
+<p class="small">Skill = (constant error − model error) / (constant error + model error).
+The constant uses context label frequencies or the context mean. Both errors zero gives zero Skill.</p>
+</div>
+</div>
+</section>
+<section>
+<div class="kicker">The comparison rule</div>
+<h2>What would justify replacing the control?</h2>
+<p>A challenger must gain at least 0.01 overall, lose at most 0.02 in any task type and stay within 64 GiB at 10,240 × 512. All fit. None earns promotion. Keep all models within 0.01 of the best for confirmation.</p>
+<figure class="scroll">@@EFFECTS@@</figure>
+<p class="small">First average paired Skill differences within each task, then weight all three tasks equally. Intervals use 10,000 resamples within task, with both seeds kept together. They describe uncertainty over datasets. Two seeds give limited evidence about training variability.</p>
+</section>
+<section>
+<div class="kicker">Why the first experiment failed</div>
+<h2>Falling loss hid nearly constant predictions</h2>
+<p>Seven of eight regressors ignored most query variation. Shuffling which context row received each label barely changed their errors. We excluded all eight runs, selected a common FP32 Muon and cosine schedule on synthetic examples and restarted all models from their paired initial weights.</p>
+<figure class="scroll">@@REPAIR@@</figure>
+<p>On the real regression tasks, near-constant outputs fell from <b>84 of 96</b> dataset–model pairs to <b>zero</b>. All eight models also passed on a second set of synthetic windows with GPU and CPU inference.</p>
+<p class="small">Spread below 0.001 of the query target standard deviation counted as near-constant. The repair changed several training settings. It cannot isolate the effect of the optimizer alone.</p>
+</section>
+<section>
+<div class="kicker">What remains weak</div>
+<h2>Check minority recall alongside calibration</h2>
+<p>On 16 imbalanced binary datasets, the minority label made up 9.57% of queries on average. Models predicted that label on only 2.53–2.86%. The control ranked cases better after training, with mean ROC AUC rising from 0.508 to 0.787. Its default decision rule still caught just 14.1% of minority examples.</p>
+<details><summary>Inspect classification confidence</summary>
+<figure class="scroll">@@CALIBRATION@@</figure>
+<p class="small">Each dataset and seed has equal mass. Empty bins have no dot. High confidence can coexist with poor minority recall.</p>
+</details>
+<details><summary>Inspect regression residuals</summary>
+<figure class="scroll">@@RESIDUALS@@</figure>
+<p class="small">These bars show probability mass. The bins have different widths. The compressed-context model has the widest 90% intervals and highest normalized error.</p>
+</details>
+</section>
+<section>
+<div class="kicker">A100 80 GB · One table at a time</div>
+<h2>What changed at 10,240 rows × 512 features?</h2>
+<div style="overflow:auto">
+<table>
+<thead><tr><th>Layout</th><th>Train</th><th>Predict</th><th>Peak allocated</th><th>MFU</th></tr></thead>
+<tbody>
+<tr><td>A · Control</td><td>847 ms</td><td>227 ms</td><td>3.33 GiB</td><td>1.67%</td></tr>
+<tr><td>B · Interleaved</td><td>869 ms</td><td>236 ms</td><td>5.83 GiB</td><td>1.62%</td></tr>
+<tr><td>C1 · Latent rows</td><td>714 ms</td><td>196 ms</td><td>3.33 GiB</td><td>1.11%</td></tr>
+<tr><td>C2 · Compressed context</td><td>844 ms</td><td>226 ms</td><td>3.33 GiB</td><td>1.46%</td></tr>
+</tbody>
+</table>
+</div>
+<p class="small">The table averages timing and model FLOP utilization (MFU) across the two specialists and reports the larger peak. Three measurements per head after warmup. Latent rows saved time on wide inputs but took longest on the narrower frozen training stream.</p>
+<div class="callout"><b>All four missed the 30% MFU floor.</b> This screen used small models and short, synthetic capacity checks. Actual training used 768 labeled rows and 256 queries per view. Production throughput and accuracy at longer contexts remain open.</div>
+<details><summary>Inspect the training and cost assumptions</summary>
+<p>Each model uses width 48, four heads, two column blocks, two row blocks and four in-context learning blocks. Each layout has a separate classification and regression network. A and B have 3.32 million trainable parameters across both networks, C1 has 3.32 million and C2 has 3.52 million.</p>
+<p>Each seed saw the same 10,000 synthetic tables twice, using disjoint rows for each pass. Every training step used four views. We held the data, shared initial weights and schedule fixed across layouts.</p>
+<p>Across both screens, hardware checks and the repair pilot, 23 reservations used $39.99 of the $50 cap. The 21 reported worker durations imply $15.40 in compute. Reservations include failed attempts. Neither amount is an invoice.</p>
+</details>
+</section>
+<footer>r0 · One frozen mixture · Development results only · All figures use dataset aggregates. This page works offline. Dataset numbers follow the 48 retained splits in the reproduction guide.</footer>
+</main>
+<script type="application/json" id="evidence">@@DATA@@</script>
+<script>
+"use strict";
+const el=id=>document.getElementById(id);
+const {cells,rows}=JSON.parse(el("evidence").textContent);
+const names={"axial":"B","latent-row":"C1","induced-icl":"C2"};
+const methods={
+  "axial":"B alternates column and row attention twice. The control completes both column passes first.",
+  "latent-row":"C1 uses 16 evolving states per row to read all features. The control updates the full row.",
+  "induced-icl":"C2 compresses the labeled context to 512 states after the first read. The control keeps every labeled row."
+};
+const signed=(x,d=5)=>(x>0?"+":"")+x.toFixed(d);
+function skill(r,k,s){
+  const a=Number(r.simple),b=Number(r[k+"_"+s]);
+  return a+b ? (a-b)/(a+b) : 0;
+}
+const mean=a=>(a[0]+a[1])/2;
+let arm="axial",chosen,points;
+function refresh(reset=false){
+  document.querySelectorAll("[data-arm]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.arm===arm));
+  const effect=cells[arm].vs_control;
+  el("method").textContent=methods[arm];
+  el("baseline").textContent=cells.tabicl.skill.overall.toFixed(5);
+  el("score").textContent=cells[arm].skill.overall.toFixed(5);
+  el("delta").textContent=signed(effect.overall);
+  el("ci").textContent=effect.ci95.map(x=>signed(x,4)).join(" to ");
+  el("caption").textContent=cells[arm].decision.checks.task_floor ?
+    "The lead changes sign across seeds. Retain for confirmation at a second width." :
+    "Both seeds lose to the control. Multiclass and regression both breach the task limit.";
+  points=rows.filter(r=>!el("task").value||r.task===el("task").value).map(r=>{
+    const d=[36701,36702].map(s=>skill(r,arm,s)-skill(r,"tabicl",s));
+    const cat=Math.min(...d)>0?"win":Math.max(...d)<0?"lose":"mix";
+    return {r,d,cat,avg:mean(d)};
+  });
+  const labels={win:"Both better",mix:"Split",lose:"Both worse"};
+  Object.keys(labels).forEach(k=>el(k).textContent=labels[k]+" · "+points.filter(p=>p.cat===k).length);
+  el("row").replaceChildren(...points.map(p=>new Option("#"+p.r.number,p.r.number)));
+  if(reset||!points.find(p=>p.r.number===chosen)) extreme(1);
+  else select(chosen);
+}
+function extreme(direction){
+  const top=points.reduce((a,b)=>direction*(a.avg-b.avg)>0?a:b);
+  select(top.r.number);
+}
+function select(number){
+  chosen=number;
+  el("row").value=number;
+  const {r,d,avg,cat}=points.find(p=>p.r.number===chosen);
+  const title=r.task[0].toUpperCase()+r.task.slice(1);
+  el("title").textContent="Dataset "+number+" · "+title;
+  el("shape").textContent=r.features+" features · "+r.context+" context · "+r.queries+" queries";
+  const metric=r.task==="regression"?"RMSE":"Brier";
+  el("error").textContent="Seed · "+metric;
+  el("arm").textContent=names[arm];
+  el("body").replaceChildren(...[36701,36702].map((s,i)=>{
+    const tr=document.createElement("tr");
+    const fmt=v=>Number(v).toPrecision(5);
+    for(const v of [s,fmt(r["tabicl_"+s]),fmt(r[arm+"_"+s]),signed(d[i])]){
+      tr.insertCell().textContent=v;
+    }
+    return tr;
+  }));
+  const detail={win:"Both seeds improve.",mix:"The seeds disagree.",lose:"Both seeds favor the control."};
+  el("summary").textContent="Mean change "+signed(avg)+". "+detail[cat]+" Constant "+metric+" "+Number(r.simple).toPrecision(5)+".";
+  plot();
+}
+function plot(){
+  const svg=el("scatter"),ns="http://www.w3.org/2000/svg";
+  svg.replaceChildren();
+  function draw(tag,attrs,label){
+    const item=document.createElementNS(ns,tag);
+    for(const [k,v] of Object.entries(attrs)) item.setAttribute(k,v);
+    if(label) item.textContent=label;
+    svg.append(item);
+    return item;
+  }
+  const m=Math.max(.02,Math.ceil(100*Math.max(...points.flatMap(p=>p.d.map(Math.abs))))/100);
+  const x=v=>289+206*v/m, y=v=>154-131*v/m;
+  const txt=(a,b,s,style={})=>draw("text",{x:a,y:b,"font-size":13,"text-anchor":"middle",fill:"#486475",...style},s);
+  for(const z of [-1,-.5,0,.5,1]){
+    const v=z*m,c=z?"#dce4e7":"#728d9b",n=v?signed(v,3):"0";
+    draw("path",{d:"M"+x(v)+" 23V285 M83 "+y(v)+"H495",stroke:c,"stroke-width":z?1:1.6});
+    txt(x(v),305,n);
+    txt(75,y(v)+4,n,{"text-anchor":"end"});
+  }
+  txt(289,333,"Skill difference · Seed 36701");
+  txt(17,154,"Seed 36702",{transform:"rotate(-90 17 154)"});
+  const sorted=[...points].sort((a,b)=>Number(a.r.number===chosen)-Number(b.r.number===chosen));
+  for(const p of sorted){
+    const [a,b]=p.d,active=p.r.number===chosen;
+    if(active) draw("circle",{cx:x(a),cy:y(b),r:11,fill:"#1e3549","pointer-events":"none"});
+    const dot=draw("circle",{cx:x(a),cy:y(b),r:active?7:5,fill:"var(--"+p.cat+")","data-number":p.r.number});
+    const tip=document.createElementNS(ns,"title");
+    tip.textContent="Dataset "+p.r.number+" · "+p.r.task+" · "+signed(p.avg);
+    dot.append(tip);
+    dot.addEventListener("click",()=>select(p.r.number));
+  }
+}
+document.querySelectorAll("[data-arm]").forEach(b=>b.onclick=()=>{arm=b.dataset.arm;refresh(true)});
+el("task").onchange=()=>refresh(true);
+el("row").onchange=e=>select(e.target.value);
+el("best").onclick=()=>extreme(1);
+el("worst").onclick=()=>extreme(-1);
+refresh(true);
+</script>
+</body>
+</html>

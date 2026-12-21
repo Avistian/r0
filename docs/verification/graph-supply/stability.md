@@ -49,9 +49,9 @@ A stage transition loads weights only and resets optimization.
 A pair can be saved only at a clean boundary for both specialists. Verify
 that the seed, offset, stage and input plan match. Preserve independent
 steps, consumed tables, moments and monitor state. Commit the checkpoint
-before publishing its digest and cursor in an atomic manifest. Retain the
-previous generation so an interrupted write need not consume the last
-working copy. Load with weights-only deserialization. Never treat a
+before publishing its digest and cursor in an atomic manifest. Keep
+three generations and use a fourth slot during replacement. Load
+with weights-only deserialization. Never treat a
 restart on a different CPU as exact until the prepared inputs match.
 A [replay check](../../../scripts/graph_supply/input_replay.py) covers
 ordered addresses, features, labels and normalization before transfer.
@@ -127,6 +127,11 @@ would still need to coordinate both heads' periodic evaluations, durable
 cross-host checkpoint storage, cursor recovery and real budget accounting.
 
 ## Paired validation in the training loop
+
+For new runs use the [fixed synthetic and local development
+checks](monitoring.md). They add a combined optimizer clock, explicit
+boundary checks and a separate set of snapshots for development review.
+The following protocol reproduces the earlier synthetic-only drills.
 
 [The classifier and regressor](../../../scripts/graph_supply/paired_session.py)
 use separate training clocks and immutable baseline scores. A training

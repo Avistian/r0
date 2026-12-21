@@ -1,0 +1,26 @@
+{
+  "archives": {
+    "alternative": 10000,
+    "different_payload_same_source": {
+      "binary to binary": 246,
+      "binary to multiclass": 2,
+      "multiclass to binary": 1,
+      "multiclass to multiclass": 171,
+      "regression to regression": 275
+    },
+    "first": 10000,
+    "same_identity": 5959,
+    "same_payload": 5959,
+    "same_source": 6654
+  },
+  "fresh_replay": {
+    "completed": 83,
+    "matched_attempts": 1108,
+    "slots": 83
+  },
+  "historical": {
+    "completed": 1632,
+    "matched_attempts": 16522,
+    "slots": 1635
+  }
+}

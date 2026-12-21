@@ -1,0 +1,79 @@
+{
+  "development": [
+    {
+      "context_cap": 2048,
+      "datasets": 9,
+      "full_length": {
+        "binary": 2,
+        "multiclass": 2,
+        "regression": 2
+      },
+      "full_length_relative_loss": 1.2035886456613516,
+      "panel": "52c502c7041283e6b661db3758afc0502adfad4934be131a8abe93cd183e1872",
+      "queries": 128,
+      "scope": "fast",
+      "seconds": 2.000791443999333,
+      "short_length_relative_loss": null,
+      "splits": 2,
+      "with_handoff_s": 4.425283795004361
+    },
+    {
+      "context_cap": 4096,
+      "datasets": 48,
+      "full_length": {
+        "binary": 20,
+        "multiclass": 2,
+        "regression": 7
+      },
+      "full_length_relative_loss": 2.0001691233411623,
+      "panel": "d31840e39c486cc91a005547f24cb507e99c6c55c855173266ace3e3c063ce6b",
+      "queries": 128,
+      "scope": "A",
+      "seconds": 26.742556522003724,
+      "short_length_relative_loss": 1.3237578980868465,
+      "splits": 2,
+      "with_handoff_s": 29.304790836002212
+    },
+    {
+      "context_cap": 10000,
+      "datasets": 48,
+      "full_length": {
+        "binary": 14,
+        "multiclass": 1,
+        "regression": 6
+      },
+      "full_length_relative_loss": 2.080509432410924,
+      "panel": "40c5f6eb3a443e182a00f684998b30c59665c7eb3f3385cdb2777a429e4b4a19",
+      "queries": 128,
+      "scope": "B",
+      "seconds": 71.5236395069951,
+      "short_length_relative_loss": 1.46706669226043,
+      "splits": 2,
+      "with_handoff_s": 74.07206952399429
+    },
+    {
+      "context_cap": 60000,
+      "datasets": 48,
+      "full_length": {
+        "binary": 4,
+        "multiclass": 1
+      },
+      "full_length_relative_loss": 3.6302782717058157,
+      "panel": "3e1ef27adeaaef9397145785e7a4e2bf138a3d10c316dd0fc50278ba79cc9abe",
+      "queries": 128,
+      "scope": "C",
+      "seconds": 490.5987188200015,
+      "short_length_relative_loss": 1.5172424849669595,
+      "splits": 2,
+      "with_handoff_s": 493.15319482199993
+    }
+  ],
+  "purpose": "untrained CPU fixture only",
+  "synthetic": {
+    "buckets": 12,
+    "panel": "f074ea08b420e2751d41689ed5a2ad1df3a62e0932d7820d75b9aed79f66c4c6",
+    "questions": 256,
+    "seconds": 124.52228613499756
+  },
+  "weights": "57a13f4e57b81646e171035c7d511ae8be7ea063b855837f43249718fab5d29a"
+}
