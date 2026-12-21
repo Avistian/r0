@@ -97,3 +97,24 @@ def test_matched_comparison_uses_only_exact_points_and_same_start(prices: Any) -
             list(compare.aligned(left, [dict(right[0], **{key: "other"}), *right[1:]], anchors))
     with pytest.raises(ValueError, match="anchor"):
         list(compare.aligned(left, [right[0], right[1], right[-1]], anchors))
+
+
+def test_measured_windows_count_examples_and_exposed_wait(prices: Any) -> None:
+    timing = import_module("rehearsal.timings")
+    rows = [
+        dict(rows=n, width=f, count=b, model_s=3, wait_s=1, peak_gib=peak)
+        for n, f, b, peak in ((512, 16, 3, 60), (1024, 32, 1, 62), (2048, 64, 2, 70))
+    ]
+    first, last = timing.measured_windows("A", rows, [4, 2])
+    assert first["mean_rows"] == 640
+    assert first["mean_width"] == 20
+    assert first["mean_cells"] == 14336
+    assert first["wait_fraction"] == 0.25
+    assert first["start"] == 0
+    assert first["peak_gib"] == 62
+    assert last["end"] == 6
+    assert last["mean_cells"] == 2048 * 64
+    with pytest.raises(ValueError, match="window"):
+        timing.measured_windows("A", rows, [3, 1, 1, 1])
+    with pytest.raises(ValueError, match="window"):
+        timing.measured_windows("A", rows, [4, 3])

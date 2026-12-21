@@ -121,6 +121,50 @@ def dispatch(summary):
     return check
 
 
+def measured_windows(stage, updates, lengths):
+    """Measure the actual input trajectory, including a partial series of whole windows."""
+    result = []
+    i = 0
+    start = 0
+    for target in lengths:
+        if i == len(updates):
+            break
+        first = i
+        n = rows = width = cells = 0
+        while n < target and i < len(updates):
+            r = updates[i]
+            n += r["count"]
+            rows += r["rows"] * r["count"]
+            width += r["width"] * r["count"]
+            cells += r["rows"] * r["width"] * r["count"]
+            i += 1
+        if n != target or n <= 0:
+            raise ValueError("unmatched measurement window")
+        group = updates[first:i]
+        wait = sum(x["wait_s"] for x in group)
+        active = wait + sum(x["model_s"] for x in group)
+        result.append(
+            dict(
+                stage=stage,
+                start=start,
+                end=start + n,
+                tables=n,
+                batches=i - first,
+                mean_rows=rows / n,
+                mean_width=width / n,
+                mean_cells=cells / n,
+                active_s=active,
+                wait_fraction=wait / active,
+                peak_gib=max(x["peak_gib"] for x in group),
+                fill_fraction=sum(65 <= x["peak_gib"] <= 72 for x in group) / len(group),
+            )
+        )
+        start += n
+    if i != len(updates) or not result:
+        raise ValueError("unexpected measurement window")
+    return result
+
+
 def stage(root, jobs):
     service = Service()
     records = []
@@ -190,6 +234,7 @@ def stage(root, jobs):
         max_loss=max(r["loss"] for r in records),
         hardware=hardware,
         dimensions=dimensions,
+        windows=measured_windows(name, records, [w.count for w in plan.selected(name)]),
         cells=cells,
         startup_s=cold,
         max_host_gib=max(j["max_host_gib"] for j in jobs),

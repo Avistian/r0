@@ -199,6 +199,7 @@ def build(root, ledgers, folder, *, through=None):
         samples = {n: paired.capture(root, None, by_total[n]) for n in paired.ANCHORS}
         emit(folder, "paired", paired.compare(by_total, samples))
     emit(folder, "inventory", series)
+    emit(folder, "windows", (row for s in stages for row in s["windows"]))
     emit(folder, "dimensions", (s["dimensions"] for s in stages))
     emit(folder, "shapes", (row for s in stages for row in s["cells"]))
     emit(folder, "attempts", costs)
