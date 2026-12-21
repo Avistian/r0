@@ -190,3 +190,34 @@ step against the [schedule](../../../scripts/rehearsal/dynamics.py).
 
 See the [shape study](size-study.md) for a separate, untrained comparison of
 changing the size distribution and changing the order of the same examples.
+
+## Is validation loss still moving?
+
+The [paired diagnostic](../../../scripts/rehearsal/paired.py) replays selected
+weight snapshots locally. It uses the common 4,096-label ceiling for every point
+and checks every original task metric before the comparison. It has no connection
+to the trainer or the stopping rules. Keep split receipts in the private run
+directory and export only aggregates.
+
+For each dataset, average the same two loss ratios before and after the
+additional training. Subtract the earlier value from the later one. Negative
+means improvement. For each of 10,000 resamples with seed 3678001, draw datasets
+with replacement within each task, keeping each pair together and retaining
+the original 29, 7 and 12 dataset counts. Average the three task means equally.
+Report the 2.5th and 97.5th percentiles. The win counts give each dataset one
+vote, so the majority may disagree with the task-weighted mean.
+
+This is a post-hoc check of sensitivity to the particular development datasets.
+The intervals describe resampling this panel. They do not measure variation
+across training seeds or provide independent evidence on the held-out tests.
+An interval spanning zero calls for caution when interpreting a small change.
+
+Run with the validated local development data and a new output file. The
+private cache lets the operator score individual completed points using
+`--at 890000 981200` without `--out` during training. A final export requires
+the entire curve and all seven anchors.
+
+```bash
+python -m rehearsal.paired --root "$root" --tables "$local_development" \
+  --threads 4 --out outputs/reading/paired.csv
+```
