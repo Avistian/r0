@@ -6,7 +6,7 @@ from graph_supply import demand
 
 from . import budget, plan
 
-TARGETS = (49_057_200, 822_400, 120_400)
+TARGETS = tuple(50 * n for n in plan.COUNTS) if budget.RISING else (49_057_200, 822_400, 120_400)
 
 
 def project(h, *, capacity, target):

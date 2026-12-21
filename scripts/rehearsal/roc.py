@@ -62,7 +62,7 @@ def pool(rows):
     )
 
 
-def measure(tables, heads):
+def measure(tables, heads, *, capture=None):
     """Compute standard scores and ROC AUC from a single prediction per split."""
     start = time.monotonic()
     rows, ranking = [], []
@@ -79,6 +79,11 @@ def measure(tables, heads):
             context=view.context_count,
         )
         rows.append(dict(**meta, **scores))
+        if capture is not None:
+            from .scorecard import diagnostics
+
+            detail = diagnostics(view.context_targets, view.classes, y, x)
+            capture.append(dict(**meta, **scores, **detail))
         if view.classes:
             ranking.append(dict(**meta, values=rank(view.classes, y, x)))
         if split == 1:
@@ -151,7 +156,8 @@ def score(path, sha, scope, *, tables):
         raise ValueError("use only the common 4096-label development curve")
     root = path.parent
     heads = dev_worker.restore(path, sha)
-    scores, rows = measure(tables, heads)
+    splits = []
+    scores, rows = measure(tables, heads, capture=splits)
     paired = root / "A.json"
     if paired.exists():
         base = json.loads(paired.read_bytes())
@@ -170,6 +176,8 @@ def score(path, sha, scope, *, tables):
             raise ValueError("different ranking on reviewed weights")
     else:
         on_track._commit(root / "roc.json", stats)
+    if not (root / "split-scores.json").exists():
+        on_track._commit(root / "split-scores.json", dict(sha256=sha, rows=splits))
     print(
         f"stage=roc snapshot={root.name} binary={stats['binary']['auc']:.6f} "
         f"multiclass={stats['multiclass']['auc']:.6f}",

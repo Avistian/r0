@@ -154,3 +154,28 @@ def test_course_joins_only_the_measured_exit_models(lesson: Any) -> None:
             lesson.check_transfer(curve, [*rows[:-1], dict(rows[-1], **change)])
     with pytest.raises(ValueError, match="transfer"):
         lesson.check_transfer(curve, rows[:-1])
+
+
+def test_second_course_prices_the_actual_rising_window_counts_and_rates(lesson: Any) -> None:
+    def timing(stage: str, tables: int) -> dict[str, Any]:
+        return dict(
+            stage=stage,
+            tables=tables,
+            model_s=1,
+            active_s=2,
+            worker_s=3,
+            flops=1e15,
+            capacity_tps=5,
+        )
+
+    full = [timing("A", 900000), timing("B", 70000), timing("C", 30000)]
+    schedule = lesson.pace(full)
+    assert [r["planned"] for r in schedule] == [45000000, 3500000, 1500000]
+    assert lesson.pace(full[:-1]) == []
+    c = lesson.clocks([], rising=True)
+    for stage, goal, peak in (("A", 600030, 8e-4), ("B", 47250, 1e-4), ("C", 20250, 2e-5)):
+        k = c[stage]["classification"]
+        assert k["control_peak"] == peak == k["reference_peak"]
+        assert k["warmup"] == pytest.approx(0.01)
+        assert k["goal"] == k["ticks"] == goal
+    assert sum(head["goal"] for step in c.values() for head in step.values()) == 1000000

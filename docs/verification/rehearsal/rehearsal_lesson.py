@@ -44,6 +44,7 @@ def check(summary, points):
     if summary["tables"] != sum(summary[k] for k in ("fits", "additional", "equal")):
         raise ValueError("inconsistent table count")
     complete = summary["curve"] == "COMPLETE"
+    expected = 81 if summary.get("version") == "rising-million-v1" else 36
     values = [int(r["tables"]) for r in points]
     if (
         summary["curve"] not in ("COMPLETE", "PARTIAL")
@@ -51,7 +52,7 @@ def check(summary, points):
         or values[0] != 0
         or values != sorted(set(values))
         or values[-1] != summary["tables"]
-        or (complete and (len(points) != 36 or values[-1] != 1_000_000))
+        or (complete and (len(points) != expected or values[-1] != 1_000_000))
     ):
         raise ValueError("missing reference points")
     if any(
@@ -175,10 +176,14 @@ def load(root):
 def pace(timings):
     """Scale successful worker seconds by stage. Keep the smaller model fixed."""
     observed = [(r["stage"], int(r["tables"])) for r in timings]
-    if observed != [("A", 981200), ("B", 16400), ("C", 2400)]:
+    if observed == [("A", 981200), ("B", 16400), ("C", 2400)]:
+        counts = (49057200, 822400, 120400)
+    elif observed == [("A", 900000), ("B", 70000), ("C", 30000)]:
+        counts = (45000000, 3500000, 1500000)
+    else:
         return []
     output = []
-    for row, planned in zip(timings, (49057200, 822400, 120400), strict=True):
+    for row, planned in zip(timings, counts, strict=True):
         model, active, worker = (float(row[k]) for k in ("model_s", "active_s", "worker_s"))
         n, work, supply = int(row["tables"]), int(row["flops"]), float(row["capacity_tps"])
         if not (0 < model <= active <= worker < math.inf and work > 0 and 0 < supply < math.inf):
@@ -201,17 +206,21 @@ def pace(timings):
     return output
 
 
-def clocks(rows):
-    """Expose the frozen v1 table budgets and compare the released per-update recipe."""
+def clocks(rows, *, rising=False):
+    """Compare frozen table budgets with the released per-update recipe."""
     output = {}
     for stage, control, reference, updates, heads in [
         ("A", 8e-4, 8e-4, 500000, [(654171, 20459), (327029, 10230)]),
         ("B", 1.25e-4, 1e-4, 40000, [(11070, 349), (5330, 171)]),
         ("C", 2.5e-5, 2e-5, 10000, [(1620, 102), (780, 50)]),
     ]:
+        if rising:
+            goals = {"A": (600030, 299970), "B": (47250, 22750), "C": (20250, 9750)}
+            heads = [(n, n) for n in goals[stage]]
+            control = reference
         output[stage] = {}
         for task, (goal, ticks) in zip(("classification", "regression"), heads, strict=True):
-            warm = max(1, round(ticks / 100))
+            warm = ticks / 100 if rising else max(1, round(ticks / 100))
             seen = steps = 0
             points = []
             for row in rows:
@@ -251,8 +260,24 @@ def clocks(rows):
 def render(root):
     data = load(root)
     data["pace"] = pace(data["timings"])
-    data["clocks"] = clocks(data["training"])
+    rising = data["summary"].get("version") == "rising-million-v1"
+    data["clocks"] = clocks(data["training"], rising=rising)
     page = (HERE / "lesson.html.in").read_text()
+    if rising:
+        page = page.replace("The million-table rehearsal", "The rising curriculum")
+        page = page.replace("The one-million-table rehearsal", "The rising curriculum")
+        page = page.replace(
+            "The rehearsal matched A and used 25% higher peaks in B and C. "
+            "That difference cannot explain why progress slowed during A.",
+            "This run uses all three released peaks. The curves coincide in relative time. "
+            "The number and size of the actual optimizer updates still differ.",
+        )
+        page = page.replace(
+            "The maximum retains these events.",
+            "The learner bounds standardized regression queries at ±32. "
+            "The unbounded targets remain in the tail statistics. "
+            "Compare raw development errors when judging the two runs.",
+        )
     for key, body in (
         ("__STYLES__", (HERE / "lesson.css").read_text()),
         (

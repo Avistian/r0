@@ -112,6 +112,10 @@ def capture(root, tables, point):
         if saved["sha256"] != sha or saved["tables"] != total:
             raise ValueError("wrong paired development anchor")
         rows = saved["rows"]
+    elif (folder / "split-scores.json").is_file():
+        from .scorecard import details
+
+        rows = details(folder, sha)
     else:
         if not tables:
             raise ValueError("missing local development scores")

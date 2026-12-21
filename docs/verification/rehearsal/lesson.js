@@ -339,5 +339,5 @@
   defs(moneyStats,[["Worker calls",d.attempts.length],["Worker hours",decimal(sum(d.attempts,"worker_seconds")/3600,2)],
     ["Modeled worker cost",money(s.worker_modeled_usd)],["Gross reserved",money(s.reserved_usd)]]);
   $("spending").append(moneyStats);
-  $("caution").textContent="The $75 ceiling covers the rehearsal. The model multiplies each timed call by the configured GPU, CPU and host memory rates. Reservations include full timeout allowances even for failed starts. Both figures differ from settled billing.";
+  $("caution").textContent="The $" + (s.version==="rising-million-v1" ? "150" : "75") + " ceiling covers the rehearsal. The model multiplies each timed call by the configured GPU, CPU and host memory rates. Reservations include full timeout allowances even for failed starts. Both figures differ from settled billing.";
 })();
