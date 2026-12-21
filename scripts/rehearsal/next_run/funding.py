@@ -8,8 +8,8 @@ from rehearsal import budget
 
 from . import policy
 
-# Keep the spending path closed until all three stages have finished.
-CONTROL = None
+# Closed control reservation prefix. Short checks can only append after this entry.
+CONTROL = "eaaeda3b639112692b4fce87623f96e4a760330c37199465d3220dacb3b4408d"
 
 
 def control_bytes(raw):
