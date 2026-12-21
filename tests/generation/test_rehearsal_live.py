@@ -68,3 +68,39 @@ def test_progress_refuses_lost_or_replayed_learner_notices(live: Any) -> None:
     m.note(message(997602, 997600, 0))
     with pytest.raises(ValueError, match="group"):
         m.note(message(997604, 997600, 0))
+
+
+def test_long_review_is_progress_without_granting_a_checkpoint(live: Any) -> None:
+    m = meter(live)
+    m.goals = [2, 4]
+    m.note(message(997602, 997600, 0))
+    m.note(message(997604, 997602, 1, norm="0.14"))
+    assert not m.note("stage=B cursor=6 section=synthetic event={}")
+    assert m.total == 997604
+    assert m.note(
+        'stage=C cursor=6 section=synthetic event={"scores": '
+        '{"binary": 0.4, "multiclass": 0.3, "regression": 0.6}}'
+    )
+    assert m.total == m.applied == 997606
+    assert m.saved == 997600
+    assert m.note("stage=validation scope=C datasets=12 seconds=65.873")
+    assert "12/48" in m.status
+    assert "66 s" in m.status
+    assert not m.note("stage=validation scope=C datasets=52 seconds=70.000")
+    assert m.saved == 997600
+    m.note("stage=C cursor=6 section=halt event={}")
+    assert m.saved == 997600
+    assert m.status == "Worker stopped"
+
+
+def test_final_review_requires_the_measured_prefix(live: Any) -> None:
+    m = meter(live)
+    m.goals = [2, 4]
+    assert not m.note(
+        'stage=C cursor=6 section=synthetic event={"scores": '
+        '{"binary": 0.4, "multiclass": 0.3, "regression": 0.6}}'
+    )
+    assert m.applied == 997600
+    assert not m.note("stage=validation scope=C datasets=1 seconds=nan")
+    assert m.note("stage=validation scope=fast datasets=4 seconds=1.5")
+    assert "4/9" in m.status

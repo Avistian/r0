@@ -114,6 +114,37 @@ class Meter:
         if total - sum(self.pending) != applied:
             raise ValueError("wrong applied count")
 
+    def reviewing(self, msg):
+        progress = re.fullmatch(
+            r"stage=validation scope=(fast|[ABC]) datasets=(\d+) seconds=(\d+(?:\.\d+)?)",
+            msg.strip(),
+        )
+        if progress:
+            scope, count, elapsed = progress.groups()
+            size = 9 if scope == "fast" else 48
+            if not (0 < int(count) <= size and math.isfinite(float(elapsed))):
+                return False
+            self.status = (
+                f"Local review · {scope} · {int(count)}/{size} datasets · {float(elapsed):.0f} s"
+            )
+            return True
+
+        # The final synthetic event occurs only after boundary() checks both
+        # optimizer totals. The last console batch notice follows the review.
+        expected = sum(self.goals)
+        prefix = f"stage={self.stage} cursor={expected} section=synthetic event="
+        if msg.startswith(prefix) and len(self.seen) == len(self.groups) - 1:
+            match = re.match(r'\{"scores": (\{[^}]+\})', msg[len(prefix) :])
+            missing = next(i for i in range(len(self.groups)) if i not in self.seen)
+            total = OFFSETS[self.stage] + expected
+            if match and self.last + self.groups[missing][-1] == total and self.total <= total:
+                scores = json.loads(match[1])
+                if set(scores) == set(trend.TASKS) and all(map(math.isfinite, scores.values())):
+                    self.total = self.applied = total
+                    self.status = "Optimizer finished · exit review pending"
+                    return True
+        return False
+
     def note(self, msg):
         if msg.startswith("stage=training group=") or msg.startswith("stage=checkpoint "):
             vals = dict(s.split("=", 1) for s in msg.split() if "=" in s)
@@ -137,6 +168,8 @@ class Meter:
             self.total, self.applied = total, applied
             self.status = "Checkpoint saved" if total == self.saved else "Training"
             return total == self.saved
+        if self.reviewing(msg):
+            return True
         if msg.startswith(("stage=local_review ", "stage=validation requesting=")):
             self.status = "Checking development data locally"
         elif msg.startswith("stage=return exit="):
