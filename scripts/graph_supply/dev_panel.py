@@ -1,7 +1,6 @@
 """Only the operator's offline evaluator imports the 48 local development tables."""
 
 import hashlib
-import json
 import math
 import time
 from collections import Counter
@@ -13,18 +12,9 @@ from mixture367.evaluate_arena import PANEL
 
 from r0.modules import comparison, model
 
+from .review_rules import CAPS, PANELS, QUERIES, SPLITS, TASKS, VERSION, digest
+
 SOURCES = "7c23f4ed6ba5fe6791aefbcdecbff14d888973b0f669129c761e0461aae8eaef"
-TASKS = ("binary", "multiclass", "regression")
-CAPS = {"fast": 2048, "A": 4096, "B": 10000, "C": 60000}
-SPLITS = (0, 1)
-QUERIES = 128
-VERSION = "arena-monitor-35-v1"
-
-
-def digest(value):
-    return hashlib.sha256(
-        json.dumps(value, separators=(",", ":"), allow_nan=False, sort_keys=True).encode()
-    ).hexdigest()
 
 
 def descriptors(scope):
@@ -144,6 +134,16 @@ def summarize(rows, scope):
     keys = [(r["number"], r["split"], r["identity"]) for r in rows]
     if len({r["identity"] for r in rows}) != len(rows):
         raise ValueError("repeated development split")
+    if digest([VERSION, scope, keys]) != PANELS[scope]:
+        raise ValueError("unapproved development splits")
+    for r in rows:
+        loss = r["rmse" if r["task"] == "regression" else "log_loss"]
+        if not (
+            0 <= loss < math.inf
+            and 0 < r["constant_loss"] < math.inf
+            and r["relative_loss"] == loss / r["constant_loss"]
+        ):
+            raise ValueError("invalid normalized development loss")
     tasks = {}
     for task in TASKS:
         group = [r for r in rows if r["task"] == task]

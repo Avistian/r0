@@ -3,16 +3,24 @@
 import re
 import time
 
-from . import campaign, event_journal, input_receipts, pinned, session_inventory, stability
+from . import (
+    campaign,
+    event_journal,
+    input_receipts,
+    on_track,
+    pinned,
+    session_inventory,
+    stability,
+)
 from . import stage_checkpoint as checkpoint
 
 
 class Session:
     """Hold reference scores per head and commit only fully consumed input windows.
 
-    Supply a versioned synthetic validation panel and a callable returning an
-    immutable set of higher-is-better metrics for (trainer, optimizer_step).
-    The caller owns the replay-checked data order and must use distinct stage roots.
+    Pass reviewer=LocalReviewer(...) to run the fixed synthetic and local
+    development gates. A versioned synthetic callback supports earlier runs.
+    The caller supplies the replay-checked order and distinct stage roots.
     """
 
     def __init__(
@@ -20,20 +28,38 @@ class Session:
         root,
         windows,
         plans,
-        validate,
+        validate=None,
         *,
-        panel,
+        panel=None,
+        reviewer=None,
         inventory=None,
         diagnostic=False,
         partial=False,
         layout=None,
         resume_run=False,
         previous=False,
+        older=False,
         clock=time.monotonic,
     ):
-        if not (callable(validate) and isinstance(panel, str) and panel.strip()):
+        self.monitor = None
+        if reviewer is not None:
+            if not callable(reviewer) or validate is not None or panel is not None:
+                raise ValueError("use only the fixed validation protocol with a reviewer")
+            panel = on_track.VERSION
+        elif panel == on_track.VERSION or any(
+            getattr(w.trainer, "review_required", False) for w in windows.values()
+        ):
+            raise ValueError("continuing a monitored stage requires a reviewer")
+        elif not (callable(validate) and isinstance(panel, str) and panel.strip()):
             raise ValueError("versioned synthetic validation required")
-        if type(previous) is not bool or previous and not resume_run:
+        if (
+            type(previous) is not bool
+            or type(older) is not bool
+            or (previous or older)
+            and not resume_run
+            or previous
+            and older
+        ):
             raise ValueError("previous checkpoint requires explicit resume")
         self.windows = windows
         self.plans = {k: dict(p, validation_panel=panel) for k, p in plans.items()}
@@ -94,7 +120,7 @@ class Session:
             raise ValueError("invalid stage folder")
         if resume_run:
             self.cursor, parent = checkpoint.restore_pair(
-                root, windows, self.plans, previous=previous
+                root, windows, self.plans, previous=previous, older=older
             )
             if not parent:
                 raise ValueError("missing stage journal parent")
@@ -105,9 +131,19 @@ class Session:
             if not all(w.trainer.reference for w in windows.values()):
                 raise ValueError("missing validation baseline")
             self.events = event_journal.Events(root)
+            if reviewer is not None:
+                self.monitor = on_track.Monitor(
+                    root,
+                    self.stage,
+                    reviewer,
+                    self._log,
+                    parent=parent,
+                    step=sum(w.step for w in windows.values()),
+                )
             self._log(
                 "restored",
                 previous=previous,
+                older=older,
                 parent_bytes=parent["bytes"],
                 torn_bytes=self.events.torn_bytes,
             )
@@ -116,9 +152,13 @@ class Session:
                 raise ValueError("fresh stage requires an empty directory")
             self.events = event_journal.Events(root)
             self.cursor = 0
-            for key in (True, False):
-                windows[key].trainer.reference = {}
-                self._evaluate(key)
+            if reviewer is not None:
+                self.monitor = on_track.Monitor(root, self.stage, reviewer, self._log)
+                self.monitor.check(windows)
+            else:
+                for key in (True, False):
+                    windows[key].trainer.reference = {}
+                    self._evaluate(key)
             self._save()
         self.last = clock()
 
@@ -145,6 +185,8 @@ class Session:
 
     def _save(self):
         journal = self.events.seal()
+        if self.monitor is not None:
+            journal["validation"] = self.monitor.marker
         if self.inventory is not None and not self.diagnostic:
             journal["prepared_tables"] = self.cursor
         entry = checkpoint.save_pair(self.root, self.windows, self.plans, journal=journal)
@@ -208,7 +250,10 @@ class Session:
                 "update", lr=w.trainer.optimizer.param_groups[0]["lr"], **row, **(source or {})
             )
             complete = w.step == target if goal is None else w.tables == goal
-            if row["stepped"] and (w.step % stability.VALIDATE_STEPS == 0 or complete):
+            if row["stepped"] and self.monitor is not None:
+                if self.monitor.check(self.windows):
+                    self.due = True
+            elif row["stepped"] and (w.step % stability.VALIDATE_STEPS == 0 or complete):
                 self._evaluate(head)
             return row
         except Exception as exc:
@@ -233,6 +278,14 @@ class Session:
                 or sum(w.tables for w in self.windows.values()) != self.cursor
             ):
                 raise ValueError("input cursor mismatch")
+            if self.monitor is not None and all(
+                w.step == self.plans[k]["steps"]
+                if self.inventory is None
+                else w.tables == self.inventory.goal(k)
+                for k, w in self.windows.items()
+            ):
+                self.monitor.check(self.windows, final=True)
+                self.due = True
             if end or self.due or self.clock() - self.last >= stability.CHECKPOINT_S:
                 self._save()
         except Exception as exc:
