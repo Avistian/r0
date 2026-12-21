@@ -27,19 +27,27 @@ fingerprints of all six runs to their original 0, 5k and 10k scores.
 It checks each panel, task count, aggregate and the two-increase stop
 rule. Development metrics and data do not enter the accelerator archive.
 
-When the six endpoints are available, the following also checks their
-inputs to the decision. Relative checkpoints 0, 2,500 and 5,000 denote
+The following checks the six sets of inputs to the decision. Relative checkpoints 0, 2,500 and 5,000 denote
 cumulative updates 10,000, 12,500 and 15,000.
 
 ```bash
 python -m architecture35.watch verify --endpoint "$V/extended"
 python -m architecture35.report verify "$V/extended"
+python -IS "$V/worker_clocks.py" "$V/extended"
 python -m architecture35.endpoints "$V" --out "$TEMP/changes.json"
 cmp "$TEMP/changes.json" "$V/extended/changes.json"
 python "$EV/course/paired_changes.py" "$V/medium/errors-10000.csv" "$V/extended/errors-5000.csv" --intervals
 ```
 
-The standalone calculation reads the anonymous error tables. For
+The [timing calculation](worker_clocks.py) checks the training
+time, memory, FLOPs and update count against the anonymous intervals.
+It includes startup and dispatch tracing in the totals. Each
+steady-state observation is one complete 100-update interval after
+the first 100 updates. Variation also reflects different table widths.
+See the separate [timing experiment](review-timing.md) for the cost of
+transferring and reviewing a trained control locally.
+
+The standalone classroom calculation reads the anonymous error tables. For
 both layouts, compare `lead`, `seed_leads`, `ci95` and `ci9875`
 against `vs_control` in the decision file. The last interval is the
 family interval for this second look. It uses 10,000 resamples within
@@ -202,12 +210,26 @@ checks invalidate the segment even if it had previously saved weights.
 
 For each cell set `FIRST`, `MID` and `FINAL` to the folders containing
 the initial state, 2,500-step checkpoint and final state. A single
-segment can contain all three. No private query files enter the public
-release. Repeat the development command with `--replay` to check the
-raw predictions against the original targets without predicting again.
+segment can contain all three. Three clients stopped during setup
+before any remote training call. Their reservations remain in
+`attempts.csv` even though they wrote no checkpoint or result.
+For `axial-36701` and both `latent-row` seeds the first returned
+segment is `-02`. For the others it is `-01`. Use the segments with
+returned results for the recovery check. Preserve all submissions
+for the separate accounting check.
+
+No private query files enter the public release. The second pass
+checks the raw predictions against the original targets without
+predicting again.
 
 ```bash
 export CUDA_VISIBLE_DEVICES=""
+mkdir -p "$EXT/recoveries"
+segments=()
+for d in "$EXT/cloud/$KEY-"*; do
+  if [ -f "$d/result.json" ]; then segments+=("$d"); fi
+done
+python "$V/continuation_recovery.py" --out "$EXT/recoveries/$KEY.csv" "${segments[@]}"
 python -m architecture35.confirm --folder "$FINAL" --cache "$EXT/prepared" \
   --out "$EXT/confirm/$KEY.json"
 python -m architecture35.watch measure --folder "$FINAL" --tables "$TABLES" \
@@ -218,15 +240,17 @@ for step in 0 2500 5000; do
     2500) folder=$MID ;;
     5000) folder=$FINAL ;;
   esac
-  python -m architecture35.evaluate --profile medium --extend --steps 5000 \
-    --method muon --step "$step" --folder "$folder" --arm "$ARM" --seed "$SEED" \
-    --tables "$TABLES" --out "$EXT/eval/$KEY-$step"
+  for mode in "" "--replay"; do
+    python -m architecture35.evaluate --profile medium --extend --steps 5000 \
+      --method muon --step "$step" --folder "$folder" --arm "$ARM" --seed "$SEED" \
+      --tables "$TABLES" --out "$EXT/eval/$KEY-$step" $mode
+  done
 done
 ```
 
-To reproduce a fast check from the earlier run pass step 0, 5000 or
-10000 to `watch measure`
-using the corresponding parent segment and a fresh output directory.
+To reproduce a fast check from the earlier run, pass step 0, 5000 or
+10000 to `watch measure` with the corresponding parent segment and
+a fresh output directory.
 Allow for different timing. The public preflight seal covers the
 recorded receipts, including their original durations.
 
@@ -244,6 +268,7 @@ byte. The public part cannot establish which private inputs ran.
 RELEASE="$EXT/released"
 python -m architecture35.report build --root "$EXT" --survey "$SURVEY" \
   --ledgers "$LEDGERS" --tables "$TABLES" --out "$RELEASE"
+python "$V/worker_clocks.py" "$RELEASE" --root "$EXT"
 python -m architecture35.costs --root "$EXT" --ledgers "$LEDGERS" \
   --profile medium --extend --out "$EXT/rebuilt-costs"
 python "$V/isolation.py" --root "$EXT" --release "$RELEASE" \
