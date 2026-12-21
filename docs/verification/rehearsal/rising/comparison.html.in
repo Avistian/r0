@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'">
+<title>r0 · Two one-million-table runs</title>
+<style>__STYLES__</style>
+</head>
+<body>
+<header>
+<div class="wrap top"><a class="brand" href="#top"><b>r0</b> <span>Training notebook</span></a>
+<nav><a href="#measure">Learning</a><a href="#size">Curriculum</a><a href="#cost">Cost</a></nav>
+</div>
+</header>
+<main id="top" class="wrap">
+<p class="caps flag"><span>Two runs · One seed each · 48 datasets</span><span id="status"></span></p>
+<h1>What changed after a million tables?</h1>
+<p class="lede" id="reading"></p>
+<dl class="facts" id="headline"></dl>
+<p class="caption">Both runs started from the same weights. Each trained a pair of small transformers, one for classification and one for regression. The model weights, training inputs and progress counters stayed separate.</p>
+<p class="links"><a href="Development.html">Control notebook</a><a href="Rising/Development.html">Rising notebook</a><a href="SizeStudy.html">Size scenarios</a></p>
+
+<section id="measure">
+<div class="heading"><span>01</span><div><h2>Did the second recipe learn more?</h2>
+<p>Compare the same held-out queries with up to 4,096 labeled examples at every point. Each dot is an evaluated checkpoint. A line between two dots only connects the observations.</p></div></div>
+<div class="paper">
+<div class="tools"><label>Metric <select id="metric"></select></label>
+<div class="selects" id="zoom"><button type="button" value="0">All tables</button><button type="button" value="650000">After 650k</button><button type="button" value="970000">Last 30k</button></div></div>
+<div class="key"><b>Control</b><b>Rising</b><span id="direction"></span></div>
+<svg id="trend" role="img"></svg>
+<div class="slider"><label for="point">Matched checkpoint</label><input id="point" type="range" min="0" max="6" step="1" value="6"><output id="count" for="point"></output></div>
+<dl id="readout" class="facts"></dl>
+<p class="caption" id="delta"></p>
+</div>
+<p class="caption">The primary score is relative loss. The evaluator divides error by the error of a context-only constant, averages splits within each dataset, then gives binary, multiclass and regression equal weight. Lower is better. A value of 1 matches the constant. The 95% intervals resample paired datasets within tasks 10,000 times and preserve both splits together. They describe sensitivity to the development datasets. Training-seed uncertainty remains unknown.</p>
+<details><summary>Inspect all seven common checkpoints</summary><div id="common"></div></details>
+</section>
+
+<section id="earlier">
+<div class="heading"><span>02</span><div><h2>How does this compare to 15k?</h2>
+<p>Both earlier checkpoints use the same local evaluator as the two new runs. The older 15k refers to optimizer updates. The million refers to tables. A larger batch can produce fewer updates over more data.</p></div></div>
+<div id="references"></div>
+<p class="caption">Skill is the improvement over the context-only constant divided by the sum of errors, with Brier score for classification and RMSE for regression. Higher is better. The AUC uses one-vs-rest scores where both classes occur among the queries. The minority class is defined by the labeled context.</p>
+<div class="tools">
+<label>Earlier result <select id="earlier-arm"><option value="control">Control</option><option value="15k-36701">15k · 36701</option><option value="15k-36702">15k · 36702</option></select></label>
+<label>Later result <select id="later-arm"><option value="rising">Rising</option><option value="control">Control</option></select></label>
+</div>
+<div id="detail"></div>
+<p class="caption">Positive differences favor the later run for accuracy, R², AUC, recall and skill. Negative differences favor it for losses and RMSE. Undefined comparisons stay out of both sides. The secondary readings are exploratory. Each regression dataset has its own units, so large-scale datasets dominate mean RMSE.</p>
+<details><summary>Do a few datasets dominate the mean?</summary>
+<p>Each bar shows the change in relative loss for one development dataset, rising minus control. Green favors the rising recipe. Orange favors the control. Dataset numbers follow the frozen panel.</p><div id="by-dataset"></div></details>
+</section>
+
+<section id="size">
+<div class="heading"><span>03</span><div><h2>Which tables did the model see?</h2>
+<p>The control used 98.12%, 1.64% and 0.24% of its tables in A, B and C. The second recipe used 90%, 7% and 3%. The expected rows and columns increase within every stage. Random batches still include small and large tables.</p></div></div>
+<div class="paper">
+<div class="tools"><label>Window average <select id="size-field">
+<option value="mean_rows">Rows per table</option><option value="mean_width">Predictors per table</option><option value="mean_cells">Cells per table</option>
+<option value="wait_fraction">Exposed wait fraction</option><option value="peak_gib">Peak GiB</option><option value="fill_fraction">Batches in 65–72 GiB band</option>
+</select></label>
+<div class="selects" id="stage"><button type="button" value="A">Stage A</button><button type="button" value="B">Stage B</button><button type="button" value="C">Stage C</button></div></div>
+<div class="key"><b>Control</b><b>Rising</b><span>Fraction of this stage completed</span></div><svg id="shape" role="img"></svg><p class="caption" id="size-note"></p></div>
+<div id="observed"></div>
+<p class="caption">Long and wide means at least 25,000 rows and 256 predictors together. The count excludes untrained memory qualification tensors.</p>
+<div id="origins"></div>
+<p id="distinct"></p>
+<p class="caption">An accepted Graph SCM fit can supply at most four disjoint draws. Feature hashes establish distinct training inputs within each run. They cannot establish that all underlying functions are different. The shared source range makes the two rehearsals dependent.</p>
+<details><summary>What else changed?</summary><p>The rising recipe also resized microbatches for this medium model, accumulated at least 64 tables per update unless the window ended, used a table-based 1% warm-up and reduced the B and C peak learning rates. It bounded the standardized training regression targets at ±32, retaining the original validation targets. Changes in training loss across these recipes have several explanations. The development comparison measures the combined effect.</p>
+<div id="training"></div></details>
+</section>
+
+<section id="long">
+<div class="heading"><span>04</span><div><h2>Do longer contexts help?</h2>
+<p>Compare down a column to change the trained weights at one fixed context limit. Compare across a row to change the available context for the same weights. The training caps were 4,096, 25,000 and 60,000 rows.</p></div></div>
+<div class="tools"><label>Development loss <select id="scope">
+<option value="loss">All 48 datasets</option><option value="at_cap">Datasets at each limit</option><option value="binary">Binary classification</option><option value="multiclass">Multiclass classification</option><option value="regression">Regression</option><option value="regression_r2">Regression R²</option>
+</select></label></div>
+<div id="transfer"></div>
+<p class="caption" id="caps"></p>
+<p class="caption">The subset reaching 60k has no regression datasets. Its membership differs from the shorter subsets. The 71-table D16 panel and issue #25 remain sealed.</p>
+</section>
+
+<section id="throughput">
+<div class="heading"><span>05</span><div><h2>Where did the time go?</h2>
+<p>Read the three MFU columns together. Model time excludes exposed input wait. Active time includes it. Worker time also includes setup, saving and synchronous validation on the local host.</p></div></div>
+<div id="speed"></div><div id="memory"></div>
+<p class="caption">The qualification target is at least 30% active A100 BF16 MFU, under 5% exposed input wait and a peak in the 65–72 GiB band. A wait above zero fails a literal zero-stall requirement. A single high peak tells little about the other batches. The fill column counts every training microbatch in the band.</p>
+</section>
+
+<section id="cost">
+<div class="heading"><span>06</span><div><h2>What would 50M cost?</h2>
+<p>Start with the observed training bills. Project the same small model under each workload, then examine what a larger model would need to fit the budget.</p></div></div>
+<div id="bills"></div>
+<p class="caption" id="as-of"></p>
+<div class="paper"><div class="tools"><label>Large-model MFU assumption <select id="efficiency"><option value="30">30%</option><option value="50">50%</option></select></label>
+<label>Training budget <select id="budget"><option value="1250">$1,250</option><option value="900">$900</option></select></label></div>
+<div id="prices"></div>
+<p id="implication"></p></div>
+<p>For the small model, scale the measured stage clocks to their target table counts. Include one full exit per stage and a fast development check per 5,000 projected updates. The billed estimate multiplies this worker projection by the observed ratio of posted successful job charges to their modeled seconds cost.</p>
+<p>For the larger model, use operation counts and the selected hypothetical MFU. Apply the observed producer capacity separately to each stage with perfect overlap. Real queues, validation, storage, failures and retraining can only make that scenario more expensive at the same rates. This scenario has no measured large-model throughput.</p>
+<p class="caption">A budget estimate gives no spending authority. The linked notebooks contain the development data and stage timings behind each result.</p>
+</section>
+</main>
+<footer class="wrap"><a href="#top">Back to the comparison</a></footer>
+<script id="data" type="application/json">__DATA__</script>
+<script>__SCRIPT__</script>
+</body></html>
