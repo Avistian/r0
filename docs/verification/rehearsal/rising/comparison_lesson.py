@@ -12,7 +12,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ANCHORS = [0, 50000, 650000, 890000, 981200, 997600, 1000000]
-VERSIONS = {"control": "rehearsal-1m-v1", "rising": "rising-million-v3"}
+VERSIONS = {"control": "rehearsal-1m-v1", "rising": "rising-million-v4"}
 PREVIOUS = {"15k-36701", "15k-36702"}
 
 

@@ -60,22 +60,22 @@ def test_rising_shape_replay_covers_every_slot_without_changing_role(
 @pytest.mark.parametrize(
     ("position", "limit"),
     [
-        (0, 32),
-        (210000, 32),
-        (250000, 64),
-        (490000, 128),
+        (0, 160),
+        (210000, 160),
+        (250000, 256),
+        (490000, 512),
         (730000, None),
         (900000, None),
         (970000, None),
     ],
 )
-def test_ramp_limits_only_early_regression_after_shape_selection(
+def test_early_batches_limit_both_heads_after_shape_selection(
     rising: Any, position: int, limit: int | None
 ) -> None:
     w = next(w for w in rising.windows() if w.first - rising.campaign.REHEARSAL == position)
     original = rising.variable.Group(128, 6, tuple(range(1025)))
-    assert list(rising.partition(w, True, [original])) == [original]
     split = list(rising.partition(w, False, [original]))
+    assert list(rising.partition(w, True, [original])) == split
     if limit is None:
         assert split == [original]
     else:
@@ -86,8 +86,7 @@ def test_ramp_limits_only_early_regression_after_shape_selection(
         assert all((g.rows, g.width) == (128, 6) for g in split)
         assert tuple(s for g in split for s in g.slots) == original.slots
         case = rising.case(w)
-        regression = [g for g in case.series() if not case.role(g.slots[0])[1]]
-        assert max(len(g.slots) for g in regression) <= limit
+        assert max(len(g.slots) for g in case.series()) <= limit
 
 
 def test_second_run_is_opt_in_and_cannot_debit_the_control(
@@ -111,20 +110,23 @@ from pathlib import Path
 import sys
 from decimal import Decimal
 from math import isclose
-assert budget.LIMIT + Decimal("12.09118528") == 150
-assert budget.LEDGER=="rehearsal-rising-v3-reservations.jsonl"
+assert budget.LIMIT + Decimal("18.05217992") == 150
+assert budget.LEDGER=="rehearsal-rising-v4-reservations.jsonl"
+assert budget.SEALED["rehearsal-rising-v3"] == (
+    "798c2f937ffa6e7f3efaf3cb5810cf8438624b3f337a3491b30ac59a30c226fe"
+)
 assert budget.SEALED["rehearsal-rising-v2"] == (
     "1f65648d8908d37a170e6f7995f0c2ea0c170494332a64964979b4fe9d697365"
 )
 assert "rehearsal-rising" in budget.SEALED
-assert launch.VOLUME == "r0-rehearsal-rising-3691001-v3"
-assert VERSION=="rising-million-v3"
+assert launch.VOLUME == "r0-rehearsal-rising-3691001-v4"
+assert VERSION=="rising-million-v4"
 assert plan.COUNTS==(900000,70000,30000)
 assert live.OFFSETS==dict(A=0,B=900000,C=970000)
 assert plan.TARGET==dict(A=64,B=64,C=64)
 assert plan.OPTIMIZER==schedule.RISING_VERSION
 assert isclose(live.Meter("A", 0, dict(steps=[100,100], goals=[100,100], peak=.0008,
-    windows=[dict(start=0, values=[1,1], batches=[])])).rate(0),.000012)
+    windows=[dict(start=0, values=[1,1], batches=[])])).rate(0),.0008)
 assert len(list(plan.Layout().windows()))==80
 assert "scripts/rehearsal/next_run/clock.py" in launch.PAYLOAD
 assert not any("scorecard.py" in k for k in launch.PAYLOAD)
@@ -195,3 +197,16 @@ def test_pinned_rising_copy_preserves_unbounded_receipt_and_saves_worst(
     assert retain.restore(tmp_path, proof).labels[0, 0] == -1e9
     with pytest.raises(ValueError, match="repeated|duplicate"):
         loader.prepare(loader.read(None, {"gid": 1}))
+
+
+def test_replay_checks_effective_rising_rate(monkeypatch: pytest.MonkeyPatch, rising: Any) -> None:
+    audit = import_module("rehearsal.dynamics")
+    monkeypatch.setattr(audit.budget, "RISING", True)
+    identity = dict(plan=dict(inventory_heads=[1000, 1000], steps=1000, stage="A"), peak=8e-4)
+    row = dict(count=10, window=10, stepped=True, loss=0.35, grad_norm=0.32, lr=2e-4)
+    result = audit.segment([row], identity, False, 0)
+    assert result["end_lr"] == 2e-4
+    assert result["end_norm"] == 0.32
+    assert result["damped_steps"] == 1
+    with pytest.raises(ValueError, match="learning rate"):
+        audit.segment([dict(row, lr=8e-4)], identity, False, 0)

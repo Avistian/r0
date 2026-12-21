@@ -84,6 +84,7 @@ class Meter:
         self.sample = [deque(maxlen=50) for _ in range(2)]
         self.maximum = [None, None]
         self.grad = [None, None]
+        self.applied_lr = [None, None]
         self.gpu = 0.0
         self.seen = set()
         self.status = "Waiting for first batch"
@@ -94,12 +95,7 @@ class Meter:
         if budget.RISING:
             from .next_run.schedule import rate
 
-            return rate(
-                self.stage,
-                self.shown[k],
-                self.goals[k],
-                early_regression=self.stage == "A" and not k,
-            )
+            return rate(self.stage, self.shown[k], self.goals[k])
         return dynamics.rate(self.shown[k], self.goals[k], self.steps[k], self.peak)
 
     def batch(self, vals, total, applied):
@@ -123,6 +119,8 @@ class Meter:
             self.shown[k] += self.pending[k]
             self.pending[k] = 0
             self.grad[k] = float(vals["grad_norm"])
+            if "applied_lr" in vals:
+                self.applied_lr[k] = float(vals["applied_lr"])
         if total - sum(self.pending) != applied:
             raise ValueError("wrong applied count")
 
@@ -217,6 +215,8 @@ class Meter:
             chunks.append(line("Highest in this segment", pretty(self.maximum[k])))
             chunks.append(line("Latest gradient norm", pretty(self.grad[k])))
             chunks.append(line("Scheduled Muon learning rate", f"{rate:.7f}" if rate else "—"))
+            if self.applied_lr[k] is not None:
+                chunks.append(line("Last applied learning rate", f"{self.applied_lr[k]:.7g}"))
             chunks.append(line("Applied this stage", f"{self.shown[k]:,} / {self.goals[k]:,}"))
             chunks.append("</section>")
         if self.gpu:

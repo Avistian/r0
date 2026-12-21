@@ -194,3 +194,13 @@ def test_course_distinguishes_the_stopped_ramp_from_the_revised_clock(lesson: An
         for task in ("classification", "regression"):
             if (stage, task) != ("A", "regression"):
                 assert current[stage][task] == revised[stage][task] == old[stage][task]
+
+
+def test_applied_rates_in_course_can_be_below_schedule_only_with_evidence(lesson: Any) -> None:
+    point = dict(stage="A", task="regression", tables=2000, applied=2000, steps=14, end_norm=0.32)
+    peak = 8e-4 * 2000 / 2999.7
+    row = dict(point, end_lr=peak / 4)
+    report = lesson.clocks([row], rising=True, damped=True)
+    assert report["A"]["regression"]["points"][0][1] == pytest.approx(peak / 4)
+    with pytest.raises(ValueError, match="clock"):
+        lesson.clocks([dict(row, end_norm=0.1)], rising=True, damped=True)

@@ -7,6 +7,5 @@ TARGET = 64
 VERSION = "tabiclv2-peaks-table-cosine-v2"
 
 # Keep the short qualifications and their three published peaks reproducible.
-RISING_VERSION = "rising-regression-cosine-v4"
-REGRESSION_A_PEAK = 4e-4
-REGRESSION_A_WARMUP = 1 / 3
+RISING_VERSION = "rising-damped-muon-v5"
+REGRESSION_NORM = 0.16

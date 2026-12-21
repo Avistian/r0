@@ -19,7 +19,7 @@ from graph_supply import (
     variable_gpu,
 )
 
-from . import content, plan
+from . import budget, content, plan
 
 STORAGE = Path("/results")
 WORK = Path("/tmp/rehearse")
@@ -311,10 +311,14 @@ class Session(paired_session.Session):
         self.started = time.monotonic()
         result = super().add(batch, source=source, **kwargs)
         applied = sum(w.tables for w in self.windows.values())
+        suffix = progress(self.stage, self.cursor, applied)
+        if budget.RISING and result["stepped"]:
+            optimizer = self.windows[batch.classification].trainer.optimizer
+            suffix += f" applied_lr={optimizer.param_groups[0]['lr']}"
         return dict(
             **result,
             model_s=self.model_s,
-            progress_suffix=progress(self.stage, self.cursor, applied),
+            progress_suffix=suffix,
         )
 
     def boundary(self, expected, *, end=False):

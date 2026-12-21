@@ -120,7 +120,7 @@ class Training:
         self.clip = 10.0
         self.watch = None
         self.pending = 0
-        self.device = device
+        self.device = torch.device(device)
         self.classification = classification
         config = TabICLv2Config(
             profile=profile,
@@ -201,6 +201,10 @@ class Window:
         self.target = target
         self.total_loss = 0.0
 
+    def prepare_step(self, tick, norm):
+        """Set the table-clock rate only after the unmodified gradient passes the watch."""
+        self.trainer.optimizer.prepare(tick)
+
     def add(self, batch, *, last, table_goal=None, **options):
         net = self.trainer.net
         opt = self.trainer.optimizer
@@ -236,7 +240,7 @@ class Window:
             if table_goal is not None:
                 # Ready-first packing changes the number of optimizer calls.
                 # Advance the cosine by tables, reaching its endpoint exactly.
-                opt.prepare(max(1, opt.steps * (self.tables + window) / table_goal))
+                self.prepare_step(max(1, opt.steps * (self.tables + window) / table_goal), norm)
             opt.step()
             self.trainer.pending = 0
             self.total_loss = 0.0

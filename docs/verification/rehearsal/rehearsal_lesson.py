@@ -46,7 +46,8 @@ def check(summary, points):
     complete = summary["curve"] == "COMPLETE"
     expected = (
         81
-        if summary.get("version") in {"rising-million-v1", "rising-million-v2", "rising-million-v3"}
+        if summary.get("version")
+        in {"rising-million-v1", "rising-million-v2", "rising-million-v3", "rising-million-v4"}
         else 36
     )
     values = [int(r["tables"]) for r in points]
@@ -210,7 +211,7 @@ def pace(timings):
     return output
 
 
-def clocks(rows, *, rising=False, revised=False, partitioned=False):
+def clocks(rows, *, rising=False, revised=False, partitioned=False, damped=False):
     """Compare frozen table budgets with the released per-update recipe."""
     output = {}
     for stage, control, reference, updates, heads in [
@@ -242,6 +243,13 @@ def clocks(rows, *, rising=False, revised=False, partitioned=False):
                     if tick <= warm
                     else 1e-7 + (control - 1e-7) * math.cos(phase * math.pi / 2) ** 2
                 )
+                if damped and stage == "A" and task == "regression":
+                    norm = float(row["end_norm"])
+                    if not 0 <= norm < math.inf:
+                        raise ValueError("invalid end norm")
+                    weight = min(1.0, max(0.0, (25 - 100 * seen / goal) / 15))
+                    if norm * weight > 0.16:
+                        expected *= (0.16 / (norm * weight)) ** 2
                 actual = float(row["end_lr"])
                 if (
                     not 0 < seen == int(row["applied"]) <= goal
@@ -270,9 +278,10 @@ def render(root):
     version = data["summary"].get("version")
     partitioned = version == "rising-million-v3"
     revised = partitioned or version == "rising-million-v2"
-    rising = revised or version == "rising-million-v1"
+    damped = version == "rising-million-v4"
+    rising = revised or damped or version == "rising-million-v1"
     data["clocks"] = clocks(
-        data["training"], rising=rising, revised=revised, partitioned=partitioned
+        data["training"], rising=rising, revised=revised, partitioned=partitioned, damped=damped
     )
     page = (HERE / "lesson.html.in").read_text()
     if rising:
@@ -284,6 +293,14 @@ def render(root):
             "This run uses all three released peaks. The curves coincide in relative time. "
             "The number and size of the actual optimizer updates still differ.",
         )
+        if damped:
+            page = page.replace(
+                "This run uses all three released peaks. The curves coincide in relative time. "
+                "The number and size of the actual optimizer updates still differ.",
+                "The lines show scheduled learning rates. Dots show rates actually used "
+                "at window ends. During the first quarter of A regression, a large raw "
+                "gradient can reduce the Muon step after the safety check.",
+            )
         if revised:
             page = page.replace(
                 "The learning rate rises for roughly the first 1% of each specialist’s stage,",

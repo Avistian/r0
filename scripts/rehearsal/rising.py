@@ -10,7 +10,7 @@ from graph_supply import campaign, curriculum, demand, observation, size_law, va
 from .next_run import curriculum as medium
 from .next_run import packing
 
-VERSION = "rising-million-v3"
+VERSION = "rising-million-v4"
 SEED = 3691001
 COUNTS = (900000, 70000, 30000)
 LENGTHS = {
@@ -113,10 +113,10 @@ def discrepancy(groups, target):
 def partition(w, classification, groups):
     """Bound the table-clock jump after selection without redrawing any shapes."""
     start = w.first - campaign.REHEARSAL
-    if classification or w.stage != "A" or start >= 730_000:
+    if w.stage != "A" or start >= 730_000:
         yield from groups
         return
-    limit = 32 if start < 250_000 else 64 if start < 490_000 else 128
+    limit = 160 if start < 250_000 else 256 if start < 490_000 else 512
     for g in groups:
         n = len(g.slots)
         pieces = (n + limit - 1) // limit

@@ -104,3 +104,13 @@ def test_final_review_requires_the_measured_prefix(live: Any) -> None:
     assert not m.note("stage=validation scope=C datasets=1 seconds=nan")
     assert m.note("stage=validation scope=fast datasets=4 seconds=1.5")
     assert "4/9" in m.status
+
+
+def test_progress_distinguishes_scheduled_and_applied_rates(live: Any) -> None:
+    m = meter(live)
+    m.note(message(997602, 997602, 0, norm="0.32") + " applied_lr=1.5e-6")
+    page = m.training()
+    assert "Scheduled Muon learning rate" in page
+    assert "Last applied learning rate" in page
+    assert "1.5e-06" in page
+    assert "0.3200" in page

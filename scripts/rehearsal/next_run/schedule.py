@@ -10,19 +10,17 @@ from .clock import (
     CLIP,
     FLOOR,
     PEAK,
-    REGRESSION_A_PEAK,
-    REGRESSION_A_WARMUP,
+    REGRESSION_NORM,
     RISING_VERSION,
     TARGET,
     VERSION,
 )
 
 
-def rate(stage, completed, total, *, early_regression=False):
+def rate(stage, completed, total):
     """The same phase for k of n updates and 64k of 64n tables."""
     if (
         stage not in PEAK
-        or (early_regression and stage != "A")
         or type(total) is not int
         or total < 1
         or type(completed) not in (int, float)
@@ -30,8 +28,7 @@ def rate(stage, completed, total, *, early_regression=False):
     ):
         raise ValueError("invalid specialist clock")
     t = completed / total
-    peak = REGRESSION_A_PEAK if early_regression else PEAK[stage]
-    warm = REGRESSION_A_WARMUP if early_regression else 0.01
+    peak, warm = PEAK[stage], 0.01
     if t <= warm:
         return peak * (t / warm)
     remaining = (1 + math.cos(math.pi * (t - warm) / (1 - warm))) / 2
@@ -46,13 +43,33 @@ class Optimizer(plan.Muon):
         self.early_regression = rising and stage == "A" and not classification
         if rising:
             self.identity = RISING_VERSION
-        super().__init__(net, REGRESSION_A_PEAK if self.early_regression else PEAK[stage], budget)
+        super().__init__(net, PEAK[stage], budget)
 
     def rates(self, step):
-        return {"muon": rate(self.stage, step, self.steps, early_regression=self.early_regression)}
+        return {"muon": rate(self.stage, step, self.steps)}
+
+
+def damping(tick, steps, norm):
+    """Damp Muon displacements, which are largely insensitive to gradient scale.
+
+    Use the pre-clip norm, independent of the alarm and its moving baseline.
+    Relax the constraint continuously between 10% and 25% of A regression.
+    """
+    if not (0 < tick <= steps and 0 <= norm < math.inf):
+        raise ValueError("invalid regression step")
+    pressure = norm * min(1.0, max(0.0, (0.25 - tick / steps) / 0.15))
+    return (REGRESSION_NORM / max(REGRESSION_NORM, pressure)) ** 2
 
 
 class Window(learner.Window):
+    def prepare_step(self, tick, norm):
+        super().prepare_step(tick, norm)
+        opt = self.trainer.optimizer
+        if opt.early_regression:
+            factor = damping(tick, opt.steps, norm)
+            for group in opt.param_groups:
+                group["lr"] *= factor
+
     def add(self, batch, *, last, table_goal=None, **options):
         expected = self.trainer.optimizer.steps
         if table_goal != expected or self.tables + self.pending + len(batch.values) > expected:

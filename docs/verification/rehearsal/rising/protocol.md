@@ -68,8 +68,8 @@ The qualification tensors at exactly 512 columns stay outside the count.
   whole-worker MFU, as well as exposed transfer, supply wait, device peaks,
   fill and host memory. Retain the 72 GiB allocation ceiling.
 * Start with the [three published peaks](../learning-rate.md) and a 1%
-  ramp. After the two safety stops below, use 0.0004 with a one-third ramp
-  for A regression only. Keep the cosine to 0.0000001. Count applied tables
+  ramp. For the fourth run, limit large A regression steps as described
+  below. Keep the cosine to 0.0000001. Count applied tables
   for each specialist. Accumulate at least 64 before an update unless the window
   ends. Preserve moments across a resume within the stage and start fresh
   optimizer state on transfer. Hold the clipping limits at 10, 10 and 1.
@@ -150,6 +150,53 @@ tables in A, then follow the existing cosine. Preserve all alarm
 thresholds and stage gates. Neither stopped run contributes any
 training credit. Retain the full $12.09118528 reserved for their four
 jobs. The fresh ledger can reserve at most $137.90881472.
+
+## Third stop and the fourth schedule
+
+The third attempt applied 107,483 tables. It saved through 90,000.
+A further 61 tables in two microbatches appeared in the journal. With
+28 more in the blocked microbatch, 89 tables were pending when the
+learner refused regression update 409. It measured loss 0.3542 against
+a limit of 0.7002. The raw gradient norm of 1.0314 exceeded 0.9902,
+following norms of 1.3112 and 1.3226. The smaller batches and much longer
+warm-up failed to prevent the transition. A longer warm-up also delays
+learning in the available budget.
+
+The 90k snapshot and the last frozen weights gave gradient norms of
+0.102 and 1.705 on the same 48 small synthetic linear problems. Negating
+both support and query labels gave 1.252 at the stop. The original and
+sign-reversed gradient vectors had cosine similarity 0.997. Both
+orientations pushed in essentially the same direction. Inspecting the
+weights showed a shift from the quantile head to the learned row tokens
+and the column and row encoders. This test isolates a weight-dependent
+sensitivity on one simple problem family. It cannot identify a unique
+cause of instability on the live mix.
+
+The fourth run starts from the original random parameters, with full
+training on live inputs. Keep the frozen dimensions and roles for every
+slot. Limit early microbatches **after** drawing shapes to give both
+specialists update counts closer to the control. Use maxima of 160 tables
+before 250k, 256 before 490k and 512 before 730k. Thereafter use the full
+dynamic capacity. Keep the 64-table accumulation rule throughout.
+
+Restore the 1% ramp and 0.0008 A peak. Muon approximately normalizes
+the direction of each matrix update. Clipping a raw gradient alone may
+have little effect on how far the weights move. For A regression only,
+scale the scheduled rate after checking the original loss and raw gradient
+norm g. Use the fraction t of that specialist’s tables applied including
+the proposed update. Let w equal 1 through t = 0.10, decline linearly to
+zero at 0.25, then stay zero. Multiply the rate by
+`(0.16 / max(0.16, w × g))²`. A norm of 0.32 at t = 0.10 therefore
+reduces the displacement to a quarter of its scheduled value. The
+0.16 scale is close to the initial measured norm. This is a new optimizer
+hypothesis. It does not redefine the alarms. Keep the unmodified raw
+norm and applied rate in the journal, recompute the expected rate on
+replay and report how often the multiplier applied.
+
+All three stops retain their six full reservations of $18.05217992 in
+total. The fourth ledger can reserve at most $131.94782008. No stopped
+models, gradients or table counts carry over. The same 48 local
+development datasets support monitoring and comparison only.
 
 ## How to read the evaluation
 

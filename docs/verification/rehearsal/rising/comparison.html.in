@@ -81,7 +81,7 @@
 <div id="origins"></div>
 <p id="distinct"></p>
 <p class="caption">An accepted Graph SCM fit can supply at most four disjoint draws. Feature hashes establish distinct training inputs within each run. They cannot establish that all underlying functions are different. The shared source range makes the two rehearsals dependent.</p>
-<details><summary>What else changed?</summary><p>The rising recipe also resized microbatches for this medium model, accumulated at least 64 tables per update unless the window ended, and used smaller microbatches for early A regression. Its learning rate rose to 0.0004 over 99,990 regression tables, one third of the stage’s regression budget. The other schedules used a 1% warm-up. B and C used lower peak rates. It bounded the standardized training regression targets at ±32, retaining the original validation targets. Changes in training loss across these recipes have several explanations. The development comparison measures the combined effect.</p>
+<details><summary>What else changed?</summary><p>The rising recipe also resized microbatches for this medium model, accumulated at least 64 tables per update unless the window ended, and limited both specialists’ early microbatch sizes. All schedules used a 1% warm-up. During the first quarter of A regression the optimizer reduced the step size for large gradients after the safety check. B and C used lower peak rates. It bounded the standardized training regression targets at ±32, retaining the original validation targets. Changes in training loss across these recipes have several explanations. The development comparison measures the combined effect.</p>
 <div id="training"></div><p id="bounded-note"></p><div id="bounded"></div></details>
 </section>
 
