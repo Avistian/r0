@@ -134,3 +134,40 @@ def test_publication_keeps_referenced_generations_including_step_zero(
     (dest / "stage-0.pt").write_text("corrupted")
     modules.publish(src, dest)
     assert modules.checkpoint_store.latest(dest, previous=True)[1] == slots[0]
+
+
+def test_stop_preserves_diagnostics_without_creating_a_new_parent(
+    tmp_path: Path, modules: Any
+) -> None:
+    from types import SimpleNamespace
+
+    learners = {key: torch.nn.Linear(2, 1) for key in (False, True)}
+    windows = {
+        k: SimpleNamespace(step=17, tables=513, pending=0, trainer=SimpleNamespace(net=net))
+        for k, net in learners.items()
+    }
+    parent = tmp_path / "A"
+    parent.mkdir()
+    index = parent / "latest.json"
+    index.write_text("unchanged")
+    job = tmp_path / "stopped"
+    job.mkdir()
+    modules.quarantine(job, windows, "A", 1026)
+    note = json.loads((job / "stopped.json").read_bytes())
+    assert note["cursor"] == 1026
+    assert note["stage"] == "A"
+    assert note["step"] == 34
+    assert not (job / "latest.json").exists()
+    assert index.read_text() == "unchanged"
+    assert note["sha256"] == modules.on_track.file_digest(job / "stopped.pt")
+    saved = torch.load(job / "stopped.pt", map_location="cpu", weights_only=True)
+    assert "heads" not in saved
+    assert "journal" not in saved
+    assert note["weights"] == modules.on_track.fingerprint(saved["states"])
+    assert torch.equal(saved["states"]["regression"]["weight"], learners[False].weight)
+
+    with torch.no_grad():
+        learners[True].weight.fill_(float("nan"))
+    with pytest.raises(ValueError, match="nonfinite"):
+        modules.quarantine(tmp_path, windows, "A", 1026)
+    assert not (tmp_path / "stopped.pt").exists()

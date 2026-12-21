@@ -221,6 +221,28 @@ def publish(root, dest):
             path.unlink()
 
 
+def quarantine(job, windows, stage, cursor):
+    """Preserve finite weights for diagnosis only. A stop cannot produce a resume index."""
+    states = {
+        on_track.HEADS[key]: {
+            name: tensor.detach().cpu() for name, tensor in w.trainer.net.state_dict().items()
+        }
+        for key, w in windows.items()
+    }
+    checkpoint_store._check_finite(states)
+    summary = dict(
+        stage=stage,
+        cursor=cursor,
+        step=sum(w.step for w in windows.values()),
+        applied={on_track.HEADS[k]: w.tables for k, w in windows.items()},
+        pending={on_track.HEADS[k]: w.pending for k, w in windows.items()},
+        weights=on_track.fingerprint(states),
+    )
+    path = job / "stopped.pt"
+    on_track._commit(path, dict(**summary, states=states))
+    on_track._commit(job / "stopped.json", dict(**summary, sha256=on_track.file_digest(path)))
+
+
 class Session(paired_session.Session):
     def __init__(self, packet, prepared, pages):
         folder, rows, plans, windows, _ = prepared
@@ -237,6 +259,15 @@ class Session(paired_session.Session):
         )
         if self.cursor != packet["cursor"]:
             raise ValueError("restored a different rehearsal prefix")
+
+    def _halt(self, exc):
+        super()._halt(exc)
+        if isinstance(exc, stability.Stop):
+            try:
+                quarantine(STORAGE / self.packet["job"], self.windows, self.stage, self.cursor)
+            except Exception as diagnostic:
+                # The original stop remains the failure reported by the supervisor.
+                print(f"stage=diagnosis unavailable={type(diagnostic).__name__}", flush=True)
 
     def _log(self, section, **result):
         if section == "update":
