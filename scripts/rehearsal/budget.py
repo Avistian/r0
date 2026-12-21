@@ -24,9 +24,9 @@ if ARM not in ("control", "rising"):
     raise ValueError("unapproved rehearsal arm")
 RISING = ARM == "rising"
 
-# Set these to the exact final control ledger before starting the second run.
-PREVIOUS_SEAL = None
-PREVIOUS_RESERVED = None
+# Closed control and short checks. A separate ledger funds the rising curriculum.
+PREVIOUS_SEAL = "d6d7007133bcbb6369aa8812f1f05d02230a44b1f2a6e6da883f7f13dfec3d80"
+PREVIOUS_RESERVED = Decimal("67.68893956")
 if RISING:
     SEALED["rehearsal-1m"] = PREVIOUS_SEAL
     LEDGER = "rehearsal-rising-reservations.jsonl"
