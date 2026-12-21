@@ -1,0 +1,78 @@
+"""Check the TabICLv2 schedule independently at each stage and apply it to a real window."""
+
+import sys
+from importlib import import_module
+from typing import Any
+
+import pytest
+import torch
+
+
+@pytest.fixture
+def schedule(monkeypatch: pytest.MonkeyPatch) -> Any:
+    monkeypatch.setattr(sys, "path", ["scripts", "scripts/mixture366", *sys.path])
+    return import_module("rehearsal.next_run.schedule")
+
+
+@pytest.mark.parametrize(
+    ("stage", "updates", "warm", "peak", "clip"),
+    [("A", 500000, 5000, 0.0008, 10), ("B", 40000, 400, 0.0001, 10), ("C", 10000, 100, 0.00002, 1)],
+)
+def test_reference_schedule_in_steps_or_tables(
+    schedule: Any, stage: str, updates: int, warm: int, peak: float, clip: int
+) -> None:
+    assert schedule.CLIP[stage] == clip
+    assert schedule.rate(stage, 0, updates) == 0
+    assert schedule.rate(stage, warm // 2, updates) == pytest.approx(peak / 2)
+    assert schedule.rate(stage, warm, updates) == peak
+    assert schedule.rate(stage, (warm + updates) // 2, updates) == pytest.approx((peak + 1e-7) / 2)
+    assert schedule.rate(stage, updates, updates) == pytest.approx(1e-7)
+    for step in (1, warm, updates // 4, updates - 1):
+        assert schedule.rate(stage, step, updates) == schedule.rate(stage, 64 * step, 64 * updates)
+
+
+def test_next_run_does_not_relabel_the_old_rehearsal(schedule: Any) -> None:
+    legacy = import_module("graph_supply.stability")
+    assert legacy.STAGES["B"][1] == 0.000125
+    assert legacy.STAGES["C"][1] == 0.000025
+    assert schedule.PEAK["B"] < legacy.STAGES["B"][1]
+    assert schedule.PEAK["C"] < legacy.STAGES["C"][1]
+    for args in (("bad", 10, 100), ("C", -1, 10), ("A", 11, 10), ("B", 10, 0)):
+        with pytest.raises(ValueError, match="clock"):
+            schedule.rate(*args)
+
+
+def test_updates_use_the_specialist_table_clock_and_restart_only_at_boundaries(
+    schedule: Any,
+) -> None:
+    learner = import_module("graph_supply.learner")
+    model = schedule.create("B", True, 200, device=torch.device("cpu"), profile="cpu")
+    assert model.trainer.clip == 10
+    assert model.target == 64
+    batch = learner.Tensors(
+        torch.rand(40, 8, 4),
+        torch.arange(5).remainder(2).repeat(40, 1),
+        torch.zeros(40, 3, dtype=torch.int64),
+    )
+    for size, steps in [(40, 0), (80, 1), (120, 1), (160, 2), (200, 3)]:
+        row = model.add(batch, last=size == 200, table_goal=200)
+        assert row["optimizer_step"] == steps
+        if row["stepped"]:
+            assert model.trainer.optimizer.param_groups[0]["lr"] == pytest.approx(
+                schedule.rate("B", size, 200)
+            )
+    assert model.tables == 200
+    successor = schedule.create(
+        "C",
+        True,
+        400,
+        device=torch.device("cpu"),
+        profile="cpu",
+        parent=model.trainer.net.state_dict(),
+    )
+    assert successor.step == 0
+    assert successor.tables == 0
+    assert successor.trainer.clip == 1
+    assert not successor.trainer.optimizer.state
+    for name, value in model.trainer.net.state_dict().items():
+        assert torch.equal(value, successor.trainer.net.state_dict()[name])
