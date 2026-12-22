@@ -10,6 +10,13 @@ from datetime import datetime, timedelta
 from decimal import Decimal
 from pathlib import Path
 
+import decision_view
+import exposure_view
+import length_view
+import queue_costs
+import released_view
+from stage_prices import ceiling, coverage, feasibility, reweight
+
 HERE = Path(__file__).resolve().parent
 ANCHORS = [0, 50000, 650000, 890000, 981200, 997600, 1000000]
 VERSIONS = {"control": "rehearsal-1m-v1", "rising": "rising-million-v4"}
@@ -159,6 +166,45 @@ def effort(points, windows, timings, dimensions, jobs):
     return result
 
 
+def service(timing, demand, costs, saved):
+    """Optimistic ceiling if the same rejected proposals cost less CPU time."""
+    message = "inconsistent supply scenario"
+    n = int(timing["tables"])
+    workers = int(timing["workers"])
+    learner = float(timing["learner_tps"])
+    demand30 = float(demand["mfu30_tps"])
+    cpu = refused = 0.0
+    accepted = 0
+    for row in costs:
+        whole, rejected = float(row["cpu_s"]), float(row["refused_cpu_s"])
+        if not 0 <= rejected <= whole < math.inf or int(row["accepted"]) < 0:
+            raise ValueError(message)
+        cpu += whole
+        refused += rejected
+        accepted += int(row["accepted"])
+    if (
+        not 0 <= saved <= 1
+        or not 1 <= workers <= 64
+        or not 0 < n == accepted == int(demand["measured"])
+        or cpu <= refused
+        or not 0 < learner < math.inf
+        or not 0 < demand30 < math.inf
+        or not math.isclose(n * workers / cpu, float(timing["capacity_tps"]))
+        or not math.isclose(demand30 * 5 / 3, float(demand["mfu50_tps"]))
+    ):
+        raise ValueError(message)
+    capacity = n * workers / (cpu - saved * refused)
+    return dict(
+        saved=saved,
+        refusal_share=refused / cpu,
+        capacity=capacity,
+        wait_floor=max(0, 1 - capacity / learner),
+        supply_mfu=min(1.0, 0.3 * capacity / demand30),
+        demand30=demand30,
+        demand50=float(demand["mfu50_tps"]),
+    )
+
+
 def load_arm(root, digest, billing, arm):
     raw = (root / "summary.json").read_bytes()
     if hashlib.sha256(raw).hexdigest() != digest[arm]:
@@ -184,6 +230,7 @@ def load_arm(root, digest, billing, arm):
         "requirements",
         "targets",
         "synthetic",
+        "synthetic_sizes",
     ]
     data = {n: csv_rows(root, manifest, n) for n in tables}
     check_reference(data["reference"], arm)
@@ -197,8 +244,35 @@ def load_arm(root, digest, billing, arm):
         raise ValueError("missing window measurements")
     if len(data["transfer"]) != 9:
         raise ValueError("missing context comparisons")
+    producers = csv_rows(root, manifest, "producers")
+    data["supply"] = []
+    for timing, demand in zip(data["timings"], data["requirements"], strict=True):
+        stage = timing["stage"]
+        if demand["stage"] != stage:
+            raise ValueError("unmatched supply stage")
+        costs = [row for row in producers if row["stage"] == stage]
+        for saved in (0, 0.25, 0.5, 0.75, 1):
+            data["supply"].append(dict(stage=stage, **service(timing, demand, costs, saved)))
     jobs = csv_rows(root, manifest, "attempts")
+    last = jobs[-1]
+    if last["stage"] != "C" or int(last["exit_code"]):
+        raise ValueError("missing final call")
+    data["final_call"] = {k: last[k] for k in ("timeout", "worker_seconds")}
+    mix = exposure_view.Census()
+    data["roles"], data["hosts"], data["exposure"] = queue_costs.recount(
+        root.parent,
+        jobs,
+        csv_rows(root, manifest, "segments"),
+        producers,
+        data["windows"],
+        data["timings"],
+        mix=mix,
+    )
+    data["exposure_by_task"] = mix.read(data["inventory"], data["dimensions"])
     if arm == "rising":
+        data["phases"] = queue_costs.ramp_phases(
+            data["hosts"], data["windows"], int(data["timings"][0]["workers"])
+        )
         data["bounded"] = csv_rows(root, manifest, "bounded")
         if [r["job"] for r in data["bounded"]] != [
             j["job"] for j in jobs if not int(j["exit_code"])
@@ -212,56 +286,57 @@ def load_arm(root, digest, billing, arm):
     return data
 
 
-def feasibility(costs, ratio, budget, efficiency):
-    """What constant model-only utilization would fit at the measured supply rates?"""
-    if (
-        len(costs) != 3
-        or not 0 < efficiency <= 1
-        or not 0 < budget < math.inf
-        or (ratio is not None and not 0 < ratio < math.inf)
-    ):
-        raise ValueError("invalid price scenario")
-    stages = []
-    overhead = 0.0
-    for row in costs:
-        peak = float(row["at_30_usd"]) * 0.30
-        cpu = float(row["supply_floor_usd"])
-        extra = float(row["budgeted_worker_usd"]) - float(row["active_usd"])
-        if not (0 < peak < math.inf and 0 < cpu < math.inf and 0 <= extra < math.inf):
-            raise ValueError("invalid price input")
-        stages.append((peak, cpu))
-        overhead += extra
-
-    def phase(rate):
-        return sum(max(gpu / rate, cpu) for gpu, cpu in stages)
-
-    minimum = None
-    if ratio is not None and ratio * (overhead + phase(1)) <= budget:
-        left, right = 0.0, 1.0
-        for _ in range(60):
-            mid = (left + right) / 2
-            if ratio * (overhead + phase(mid)) > budget:
-                left = mid
-            else:
-                right = mid
-        minimum = right
-    return dict(
-        budget=budget,
-        efficiency=efficiency,
-        compute=sum(x for x, _ in stages) / efficiency,
-        overlap=phase(efficiency),
-        overhead=overhead,
-        billed=None if ratio is None else ratio * (overhead + phase(efficiency)),
-        break_even=minimum,
-    )
+def campaign_costs(first, second, stop1, stop2, stop3):
+    """The two independent debit limits include all attempts, even when no weights survived."""
+    error = "invalid campaign charges"
+    seen = set()
+    totals = []
+    for i, bill in enumerate((first, second, stop1, stop2, stop3)):
+        names = set(bill["posted_usd"]) - {"staging"}
+        amounts = [Decimal(v) for v in bill["posted_usd"].values()]
+        held = Decimal(bill["reserved_usd"])
+        if (
+            bill["status"] != "NOT_SETTLED"
+            or names & seen
+            or not held.is_finite()
+            or held <= 0
+            or any(not x.is_finite() or x < 0 for x in amounts)
+            or sum(amounts) != Decimal(bill["total"])
+        ):
+            raise ValueError(error)
+        if i >= 2:
+            suffix = ("", "-v2", "-v3")[i - 2]
+            expected = "5.96099464" if i == 4 else "6.04559264"
+            if held != Decimal(expected) or names != {
+                "rise-a-010" + suffix,
+                "rise-a-130" + suffix,
+            }:
+                raise ValueError(error)
+        seen.update(names)
+        totals.append((held, sum(amounts)))
+    result = {}
+    for arm, cap, entries in (("control", 75, totals[:1]), ("rising", 150, totals[1:])):
+        reserved = sum(x for x, _ in entries)
+        if reserved > cap:
+            raise ValueError(error)
+        result[arm] = dict(
+            cap=cap,
+            reserved=float(reserved),
+            posted=float(sum(x for _, x in entries)),
+            stopped=float(sum(x for _, x in entries[1:])),
+        )
+    return result
 
 
-def load(control, rising, comparison, first, second):
+def load(control, rising, comparison, first, second, stop1, stop2, stop3):
     seal = json.loads((comparison / "comparison.json").read_bytes())
     d = {
         k: csv_rows(comparison, seal["files"], k)
         for k in ("anchors", "differences", "metrics", "datasets", "overlap", "costs")
     }
+    d["campaign"] = campaign_costs(
+        *(json.loads(b.read_bytes()) for b in (first, second, stop1, stop2, stop3))
+    )
     for arm, root, bill in (("control", control, first), ("rising", rising, second)):
         d[arm] = load_arm(root, seal, bill, arm)
         anchors = [r for r in d["anchors"] if r["arm"] == arm]
@@ -288,6 +363,23 @@ def load(control, rising, comparison, first, second):
         or len(d["overlap"]) != 1
     ):
         raise ValueError("incomplete comparison")
+    costs = {a: [x for x in d["costs"] if x["arm"] == a] for a in VERSIONS}
+    d["allocations"] = [
+        dict(
+            arm=arm,
+            allocation=source,
+            **reweight(rows, [int(c["target"]) for c in other], d[arm]["charges"]["ratio"]),
+        )
+        for arm, rows in costs.items()
+        for source, other in costs.items()
+    ]
+    d["ceilings"] = {
+        a: {b: ceiling(rows, d[a]["charges"]["ratio"], b) for b in (900, 1250)}
+        for a, rows in costs.items()
+    }
+    d["coverage"] = {
+        a: coverage(rows, d[a]["dimensions"], d[a]["charges"]["ratio"]) for a, rows in costs.items()
+    }
     d["scenarios"] = [
         dict(
             arm=arm,
@@ -302,27 +394,99 @@ def load(control, rising, comparison, first, second):
         for budget in (900, 1250)
         for efficiency in (0.30, 0.50)
     ]
+    d["decisions"] = decision_view.measure(d, control.parent, rising.parent)
     return d
 
 
-def render(data):
+def render(data, historical=None, lengths=None, capacity=None, contexts=None, review_timings=None):
+    upgrade = ""
+    if capacity is not None:
+        import model_view
+
+        upgrade, rates = model_view.section(data, capacity)
+        data = dict(data, larger_coverage=rates)
+    if review_timings is not None:
+        import model_view
+
+        upgrade += model_view.review_timing(data, review_timings)
+    scaled = length_view.section(data, lengths) if lengths is not None else ""
+    if contexts is not None:
+        scaled = length_view.all_datasets(data, contexts) + scaled
+    panel = released_view.section(data, historical) if historical is not None else ""
+    decisions = decision_view.section(data["decisions"]) if "decisions" in data else ""
+    delayed = ""
+    if "delayed" in data:
+        delayed = (HERE / "ramp.html.in").read_text()
     raw = json.dumps(data, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
     template = (HERE / "comparison.html.in").read_text()
     styles = (HERE.parent / "lesson.css").read_text() + (HERE / "comparison.css").read_text()
     return (
         template.replace("__STYLES__", styles)
+        .replace("__DECISIONS__", decisions)
+        .replace("__EXPOSURE__", exposure_view.section(data))
+        .replace("__HISTORICAL__", panel)
+        .replace("__LENGTHS__", scaled)
+        .replace("__UPGRADE__", upgrade)
+        .replace("__DELAYED__", delayed)
+        .replace(
+            "__NEXT_LINK__",
+            '<a href="#next">Explore slower ramps with separate CPU reviews.</a>'
+            if delayed
+            else "",
+        )
+        .replace("__DELAYED_JS__", (HERE / "ramp.js").read_text())
+        .replace("__COVERAGE__", (HERE / "allocation.html.in").read_text())
+        .replace("__BUDGET__", (HERE / "allocation.js").read_text())
         .replace("__SCRIPT__", (HERE / "comparison.js").read_text())
+        .replace("__PROBE__", (HERE / "probe_view.js").read_text())
+        .replace("__PRODUCERS__", (HERE / "producer_view.js").read_text())
         .replace("__DATA__", raw.replace("<", "\\u003c"))
     )
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    for key in ("control", "rising", "comparison", "first", "second", "out"):
+    for key in (
+        "control",
+        "rising",
+        "comparison",
+        "first",
+        "second",
+        "stop1",
+        "stop2",
+        "stop3",
+        "out",
+    ):
         parser.add_argument("--" + key, type=Path, required=True)
+    parser.add_argument("--historical", type=Path)
+    parser.add_argument("--lengths", type=Path)
+    parser.add_argument("--contexts", type=Path)
+    parser.add_argument("--review-timings", type=Path)
+    parser.add_argument("--ramp-out", type=Path)
+    parser.add_argument("--capacity", nargs=2, type=Path)
     args = vars(parser.parse_args())
+    history = args.pop("historical")
+    lengths = args.pop("lengths")
+    contexts = args.pop("contexts")
+    timings = args.pop("review_timings")
+    capacity = args.pop("capacity")
     out = args.pop("out")
-    result = render(load(**args))
+    scenario = args.pop("ramp_out")
+    data = load(**args)
+    packets = [json.loads(path.read_bytes()) for path in capacity] if capacity else None
+    if scenario:
+        import ramp_inputs
+
+        roots = [args[k].parent for k in ("control", "rising")]
+        data["delayed"] = ramp_inputs.generate(data, packets, roots, scenario)
+    result = render(
+        data,
+        json.loads(history.read_bytes()) if history else None,
+        json.loads(lengths.read_bytes()) if lengths else None,
+        packets,
+        json.loads(contexts.read_bytes()) if contexts else None,
+        [json.loads(row) for row in timings.read_text().splitlines()] if timings else None,
+    )
     with out.open("x", encoding="utf-8") as target:
         target.write(result)
 

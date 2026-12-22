@@ -1,0 +1,15 @@
+<details id="long-tables"><summary>How many long tables could we keep in a 50M run?</summary>
+<p>Keep 50 million tables. Move some from A into B and C, assigning seven of every ten moved tables to B and three to C. A stage is an upper limit. Many tables in B and C still have fewer than 4,096 rows.</p>
+<div class="tools">
+<label id="size-choice" hidden>Model <select id="long-model"><option value="coverage">Rehearsal pace</option><option value="larger_coverage">Larger model estimate</option></select></label>
+<label for="long-share">Share assigned to B and C</label>
+<input id="long-share" type="range" min="1" max="100" step="1" value="100">
+<output id="long-readout" for="long-share"></output>
+<label>Budget held back <select id="spare"><option value="10">10%</option><option value="0">0%</option></select></label>
+</div>
+<p id="long-counts" aria-live="polite"></p>
+<div id="long-prices"></div>
+<h3>Largest share within the selected budget</h3>
+<div id="long-limits"></div>
+<p class="caption">Try both training budgets above. Each row uses that rehearsal’s billing factor and distribution of heights within each stage. Counts above the row thresholds overlap. The larger-model option uses the earlier variable-shape rates above, holding overhead and optimizer update counts per table fixed. The search checks shares from 0.1% to 10% in steps of 0.1 percentage points. At 10% the split is 90/7/3. Only stage A includes Equal-weight tables, so the overall generator mix also changes. These scenarios cannot predict accuracy or guarantee a bill.</p>
+</details>

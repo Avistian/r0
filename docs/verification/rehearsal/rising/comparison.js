@@ -106,6 +106,12 @@ function learning(){
  const delta=change(t);
  $("count").textContent=n(t)+" tables";
  const digits=k==="updates"?0:5;
+ const lookup=new Map(D.rising.reference.map(r=>[+r.tables,r]));
+ const exact=D.control.reference.filter(r=>lookup.has(+r.tables));
+ table("count-table",["Tables","Control stage","Rising stage","Control · "+metrics[k],"Rising · "+metrics[k],"Rising − control"],exact.map(r=>{
+   const other=lookup.get(+r.tables);
+   return [n(r.tables),r.stage,other.stage,nf(r[k],digits),nf(other[k],digits),sign(+other[k]-r[k],digits)];
+ }));
  facts("readout",[["Control",nf(p[k],digits)],["Rising",nf(q[k],digits)],["Rising − control",sign(q[k]-p[k],digits)],["Loss wins / ties / losses",delta.better+" / "+delta.tied+" / "+delta.worse]]);
  $("delta").textContent="Primary loss difference at "+n(t)+" tables was "+sign(delta.delta,6)+". The paired 95% interval was "+ci(delta)+".";
  mark("zoom",start);
@@ -213,9 +219,9 @@ $("distinct").textContent="Across the two trajectories, "+n(over.shared_addresse
 const training=arms.flatMap(a=>["A","B","C"].flatMap(s=>["classification","regression"].map(t=>{
  const subset=D[a].training.filter(r=>r.task===t&&r.stage===s);
  const max=k=>Math.max(...subset.map(r=>+r[k]));
- return [name(a)+" · "+s,t,n(add(subset,"steps")),max("max_lr").toExponential(2),nf(max("max_loss"),3),nf(max("max_norm"),3),n(add(subset,"loss_spikes")),n(add(subset,"gradient_spikes"))];
+ return [name(a)+" · "+s,t,n(add(subset,"steps")),a==="control"?"—":n(add(subset,"damped_steps")),max("max_lr").toExponential(2),nf(max("max_loss"),3),nf(max("max_norm"),3),n(add(subset,"loss_spikes")),n(add(subset,"gradient_spikes"))];
 })));
-table("training",["Run","Specialist","Updates","Peak LR","Max loss","Max grad norm","Loss spikes","Grad spikes"],training);
+table("training",["Run","Specialist","Updates","Damped steps","Peak LR","Max loss","Max grad norm","Loss spikes","Grad spikes"],training);
 const bounded=D.rising.bounded;
 const affected=add(bounded,"bounded_queries");
 $("bounded-note").textContent="The rising recipe bounded "+n(affected)+" of "+n(add(bounded,"queries"))+" regression query targets. The check used each input before bounding. We kept the largest affected example per worker invocation in private storage.";
@@ -239,6 +245,15 @@ table("speed",["Run","Tables/s¹","Model MFU","Active MFU","Worker MFU","Wait","
  nf(r.tps,1),ratio(r.compute_mfu),ratio(r.active_mfu),ratio(r.worker_mfu),ratio(r.wait_fraction),nf(r.queue_s,1),n(r.input_over_1s),nf(r.input_p100_s,3)+" s"
 ]));
 node("p","¹ Tables per active second. Queue wait excludes the exposed copy time. Total wait includes it.",$("speed")).className="caption";
+function supply(){
+ const saved=+$("avoid").value;
+ table("service",["Run","CPU share spent on refusals","Ideal tables/s","Wait floor","Demand at 30%","Demand at 50%","Supply MFU ceiling"],
+ arms.flatMap(a=>D[a].supply.filter(r=>r.saved===saved).map(r=>[name(a)+" · "+r.stage,ratio(r.refusal_share),nf(r.capacity,1),ratio(r.wait_floor),nf(r.demand30,1),nf(r.demand50,1),ratio(r.supply_mfu)])));
+}
+showProbeScores({$, D, arms, name, n, nf, sign, table});
+showProducerCosts({$, D, n, nf, ratio, add, table});
+$("avoid").onchange=supply;
+supply();
 table("memory",["Run","Min batch","Max batch","Median GiB","Peak GiB","Reserved GiB","Fill","Host GiB²"],stages("timings",(r,a)=>{
  const windows=D[a].windows.filter(q=>q.stage===r.stage);
  const inRange=windows.reduce((s,w)=>s+w.batches*w.fill_fraction,0);
@@ -249,7 +264,19 @@ table("bills",["Run","Posted training","Apps with hours","Worker model","Booked 
  const r=D[a],b=r.charges;
  return [name(a),money(b.posted),b.covered+" / "+b.jobs,money(r.summary.worker_modeled_usd),money(r.summary.reserved_usd),money(b.extra),money(b.staging),a==="control"?"$75":"$150"];
 }));
-$("as-of").textContent="¹ Checks and staging are separate posted items. The provider may revise all charges. Hourly cutoffs in UTC were "+arms.map(a=>D[a].charges.through.replace("T"," ").slice(0,16)).join(" and ")+". Bookings are limits. Only covered successful app charges contribute to the projection ratio.";
+$("as-of").textContent="¹ Checks and staging are separate posted items. The provider may revise all charges. Hourly cutoffs in UTC were "+arms.map(a=>D[a].charges.through.replace("T"," ").slice(0,16)).join(" and ")+". Bookings are limits. The three stopped attempts appear in the totals below. The projection uses successful jobs only and requires a complete billing period.";
+table("all-bills",["Allowance","Cap","Reserved total","Unreserved","Posted total","Of which stopped"],arms.map(a=>{
+ const x=D.campaign[a];
+ return [name(a),money(x.cap),money(x.reserved),money(x.cap-x.reserved),money(x.posted),money(x.stopped)];
+}));
+table("swaps",["Pace","Allocation","A","B","C","Checks","Worker model","Bill est."],D.allocations.map(r=>[
+ name(r.arm),name(r.allocation),...r.by_stage.map(money),n(r.checks),money(r.worker),money(r.posted_estimate)
+]));
+$("mix-price").textContent=arms.map(a=>{
+ const list=D.allocations.filter(r=>r.arm===a);
+ const delta=list.find(r=>r.allocation==="rising").worker-list.find(r=>r.allocation==="control").worker;
+ return "At the "+a+" run’s speed, the larger share of B and C "+(delta>=0?"adds ":"saves ")+money(Math.abs(delta))+" in modeled worker time.";
+}).join(" ");
 function pricing(){
  const m=+$("efficiency").value, cap=+$("budget").value;
  const comments=[]; const ranges=[];
@@ -271,10 +298,16 @@ function pricing(){
  });
  table("prices",["Schedule","Small active","Small worker","Small bill est.","Large compute","Supply floor","Large + supply"],rows);
  table("limits",["Large-model scenario","Extra worker time¹","Bill factor","Bill est.","MFU needed","Budget left"],ranges);
+ table("affordable",["Small model","Tables","A","B","C","Fast checks","Bill est."],arms.map(a=>{
+    const v=D.ceilings[a][cap];
+    return v?[name(a),n(v.counts.reduce((x,y)=>x+y)),...v.counts.map(n),n(v.checks),money(v.bill)]:[name(a),"Pending","—","—","—","—","—"];
+ }));
  $("implication").textContent=comments.join(" ");
 }
 $("budget").onchange=pricing;
 $("efficiency").onchange=pricing;
 learning();shapes();detail();transfer();pricing();
+showAllocation({$,D,arms,name,n,nf,money,table});
+if(D.delayed)showRamp({$,D,n,nf,money,ratio,node,facts,table});
 window.addEventListener("resize",()=>{learning();shapes();});
 })();
