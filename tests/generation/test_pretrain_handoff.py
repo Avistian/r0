@@ -60,6 +60,9 @@ def test_download_appends_the_exact_tail_and_recovers_from_a_bad_copy(
     m.advance(run, 0)
     packet = send("first", 0, 4, 0, [])
     h.receive(local, packet, download)
+    seen.clear()
+    h.receive(local, packet, download)
+    assert not seen
     stage = local / "A"
     before = h.checkpoint_store.latest(stage)[1]
     prior = h.checkpoint_store._load(stage, previous=False)
@@ -74,6 +77,8 @@ def test_download_appends_the_exact_tail_and_recovers_from_a_bad_copy(
     tail = local / "second" / "events.jsonl.gz"
     data = tail.read_bytes()
     assert gzip.decompress(data) == (remote / "A" / "events.jsonl").read_bytes()[prefix:]
+    # Simulate the client disappearing after parking the old checkpoint.
+    stage.rename(local / "second" / "previous")
     tail.write_bytes(gzip.compress(b"torn"))
     with pytest.raises(ValueError, match="journal"):
         h.receive(local, packet, download)
@@ -88,6 +93,9 @@ def test_download_appends_the_exact_tail_and_recovers_from_a_bad_copy(
     assert "A/reviews/review-000000000.pt" not in seen
     assert "A/" + before["name"] not in seen
     assert json.loads((stage / "reviews" / "index.json").read_bytes())["stage"] == "A"
+    seen.clear()
+    h.receive(local, packet, download)
+    assert not seen
 
 
 def test_reject_unsafe_names_before_fetch(live: Any, tmp_path: Path) -> None:
@@ -147,3 +155,25 @@ def test_resume_can_expire_only_approved_nonbest_snapshots(
     m.advance(restarted, 5)
     assert offline.run(root, score)["status"] == "PASS"
     assert h.deferred.read(root, h.checkpoint_store.latest(root)[1]["sha256"])["status"] == "PASS"
+
+
+def test_integrity_on_second_local_delivery(live: Any, tmp_path: Path) -> None:
+    h, run, remote, m = live
+    local = tmp_path / "operator"
+    m.advance(run, 0)
+    packet = dict(stage="A", job="first", cursor=0, tables=4, parent_bytes=0, parents=[])
+    (remote / "first").mkdir()
+    h.export(remote, packet)
+    shutil.copytree(remote / "first", local / "first")
+    fetch = import_module("rehearsal.launch").fetch
+    directory = h.Directory(remote)
+
+    def read(name: str, sha: str, out: Path) -> None:
+        fetch(directory, name, sha, out)
+
+    h.receive(local, packet, read)
+    assert h.checkpoint_store.latest(local / "A")[1]["cursor"] == 4
+    (local / "A" / "reviews" / "review-000000000.pt").write_bytes(b"truncated")
+    with pytest.raises(ValueError, match="delivered"):
+        h.receive(local, packet, read)
+    assert (remote / "A" / "reviews" / "review-000000000.pt").stat().st_size > 9

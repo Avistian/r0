@@ -11,7 +11,8 @@ from graph_supply import checkpoint_store, deferred, modal_cpu, on_track, stabil
 from rehearsal import audit, budget, runtime
 from rehearsal import launch as shared
 
-from . import engine, funding, plan, prepare, readiness, segments
+from . import engine, funding, handoff, plan, prepare, readiness, segments
+from .attempts import request, sequence
 
 PAYLOAD = (
     *shared.PAYLOAD,
@@ -24,31 +25,6 @@ PAYLOAD = (
         for name in ("__init__", "plan", "locks", "engine", "inventory", "handoff")
     ),
 )
-
-
-def request(selection, calls, index, revision, source):
-    if type(index) is not int or not 0 <= index < len(calls):
-        raise ValueError("invalid main segment index")
-    call = calls[index]
-    return dict(
-        arm="pretrain",
-        campaign=selection,
-        revision=revision,
-        source=source,
-        job=f"pretrain-{selection['total'] // 1_000_000}-{index:04d}",
-        cores=64,
-        **{k: call[k] for k in ("stage", "cursor", "first", "tables", "windows", "timeout")},
-    )
-
-
-def sequence(selection, calls, index, rows):
-    if index != len(rows):
-        raise ValueError("unexpected reservation sequence")
-    for i, record in enumerate(rows):
-        packet = record["packet"]
-        expected = request(selection, calls, i, packet["revision"], packet["source"])
-        if any(packet[k] != v for k, v in expected.items()):
-            raise ValueError("different reserved sequence")
 
 
 def audit_result(root, record):
@@ -104,7 +80,11 @@ def prepare_call(args, work):
     revision, source = modal_cpu.packet(work, args.upstream.resolve(), payload=PAYLOAD)
     packet = request(selected, calls, i, revision, source)
     history = funding.history(args.ledgers, packet)
-    sequence(selected, calls, i, history.rows)
+    booked, failed = sequence(
+        selected, calls, i, history.rows, root=args.root, retry_of=getattr(args, "retry_of", None)
+    )
+    if failed is not None:
+        packet = request(selected, calls, i, revision, source, failed=failed)
     job = args.root / packet["job"]
     if job.exists() or job.is_symlink() or any(p.is_symlink() for p in job.parents):
         raise ValueError("job destination already exists")
@@ -130,7 +110,7 @@ def prepare_call(args, work):
         packet["initial_weights"] = runtime.write_initial(pair, path)
         packet["initial"] = on_track.file_digest(path)
     else:
-        last = history.rows[-1]
+        last = booked[-1]
         previous = last["packet"]["stage"]
         audit_result_data, counts = audit_result(args.root, last)
         if counts["tables"] != packet["first"]:
@@ -149,6 +129,10 @@ def prepare_call(args, work):
             price=remaining,
             remaining=allowance,
         )
+    if failed is not None:
+        for key in ("parents", "approvals", "parent_bytes", "initial_weights", "previous_counts"):
+            if packet.get(key) != failed.get(key):
+                raise ValueError("interrupted attempt has a different starting checkpoint")
     return packet, history
 
 
@@ -205,9 +189,14 @@ def verify_last(args):
     name = request(selection, calls, args.segment, "", "")["job"]
     row = json.loads((args.root / name / "reservation.json").read_bytes())
     history = funding.history(args.ledgers, row["packet"])
-    sequence(selection, calls, args.segment + 1, history.rows)
-    if history.rows[-1] != row:
+    booked, _ = sequence(selection, calls, args.segment + 1, history.rows, root=args.root)
+    row = booked[-1]
+    folder = args.root / row["packet"]["job"]
+    if row != json.loads((folder / "reservation.json").read_bytes()):
         raise ValueError("unmatched last reservation")
+    if args.evidence_dir is not None:
+        result = json.loads((folder / "result.json").read_bytes())
+        shared.receive(handoff.Directory(args.evidence_dir), args.root, row["packet"], result)
     return postflight(args, row)
 
 
@@ -218,6 +207,8 @@ def main(argv=None):
     for name in ("schedule", "root", "ledgers"):
         parser.add_argument("--" + name, required=True, type=Path)
     parser.add_argument("--upstream", type=Path)
+    parser.add_argument("--retry-of", help="Preview a fresh attempt after a confirmed interruption")
+    parser.add_argument("--evidence-dir", type=Path, help="Local copy of the returned worker files")
     parser.add_argument("--cap-usd", type=Decimal)
     parser.add_argument("--dev-tables", type=Path, help="Local CPU review after the app exits")
     parser.add_argument("--threads", type=int, choices=range(1, 65), default=4)
@@ -235,7 +226,11 @@ def main(argv=None):
     ):
         parser.error("invalid main cap")
     if args.verify:
+        if args.retry_of:
+            parser.error("--retry-of only previews an interrupted attempt")
         return verify_last(args)
+    if args.evidence_dir is not None:
+        parser.error("--evidence-dir requires --verify")
     if args.dev_tables is not None:
         parser.error("--dev-tables belongs to --verify after training has ended")
     if args.upstream is None:

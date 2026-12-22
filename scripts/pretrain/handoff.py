@@ -15,6 +15,25 @@ from graph_supply import checkpoint_store, deferred, on_track
 MAX_SUFFIX = 4 << 30
 
 
+class Directory:
+    """Verify local copies with the same streaming size and digest checks as a delivery."""
+
+    def __init__(self, path):
+        self.root = path.resolve(strict=True)
+
+    def read_file(self, name):
+        source = self.root / name
+        if (
+            not source.is_relative_to(self.root)
+            or not source.is_file()
+            or source.resolve() != source
+        ):
+            raise ValueError("unexpected evidence source")
+        with source.open("rb") as stream:
+            while chunk := stream.read(1 << 20):
+                yield chunk
+
+
 def _files(stage):
     index = stage / "latest.json"
     batches = stage / "reviews" / "index.json"
@@ -96,6 +115,36 @@ def _check(stage, packet, files, released):
         Campaign(packet["campaign"]).check_resume(packet["stage"], state)
 
 
+def _installed(folder, job, packet, files):
+    """Recover both sides of an interrupted directory switch before fetching any bytes."""
+    parked = job / "previous"
+    if folder.is_symlink() or parked.is_symlink() or job.is_symlink():
+        raise ValueError("unexpected link in transfer")
+    if not folder.exists() and parked.exists():
+        deferred.guard(parked)
+        prior = checkpoint_store.latest(parked)[1]
+        if (
+            not packet["cursor"]
+            or prior["sha256"] != packet["parents"][-1]
+            or prior["cursor"] != packet["cursor"]
+        ):
+            raise ValueError("unexpected parked checkpoint")
+        checkpoint_store._load(parked, previous=False)
+        parked.rename(folder)
+        checkpoint_store._sync(folder.parent)
+    if not folder.exists() or on_track.file_digest(folder / "latest.json") != files["latest.json"]:
+        return False
+    deferred.guard(folder)
+    archived = folder / "offline" / "released.json"
+    if archived.is_symlink() or any(
+        on_track.file_digest(folder / name) != sha for name, sha in files.items()
+    ):
+        raise ValueError("different previously delivered checkpoint")
+    released = json.loads(archived.read_bytes()) if archived.exists() else {}
+    _check(folder, packet, files, released)
+    return True
+
+
 def receive(root, packet, download):
     """Verify a fresh local tree before switching the active checkpoint directory."""
     stage = packet["stage"]
@@ -104,8 +153,10 @@ def receive(root, packet, download):
     transfer = json.loads((job / "handoff.json").read_bytes())
     files = transfer["files"]
     allowed = r"latest\.json|stage-[0-3]\.pt|reviews/(index\.json|review-[0-9]{9}\.pt)"
-    if not files or any(not re.fullmatch(allowed, name) for name in files):
+    if "latest.json" not in files or any(not re.fullmatch(allowed, name) for name in files):
         raise ValueError("unsafe checkpoint filename")
+    if _installed(folder, job, packet, files):
+        return
     prefix = packet["parent_bytes"]
     released = {}
     if folder.is_symlink() or folder.exists() != bool(packet["cursor"]):
@@ -149,6 +200,7 @@ def receive(root, packet, download):
         _check(new, packet, files, released)
         if not folder.exists():
             new.rename(folder)
+            checkpoint_store._sync(root)
             return
         _switch(folder, new, job, released)
 
