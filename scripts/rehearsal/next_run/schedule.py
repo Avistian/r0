@@ -1,6 +1,7 @@
 """One warmup and cosine per specialist and stage, keyed by applied table count."""
 
 import math
+from bisect import bisect_right
 
 from graph_supply import learner, stability
 
@@ -77,15 +78,48 @@ class Window(learner.Window):
         return super().add(batch, last=last, table_goal=expected, **options)
 
 
-def create(stage, classification, budget, *, device, profile="medium", parent=None, rising=False):
+class InventoryWindow(Window):
+    """Keep the last few tables in the preceding update, within the same checkpoint."""
+
+    def __init__(self, trainer, ends):
+        super().__init__(trainer, initial=0, target=TARGET)
+        self.ends = ends
+        trainer.optimizer.identity += "-merge-tail-v1"
+
+    def step_due(self, count, last):
+        index = bisect_right(self.ends, self.tables)
+        if count <= 0 or index == len(self.ends):
+            raise ValueError("outside specialist inventory")
+        remaining = self.ends[index] - self.tables - self.pending - count
+        if remaining < 0 or last is not (remaining == 0):
+            raise ValueError("inconsistent specialist boundary")
+        return last or (self.pending + count >= self.target and remaining >= self.target)
+
+
+def create(
+    stage,
+    classification,
+    budget,
+    *,
+    device,
+    profile="medium",
+    parent=None,
+    rising=False,
+    inventory=None,
+):
     """Start a new measurement, or transfer weights at a reviewed stage change.
 
     A new optimizer owns a fresh momentum state. Within-stage checkpoints
     must restore both states through their existing recovery path.
+    Only new experiments supplying a stage inventory merge short final updates.
     """
     rate(stage, 0, budget)
     if type(classification) is not bool:
         raise ValueError("one specialist required")
+    if inventory is not None and (
+        inventory.first.stage != stage or inventory.goal(classification) != budget
+    ):
+        raise ValueError("inconsistent specialist inventory")
     trainer = learner.Training(classification, device=device, profile=profile)
     trainer.net.use_fp32_query_scaling()
     if parent is not None:
@@ -96,4 +130,6 @@ def create(stage, classification, budget, *, device, profile="medium", parent=No
     trainer.watch = stability.Watch()
     trainer.clip = CLIP[stage]
     trainer.stage = stage
+    if inventory is not None:
+        return InventoryWindow(trainer, inventory.endpoints(classification))
     return Window(trainer, initial=0, target=TARGET)

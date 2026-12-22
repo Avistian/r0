@@ -205,7 +205,12 @@ class Window:
         """Set the table-clock rate only after the unmodified gradient passes the watch."""
         self.trainer.optimizer.prepare(tick)
 
+    def step_due(self, count, last):
+        return last or self.pending + count >= self.target
+
     def add(self, batch, *, last, table_goal=None, **options):
+        count = len(batch.values)
+        due = self.step_due(count, last)
         net = self.trainer.net
         opt = self.trainer.optimizer
         if not self.pending:
@@ -213,7 +218,6 @@ class Window:
                 opt.prepare(self.step + 1)
             opt.zero_grad(set_to_none=True)
         objective = self.trainer.objective(batch, **options)
-        count = len(batch.values)
         (objective * count).backward()
         self.pending += count
         self.trainer.pending = self.pending
@@ -224,7 +228,7 @@ class Window:
         flags = {}
         window = self.pending
         norm = None
-        if window >= self.target or last:
+        if due:
             for p in net.parameters():
                 if p.grad is not None:
                     p.grad.div_(window)

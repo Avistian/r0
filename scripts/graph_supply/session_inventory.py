@@ -114,6 +114,10 @@ class Inventory:
             raise ValueError("invalid accumulation target")
         return sum((n[0 if head else 1] + target - 1) // target for n in self._counts.values())
 
+    def endpoints(self, head):
+        """Applied-table count due at each checkpoint for one specialist."""
+        return tuple(pair[0 if head else 1] for cursor, pair in self._prefix.items() if cursor)
+
     def goal(self, head):
         return self._prefix[self.count][0 if head else 1]
 
