@@ -1,0 +1,102 @@
+[
+  {
+    "stage": "A",
+    "first": 0,
+    "tables": 10000,
+    "cores": 10,
+    "workers": 7,
+    "groups": 96,
+    "prefill_s": 158.68156529101543,
+    "elapsed_s": 733.5375906160043,
+    "tps": 13.632566521372517,
+    "all_unique": 10000,
+    "max_worker_kib": 645700,
+    "peak_ready_tables": 2478,
+    "outcomes": {
+      "refused": 19983,
+      "accepted": 10000
+    },
+    "events": {
+      "attempt": 29983,
+      "grant": 479,
+      "extra-attempt": 4
+    },
+    "counts": {
+      "equal": 650,
+      "fits": 7579,
+      "additional": 1771,
+      "draws": {
+        "2": 107,
+        "1": 6882,
+        "4": 484,
+        "3": 106
+      }
+    },
+    "boundary": 0,
+    "parent_kib": 1002548
+  },
+  {
+    "stage": "B",
+    "first": 36400000,
+    "tables": 2400,
+    "cores": 10,
+    "workers": 6,
+    "groups": 33,
+    "prefill_s": 55.63944204102154,
+    "elapsed_s": 372.9164964160009,
+    "tps": 6.435757128112454,
+    "all_unique": 12400,
+    "max_worker_kib": 641944,
+    "peak_ready_tables": 357,
+    "outcomes": {
+      "accepted": 2400,
+      "refused": 7301
+    },
+    "events": {
+      "attempt": 9701,
+      "grant": 168
+    },
+    "counts": {
+      "equal": 0,
+      "fits": 2400,
+      "additional": 0,
+      "draws": {
+        "1": 2400
+      }
+    },
+    "boundary": 0,
+    "parent_kib": 1002548
+  },
+  {
+    "stage": "C",
+    "first": 39243200,
+    "tables": 1200,
+    "cores": 10,
+    "workers": 6,
+    "groups": 53,
+    "prefill_s": 42.49460618098965,
+    "elapsed_s": 579.6857864070043,
+    "tps": 2.070086981842031,
+    "all_unique": 13600,
+    "max_worker_kib": 1046240,
+    "peak_ready_tables": 167,
+    "outcomes": {
+      "refused": 3097,
+      "accepted": 1200
+    },
+    "events": {
+      "attempt": 4297,
+      "grant": 50
+    },
+    "counts": {
+      "equal": 0,
+      "fits": 1200,
+      "additional": 0,
+      "draws": {
+        "1": 1200
+      }
+    },
+    "boundary": 2,
+    "parent_kib": 1284340
+  }
+]

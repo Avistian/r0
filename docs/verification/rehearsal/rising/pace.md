@@ -1,5 +1,10 @@
 # When should the tables get bigger?
 
+> This is the original sensitivity study. For the current choice use the
+> [91 / 7 / 2 main plans](../../pretrain/README.md), which rebuild the
+> entire shape inventory with new endpoints and a slower rise in each
+> stage. The working feature cap remains 512.
+
 **Test a late increase in A with 98.6% / 1% / 0.4% of training
 tables in A / B / C. Hold production.** This puts 49.3 million tables
 in A, 500,000 in B and 200,000 in C. For the larger pair the modeled

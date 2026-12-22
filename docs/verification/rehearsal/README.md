@@ -43,6 +43,9 @@ why the cheapest projections still need a live throughput test.
    schedules](rising/pace.md). Both changes apply to future runs. The
    first removes accelerator time spent waiting for development results.
    The second changes how often large inputs appear.
+7. Inspect the [91 / 7 / 2 main candidates](../pretrain/README.md). These
+   plans supersede the exploratory splits for launch planning. They keep
+   the 512-feature cap and leave both table count and funding undecided.
 
 ## Use the curves as references
 
