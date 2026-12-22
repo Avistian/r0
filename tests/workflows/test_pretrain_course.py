@@ -70,3 +70,30 @@ def test_course_refuses_to_mix_different_size_evidence(
     monkeypatch.setitem(lesson["candidate"].__globals__, "HERE", tmp_path)
     with pytest.raises(ValueError, match="inconsistent plan"):
         lesson["candidate"](40000000)
+
+
+@pytest.mark.parametrize(
+    ("total", "hours", "slower", "fast", "reviews"),
+    [
+        (40_000_000, 161.508, 184.817, 75, 7.821),
+        (45_000_000, 181.938, 208.203, 84, 7.902),
+        (50_000_000, 202.267, 231.469, 94, 7.992),
+    ],
+)
+def test_worker_hours_are_separate_from_offline_scoring(
+    lesson: dict[str, Any], total: int, hours: float, slower: float, fast: int, reviews: float
+) -> None:
+    candidate = lesson["candidate"](total)
+    metrics = candidate["duration"]
+    assert metrics["worker_h"] == pytest.approx(hours, abs=0.001)
+    assert metrics["slower_h"] == pytest.approx(slower, abs=0.001)
+    assert sum(metrics["stage_h"]) == pytest.approx(metrics["worker_h"])
+    assert metrics["fast_checks"] == fast
+    assert metrics["cpu_h"] == pytest.approx(reviews, abs=0.001)
+    assert metrics["full_h"]["C"] == pytest.approx(6.058, abs=0.001)
+    assert metrics["slower_h"] / metrics["worker_h"] == pytest.approx(
+        candidate["plan"]["stress_usd"] / candidate["plan"]["base_usd"]
+    )
+    html = lesson["render"]()
+    for control in ("gap", "calendar", "worker-hours", "cpu-hours"):
+        assert f'id="{control}"' in html

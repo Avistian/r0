@@ -3,8 +3,9 @@
 import argparse
 import json
 from pathlib import Path
+from statistics import median
 
-from graph_supply import demand
+from graph_supply import demand, review_rules
 from pretrain import forecast, funding, locks, plan
 from rehearsal.next_run import schedule
 
@@ -13,6 +14,44 @@ HERE = Path(__file__).parent
 
 def read(name):
     return json.loads((HERE / name).read_bytes())
+
+
+def duration(item):
+    """Keep booked worker time, host scoring and hypothetical handoff gaps separate."""
+    events = read("review-durations.json")
+    timings = HERE.parent / "rehearsal/rising/review-time.jsonl"
+    trials = list(map(json.loads, timings.read_text().splitlines()))
+    full_h, ratios = {}, {}
+    for stage in "ABC":
+        elapsed = []
+        for profile in ("medium", "paper"):
+            runs = [
+                r["seconds"] for r in trials if r["case"][0] == stage and r["case"][-1] == profile
+            ]
+            if len(runs) != 3 or min(runs) <= 0:
+                raise ValueError("incomplete CPU timing calibration")
+            elapsed.append(sum(runs))
+        ratios[stage] = elapsed[1] / elapsed[0]
+        pair = [r["seconds"] for r in events if r["scope"] == stage]
+        if len(pair) != 2 or min(pair) <= 0:
+            raise ValueError("missing entry or exit review")
+        full_h[stage] = sum(pair) * ratios[stage] / 3600
+    fast = median(r["seconds"] for r in events if r["scope"] == "fast") * ratios["A"]
+    # The sealed inventories have at least 64 tables per specialist per window.
+    # A merged tail cannot add an update. One microbatch can step at most once.
+    checks = sum(
+        1 + min(s["batches"], s["tables"] // schedule.TARGET) // review_rules.EVERY
+        for s in item["stages"]
+    )
+    active, overhead = item["active_s"], item["overhead_s"]
+    return dict(
+        worker_h=(active + overhead) / 3600,
+        slower_h=forecast.stressed_seconds(active, overhead) / 3600,
+        stage_h=[(s["active_s"] + s["overhead_s"]) / 3600 for s in item["stages"]],
+        fast_checks=checks,
+        full_h=full_h,
+        cpu_h=sum(full_h.values()) + checks * fast / 3600,
+    )
 
 
 def candidate(total):
@@ -40,7 +79,7 @@ def candidate(total):
         work = s["flops"] - (width["exact_old"] if s["stage"] == "C" else 0)
         s["per_second_at_peak"] = count * demand.PEAK / work
         s["prior_supply"] = 1 / forecast.calibrations()[s["stage"]].supply_s
-    return dict(plan=item, width=width)
+    return dict(plan=item, width=width, duration=duration(item))
 
 
 def data():

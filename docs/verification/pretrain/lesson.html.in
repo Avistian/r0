@@ -40,6 +40,26 @@
     <p>Slower throughput divides active seconds by 0.85. Reservations include individual timeouts, startup and return margins. An interruption keeps the entire reservation. One A100, 64 CPU cores and 48 GiB of host memory were priced at $0.00169196 per second. New billing and live speed remain unknown.</p>
     <p id="faster"></p>
   </details>
+  <div class="timeline">
+    <h3>How long would one A100 take?</h3>
+    <div class="pair">
+      <div>
+        <div id="worker-hours"></div>
+        <p id="phase-time" class="key"></p>
+      </div>
+      <div>
+        <div class="row"><label for="gap">Extra time per call</label><output id="gap-value" for="gap"></output></div>
+        <input type="range" min="0" max="60" step="5" value="5" id="gap">
+        <div id="cpu-hours"></div>
+      </div>
+    </div>
+    <p id="calendar" class="note" aria-live="polite"></p>
+    <details><summary>What can extend the calendar?</summary>
+      <p>Worker hours include estimated setup and overhead. The second scenario reduces active throughput by 15%. Both assume a single A100 with 64 CPU cores. The accelerator is released before development scoring.</p>
+      <p id="scoring-time"></p>
+      <p>Use the slider for additional queue, transfer or approval delays. The initial five minutes is an example. Local load, interruptions, a rejected gate and the final full evidence replay can all add time. No run has been scheduled.</p>
+    </details>
+  </div>
 </section>
 <section id="schedule" class="block">
   <p class="eyebrow">02 &nbsp; / &nbsp; Move the mean slowly</p>

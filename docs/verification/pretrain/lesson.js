@@ -35,6 +35,27 @@ function cost(plan) {
   put("faster", "At 30% compute MFU with the old producer rates, this scenario costs " +
       money(plan.at30_usd) + ". That figure still allows the learner to stall. It does not establish 30% active MFU.");
 }
+function calendar() {
+  const {plan, duration: d} = source.plans[state.size];
+  const hours = v => v.toFixed(1) + " h";
+  const gap = Number(byId("gap").value);
+  const extra = gap * plan.calls / 60;
+  const days = value => ((value + d.cpu_h + extra) / 24).toFixed(2);
+  byId("worker-hours").innerHTML =
+    item("A100 worker", hours(d.worker_h)) +
+    item("15% slower", hours(d.slower_h));
+  put("phase-time", d.stage_h.map((v, i) => "Stage " + "ABC"[i] + " " + hours(v)).join(" · ") +
+    ". Stage C takes " + (100 * d.stage_h[2] / d.worker_h).toFixed(1) + "% of worker time.");
+  put("gap-value", gap + " min");
+  byId("cpu-hours").innerHTML = item("CPU scoring", hours(d.cpu_h)) +
+    item("Added time across " + plan.calls + " calls", hours(extra));
+  put("calendar", "Allow " + days(d.worker_h) + " days at base speed or " +
+    days(d.slower_h) + " days at lower throughput, including CPU reviews and the selected delays.");
+  put("scoring-time", "Use Rising’s entry and exit times, scaled by the measured CPU slowdown for " +
+    "the larger pair. The two 60k reviews alone account for " + hours(d.full_h.C) +
+    ". Allow up to " + d.fast_checks + " fast checks on the 5,000-update clock. " +
+    "These times assume an available CPU host and serial scoring.");
+}
 function plot() {
   const plan = source.plans[state.size].plan;
   const s = plan.stages[state.stage];
@@ -113,6 +134,7 @@ function sample() {
 function draw() {
   const {plan, width} = source.plans[state.size];
   cost(plan);
+  calendar();
   [...byId("stages").children].forEach((button, i) => {
     const s = plan.stages[i];
     button.innerHTML = "<span>Stage " + s.stage + " &nbsp; " + Math.round(100 * s.tables / plan.tables) +
@@ -128,5 +150,6 @@ picker("stages", "stage", plot);
 picker("mfu", "mfu", supply);
 picker("review-mode", "review", sample);
 byId("clock").addEventListener("input", plot);
+byId("gap").addEventListener("input", calendar);
 draw();
 sample();

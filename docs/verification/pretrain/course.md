@@ -69,6 +69,48 @@ Booking every call at its maximum would require $1,490.32. The difference
 matters because a failed attempt keeps its full reservation. Changes to
 the [feature cap](widths.md) alone cannot bridge that gap.
 
+### How much calendar time does that buy?
+
+Use the **Extra time per call** slider to model queueing, transfer and
+approval delays. The worker columns include modeled overhead on a single
+A100 with 64 cores. The calendar columns include CPU scoring and an
+illustrative five extra minutes per call. They assume no retries and
+exclude the final evidence replay.
+
+| Tables | A hours | B hours | C hours | Worker hours | 15% slower hours | CPU hours | Base days | Slower days |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 40M | 103.21 | 29.17 | 29.12 | 161.51 | 184.82 | 7.82 | 7.26 | 8.23 |
+| 45M | 116.05 | 32.68 | 33.21 | 181.94 | 208.20 | 7.90 | 8.15 | 9.24 |
+| 50M | 129.14 | 36.31 | 36.81 | 202.27 | 231.47 | 7.99 | 9.02 | 10.23 |
+
+To reproduce the calendar estimates, add the following four components.
+
+1. Divide the sum of active and overhead seconds by 3,600. When
+   throughput drops by 15%, divide only active seconds by 0.85 first.
+2. Read the [ten Rising review durations](review-durations.json).
+   These are the evaluator's recorded seconds for each development
+   event, including the cost of the original entry calculations even
+   when cached. Multiply the two full-scope timings for each stage by
+   the large-to-medium duration ratio from the [18 matched CPU
+   forwards](../rehearsal/rising/review-time.jsonl). That gives 0.26,
+   0.83 and 6.06 hours respectively for the three pairs of reviews.
+3. Use the median of Rising's four fast durations scaled by the 4k
+   ratio, about 32 seconds per check. Count one entry check plus one
+   per 5,000 combined updates in each stage. The number of updates
+   depends on arrival order. The upper bound used here is the smaller
+   of the microbatch count and the table count divided by 64, rounded
+   down. Each specialist has at least 64 tables per window across all
+   three inventories. The last small group joins the preceding update.
+   This gives at most 75, 84 or 94 fast checks. A busier review host
+   can still take substantially longer per check.
+4. Add the chosen minutes times the number of calls. Changing from
+   five to thirty minutes per call adds 25 hours for the 40M plan
+   without increasing the modeled GPU bill. Divide total hours by 24.
+
+These are scenarios for a planning conversation. CPU scoring can be
+the longest delay between calls. It holds no A100 reservation. Keep
+time available for interruptions, troubleshooting and local replay.
+
 ## Exercise 3 · Why can a full GPU still be slow?
 
 A large microbatch can fill the device yet leave it waiting between

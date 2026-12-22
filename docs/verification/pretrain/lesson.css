@@ -74,7 +74,12 @@ details p{font-size:.93rem}
 .stages small{font-weight:500}
 .stages [aria-pressed=true]{background:var(--navy);color:white}
 .stages button:hover{border-color:var(--jade)}
-#clock{display:block;width:100%;margin:12px 0 10px;accent-color:var(--navy);height:22px}
+#clock,#gap{display:block;width:100%;margin:12px 0 10px;accent-color:var(--navy);height:22px}
+.timeline{border-top:1px solid var(--line);margin-top:24px;padding-top:24px}
+.timeline .pair{margin-top:15px;column-gap:5%}
+.timeline .stat{flex-wrap:wrap;row-gap:2px}
+.timeline .key{margin-top:12px}
+.timeline output{color:var(--jade)}
 label,output{font-weight:675}
 svg{display:block;width:100%;margin-top:17px;overflow:visible}
 path{fill:none}

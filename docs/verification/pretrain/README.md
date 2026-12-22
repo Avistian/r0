@@ -23,6 +23,10 @@ producer at the same time before prices can be revised.
 | [45M](plan-45.json) | 40,950,000 | 3,150,000 | 900,000 | 68 | 1,111.95 | 1,272.47 | 1,342.13 |
 | [50M](plan-50.json) | 45,500,000 | 3,500,000 | 1,000,000 | 74 | 1,236.19 | 1,414.67 | 1,490.32 |
 
+On one A100 the base worker times are **161.5, 181.9 and 202.3 hours**.
+The [calendar exercise](course.md#how-much-calendar-time-does-that-buy)
+adds separate CPU reviews and lets the reader vary time between calls.
+
 These are scenario estimates. No new provider charge, throughput result
 or quality score follows from the schedule. The training ceiling applies
 to the new campaign. The previous ten ledgers remain separately sealed
