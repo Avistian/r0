@@ -1,4 +1,4 @@
-"""Rehearse the validation protocol. Nothing here authorizes a production transition."""
+"""One live learner with deferred CPU reviews and separately gated stage transitions."""
 
 import json
 import shutil
@@ -21,7 +21,7 @@ from graph_supply import (
     variable_gpu,
 )
 
-from . import budget, content, plan
+from . import content, plan
 from . import progress as logs
 
 STORAGE = Path("/results")
@@ -62,13 +62,9 @@ def ask_host(item, deadline):
     return result
 
 
-def reviewed(root, stage, state, *, approval=None):
-    """For this diagnostic, measure speed as an outcome, never as spend approval.
-
-    A finished, validated stage with both specialists is still mandatory. The
-    50M stability.blockers and advance_pair remain separate production gates.
-    """
-    session_inventory.check_completion(state, plan.Layout(), plan.inventory(stage))
+def reviewed(root, stage, state, *, approval=None, recipe=plan):
+    """Validate both specialists and the development scores before any transfer."""
+    session_inventory.check_completion(state, recipe.Layout(), recipe.inventory(stage))
     if stage_checkpoint._pair_progress(state["identity"], state["heads"]) != (
         state["step"],
         state["cursor"],
@@ -81,9 +77,9 @@ def reviewed(root, stage, state, *, approval=None):
     for name, spec in state["identity"].items():
         head = state["heads"][name]
         if (
-            spec["profile"] != plan.PROFILE
-            or spec["optimizer"] != plan.OPTIMIZER
-            or spec["plan"]["version"] != plan.VERSION
+            spec["profile"] != recipe.PROFILE
+            or spec["optimizer"] != recipe.OPTIMIZER
+            or spec["plan"]["version"] != recipe.VERSION
             or spec["plan"]["validation_panel"]
             != (deferred.VERSION if offline else on_track.VERSION)
             or spec["plan"]["stage"] != stage
@@ -108,12 +104,13 @@ def reviewed(root, stage, state, *, approval=None):
         raise stability.Stop("inconsistent decision on parent checkpoint")
 
 
-def predecessors(storage, stage, cursor, parents, *, approvals=None):
+def predecessors(storage, stage, cursor, parents, *, approvals=None, recipe=plan):
     """Fresh optimizers at boundaries. Restore all clocks within a stage."""
     need = "ABC"[: "ABC".index(stage) + int(bool(cursor))]
-    if approvals is not None and (
+    required = set(need) if recipe.PRODUCTION else set(need) - {stage}
+    if (approvals is not None or recipe.PRODUCTION) and (
         not isinstance(approvals, dict)
-        or set(approvals) != set(need) - {stage}
+        or set(approvals) != required
         or not all(isinstance(item, dict) for item in approvals.values())
     ):
         raise ValueError("missing or unexpected off-worker approval")
@@ -126,18 +123,24 @@ def predecessors(storage, stage, cursor, parents, *, approvals=None):
         if checkpoint_store.latest(root)[1]["sha256"] != sha:
             raise ValueError("stale parent checksum")
         state = checkpoint_store._load(root, previous=False)
+        if recipe.PRODUCTION:
+            recipe.check_resume(s, state)
         if approvals is not None:
             deferred.guard(root)
             if deferred.pending(state)["complete"] != (s != stage):
                 raise ValueError("unexpected deferred training boundary")
         if s != stage:
-            reviewed(root, s, state, approval=None if approvals is None else approvals[s])
+            reviewed(
+                root, s, state, approval=None if approvals is None else approvals[s], recipe=recipe
+            )
         elif state["cursor"] != cursor:
             raise ValueError("stale parent cursor")
+        elif recipe.PRODUCTION:
+            deferred.approved(state, sha, approvals[s], final=False)
         for keys in content.committed(root, state["journal"], state["cursor"]):
             seen._insert(keys)
         parent = state
-    if len(seen.seen) != sum(plan.COUNTS[: "ABC".index(stage)]) + cursor:
+    if len(seen.seen) != sum(recipe.COUNTS[: "ABC".index(stage)]) + cursor:
         raise ValueError("unexpected parent unique count")
     return seen, parent
 
@@ -161,26 +164,37 @@ def load_initial(windows, path, sha, weights):
         windows[key].trainer.net.load_state_dict(states[name], strict=True)
 
 
-def prepare(packet, device):
+def prepare(packet, device, recipe=plan):
     stage, cursor = packet["stage"], packet["cursor"]
     if not isinstance(packet["approvals"], dict):
         raise ValueError("off-worker approval packet required")
     unique, parent = predecessors(
-        STORAGE, stage, cursor, packet["parents"], approvals=packet["approvals"]
+        STORAGE, stage, cursor, packet["parents"], approvals=packet["approvals"], recipe=recipe
     )
-    rows = plan.inventory(stage)
-    plans, windows = plan.create(stage, rows, device)
+    rows = recipe.inventory(stage)
+    plans, windows = recipe.create(stage, rows, device)
     folder = WORK / stage
     if cursor:
         shutil.copytree(STORAGE / stage, folder)
     elif (STORAGE / stage / "latest.json").exists():
         raise ValueError("refusing to overwrite an existing stage")
+    elif stage != "A" and recipe.PRODUCTION:
+        previous = "ABC"["ABC".index(stage) - 1]
+        stage_checkpoint.advance_pair(
+            STORAGE / previous,
+            windows,
+            source_digest=packet["parents"][-1],
+            evidence=stability.Evidence(**packet["evidence"]),
+            layout=recipe.Layout(),
+            inventory=recipe.inventory(previous),
+            approval=packet["approvals"][previous],
+        )
     elif stage != "A":
         for key, name in on_track.HEADS.items():
             t = windows[key].trainer
             t.net.load_state_dict(parent["heads"][name]["model"], strict=True)
             t.review_required = True
-            t.campaign_layout = plan.Layout()
+            t.campaign_layout = recipe.Layout()
     else:
         load_initial(
             windows,
@@ -255,13 +269,13 @@ def quarantine(job, windows, stage, cursor):
     on_track._commit(job / "stopped.json", dict(**summary, sha256=on_track.file_digest(path)))
 
 
-def progress(stage, cursor, applied):
+def progress(stage, cursor, applied, recipe=plan):
     """Report the global learner count, excluding refused and prefetched inputs."""
     index = "ABC".index(stage)
-    if not 0 <= applied <= cursor <= plan.COUNTS[index]:
+    if not 0 <= applied <= cursor <= recipe.COUNTS[index]:
         raise ValueError("invalid rehearsal progress")
-    offset = sum(plan.COUNTS[:index])
-    total = sum(plan.COUNTS)
+    offset = sum(recipe.COUNTS[:index])
+    total = sum(recipe.COUNTS)
     return (
         f" processed_tables={offset + cursor}/{total}"
         f" progress_pct={100 * (offset + cursor) / total:.2f}"
@@ -270,8 +284,9 @@ def progress(stage, cursor, applied):
 
 
 class Session(paired_session.Session):
-    def __init__(self, packet, prepared, pages):
+    def __init__(self, packet, prepared, pages, recipe=plan):
         folder, rows, plans, windows, _ = prepared
+        self.recipe = recipe
         self.packet = packet
         self.pages = pages
         super().__init__(
@@ -279,7 +294,7 @@ class Session(paired_session.Session):
             windows,
             plans,
             inventory=rows,
-            layout=plan.Layout(),
+            layout=recipe.Layout(),
             defer_reviews=True,
             resume_run=bool(packet["cursor"]),
         )
@@ -312,7 +327,7 @@ class Session(paired_session.Session):
             baseline = fmean((history[0] if history else result)["scores"].values())
             step = sum(w.step for w in self.windows.values())
             print(logs.validation(self.stage, step, result, baseline), flush=True)
-            if not self.packet.get("campaign"):
+            if not self.recipe.PRODUCTION:
                 # The historical HTML meter consumes this event as well.
                 note = dict(scores=result["scores"], alerts=result["alerts"])
                 print(
@@ -343,8 +358,8 @@ class Session(paired_session.Session):
         self.started = time.monotonic()
         result = super().add(batch, source=source, **kwargs)
         applied = sum(w.tables for w in self.windows.values())
-        suffix = progress(self.stage, self.cursor, applied)
-        if budget.RISING and result["stepped"]:
+        suffix = progress(self.stage, self.cursor, applied, self.recipe)
+        if self.recipe.BOUNDED and result["stepped"]:
             optimizer = self.windows[batch.classification].trainer.optimizer
             suffix += f" applied_lr={optimizer.param_groups[0]['lr']}"
         return dict(
@@ -352,7 +367,7 @@ class Session(paired_session.Session):
             model_s=self.model_s,
             progress_suffix=suffix,
             progress=logs.current(self.windows, result, self.monitor.marker["synthetic"]),
-            compact_log=bool(self.packet.get("campaign")),
+            compact_log=self.recipe.PRODUCTION,
         )
 
     def boundary(self, expected, *, end=False):
@@ -362,12 +377,12 @@ class Session(paired_session.Session):
             raise ValueError("missing committed checkpoint")
         print(
             f"stage=checkpoint stage_name={self.stage} committed={self.cursor}"
-            + progress(self.stage, self.cursor, self.cursor),
+            + progress(self.stage, self.cursor, self.cursor, self.recipe),
             flush=True,
         )
 
 
-def metrics(rows, series):
+def metrics(rows, series, profile=plan.PROFILE):
     """Use measured optimizer time including synchronization, excluding checks and saves."""
     active = sum(r["model_s"] for r in rows)
     wait = sum(r["wait_s"] for r in rows)
@@ -377,7 +392,7 @@ def metrics(rows, series):
         rows[0]["finished"] - rows[0]["train_s"] - rows[0]["wait_s"],
         case=series.cases[0],
         groups=series.groups,
-        profile=plan.PROFILE,
+        profile=profile,
     )
     work = raw["flops"] / demand.PEAK
     return dict(

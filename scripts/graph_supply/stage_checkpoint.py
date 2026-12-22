@@ -256,7 +256,9 @@ def replay_inputs(root, series, *, inventory, previous=False, older=False):
     return event_journal.replay(root, state["journal"], begin, series)
 
 
-def advance_pair(root, windows, *, source_digest, evidence, layout=None, inventory=None):
+def advance_pair(
+    root, windows, *, source_digest, evidence, layout=None, inventory=None, approval=None
+):
     """Advance the complete pair together. New optimizers and watches keep their initial state."""
     _check_heads(windows)
     _fresh(windows)
@@ -307,8 +309,13 @@ def advance_pair(root, windows, *, source_digest, evidence, layout=None, invento
     monitored = panel in (on_track.VERSION, deferred.VERSION)
     if campaign_stage and not monitored:
         raise ValueError("campaign transfer requires a full development review")
+    if approval is not None and panel != deferred.VERSION:
+        raise ValueError("unexpected offline approval")
     if panel == deferred.VERSION:
-        deferred.approved(state, source_digest, deferred.read(root, source_digest))
+        deferred.guard(root)
+        if approval is None:
+            approval = deferred.read(root, source_digest)
+        deferred.approved(state, source_digest, approval)
     elif monitored:
         on_track.verify(
             (state.get("journal") or {}).get("validation", {}),

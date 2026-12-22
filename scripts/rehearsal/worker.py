@@ -101,42 +101,57 @@ def warm(windows, case, device, notes, *, boundary):
     torch.cuda.empty_cache()
 
 
-def series_for(p):
+def recipe_for(p):
+    if "campaign" in p or p.get("arm") == "pretrain":
+        if p.get("arm") != "pretrain" or "campaign" not in p or budget.RISING:
+            raise ValueError("unapproved campaign identity")
+        from pretrain.engine import Campaign
+
+        return Campaign(p["campaign"])
     if (
         p.get("arm", "control") != budget.ARM
         or budget.RISING
         and (p.get("protocol") != plan.VERSION or p.get("inventory") != plan.inventory(p["stage"]))
     ):
         raise ValueError("unrecognized rehearsal arm or inventory")
-    return plan.chain(p["stage"], p["cursor"], p["windows"], p["cores"])
+    return plan
+
+
+def series_for(p, recipe=None):
+    recipe = recipe or recipe_for(p)
+    series = recipe.chain(p["stage"], p["cursor"], p["windows"], p["cores"])
+    if recipe.PRODUCTION and series.total != p.get("tables"):
+        raise ValueError("different production segment length")
+    return series
 
 
 def accelerator(packet, fd, pipe):
     from torch._dynamo import config
 
-    series = series_for(packet)
+    recipe = recipe_for(packet)
+    series = series_for(packet, recipe)
     case = series.cases[0]
     notes = []
     device = a100.setup(
-        lambda note: notes.append(dict(note, profile=plan.PROFILE)), optimizer=plan.OPTIMIZER
+        lambda note: notes.append(dict(note, profile=recipe.PROFILE)), optimizer=recipe.OPTIMIZER
     )
-    prepared = runtime.prepare(packet, device)
+    prepared = runtime.prepare(packet, device, recipe)
     windows = prepared[3]
-    page_type = content.BoundedPages if budget.RISING else content.Pages
+    page_type = content.BoundedPages if recipe.BOUNDED else content.Pages
     with (
         page_type(case, fd, series=series, unique=prepared[-1]) as pages,
         step_training.flash(),
         config.patch(recompile_limit=32),
     ):
-        session = runtime.Session(packet, prepared, pages)
+        session = runtime.Session(packet, prepared, pages, recipe)
         warm(windows, case, device, notes, boundary=not packet["cursor"])
         pipe.send(("ready", notes))
-        if budget.RISING:
+        if recipe.BOUNDED:
             session.prepare_batch = pages.prepare
         try:
             variable_gpu.consume(case, pages, pipe, device, windows, series=series, session=session)
         finally:
-            if budget.RISING:
+            if recipe.BOUNDED:
                 folder = runtime.STORAGE / packet["job"]
                 proof = pages.worst.save(folder)
                 if proof:
@@ -202,7 +217,7 @@ class Audit:
             or not all(r["pinned"] for r in self.updates)
         ):
             raise ValueError("incomplete delivery")
-        measures = runtime.metrics(self.updates, self.series)
+        measures = runtime.metrics(self.updates, self.series, self.performance.profile)
         if measures["flops"] != stats["flops"]:
             raise ValueError("inconsistent compute counter")
         return dict(
@@ -211,10 +226,11 @@ class Audit:
 
 
 def run(packet):
-    run_live(packet, series_for(packet), "rehearsal.worker")
+    recipe = recipe_for(packet)
+    run_live(packet, series_for(packet, recipe), "rehearsal.worker", profile=recipe.PROFILE)
 
 
-def run_live(packet, series, module):
+def run_live(packet, series, module, *, profile=plan.PROFILE):
     """Use one identical farm, measurement and process lifecycle for timing checks."""
     from threadpoolctl import threadpool_limits
 
@@ -226,7 +242,8 @@ def run_live(packet, series, module):
         raise ValueError("unexpected CUDA in supervisor")
     print(
         f"stage=supply phase={case.stage} tables={series.total} "
-        f"workers={case.workers} groups={len(series.groups)}",
+        f"workers={case.workers} groups={len(series.groups)} profile={profile} "
+        f"start_cursor={packet.get('cursor', 0)}",
         flush=True,
     )
     with (
@@ -234,7 +251,7 @@ def run_live(packet, series, module):
         gzip.open(job / "trace.jsonl.gz", "xt", compresslevel=1) as log,
         variable_pool.backing(case, series=series) as f,
     ):
-        audit = Audit(log, series)
+        audit = Audit(log, series, profile)
         audit.emit(dict(section="host", **worker.host()))
         parent, child = Pipe()
         cmd = [
@@ -258,7 +275,7 @@ def run_live(packet, series, module):
                     series=series,
                     wait_for_device=True,
                     monitor=audit.monitor(proc.pid),
-                    profile=plan.PROFILE,
+                    profile=profile,
                 )
                 if proc.wait(timeout=45):
                     raise RuntimeError("abnormal learner exit")

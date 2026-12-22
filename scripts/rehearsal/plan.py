@@ -13,6 +13,8 @@ SEED = 3678001
 VERSION = "rehearsal-1m-v1"
 POLICY = dict(recipe="C128M6", balanced=True, measured=True, screened=True)
 PROFILE = "medium"
+PRODUCTION = False
+BOUNDED = budget.RISING
 PAGES = dict(A=96, B=128, C=96)
 TARGET = dict(A=32, B=32, C=16)
 if budget.RISING:

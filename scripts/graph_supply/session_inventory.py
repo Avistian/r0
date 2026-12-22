@@ -122,8 +122,11 @@ class Inventory:
         return self._prefix[self.count][0 if head else 1]
 
     def check_progress(self, cursor, windows):
+        self.check_counts(cursor, tuple(windows[k].tables for k in (True, False)))
+
+    def check_counts(self, cursor, counts):
         self.boundary(cursor)
-        if tuple(windows[k].tables for k in (True, False)) != self._prefix[cursor]:
+        if counts != self._prefix[cursor]:
             raise ValueError("specialist progress differs from the input inventory")
 
     def boundary(self, cursor):
