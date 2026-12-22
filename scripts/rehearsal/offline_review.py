@@ -5,7 +5,9 @@ import json
 from pathlib import Path
 
 import torch
-from graph_supply import checkpoint_store, deferred, dev_worker, on_track, review_rules, stability
+from graph_supply import checkpoint_store, deferred, on_track, review_rules, stability
+
+from . import dev_metrics
 
 
 def snapshot(root, stage, request):
@@ -24,21 +26,28 @@ def snapshot(root, stage, request):
     return path
 
 
-def score(cache, path, request, scope, review):
+def score(cache, path, request, scope, review, curve):
     sha = request["sha256"]
     file = cache / (sha + "-" + scope + ".json")
     if file.is_symlink():
         raise ValueError("unsafe review receipt")
     exists = file.is_file()
+    if not exists:
+        print(
+            f"stage=offline_review phase={curve.stage} step={request['step']} "
+            f"scope={scope} status=starting sha256={sha}",
+            flush=True,
+        )
     record = json.loads(file.read_text()) if exists else review(path, sha, scope)
+    detail = None if exists else record.pop("diagnostics", None)
     if (
         set(record) != {"sha256", "scores"}
         or record["sha256"] != sha
         or on_track.file_digest(path) != sha
     ):
         raise ValueError("unmatched offline review")
-    loss = review_rules.validate(record["scores"], scope)
-    print(f"stage=offline_review step={request['step']} scope={scope} loss={loss:.7f}", flush=True)
+    review_rules.validate(record["scores"], scope)
+    curve.add(request, record, detail)
     if not exists:
         on_track._commit(file, record)
     return record
@@ -55,20 +64,29 @@ def run(root, review):
     if dest.is_symlink() or dest.parent.is_symlink():
         raise ValueError("unsafe offline review path")
     dest.parent.mkdir(exist_ok=True)
+    stage = marker["stage"]
+    curve = dev_metrics.Curve(dest.parent, stage, digest)
     if dest.exists():
         previous = deferred.read(root, digest)
         deferred.approved(state, digest, previous, final=False)
+        for (request, _), item in zip(deferred.scopes(marker), previous["results"], strict=True):
+            curve.add(request, item, None)
+        print(f"stage=offline_review decision={previous['status']} cached=true", flush=True)
         return previous
     results = []
-    stage = marker["stage"]
     fast = []
     for request, scope in deferred.scopes(marker):
         path = snapshot(root, stage, request)
-        item = score(dest.parent, path, request, scope, review)
+        item = score(dest.parent, path, request, scope, review, curve)
         results.append(item)
         if scope == "fast":
             fast.append(dict(step=request["step"], fast=item["scores"]))
             decision = review_rules.trajectory(fast)
+            print(
+                f"stage=offline_review step={request['step']} best_step={decision['best_step']} "
+                f"consecutive_increases={decision['increases']} stop={decision['stop']}",
+                flush=True,
+            )
             if decision["stop"]:
                 break
         elif request["step"] == 0:
@@ -81,6 +99,7 @@ def run(root, review):
         failed = dict(**receipt, status="REJECT", decision=decision)
         on_track._commit(dest.parent / "rejected.json", failed)
         on_track._commit(dest, failed)
+        print(f"stage=offline_review phase={stage} decision=REJECT", flush=True)
         raise stability.Stop("off-worker development review rejected the checkpoint")
     deferred.guard(root)
     if checkpoint_store.latest(root)[1]["sha256"] != digest:
@@ -103,7 +122,7 @@ def main():
     parser.add_argument("--tables", type=Path, required=True)
     parser.add_argument("--threads", type=int, default=4)
     args = parser.parse_args()
-    run(args.stage_dir, dev_worker.LocalReviewer(args.tables, threads=args.threads))
+    run(args.stage_dir, dev_metrics.Reviewer(args.tables, threads=args.threads))
 
 
 if __name__ == "__main__":
