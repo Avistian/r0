@@ -287,10 +287,11 @@ def progress(stage, cursor, applied, recipe=plan):
 
 
 class Session(paired_session.Session):
-    def __init__(self, packet, prepared, pages, recipe=plan):
+    def __init__(self, packet, prepared, pages, recipe=plan, *, committed=None):
         folder, rows, plans, windows, _ = prepared
         self.recipe = recipe
         self.packet = packet
+        self.committed = committed
         self.pages = pages
         super().__init__(
             folder,
@@ -380,6 +381,8 @@ class Session(paired_session.Session):
             publish(self.root, STORAGE / self.stage)
         if ask_host(dict(op="commit", cursor=self.cursor), self.packet["stop_at"]) != self.cursor:
             raise ValueError("missing committed checkpoint")
+        if self.committed is not None:
+            self.committed(self.cursor)
         print(
             f"stage=checkpoint stage_name={self.stage} committed={self.cursor}"
             + progress(self.stage, self.cursor, self.cursor, self.recipe),

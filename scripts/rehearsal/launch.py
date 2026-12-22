@@ -87,8 +87,6 @@ def remote():
         job = output / packet["job"]
         if job.exists():
             raise ValueError("existing job destination")
-        beat = start + 30
-        committed = packet["cursor"]
         try:
             with subprocess.Popen(
                 [sys.executable, "-BPu", "-m", "rehearsal.worker", str(packet_path)],
@@ -97,21 +95,12 @@ def remote():
             ) as child:
                 try:
                     while child.poll() is None and time.monotonic() < limit:
-                        now = time.monotonic()
-                        if now >= beat:
-                            print(
-                                f"stage=heartbeat phase={packet['stage']} job={packet['job']} "
-                                f"elapsed_s={now - start:.0f} remaining_s={limit - now:.0f} "
-                                f"committed_cursor={committed}",
-                                flush=True,
-                            )
-                            beat = now + 30
                         if request.is_file():
                             item = json.loads(request.read_bytes())
                             request.unlink()
                             evidence.commit()
                             if item["op"] == "commit":
-                                committed = result = item["cursor"]
+                                result = item["cursor"]
                             else:
                                 raise ValueError("unknown request")
                             tmp = work / "reply.tmp"

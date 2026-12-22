@@ -125,7 +125,7 @@ def series_for(p, recipe=None):
     return series
 
 
-def accelerator(packet, fd, pipe):
+def accelerator(packet, fd, pipe, committed):
     from torch._dynamo import config
 
     recipe = recipe_for(packet)
@@ -153,7 +153,7 @@ def accelerator(packet, fd, pipe):
                 f"stage=validation source=synthetic phase={case.stage} step=0 status=starting",
                 flush=True,
             )
-        session = runtime.Session(packet, prepared, pages, recipe)
+        session = runtime.Session(packet, prepared, pages, recipe, committed=committed)
         warm(windows, case, device, notes, boundary=not packet["cursor"])
         pipe.send(("ready", notes))
         if recipe.BOUNDED:
@@ -303,7 +303,20 @@ def run_live(packet, series, module, *, profile=plan.PROFILE):
                     proc.kill()
     result = audit.finish(stats)
     (job / "metrics.json").write_text(json.dumps(result, allow_nan=False))
-    print("stage=complete " + json.dumps(result, allow_nan=False), flush=True)
+    if "campaign" in packet:
+        stats = result["training"]
+        print(
+            f"stage=segment_complete phase={case.stage} status=AWAITING_AUDIT "
+            f"segment_tables={stats['tables']} optimizer_steps={stats['steps']} "
+            f"tables_per_second={stats['tables_per_second']:.2f} "
+            f"learner_mfu_pct={100 * stats['learner_mfu']:.3f} "
+            f"wait_pct={100 * stats['wait']:.2f} peak_gib={stats['peak_gib']:.2f} "
+            f"distinct_graphs={result['fits']} extra_draws={result['additional']} "
+            f"equal={result['equal']} refused={audit.refusals} development=offline",
+            flush=True,
+        )
+    else:
+        print("stage=complete " + json.dumps(result, allow_nan=False), flush=True)
 
 
 def main():
@@ -313,7 +326,8 @@ def main():
     if len(sys.argv) > 2:
         with Connection(int(sys.argv[3])) as pipe:
             try:
-                accelerator(packet, int(sys.argv[2]), pipe)
+                with progress.heartbeat(packet) as committed:
+                    accelerator(packet, int(sys.argv[2]), pipe, committed)
             except Exception as exc:
                 with suppress(ConnectionError):
                     pipe.send(("failure", f"{type(exc).__name__} {exc}"[:480]))

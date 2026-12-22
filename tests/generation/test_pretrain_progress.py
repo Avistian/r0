@@ -136,3 +136,22 @@ def test_synthetic_check_by_task_and_maximum_context(logs: Any) -> None:
     assert "skill_60k=0.12500" in line
     assert "alert=binary" in line
     assert "seconds=1.75" in line
+
+
+def test_heartbeat_can_report_before_first_update_and_after_a_durable_commit(
+    logs: Any, capsys: pytest.CaptureFixture[str]
+) -> None:
+    packet = dict(job="pretrain-40-0000", stage="A", cursor=10000, stop_at=900.0)
+    beat = logs.Heartbeat(packet, start=10.0)
+    first = beat.line(40.0)
+    assert "stage=heartbeat phase=A" in first
+    assert "committed_cursor=10000" in first
+    assert "elapsed_s=30" in first
+    assert "remaining_s=860" in first
+    beat.committed(50000)
+    assert "committed_cursor=50000" in beat.line(45.0)
+    with pytest.raises(ValueError, match="cursor"):
+        beat.committed(10000)
+    with logs.heartbeat(packet) as commit:
+        commit(50000)
+    assert not capsys.readouterr().out

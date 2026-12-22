@@ -1,9 +1,52 @@
 """Readable metrics on the same clocks and FLOP counter as the saved trace."""
 
+import time
 from collections import deque
+from contextlib import contextmanager
 from statistics import fmean
+from threading import Event, Thread
 
 from graph_supply import demand, variable_gpu
+
+
+class Heartbeat:
+    """Report durable progress while compilation, a check or an empty queue blocks updates."""
+
+    def __init__(self, packet, start):
+        self.tag = f"stage=heartbeat phase={packet['stage']} job={packet['job']}"
+        self.cursor = packet["cursor"]
+        self.start = start
+        self.deadline = packet["stop_at"]
+
+    def committed(self, cursor):
+        if cursor < self.cursor:
+            raise ValueError("decreasing committed cursor")
+        self.cursor = cursor
+
+    def line(self, now):
+        return (
+            f"{self.tag} elapsed_s={now - self.start:.0f} "
+            f"remaining_s={max(0, self.deadline - now):.0f} committed_cursor={self.cursor}"
+        )
+
+
+@contextmanager
+def heartbeat(packet):
+    """Run in the learner child, independently of the provider or generator supervisor."""
+    beat = Heartbeat(packet, time.monotonic())
+    done = Event()
+
+    def display():
+        while not done.wait(30):
+            print(beat.line(time.monotonic()), flush=True)
+
+    thread = Thread(target=display, daemon=True)
+    thread.start()
+    try:
+        yield beat.committed
+    finally:
+        done.set()
+        thread.join(timeout=1)
 
 
 def host(stage, row):
