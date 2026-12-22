@@ -52,7 +52,8 @@ def history(ledgers, packet):
     path = ledgers / LEDGER
     if path.is_symlink():
         raise ValueError("unexpected ledger link")
-    raw = path.read_bytes() if path.exists() else b""
+    with budget.locked_history(ledgers, SEALED):
+        raw = path.read_bytes() if path.exists() else b""
     rows = []
     jobs = set()
     for line in raw.splitlines(keepends=True):
@@ -73,7 +74,7 @@ def history(ledgers, packet):
     return History(hashlib.sha256(raw).hexdigest(), total, tuple(rows), key)
 
 
-def reserve(ledgers, packet, current, cap):
+def check(packet, current, cap):
     if identity(packet) != current.campaign:
         raise ValueError("training campaign changed before booking")
     cost = budget.maximum(packet["cores"], packet["timeout"])
@@ -85,6 +86,10 @@ def reserve(ledgers, packet, current, cap):
         and (packet["windows"] != 1 or packet["tables"] != plan.PILOT or cost >= 2)
     ):
         raise ValueError("pilot must be a single 10k window below $2")
+
+
+def reserve(ledgers, packet, current, cap):
+    check(packet, current, cap)
     return budget.append_locked(
         ledgers,
         packet,

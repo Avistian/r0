@@ -84,5 +84,7 @@ def test_bad_seal_or_oversized_pilot_cannot_book(
     monkeypatch.setattr(funds, "SEALED", {"rehearsal-rising-v4": "a" * 64})
     (tmp_path / "rehearsal-rising-v4-reservations.jsonl").write_text("different")
     with pytest.raises(ValueError, match="ledger"):
+        funds.history(tmp_path, p)
+    with pytest.raises(ValueError, match="ledger"):
         funds.reserve(tmp_path, p, current, Decimal("1250"))
     assert not (tmp_path / funds.LEDGER).exists()

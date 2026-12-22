@@ -3,6 +3,7 @@
 import argparse
 import json
 import tempfile
+from contextlib import suppress
 from decimal import Decimal
 from pathlib import Path
 
@@ -37,7 +38,7 @@ def request(selection, calls, index, revision, source):
         source=source,
         job=f"pretrain-{selection['total'] // 1_000_000}-{index:04d}",
         cores=64,
-        **{k: call[k] for k in ("stage", "cursor", "tables", "windows", "timeout")},
+        **{k: call[k] for k in ("stage", "cursor", "first", "tables", "windows", "timeout")},
     )
 
 
@@ -100,10 +101,11 @@ def prepare_call(args, work):
     packet = request(selected, calls, i, revision, source)
     history = funding.history(args.ledgers, packet)
     sequence(selected, calls, i, history.rows)
-    if (args.root / packet["job"]).exists():
+    job = args.root / packet["job"]
+    if job.exists() or job.is_symlink() or any(p.is_symlink() for p in job.parents):
         raise ValueError("job destination already exists")
     call = calls[i]
-    packet.update(first=call["first"], previous_counts=None)
+    packet["previous_counts"] = None
     stage, cur = call["stage"], call["cursor"]
     series = spec.chain(stage, cur, call["windows"])
     if series.total != call["tables"] or not readiness.parity():
@@ -148,6 +150,8 @@ def prepare_call(args, work):
 
 def execute(args, work):
     packet, history = prepare_call(args, work)
+    if args.cap_usd is not None:
+        funding.check(packet, history, args.cap_usd)
     print(
         f"stage=preflight job={packet['job']} revision={packet['revision']} "
         f"maximum_usd={budget.maximum(packet['cores'], packet['timeout'])} "
@@ -160,7 +164,13 @@ def execute(args, work):
     args.root.mkdir(parents=True, exist_ok=True)
     job = args.root / packet["job"]
     job.mkdir()
-    reservation = funding.reserve(args.ledgers, packet, history, args.cap_usd)
+    try:
+        reservation = funding.reserve(args.ledgers, packet, history, args.cap_usd)
+    except Exception:
+        # Only undo the empty directory created by this invocation.
+        with suppress(OSError):
+            job.rmdir()
+        raise
     code = shared.dispatch(
         modal,
         work,

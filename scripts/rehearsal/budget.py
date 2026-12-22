@@ -4,7 +4,7 @@ import fcntl
 import hashlib
 import json
 import os
-from contextlib import ExitStack
+from contextlib import ExitStack, contextmanager
 from datetime import UTC, datetime
 from decimal import Decimal
 
@@ -109,14 +109,24 @@ def reserve(ledgers, packet, *, expected_ledger=None):
     )
 
 
-def append_locked(ledgers, packet, *, sealed, name, build, cap, expected_ledger):
-    """Recheck history under the write lock, then charge one maximum without refunds."""
+@contextmanager
+def locked_history(ledgers, sealed):
+    """Keep earlier campaigns read-locked while checking or reserving against them."""
     with ExitStack() as stack:
         for key, digest in sealed.items():
-            f = stack.enter_context((ledgers / (key + "-reservations.jsonl")).open("rb"))
+            path = ledgers / (key + "-reservations.jsonl")
+            if path.is_symlink() or not path.is_file():
+                raise ValueError("missing or linked prior ledger")
+            f = stack.enter_context(path.open("rb"))
             fcntl.flock(f, fcntl.LOCK_SH)
             if hashlib.file_digest(f, "sha256").hexdigest() != digest:
                 raise ValueError("prior ledger changed")
+        yield
+
+
+def append_locked(ledgers, packet, *, sealed, name, build, cap, expected_ledger):
+    """Recheck history under the write lock, then charge one maximum without refunds."""
+    with locked_history(ledgers, sealed):
         path = ledgers / name
         if path.is_symlink():
             raise ValueError("unexpected ledger link")

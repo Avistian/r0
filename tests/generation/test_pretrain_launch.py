@@ -2,8 +2,10 @@
 
 import json
 import sys
+from decimal import Decimal
 from importlib import import_module
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 import pytest
@@ -53,8 +55,8 @@ def test_gpu_archive_excludes_reviewers_and_operator(launch: Any) -> None:
 
 def test_plan_and_reservation_sequence_must_agree(launch: Any) -> None:
     selection = dict(total=40_000_000, version=launch.plan.VERSION, digests={})
-    pilot = dict(stage="A", cursor=0, tables=10000, windows=1, timeout=800)
-    following = dict(stage="A", cursor=10000, tables=40000, windows=1, timeout=600)
+    pilot = dict(stage="A", cursor=0, first=0, tables=10000, windows=1, timeout=800)
+    following = dict(stage="A", cursor=10000, first=10000, tables=40000, windows=1, timeout=600)
     calls = [pilot, following]
     packet = launch.request(selection, calls, 0, "a" * 40, "b" * 64)
     assert packet["job"] == "pretrain-40-0000"
@@ -67,7 +69,12 @@ def test_plan_and_reservation_sequence_must_agree(launch: Any) -> None:
     with pytest.raises(ValueError, match="segment"):
         launch.request(selection, calls, 2, "a" * 40, "b" * 64)
     launch.sequence(selection, calls, 1, [dict(packet=packet)])
-    for raw in ([], [dict(packet=second)], [dict(packet=dict(packet, cursor=1))]):
+    for raw in (
+        [],
+        [dict(packet=second)],
+        [dict(packet=dict(packet, cursor=1))],
+        [dict(packet=dict(packet, first=7))],
+    ):
         with pytest.raises(ValueError, match="sequence"):
             launch.sequence(selection, calls, 1, raw)
 
@@ -118,3 +125,87 @@ def test_late_arriving_result_never_overwrites_own_reservation(launch: Any, tmp_
     with pytest.raises(ValueError, match="evidence"):
         launch.shared.receive(None, tmp_path, packet, evil)
     assert json.loads(target.read_bytes()) == dict(packet=packet)
+
+
+@pytest.fixture
+def prepared(launch: Any, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> tuple[Any, Any, Any]:
+    monkeypatch.setattr(launch.funding, "SEALED", {})
+    pilot = dict(stage="A", cursor=0, first=0, tables=10000, windows=1, timeout=800)
+    campaign = dict(total=40_000_000, version=launch.plan.VERSION, digests={})
+    packet = launch.request(campaign, [pilot], 0, "a" * 40, "b" * 64)
+    history = launch.funding.history(tmp_path, packet)
+    args = SimpleNamespace(
+        root=tmp_path / "test",
+        submit=True,
+        tables=40_000_000,
+        ledgers=tmp_path,
+        cap_usd=Decimal("2"),
+        dev_tables=tmp_path / "local-only",
+        threads=2,
+    )
+
+    def local(*args: Any) -> Any:
+        return packet, history
+
+    monkeypatch.setattr(launch, "prepare_call", local)
+    return args, packet, history
+
+
+def test_over_budget_stays_local_and_failed_reservation_does_not_claim_output(
+    launch: Any, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, prepared: tuple[Any, Any, Any]
+) -> None:
+    args, packet, _ = prepared
+    visited: list[bool] = []
+    monkeypatch.setattr(launch.shared, "provider", lambda: visited.append(True))
+    args.cap_usd = Decimal("1.90")
+    with pytest.raises(ValueError, match="cap"):
+        launch.execute(args, tmp_path)
+    assert not visited
+    assert not list(tmp_path.iterdir())
+    args.cap_usd = Decimal("2")
+    path = tmp_path / launch.funding.LEDGER
+    path.write_text("changed after preflight")
+    with pytest.raises(ValueError, match="history"):
+        launch.execute(args, tmp_path)
+    assert not (args.root / packet["job"]).exists()
+    assert path.read_text() == "changed after preflight"
+
+
+@pytest.mark.parametrize("exit_code", [0, 1])
+def test_local_review_follows_successful_shutdown_and_receipt_audit_only(
+    launch: Any,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    prepared: tuple[Any, Any, Any],
+    exit_code: int,
+) -> None:
+    args, _, _ = prepared
+    events: list[str] = []
+    operator = import_module("rehearsal.offline_review")
+
+    def dispatch(modal: Any, work: Any, root: Any, reservation: Any, **kw: Any) -> int:
+        assert str(args.dev_tables) not in json.dumps([reservation, kw])
+        assert kw["app_name"] == "r0-pretrain"
+        assert modal == "test-provider"
+        events.append("shutdown")
+        return exit_code
+
+    def audit(root: Any, reservation: Any) -> None:
+        assert root == args.root
+        events.append("audit")
+
+    def review(stage_dir: Path, reviewer: Any) -> None:
+        assert stage_dir == args.root / "A"
+        assert reviewer == (args.dev_tables, 2)
+        events.append("local")
+
+    def factory(path: Path, threads: int) -> tuple[Path, int]:
+        return path, threads
+
+    monkeypatch.setattr(launch.shared, "provider", lambda: "test-provider")
+    monkeypatch.setattr(launch.shared, "dispatch", dispatch)
+    monkeypatch.setattr(launch, "audit_result", audit)
+    monkeypatch.setattr(operator.dev_metrics, "Reviewer", factory)
+    monkeypatch.setattr(operator, "run", review)
+    assert launch.execute(args, tmp_path) == exit_code
+    assert events == (["shutdown"] if exit_code else ["shutdown", "audit", "local"])
