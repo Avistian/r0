@@ -9,6 +9,41 @@ TASKS = ("binary", "multiclass", "regression")
 NAMES = dict(tree="Boosted tree", released="Released TabICLv2", control="Control", rising="Rising")
 
 
+def first_places(ranks, comparisons):
+    """Check sole winners and ties at both resolutions before printing their counts."""
+    sizes = dict(binary=(29, 26080), multiclass=(7, 5060), regression=(12, 9697))
+    message = "invalid first place counts"
+    tasks = ranks.get("task") if isinstance(ranks, dict) else None
+    if not isinstance(tasks, dict) or set(tasks) != set(TASKS):
+        raise ValueError(message)
+    for row, (tables, queries) in [
+        (ranks, (48, 40837)),
+        *((tasks[t], sizes[t]) for t in TASKS),
+    ]:
+        if not isinstance(row, dict):
+            raise ValueError(message)
+        wins = row.get("wins")
+        if (
+            type(row.get("tables")) is not int
+            or type(row.get("queries")) is not int
+            or row["tables"] != tables
+            or row["queries"] != queries
+            or not isinstance(wins, dict)
+            or set(wins) != set(NAMES)
+            or any(type(n) is not int or n < 0 for n in [row.get("ties"), *wins.values()])
+            or sum(wins.values()) + row["ties"] != tables
+        ):
+            raise ValueError(message)
+    total = ranks["wins"]
+    for i, name in enumerate(NAMES):
+        if total[name] != sum(tasks[t]["wins"][name] for t in TASKS):
+            raise ValueError(message)
+        for prior in list(NAMES)[:i]:
+            pair = comparisons[name + "_minus_" + prior]
+            if total[name] > pair["better"] or total[prior] > pair["worse"]:
+                raise ValueError(message)
+
+
 def verify(data, report):
     if (
         report["split"] != "development"
@@ -51,6 +86,8 @@ def verify(data, report):
                 or sum(counts) != 48
             ):
                 raise ValueError("unmatched historical comparison")
+    if "ranks" in report:
+        first_places(report["ranks"], report["comparisons"])
 
 
 def table(head, rows):
@@ -72,6 +109,15 @@ def section(data, report):
     """Render fixed labels and numeric fields only. Keep the two query grids separate."""
     verify(data, report)
     heading = ["Predictor", "Binary", "Multiclass", "Regression", "Task mean", "Beat constant"]
+    ranks = report.get("ranks")
+    placement = ""
+    if ranks is not None:
+        heading.extend(["Sole first", "Binary / multi / reg."])
+        placement = (
+            " Sole first counts datasets where the predictor beat all three others. "
+            "The breakdown follows the order of the three tasks. "
+            f"The count of ties for first place is {ranks['ties']}."
+        )
     readings = []
     effects = []
     for i, (name, label) in enumerate(NAMES.items()):
@@ -84,6 +130,10 @@ def section(data, report):
                 f"{r['wins_simple']}/48",
             ]
         )
+        if ranks is not None:
+            wins = ranks["wins"][name]
+            split = " / ".join(str(ranks["task"][t]["wins"][name]) for t in TASKS)
+            readings[-1].extend([f"{wins}/48", split])
         for prior in list(NAMES)[:i]:
             e = report["comparisons"][name + "_minus_" + prior]
             lo, hi = e["interval"]
@@ -104,8 +154,10 @@ Each predictor gets the same context labels, query rows and class order.
 The 48 datasets are the same as above. Here each dataset has a single split,
 with up to 3,072 labeled examples. Compare scores within this section only.</p>
 {table(heading, readings)}
-<p>Compute skill per dataset against the context constant, then average the three
-task means equally. The value in the last column counts individual datasets.
+<p>Use the summed Brier score for classification and RMSE for regression.
+The constant uses class frequencies or the mean of the context labels.
+Compute (constant error − model error) / (constant error + model error)
+for each dataset and average the three task means equally.{placement}
 For the paired interval, draw whole datasets with replacement within each task
 10,000 times. Positive differences favor the first predictor in a pair.</p>
 {table(intervals, effects)}

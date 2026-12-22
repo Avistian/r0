@@ -124,6 +124,46 @@ def test_single_view_course_checks_weights_and_effects_before_rendering(
     assert "TabICLv2" in html
     assert "0.3000" in html
     assert "0.2000" in html
+    assert "Sole first" not in html  # A previous export may lack the four-way tally.
+    sizes = dict(binary=(29, 26080), multiclass=(7, 5060), regression=(12, 9697))
+    report["ranks"] = dict(
+        tables=48,
+        queries=40837,
+        wins=dict(tree=0, released=0, control=0, rising=48),
+        ties=0,
+        task={
+            name: dict(
+                tables=n,
+                queries=q,
+                wins=dict(tree=0, released=0, control=0, rising=n),
+                ties=0,
+            )
+            for name, (n, q) in sizes.items()
+        },
+    )
+    ranked = view.section(data, report)
+    assert "Sole first" in ranked
+    assert "29 / 7 / 12" in ranked
+    for where, field, changed in (
+        ("all", "task", None),
+        ("binary", "tables", 28),
+        ("regression", "queries", 9698),
+        ("multiclass", "ties", 1),
+        ("binary", "wins", dict(tree=0, released=1, control=0, rising=28)),
+        ("all", "wins", dict(tree=False, released=0, control=0, rising=48)),
+    ):
+        invalid = deepcopy(report)
+        group = invalid["ranks"]
+        if where != "all":
+            group = group["task"][where]
+        group[field] = changed
+        with pytest.raises(ValueError, match="first place"):
+            view.section(data, invalid)
+    # Sole wins cannot exceed head-to-head wins.
+    invalid = deepcopy(report)
+    invalid["comparisons"]["rising_minus_tree"].update(better=47, tied=1)
+    with pytest.raises(ValueError, match="first place"):
+        view.section(data, invalid)
     for keys, change in (
         (("queries",), 40836),
         (("sources", "released"), "0" * 64),
