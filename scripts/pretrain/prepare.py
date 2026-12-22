@@ -7,7 +7,7 @@ from concurrent.futures import ProcessPoolExecutor
 from itertools import repeat
 from pathlib import Path
 
-from . import forecast, inventory, locks, plan
+from . import forecast, inventory, locks, plan, segments
 
 
 def read(path, total):
@@ -43,8 +43,14 @@ def build(out, total, jobs):
                     flush=True,
                 )
     records = read(path, total)
+    calls = list(segments.partition(records))
+    (out / "segments.jsonl").write_text(
+        "".join(json.dumps(r, allow_nan=False) + "\n" for r in calls)
+    )
     result = dict(
         version=plan.VERSION,
+        calls=len(calls),
+        planned_reservations_usd=str(segments.maximum(calls)),
         tables=total,
         inventory_sha256=locks.WINDOWS[total],
         stage_sha256=locks.SHAPES[total],
@@ -60,7 +66,8 @@ def build(out, total, jobs):
         )
     print(
         f"stage=planning status=PLAN_ONLY tables={total} modeled_usd={result['base_usd']:.2f} "
-        f"stress_usd={result['stress_usd']:.2f} at_30pct_usd={result['at30_usd']:.2f}"
+        f"stress_usd={result['stress_usd']:.2f} at_30pct_usd={result['at30_usd']:.2f} "
+        f"planned_reservations_usd={segments.maximum(calls):.2f}"
     )
 
 
