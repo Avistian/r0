@@ -190,6 +190,7 @@ def postflight(args, reservation, *, previous=()):
         state = checkpoint_store._load(stage, previous=False)
         ok = packet["stage"] == "C" and readiness.restore(stage, spec, "C", spec.COUNTS[-1])
         readiness.final_review(state, digest, receipt, resume=ok)
+        evidence.review_history(packet, receipt, state["step"], complete=True)
         on_track._commit(
             args.root / packet["job"] / "completed.json",
             dict(

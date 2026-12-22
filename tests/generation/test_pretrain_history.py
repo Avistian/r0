@@ -18,7 +18,7 @@ def campaign(pretrain_scripts: None, tmp_path: Path, monkeypatch: pytest.MonkeyP
     root.mkdir()
     args = SimpleNamespace(
         tables=40_000_000,
-        segment=3,
+        segment=4,
         schedule=tmp_path,
         root=root,
         ledgers=tmp_path,
@@ -31,7 +31,8 @@ def campaign(pretrain_scripts: None, tmp_path: Path, monkeypatch: pytest.MonkeyP
         ("A", 0, 10_000),
         ("A", 10_000, 36_390_000),
         ("B", 0, 2_800_000),
-        ("C", 0, 800_000),
+        ("C", 0, 400_000),
+        ("C", 400_000, 400_000),
     ):
         calls.append(
             dict(stage=stage, cursor=cursor, first=first, tables=tables, windows=1, timeout=800)
@@ -60,7 +61,7 @@ def campaign(pretrain_scripts: None, tmp_path: Path, monkeypatch: pytest.MonkeyP
     monkeypatch.setattr(api.engine, "Campaign", Mock(return_value=spec))
     monkeypatch.setattr(api.deferred, "read", read)
     monkeypatch.setattr(api.deferred, "approved", Mock(return_value={}))
-    monkeypatch.setattr(api.checkpoint_store, "_load", Mock(return_value={}))
+    monkeypatch.setattr(api.checkpoint_store, "_load", Mock(return_value={"step": 8500}))
     monkeypatch.setattr(api.readiness, "restore", Mock(return_value=True))
     monkeypatch.setattr(api.readiness, "final_review", Mock(return_value=None))
     ledger = tmp_path / api.funding.LEDGER
@@ -73,6 +74,7 @@ def campaign(pretrain_scripts: None, tmp_path: Path, monkeypatch: pytest.MonkeyP
     digest = None
     rows: list[dict[str, Any]] = []
     jobs: list[Path] = []
+    steps = 0
     for i, call in enumerate(calls):
         packet = api.request(selection, calls, i, "a" * 40, "b" * 64)
         packet.update(
@@ -90,6 +92,8 @@ def campaign(pretrain_scripts: None, tmp_path: Path, monkeypatch: pytest.MonkeyP
         folder = root / packet["stage"]
         (folder / "offline").mkdir(parents=True, exist_ok=True)
         checkpoint = str(i + 1) * 64
+        applied = (74, 9100, 6800, 5000, 3500)[i]
+        steps = (steps if call["cursor"] else 0) + applied
         save(
             folder / "latest.json", dict(cursor=call["cursor"] + call["tables"], sha256=checkpoint)
         )
@@ -120,12 +124,23 @@ def campaign(pretrain_scripts: None, tmp_path: Path, monkeypatch: pytest.MonkeyP
                 tables=call["tables"],
             ),
             counts=dict(fits=call["tables"] - equal - 100, additional=100, equal=equal),
-            exact=200 if call["stage"] == "C" else 0,
+            updates=dict(classification=applied - 20, regression=20),
+            exact=100 if call["stage"] == "C" else 0,
             refusals=120,
         )
         _, prior = api.audit_result(root, record)
         digest = sha(job / "audit.json")
-        receipt = dict(checkpoint=checkpoint, status="PARTIAL" if not i else "PASS", results=[])
+        partial = i in (0, 3)
+        scopes = ["fast", call["stage"]] + ["fast"] * (steps // 5000)
+        if not partial:
+            scopes.append(call["stage"])
+        results = [
+            dict(sha256=str(j) * 64, scores=dict(scope=name, loss=0.7))
+            for j, name in enumerate(scopes)
+        ]
+        receipt = dict(
+            checkpoint=checkpoint, status="PARTIAL" if partial else "PASS", results=results
+        )
         approvals[call["stage"]] = receipt
         save(api.deferred.receipt_path(folder, checkpoint), receipt)
     ledger.write_text("".join(json.dumps(r) + "\n" for r in rows))
@@ -209,14 +224,14 @@ def test_completion_replays_every_segment_and_binds_final_receipt(campaign: Any)
     assert c.visited == [job.name for job in c.jobs]
     assert complete["counts"] == dict(
         tables=40_000_000,
-        graphs=37_633_600,
-        extra_draws=400,
+        graphs=37_633_500,
+        extra_draws=500,
         equal=2_366_000,
-        refusals=480,
+        refusals=600,
         exact=200,
     )
     assert complete["audit_sha256"] == c.api.on_track.file_digest(c.jobs[-1] / "audit.json")
-    assert complete["segments"] == 4
+    assert complete["segments"] == 5
     expected = complete["audit_sha256"]
     for folder in reversed(c.jobs):
         assert c.api.on_track.file_digest(folder / "audit.json") == expected
@@ -237,5 +252,28 @@ def test_intermediate_verification_checks_prior_seals_without_replaying_old_work
     assert c.visited == [c.jobs[2].name]
     (c.jobs[0] / "audit.json").write_bytes(b"{}")
     with pytest.raises(ValueError, match="prior reservation or audit"):
+        c.api.verify_last(c.args)
+    assert not c.completed.exists()
+
+
+@pytest.mark.parametrize("damage", ["empty", "overdue", "rescore"])
+def test_partial_review_must_be_the_due_prefix_even_if_saved_copies_agree(
+    campaign: Any, damage: str
+) -> None:
+    c = campaign
+    last = c.rows[-1]
+    review = last["packet"]["approvals"]["C"]
+    assert len(review["results"]) == 3  # C entry and the 5,000-update fast check
+    if damage == "empty":
+        review["results"].clear()
+    elif damage == "overdue":
+        review["results"].pop()
+    else:
+        review["results"][-1]["scores"]["loss"] = 0.5
+    save = c.api.on_track._commit
+    save(c.api.deferred.receipt_path(c.args.root / "C", review["checkpoint"]), review)
+    save(c.jobs[-1] / "reservation.json", last)
+    c.ledger.write_text("".join(json.dumps(r) + "\n" for r in c.rows))
+    with pytest.raises(ValueError, match="review history"):
         c.api.verify_last(c.args)
     assert not c.completed.exists()

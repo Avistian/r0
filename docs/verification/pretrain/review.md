@@ -87,3 +87,20 @@ digest, failed wait gate, and a plausible rehashed performance report.
 The positive case follows the digest chain back to the initial
 reservation. These tests substitute the expensive learner and its
 checkpoint I/O. They do not execute a main training campaign.
+
+## Checkpoint retention and review history
+
+On reinspection of `fbfef339`, both reviewers confirmed the audit and
+count fix. One found that an empty earlier partial review could still
+pass if the same empty result appeared in both the receipt and its
+successor's reservation. The fixture now contains five segments, two
+each in A and C, so it can also exercise the final stage's partial review.
+
+The verifier now counts due scores starting at each stage's update zero.
+It requires both entry scores, one more fast score per 5,000 optimizer
+updates and a full score at exit. Each previous partial result must be
+the exact opening sequence of the next receipt. The final stage decision
+rechecks that sequence against the validated exit. This works even after
+the associated old weights have been released. The tests reproduce the
+empty result, a missing 5,000-update check and a changed score in otherwise
+matching copies. All three are rejected.

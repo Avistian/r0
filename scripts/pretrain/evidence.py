@@ -47,6 +47,17 @@ def _returned(job, row, successor):
     return report
 
 
+def review_history(packet, receipt, step, *, complete):
+    """Every earlier decision must be the exact scored prefix of the verified stage exit."""
+    stage = packet["stage"]
+    prior = packet["approvals"].get(stage, {}).get("results", [])
+    results = receipt["results"]
+    # Fast and full at entry, periodic fast scopes, and a full scope only on exit.
+    due = 2 + step // review_rules.EVERY + int(complete)
+    if len(results) != due or results[: len(prior)] != prior:
+        raise ValueError("incomplete or changed development review history")
+
+
 def _approval(folder, checkpoint, *, transfer, replay):
     deferred.guard(folder)
     # Older weights can expire. Each earlier CPU receipt stays in the local archive.
@@ -77,15 +88,18 @@ def require_prefix(root, previous, packet, *, replay=False):
         raise ValueError("missing initial training evidence")
     counts = None
     approvals = {}
+    step = 0
     for row, following in pairwise(rows):
         current, successor = row["packet"], following["packet"]
         folder = root / current["stage"]
         job = root / current["job"]
         report = _returned(job, row, successor)
         checkpoint = report.pop("checkpoint")
-        approvals[current["stage"]] = _approval(
-            folder, checkpoint, transfer=current["stage"] != successor["stage"], replay=replay
-        )
+        transfer = current["stage"] != successor["stage"]
+        receipt = _approval(folder, checkpoint, transfer=transfer, replay=replay)
+        step = (step if current["cursor"] else 0) + sum(report["updates"].values())
+        review_history(current, receipt, step, complete=transfer)
+        approvals[current["stage"]] = receipt
         saved = report.pop("cumulative")
         if replay:
             measured = audit.verify(job, folder)
