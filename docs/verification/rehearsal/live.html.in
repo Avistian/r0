@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>$processed · r0 training</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+$refresh
+<style>
+body{margin:0;background:#f4f3ef;color:#172c33;font:17px/1.5 system-ui}
+main{max-width:750px;margin:2vh auto;padding:4vw}
+h3{margin:.2em 0 .45em}
+section+section{margin-top:14px}
+a,b{color:#00695e}
+strong{display:block;font:normal clamp(40px,11vw,86px) Georgia;letter-spacing:-.03em}
+h1{font:normal clamp(25px,6vw,41px) Georgia}
+section{background:#fffefa;border:1px solid #d1dad5;border-radius:8px;padding:5%}
+small{color:#536268}
+.bar{background:#e2ece4;margin:24px 0;border-radius:4px;overflow:hidden}
+.bar div{height:19px;background:#00695e}
+.line{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;border-top:1px solid #d1dad5;padding:11px 0}
+</style>
+<main>
+<b>r0 &nbsp;·&nbsp; STAGE $stage &nbsp;·&nbsp; $status</b>
+<h1>Tables processed successfully</h1>
+<section>
+<strong>$processed</strong>of 1,000,000 &nbsp;·&nbsp; <b>$fraction%</b>
+<div class="bar"><div style="width:$fraction%"></div></div>
+<div class="line">Applied by the optimizer <b>$applied</b></div>
+<div class="line">Saved in checkpoints <b>$saved</b></div>
+<div class="line">Remaining <b>$remaining</b></div>
+</section>
+<p>Only completed learner batches count. The optimizer may be accumulating a batch. Queued and rejected candidates add zero.</p>
+<p><a href="Development.html">Explore the verified development curve →</a></p>
+$validation
+$training
+<small>Last reading &nbsp; $timestamp<br>$note</small>
+</main></html>

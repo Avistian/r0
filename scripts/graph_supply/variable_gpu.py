@@ -35,19 +35,20 @@ def _head(group):
     return bool(strata.role(group.slots[0])[1])
 
 
-def summarize(rows, start, *, case=None, groups=None):
+def batch_flops(row, case, groups, profile):
+    n, f, b = row["rows"], row["width"], row["count"]
+    args = n, f, demand.context_size(n), row["classification"]
+    if case is not None and case.calibrated:
+        schedule = case.schedule(groups[row["gid"]]).balanced().options()["schedule"]
+        return 3 * demand.batch_forward_flops(*args, b, schedule, profile=profile)
+    return 3 * b * demand.forward_flops(*args, pooled=True, profile=profile)
+
+
+def summarize(rows, start, *, case=None, groups=None, profile="paper"):
     elapsed = rows[-1]["finished"] - start
     tables = sum(r["count"] for r in rows)
     wait = sum(r["wait_s"] for r in rows)
-    work = 0
-    for r in rows:
-        n, f, b = r["rows"], r["width"], r["count"]
-        args = n, f, demand.context_size(n), r["classification"]
-        if case is not None and case.calibrated:
-            schedule = case.schedule(groups[r["gid"]]).balanced().options()["schedule"]
-            work += 3 * demand.batch_forward_flops(*args, b, schedule)
-        else:
-            work += 3 * b * demand.forward_flops(*args, pooled=True)
+    work = sum(batch_flops(r, case, groups, profile) for r in rows)
     if not 0 <= wait < elapsed:
         raise ValueError("invalid input interval")
     return dict(
@@ -104,6 +105,7 @@ def serve(
     monitor=None,
     replay=None,
     series=None,
+    profile="paper",
 ):
     """Preserve the complete inventory and log the realized microbatch order."""
     cold = time.monotonic()
@@ -176,7 +178,7 @@ def serve(
                     monitor(
                         len(entries), farm.workers, time.monotonic(), final=len(entries) == total
                     )
-                if case.calibrated:
+                if case.calibrated and not item.get("compact_log"):
                     elapsed_wait += item["wait_s"]
                     wait = elapsed_wait / (item["finished"] - start)
                     print(
@@ -187,7 +189,7 @@ def serve(
                         flush=True,
                     )
         farm.complete()
-        summary = summarize(entries, start, case=case, groups=farm.groups)
+        summary = summarize(entries, start, case=case, groups=farm.groups, profile=profile)
         if expected or summary["tables"] != series.total:
             raise ValueError("incomplete training interval")
         return dict(
@@ -243,13 +245,14 @@ def _overlap(case, series, pages, pipe, device, windows, boundary, session):
             elif boundary is not None:
                 boundary(segment)
         seen += result["count"]
-        print(
-            f"stage=training group={ordinal}/{len(groups)} gid={i - 1} tables={seen} "
-            f"rows={plan.rows} width={plan.width} batch={plan.batch} "
-            f"loss={result['loss']:.5f} grad_norm={result['grad_norm']} "
-            f"peak_gib={stats['peak_gib']:.2f}",
-            flush=True,
-        )
+        if not result.get("compact_log"):
+            print(
+                f"stage=training group={ordinal}/{len(groups)} gid={i - 1} tables={seen} "
+                f"rows={plan.rows} width={plan.width} batch={plan.batch} "
+                f"loss={result['loss']:.5f} grad_norm={result['grad_norm']} "
+                f"peak_gib={stats['peak_gib']:.2f}{result.get('progress_suffix', '')}",
+                flush=True,
+            )
         return dict(**result, **stats, **span)
 
     pinned.consume(
@@ -261,6 +264,7 @@ def _overlap(case, series, pages, pipe, device, windows, boundary, session):
         groups=groups,
         ready_first=ready_first,
         record_inputs=session is not None,
+        prepare=getattr(session, "prepare_batch", None),
     )
 
 

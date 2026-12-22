@@ -24,6 +24,7 @@ class Inventory:
     """Read the selected stage's records from the dry-run windows file."""
 
     def __init__(self, rows):
+        self.layout = None
         entries = {}
         self._counts = {}
         self._prefix = {0: (0, 0)}
@@ -46,11 +47,11 @@ class Inventory:
                 or window.first % 200
                 or not window.count
                 or window.count % 200
-                or window.end > campaign.TABLES
                 or not isinstance(mark, str)
                 or not re.fullmatch("[0-9a-f]{64}", mark)
             ):
                 raise ValueError("invalid input inventory window")
+            campaign.window_start(window.first, window.count)
             if previous is None:
                 self.first = window
             elif (
@@ -87,16 +88,17 @@ class Inventory:
         stage = self.first.stage
         index = "ABC".index(stage)
         if (
-            self.first.first != sum(layout.counts[:index])
+            self.first.first != next(layout.windows()).first + sum(layout.counts[:index])
             or self.count != layout.counts[index]
             or any(w != layout.at(w.first) for w, _ in self._entries.values())
         ):
             raise ValueError("input inventory differs from campaign allocation")
+        self.layout = layout
 
     def bind(self, plan):
         if (
             plan.get("stage") != self.first.stage
-            or plan.get("offset") != campaign.start(self.first.first)
+            or plan.get("offset") != campaign.window_start(self.first.first, self.count)
             or plan.get("seed") != self.first.seed
             or plan.get("inventory_sha256", self.sha256) != self.sha256
         ):
@@ -112,12 +114,19 @@ class Inventory:
             raise ValueError("invalid accumulation target")
         return sum((n[0 if head else 1] + target - 1) // target for n in self._counts.values())
 
+    def endpoints(self, head):
+        """Applied-table count due at each checkpoint for one specialist."""
+        return tuple(pair[0 if head else 1] for cursor, pair in self._prefix.items() if cursor)
+
     def goal(self, head):
         return self._prefix[self.count][0 if head else 1]
 
     def check_progress(self, cursor, windows):
+        self.check_counts(cursor, tuple(windows[k].tables for k in (True, False)))
+
+    def check_counts(self, cursor, counts):
         self.boundary(cursor)
-        if tuple(windows[k].tables for k in (True, False)) != self._prefix[cursor]:
+        if counts != self._prefix[cursor]:
             raise ValueError("specialist progress differs from the input inventory")
 
     def boundary(self, cursor):
@@ -139,7 +148,8 @@ class Inventory:
                 screened=isinstance(case, variable_pool.Screened),
                 balanced=isinstance(case, variable_pool.BalancedTall),
             )
-            expected = w.case(**options)
+            method = getattr(self.layout, "expected_case", None)
+            expected = method(w, options) if method else w.case(**options)
             if (
                 case != replace(expected, workers=case.workers, pages=case.pages)
                 or w.identity(series.groups[begin:end], **options) != mark

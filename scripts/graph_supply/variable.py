@@ -47,6 +47,11 @@ def _shapes(recipe, rng, size, cap):
     # random position in a size-biased group for an unbiased finite prefix.
     p = _cdf(size_law.heights(recipe, cap))
     q = _cdf(size_law.widths(recipe))
+    yield from sample_shapes(p, q, rng, size)
+
+
+def sample_shapes(p, q, rng, size):
+    """Draw size-corrected groups from the two table-weighted CDFs."""
     n = bisect_right(p, rng.random())
     f = bisect_right(q, rng.random())
     yield n, f, int(rng.integers(1, size(n, f) + 1))

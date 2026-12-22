@@ -13,6 +13,10 @@ STRIDE = 42
 ATTEMPTS = 16
 PAGE_STRIDE = ATTEMPTS + 1
 PAGES = 128
+# A separate 1M rehearsal above the entire production range. Leave a gap
+# to keep an overrun at the end of the production inventory invalid.
+REHEARSAL = TABLES + 100_000
+REHEARSAL_TABLES = 1_000_000
 
 
 def start(table):
@@ -21,13 +25,23 @@ def start(table):
     return FIRST + STRIDE * table
 
 
+def window_start(first, count):
+    """Keep both ranges disjoint even if a malformed window spans the gap."""
+    if type(first) is not int or type(count) is not int or count < 1:
+        raise ValueError("invalid campaign range")
+    if first >= REHEARSAL and first + count <= REHEARSAL + REHEARSAL_TABLES:
+        return FIRST + STRIDE * first
+    start(first + count)
+    return start(first)
+
+
 def _end(offset, count):
     if type(offset) is not int or type(count) is not int or count <= 0:
         raise ValueError("invalid campaign range")
     first, gap = divmod(offset - FIRST, STRIDE)
     if first < 0 or gap or first % 200 or count % 200:
         raise ValueError("unaligned campaign range")
-    return start(first + count)
+    return window_start(first, count) + STRIDE * count
 
 
 def address(offset, count, slot, attempt, overflow):

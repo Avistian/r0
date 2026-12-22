@@ -94,6 +94,21 @@ def prepare():
     return panel
 
 
+def _auc(probabilities, labels):
+    """Midrank binary or macro one-vs-rest AUC per table without a quadratic pair matrix."""
+    first = 1 if probabilities.size(-1) == 2 else 0
+    score = probabilities[..., first:].transpose(1, 2).contiguous()
+    positive = labels[..., first:].transpose(1, 2)
+    ordered = score.sort(dim=-1).values
+    left = torch.searchsorted(ordered, score)
+    right = torch.searchsorted(ordered, score, right=True)
+    count = positive.sum(dim=-1)
+    # Accumulate doubled ranks as integers. Exact ties contribute half a win.
+    wins = ((left + right + 1) * positive).sum(dim=-1) - count * (count + 1)
+    pairs = count * (score.size(-1) - count)
+    return (wins / (2 * pairs)).nanmean(dim=-1)
+
+
 def _metrics(raw, support, truth, classes):
     """Loss, scale-free improvement over the context constant, and within-problem spread."""
     if classes:
@@ -103,12 +118,14 @@ def _metrics(raw, support, truth, classes):
         loss = (p - labels).square().sum(-1).mean(1)
         base = (prior - labels).square().sum(-1).mean(1)
         spread = (p - p.mean(1, keepdim=True)).abs().sum(-1).mean(1) / 2
+        detail = (_auc(p, labels), (p.argmax(-1) == truth).float().mean(1))
     else:
         pred = raw.float().mean(-1)
         loss = (pred - truth).square().mean(1).sqrt()
         base = (support.mean(1, keepdim=True) - truth).square().mean(1).sqrt()
         spread = pred.std(1, correction=0) / truth.std(1, correction=0)
-    return torch.stack([loss, (base - loss) / (base + loss), spread], dim=1)
+        detail = (1 - (pred - truth).square().mean(1) / truth.var(1, correction=0),)
+    return torch.stack([loss, (base - loss) / (base + loss), spread, *detail], dim=1)
 
 
 @torch.inference_mode()
@@ -140,8 +157,15 @@ def measure(heads):
     rows = []
     for (n, task), pieces in buckets.items():
         m = torch.cat(pieces).cpu().numpy()
-        if not np.isfinite(m).all():
+        if not np.isfinite(m[:, :3]).all():
             raise ValueError("nonfinite synthetic validation")
+        # Descriptive only. Report absent class contrasts as unavailable.
+        fields = ("r2",) if task == "regression" else ("auc", "accuracy")
+        detail = {}
+        for i, key in enumerate(fields, start=3):
+            valid = m[np.isfinite(m[:, i]), i]
+            detail[key] = float(valid.mean()) if len(valid) else None
+            detail[key + "_tables"] = len(valid)
         rows.append(
             dict(
                 rows=n,
@@ -150,6 +174,7 @@ def measure(heads):
                 loss=float(m[:, 0].mean()),
                 skill=float(m[:, 1].mean()),
                 spread=float(np.median(m[:, 2])),
+                **detail,
             )
         )
     return dict(panel=SEAL, seconds=time.monotonic() - start, buckets=rows)

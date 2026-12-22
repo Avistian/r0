@@ -1,0 +1,31 @@
+{
+  "changed": 300555,
+  "long_changed": 1535,
+  "extra_batches": 349,
+  "repacked": 698,
+  "saved_cells": 45268012202,
+  "saved_flops": 334344250181809920,
+  "tables": 45000000,
+  "flops": 18201565276456694784,
+  "cells": 951127660067,
+  "exact_old": 85438595225682432,
+  "exact_new": 62489315197239552,
+  "predicted_peak_256_gib": 69.99999932,
+  "predicted_boundary_256_gib": 68.3072,
+  "original": {
+    "base_usd": 1111.9506363122014,
+    "maximum_usd": "1342.13443152"
+  },
+  "keep_anchors": {
+    "base_usd": 1104.1479573537054,
+    "maximum_usd": "1331.90896148"
+  },
+  "hard_256": {
+    "base_usd": 1101.361285607607,
+    "maximum_usd": "1328.64009476"
+  },
+  "proportional_256": {
+    "base_usd": 1103.0445926836617,
+    "maximum_usd": "1330.61292012"
+  }
+}

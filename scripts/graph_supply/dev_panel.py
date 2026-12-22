@@ -183,7 +183,7 @@ def summarize(rows, scope):
     )
 
 
-def evaluate(root, heads, scope, *, emit=None):
+def evaluate(root, heads, scope, *, emit=None, observe=None):
     """One local prediction per split. Return only aggregate metrics and split fingerprints."""
     if set(heads) != {False, True}:
         raise ValueError("need both specialists")
@@ -191,6 +191,16 @@ def evaluate(root, heads, scope, *, emit=None):
     rows = []
     for i, split, episode in episodes(root, scope):
         view = episode.predictor_view()
+        if observe is not None and emit:
+            emit(
+                stage="validation",
+                source="development",
+                scope=scope,
+                dataset=i,
+                split=split,
+                context=view.context_count,
+                status="predicting",
+            )
         values = predict(heads[bool(view.classes)], view)
         scores = metrics(view.context_targets, view.classes, episode.query_targets, values)
         rows.append(
@@ -203,6 +213,8 @@ def evaluate(root, heads, scope, *, emit=None):
                 **scores,
             )
         )
+        if observe is not None:
+            observe(rows[-1], view, episode.query_targets, values)
         if emit and split == 1:
             emit(
                 stage="validation",

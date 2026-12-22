@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>How much training fits? • r0 field notes</title>
+<style>@STYLE@</style>
+</head>
+<body>
+<header><div class="wrap top">
+  <span class="brand"><b>r0</b> Field notes &nbsp; / &nbsp; Pretraining</span>
+  <span class="lock">Paid submission locked</span>
+</div></header>
+<main class="wrap">
+<noscript>Enable JavaScript locally to explore the three saved schedules. This file makes no network requests.</noscript>
+<section class="hero">
+  <div class="intro">
+    <p class="eyebrow">01 &nbsp; / &nbsp; The decision</p>
+    <h1>How much training fits?</h1>
+    <p>Keep the 512-feature ceiling. Compare three ways to divide a fixed budget across small tables, long contexts and a final 60,000-row stage.</p>
+  </div>
+  <aside class="card decision">
+    <div class="eyebrow">Planning only &nbsp; / &nbsp; No size selected</div>
+    <h2>Qualify 40M first.</h2>
+    <p>Only its maximum reservations fit under $1,250. Every central estimate exceeds the $900 preference. The largest uncertainty is whether live generators can keep the learner busy.</p>
+  </aside>
+</section>
+<nav aria-label="Lesson"><a href="#cost">Cost</a><a href="#schedule">Curriculum</a><a href="#width">Width</a><a href="#speed">Supply</a><a href="#review">Validation</a><a href="#launch">Readiness</a></nav>
+<section id="cost" class="card block">
+  <div class="row"><div><p class="eyebrow">Modeled USD &nbsp; / &nbsp; 56.10M parameters across two specialists</p>
+  <h2>What does each commitment cost?</h2></div>
+  <div id="sizes" class="pills" role="group" aria-label="View a scenario">
+    <button aria-pressed="true">40M</button><button aria-pressed="false">45M</button><button aria-pressed="false">50M</button>
+  </div></div>
+  <div id="money" aria-live="polite"></div>
+  <p id="verdict" class="note"></p>
+  <details><summary>How the forecast handles slower jobs</summary>
+    <p>Count three times the active specialist’s forward work in each batch. Use the longer of model time and estimated producer time in each window. The model rates come from earlier A100 measurements at different shapes. For exactly 60k × 512 substitute a live full-shape interval of 363.02 seconds for 30 tables. Add Rising’s non-review overhead per table.</p>
+    <p>Slower throughput divides active seconds by 0.85. Reservations include individual timeouts, startup and return margins. An interruption keeps the entire reservation. One A100, 64 CPU cores and 48 GiB of host memory were priced at $0.00169196 per second. New billing and live speed remain unknown.</p>
+    <p id="faster"></p>
+  </details>
+  <div class="timeline">
+    <h3>How long would one A100 take?</h3>
+    <div class="pair">
+      <div>
+        <div id="worker-hours"></div>
+        <p id="phase-time" class="key"></p>
+      </div>
+      <div>
+        <div class="row"><label for="gap">Extra time per call</label><output id="gap-value" for="gap"></output></div>
+        <input type="range" min="0" max="60" step="5" value="5" id="gap">
+        <div id="cpu-hours"></div>
+      </div>
+    </div>
+    <p id="calendar" class="note" aria-live="polite"></p>
+    <details><summary>What can extend the calendar?</summary>
+      <p>Worker hours include estimated setup and overhead. The second scenario reduces active throughput by 15%. Both assume a single A100 with 64 CPU cores. The accelerator is released before development scoring.</p>
+      <p id="scoring-time"></p>
+      <p>Use the slider for additional queue, transfer or approval delays. The initial five minutes is an example. Local load, interruptions, a rejected gate and the final full evidence replay can all add time. No run has been scheduled.</p>
+    </details>
+  </div>
+</section>
+<section id="schedule" class="block">
+  <p class="eyebrow">02 &nbsp; / &nbsp; Move the mean slowly</p>
+  <h2>Where do the expensive tables go?</h2>
+  <p>Stage A gets 91% of applied tables. B gets 7% and C gets 2%. Pick a stage and move through its table clock. A larger cap permits rare large tables throughout the stage.</p>
+  <div class="stages" id="stages" role="group" aria-label="Explore a training stage">
+    <button aria-pressed="true"></button><button aria-pressed="false"></button><button aria-pressed="false"></button>
+  </div>
+  <div class="card">
+    <div class="pair">
+      <div>
+        <div class="row"><label for="clock" id="stage-caption"></label><output for="clock" id="percent"></output></div>
+        <svg id="plot" viewBox="0 0 480 206" role="img" aria-labelledby="plot-title plot-desc">
+          <title id="plot-title">How target size and learning rate change</title>
+          <desc id="plot-desc">Size moves gradually and increases most near stage exit. The learning rate warms up over one percent, then follows a cosine.</desc>
+          <g class="grid"><path d="M37 18H460 M37 96H460 M37 174H460 M37 18V174 M248 18V174 M460 18V174"/></g>
+          <g class="ticks"><text x="0" y="23">100%</text><text x="6" y="101">50%</text><text x="12" y="178">0%</text>
+            <text x="36" y="198">Entry</text><text x="220" y="198">Halfway</text><text x="432" y="198">Exit</text></g>
+          <path id="size-path" class="size-line"/><path id="lr-path" class="lr-line"/>
+          <path id="guide"/><circle id="size-dot" class="size-fill" r="6"/><circle id="lr-dot" class="lr-fill" r="6"/>
+        </svg>
+        <input type="range" min="0" max="100" step="1" value="50" id="clock">
+        <div class="legend"><span>Mean increase</span><span>LR as share of peak</span></div>
+      </div>
+      <div class="results" aria-live="polite">
+        <p class="eyebrow">Ordinary tables at this point</p>
+        <div class="metric" id="shape"></div>
+        <p id="shape-info"></p><p id="lr"></p><p id="realized"></p>
+      </div>
+    </div>
+    <p class="note" id="tradeoff"></p>
+    <details><summary>Why a mean is different from a limit</summary>
+      <p>At each window midpoint, a fraction <code>0.1t + 0.9t⁶</code> of the increase has occurred. That is only 6.4% halfway through the stage. An exponential tilt changes probabilities across legal heights and widths. The sampler corrects for microbatch size so that large batches of easy tables do not crowd out wider ones.</p>
+      <p>The row cap grows from 4,096 to 25,000 to 60,000. Each specialist advances its own cosine with applied tables. The chart aligns their percentages to illustrate timing. Large early regression gradients can reduce the actual rate further. The learning effect of this late increase needs testing.</p>
+    </details>
+  </div>
+</section>
+<section class="block" id="width">
+  <p class="eyebrow">03 &nbsp; / &nbsp; Exposure</p>
+  <h2>What if we cut width to 256?</h2>
+  <div class="pair">
+    <div class="card"><p class="eyebrow">Paired estimate at this table count</p>
+      <div class="metric" id="saving"></div><p id="affected"></p><p id="capcost"></p></div>
+    <div class="card"><p class="eyebrow">Kept at 512 features</p><div id="tails"></div>
+      <p>200 full-size examples occupy existing slots in 100 C windows. The widest development dataset has 212 predictors. This panel cannot settle the quality tradeoff above 256.</p></div>
+  </div>
+  <details><summary>Why halving the cap saves little</summary>
+    <p>Clip widths above 256 while keeping rows and tasks, splitting batches where required. Generator speed stays fixed. At 4,096 rows the wide table’s estimated training work falls from 15.63 to 7.77 TFLOPs. At 60,000 rows it falls from 427.19 to 312.45. Attention across rows remains expensive.</p>
+    <p>There is no measured 60k × 256 time. One estimate uses ordinary C throughput. The other scales the 60k × 512 interval by the work ratio. The full range reflects those two assumptions.</p>
+  </details>
+</section>
+<section id="speed" class="block">
+  <p class="eyebrow">04 &nbsp; / &nbsp; Simultaneous delivery</p>
+  <div class="row"><h2>Can the CPU feed the A100?</h2>
+    <div class="pills" id="mfu" role="group" aria-label="Target learner MFU">
+      <button aria-pressed="true">30% MFU</button><button aria-pressed="false">50% MFU</button>
+    </div></div>
+  <p>Compare ordinary table demand with idealized producer rates from Rising’s measured CPU time. The distributions differ. Only a joint live pilot can establish the actual wait.</p>
+  <div class="card"><div id="rates"></div><p class="note">Each row excludes the 200 dedicated maximum-size slots where applicable. Even adequate average supply can mask a long queue stall.</p></div>
+  <h3>A separate CPU-only input check</h3>
+  <p id="cpu"></p>
+  <p>The trial used six or seven producers on a shared 12-CPU machine. C delivered two 60,000 × 512 tables. No optimizer ran. Graph reuses drew disjoint rows. Each accepted feature matrix had a distinct SHA-256 digest.</p>
+</section>
+<section class="block" id="review">
+  <p class="eyebrow">05 &nbsp; / &nbsp; Signals and decisions</p>
+  <h2>Which score am I looking at?</h2>
+  <div class="pair">
+    <div class="card"><h3>During training</h3><p>Read processed tables, applied tables and the last durable cursor separately. Follow each head’s rolling loss, applied learning rate and gradient. Look at peak and reserved GiB, learner MFU and input wait.</p>
+    <p>The fixed 256 synthetic problems give Skill, accuracy, ROC AUC and R² at entry, every 1,000 combined updates and exit. A drop over 0.02 in any task’s Skill from stage entry stops training.</p></div>
+    <div class="card"><h3>After the worker exits</h3><p>Review saved weights on CPU. Score nine development datasets at entry and every 5,000 combined updates. Add all 48 at stage entry and exit, with context limits of 4,096, 10,000 and 60,000. Review must pass before continuing.</p>
+    <p>Rising’s last review alone held the GPU for 65.36 minutes. Returning a checkpoint first removes that wait from the next worker bill.</p></div>
+  </div>
+  <div class="card sample">
+    <div class="row"><h3>One saved Rising checkpoint</h3>
+      <div class="pills" id="review-mode" role="group" aria-label="Replayed review slice">
+        <button aria-pressed="false">9 fast</button><button aria-pressed="true">48 at 4k</button>
+      </div></div>
+    <div id="review-values" aria-live="polite"></div><p id="replay-note"></p>
+    <p>Skill is (constant loss − model loss) / (constant loss + model loss). Use context-only constants, Brier loss for classification and RMSE for regression. Average the two splits per dataset, datasets per task, then the three tasks equally. Watch relative loss for promotion. Higher AUC can coexist with poorly calibrated probabilities.</p>
+    <p class="note">The original #367 comparison uses 40,837 different queries. It gave Rising 0.36199, Control 0.36766, boosted trees 0.37913 and released TabICLv2 0.43225. The main model has no trained development score yet.</p>
+  </div>
+</section>
+<section id="launch" class="card block decision">
+  <p class="eyebrow">06 &nbsp; / &nbsp; Launch is on hold</p>
+  <h2>What would change the decision?</h2>
+  <ol>
+    <li>Support this exact trainer in the guarded lane, including the kill switch, restart checks and timeouts. Choose a table count and approve the pilot separately.</li>
+    <li>Qualify the first 10,000 applied tables within the chosen total. The pilot would reserve at most $1.92302232. Reprice the remaining calls from live producer and learner clocks.</li>
+    <li>Require ≥30% active and compute MFU, &lt;5% input wait, at most 72 GiB peak allocation, matching fingerprints, healthy weights and an approved CPU review. Verify both specialist restarts and the final segment.</li>
+  </ol>
+  <p>One interrupted job keeps its full reservation. Only a separately authorized attempt could resume the last approved state. The D16 and #25 panels remain sealed.</p>
+</section>
+<footer>r0 &nbsp; / &nbsp; 91 · 7 · 2 &nbsp; / &nbsp; Offline planning lesson &nbsp; / &nbsp; All costs in USD</footer>
+</main>
+<script type="application/json" id="evidence">@DATA@</script>
+<script>@SCRIPT@</script>
+</body></html>

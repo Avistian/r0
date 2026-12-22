@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'">
+<title>r0 · Inside three training stops</title>
+<style>
+__STYLES__
+svg{display:block;width:100%;margin:16px 0;touch-action:pan-y}
+.links{display:flex;flex-wrap:wrap;gap:12px 24px;color:var(--green)}
+.facts dd{font-size:clamp(21px,3vw,34px)}
+.facts>div{min-width:0}
+#ending,#flag{color:var(--gold)}
+.facts .small{font-size:18px}
+#window{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+#window span{background:#e2f1e9;color:#125b48;padding:6px 10px;border-radius:4px;font:14px var(--mono)}
+#window .alarm{background:#ffead8;color:#8f350e}
+button{flex:auto}
+@media(max-width:640px){.top,.selects{flex-wrap:wrap}.top nav{display:flex;gap:14px}.paper{padding:16px}.slider{display:block}input{width:100%}.facts{gap:12px}}
+</style>
+</head>
+<body>
+<header><div class="wrap top"><a class="brand" href="#top"><b>r0</b> <span>Training notebook</span></a>
+<nav><a href="#replay">Replay</a><a href="#repair">Repair</a><a href="#ledger">Cost</a></nav></div></header>
+<main id="top" class="wrap">
+<p class="caps flag"><span>Stage A · Regression · 3 stopped runs</span></p>
+<h1>Why did training stop while loss looked normal?</h1>
+<p class="lede">At regression step 409 the loss was 0.354, about half its alarm threshold. The gradient norm was 1.031, above its threshold of 0.990. This was the third alarm within five steps. The optimizer blocked the update.</p>
+<p>The three runs used the same planned table sizes and task mix. None contributed weights or training credit to the next run. In the third attempt, the log counted 107,544 processed tables. Of those, 61 were still accumulating. Only 107,483 had changed the model.</p>
+<p class="links"><a href="Rising-Stopped/Progress.html">First attempt</a><a href="Rising-Stopped-v2/Progress.html">Second attempt</a><a href="Rising-Stopped-v3/Progress.html">Third attempt</a><a href="Rising/Progress.html">Current rehearsal</a></p>
+<section id="replay">
+<div class="heading"><span>01</span><div><h2>Replay the decision</h2>
+<p>Choose an attempt, then move through its regression steps. Switch between the gradient norm before clipping and the table-weighted loss. The same highlighted steps appear on both charts.</p></div></div>
+<div class="paper">
+<div class="tools"><div class="selects" id="attempt"><button type="button" value="0">First · 1% ramp</button><button type="button" value="1">Second · 8% ramp</button><button type="button" value="2">Third · ⅓ ramp</button></div>
+<label>Reading <select id="measure"><option value="norm">Gradient norm</option><option value="loss">Pinball loss</option></select></label></div>
+<dl id="headline" class="facts"></dl>
+<div class="rateKey"><span>Measured</span><span>Alarm threshold</span></div>
+<svg id="plot" role="img"></svg>
+<div class="slider"><label for="point">Regression step</label><output id="step" for="point"></output></div>
+<input type="range" min="1" step="1" id="point">
+<div id="window" aria-label="Recent alerts"></div>
+<p id="flag" aria-live="polite"></p>
+<dl id="values" class="facts"></dl>
+<p id="ending"></p>
+<p class="caption">Only applied steps advance the table clock. A blocked step shows its pending batch separately. For the first stop the original log recorded the alarm but omitted the final values. The empty point is intentional.</p>
+</div>
+<details><summary>How can I reproduce the thresholds?</summary>
+<p>For a microbatch of 48 tables followed by one of 16, their losses carry weights of ¾ and ¼. Average gradients across the 64 tables, then take the norm. Track a separate history for each specialist.</p>
+<p>The first 20 updates establish average loss and norm. After that, compare each new loss to twice its previous average and its norm to five times its previous average. A step crossing either line counts once. Keep flagged values out of the running averages. Otherwise move each average 2/101 of the way toward the new value. The third alarm within the most recent five steps halts training before applying that gradient.</p>
+<p>The absolute clipping limit in stage A was 10. A relative alarm can trip well below that level. Loss measures the size of the error. The gradient also depends on how sensitive the predictions are to each parameter.</p></details>
+</section>
+<section id="repair">
+<div class="heading"><span>02</span><div><h2>Which change was worth testing?</h2>
+<p>The first attempt reached the peak learning rate in eight regression updates. The control took 21. A large microbatch can advance a schedule based on table count by hundreds of tables in one step.</p></div></div>
+<p>The second attempt halved the peak to 0.0004 and stretched the rise from 1% to 8%. It completed 143 regression steps before the next alarm blocked training. The first attempt had completed 74.</p>
+<h3>Does a larger batch remove the spike?</h3>
+<p>Use frozen weights on a common set of 256 linear regression problems with 128 rows and six features each. Average gradients over the first 16, 64 or 256 tasks. These CPU measurements used FP32 and made no optimizer updates.</p>
+<div class="scroller"><table><thead><tr><th>Regression weights</th><th>16 tasks</th><th>64 tasks</th><th>256 tasks</th></tr></thead>
+<tbody><tr><th>Initial</th><td>0.175</td><td>0.174</td><td>0.174</td></tr>
+<tr><th>Control at 90k</th><td>0.399</td><td>0.342</td><td>0.349</td></tr>
+<tr><th>Second at 90k</th><td>0.108</td><td>0.110</td><td>0.113</td></tr>
+<tr><th>Third at 90k</th><td>0.102</td><td>0.103</td><td>0.105</td></tr>
+<tr><th>First stop</th><td>1.016</td><td>0.950</td><td>0.887</td></tr>
+<tr><th>Second stop</th><td>1.660</td><td>1.599</td><td>1.517</td></tr>
+<tr><th>Third stop</th><td>1.648</td><td>1.562</td><td>1.446</td></tr></tbody></table></div>
+<p>At 256 tasks the third stop still produced a norm almost 14 times its earlier value. Batch noise alone is unlikely to explain the difference. This check cannot identify a unique cause.</p>
+<p>The third run limited early regression microbatches to 32 tables and planned to reach its peak at 99,990 regression tables. The gradient alarm still stopped it after 35,998 applied regression tables.</p>
+<h3>What changed inside the network?</h3>
+<p>On the first 48 synthetic problems the third model’s norm rose from 0.102 at the 90k checkpoint to 1.705 at the stop. In the earlier snapshot, two quantile head matrices accounted for 93% of squared gradient norm. At the stop the largest contributions came from the learned row tokens and column stack.</p>
+<p>Reversing the sign of all training and query targets in that diagnostic left the two gradient directions almost parallel. Their cosine similarity was 0.997. Coupling opposite targets would have left a large gradient.</p>
+<p class="callout">Muon normalizes matrix updates. Scaling a large gradient before that operation can have little effect on how far the weights move. In the fourth run we tested smaller steps after checking the original gradient. At the start of A regression, a norm of 0.32 cuts the learning rate to one quarter. This adjustment fades away between 10% and 25% of regression tables. The same three alarms in five steps still stop training.</p>
+<details><summary>Did the longer warm-up improve the development scores?</summary>
+<p>Use the shared 4,096-label evaluation grid, 48 local datasets and two matched splits. These checkpoints came from interrupted trajectories. A lower relative loss and higher AUC and R² indicate better predictions.</p>
+<div class="scroller"><table><thead><tr><th>Run</th><th>Tables</th><th>Updates</th><th>Loss</th><th>Binary AUC</th><th>R²</th></tr></thead><tbody>
+<tr><th>Control</th><td>50,000</td><td>337</td><td>0.7943</td><td>0.7402</td><td>0.2143</td></tr>
+<tr><th>First</th><td>50,000</td><td>157</td><td>0.9645</td><td>0.6507</td><td>0.0025</td></tr>
+<tr><th>Second</th><td>50,000</td><td>158</td><td>0.9660</td><td>0.6442</td><td>−0.0070</td></tr>
+<tr><th>Third</th><td>50,000</td><td>299</td><td>0.9796</td><td>0.6468</td><td>−0.0070</td></tr>
+<tr><th>Control</th><td>90,000</td><td>594</td><td>0.6681</td><td>0.7788</td><td>0.3932</td></tr>
+<tr><th>Second</th><td>90,000</td><td>290</td><td>0.8499</td><td>0.7267</td><td>−0.0047</td></tr>
+<tr><th>Third</th><td>90,000</td><td>537</td><td>0.8504</td><td>0.7446</td><td>−0.0031</td></tr>
+</tbody></table></div>
+<p>The first run stopped before 90k. The third nearly caught the control on update count by 90k. Its R² still hovered near zero. The table counts include both specialists. Batch packing and the schedule both changed, so these rows cannot measure the effect of warm-up alone.</p></details>
+<details><summary>Do identical shape plans give identical examples?</summary>
+<p>All 10,000 planned positions in the three pilots matched on rows, features and task. The first and third pilots both reported AVX512. They matched on the accepted address and exact feature bytes in 9,596 positions. The other 404 had reached the shared pool of extra generation attempts, where timing affects the order of address allocation.</p>
+<p>The second pilot reported AVX2. It matched the third on 9,321 addresses and only 667 exact feature matrices in the same positions. A single floating-point bit changes the hash. These observations cannot separate processor effects from other host differences or measure the size of the numerical changes. For exact replay, retain the allocation journal, host information and feature fingerprints.</p></details>
+</section>
+<section id="ledger">
+<div class="heading"><span>03</span><div><h2>What did the stops cost?</h2>
+<p>Each attempt had a pilot and a continuation. A checkpoint counted only after a complete window. The larger applied count includes updates after the last complete window.</p></div></div>
+<div class="scroller"><table><thead><tr><th>Attempt</th><th>Saved</th><th>Applied</th><th>Pending</th><th>Updates</th><th>Reserved</th><th>Worker model</th><th>Posted</th></tr></thead><tbody id="charges"></tbody></table></div>
+<p id="billing"></p><p class="caption" id="cutoff"></p>
+</section>
+</main>
+<script type="application/json" id="data">__DATA__</script>
+<script>__SCRIPT__</script>
+</body></html>

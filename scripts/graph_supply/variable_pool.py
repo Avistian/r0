@@ -182,7 +182,16 @@ class BalancedTall(Tall):
     @property
     def role(self):
         first, gap = divmod(self.offset - campaign.FIRST, campaign.STRIDE)
-        if gap or first < 0 or first % 200 or first + self.count > campaign.TABLES:
+        if (
+            gap
+            or first < 0
+            or first % 200
+            or not (
+                first + self.count <= campaign.TABLES
+                or first >= campaign.REHEARSAL
+                and first + self.count <= campaign.REHEARSAL + campaign.REHEARSAL_TABLES
+            )
+        ):
             raise ValueError("balanced sources require an aligned campaign range")
         return partial(plan.balanced_role, first)
 

@@ -18,6 +18,8 @@ from . import dev_panel, on_track, review_rules
 class LocalReviewer:
     """The training session hands over one immutable copy and receives aggregate scores."""
 
+    module = "graph_supply.dev_worker"
+
     def __init__(self, tables, *, threads=1):
         if type(threads) is not int or threads not in range(1, 65):
             raise ValueError("invalid review thread count")
@@ -30,7 +32,7 @@ class LocalReviewer:
             [
                 sys.executable,
                 "-m",
-                "graph_supply.dev_worker",
+                self.module,
                 "--tables",
                 str(self.tables),
                 "--snapshot",
@@ -67,20 +69,20 @@ def restore(snapshot, sha):
     return heads
 
 
-def score(tables, snapshot, sha, scope):
+def score(tables, snapshot, sha, scope, *, observe=None):
     def emit(**kw):
         print(" ".join(f"{k}={v}" for k, v in kw.items()), file=sys.stderr, flush=True)
 
     begin = time.monotonic()
     heads = restore(snapshot, sha)
-    result = dev_panel.evaluate(tables, heads, scope, emit=emit)
+    result = dev_panel.evaluate(tables, heads, scope, emit=emit, observe=observe)
     result.pop("rows")
     result["seconds"] = time.monotonic() - begin
     review_rules.validate(result, scope)
     return dict(sha256=sha, scores=result)
 
 
-if __name__ == "__main__":
+def main(evaluate):
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--tables", type=Path, required=True)
     p.add_argument("--snapshot", type=Path, required=True)
@@ -89,4 +91,9 @@ if __name__ == "__main__":
     p.add_argument("--threads", type=int, choices=range(1, 65), default=1)
     args = p.parse_args()
     torch.set_num_threads(args.threads)
-    print(json.dumps(score(args.tables, args.snapshot, args.sha256, args.scope), allow_nan=False))
+    result = evaluate(args.tables, args.snapshot, args.sha256, args.scope)
+    print(json.dumps(result, allow_nan=False))
+
+
+if __name__ == "__main__":
+    main(score)

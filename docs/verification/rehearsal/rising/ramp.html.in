@@ -1,0 +1,75 @@
+<section id="next">
+<div class="heading"><span>07</span><div><h2>Spend more steps on smaller tables</h2>
+<p>Keep 50 million examples and train both specialists all the way to 60,000 × 512.
+First change when reviews run. Then change how often expensive shapes appear.</p></div></div>
+<h3>Release the accelerator before scoring</h3>
+<p>Keep the checks for nonfinite values, loss spikes, gradients and the fixed
+256-table synthetic panel on the worker. Save frozen weights for development
+at entry, every 5,000 updates and at exit. End the A100 call before a CPU
+reviewer scores them. A missing or failed review blocks the next stage.</p>
+<div id="review-savings"></div>
+<p class="caption">These durations come from the training worker during each
+one-million-table rehearsal. They include the wait for local reviews and
+handoffs. The estimate uses the observed billing factor. It excludes any
+separate CPU service fee. A local review still takes time.</p>
+<div class="paper">
+<h3>Try a different 50M plan</h3>
+<div class="tools">
+<label>Ramp <select id="ramp-law"></select></label>
+<label>Stage shares in % <select id="ramp-split"></select></label>
+<label>Training budget <select id="ramp-limit"><option value="1250">$1,250</option><option value="900">$900</option></select></label>
+</div>
+<dl class="facts" id="ramp-facts"></dl>
+<p aria-live="polite" id="ramp-budget"></p>
+<div id="ramp-bands"></div>
+<p class="caption" id="ramp-band-text"></p>
+<div id="ramp-breakdown"></div>
+<p class="caption" id="ramp-pressure"></p>
+<h3>Keep the split fixed and vary the ramp</h3>
+<div id="ramp-laws"></div>
+<h3>Keep the ramp fixed and vary the split</h3>
+<div id="ramp-shares"></div>
+<p id="ramp-exposure"></p>
+<p class="caption">The larger model has 56.1M parameters across two specialists.
+Use their earlier variable-shape rates for the estimate. The stress case
+assumes 15% fewer active tables per second. The 30% MFU case still has to
+wait for CPU supply. All three include ordinary overhead. The smaller model
+uses observed rehearsal speeds and its original accumulations.</p>
+</div>
+<h3>What quality could we lose?</h3>
+<p id="ramp-quality"></p>
+<p>Every option includes a block of 200 actual training examples at exactly
+60,000 × 512 <em>within</em> C, separate from the speed checks.
+Counts above 4k, 25k and 50k overlap. Long and wide means at least 25,000
+rows and 256 columns. Only A includes Equal-weight families. Shrinking B and
+C changes both long-context practice and the aggregate generator shares.</p>
+<details id="ramp-method"><summary>How to read the estimates</summary>
+<p>Moving the same batches later in training barely changes the total work.
+Instead, change their frequencies. Divide each rising stage into four periods
+close to equal table counts, ending at real worker calls. Preserve the observed
+row and column combinations within each period. Draw fresh tables in a new run.</p>
+<p>Let u be the fraction of a stage completed. With a linear ramp, use u of
+the original progression. With a quadratic ramp, use u². Halfway through a
+stage the target has then moved only one quarter of the original distance.
+The cubic option uses u³. Round cumulative phase boundaries to 200 tables.</p>
+<p>Flat uses the control distribution for the named stages. Late A uses
+the control profile for 90% of A, then the second, third and last rising
+periods for 5%, 3% and 2% of A. B and C then use the quadratic schedule.
+The bars show how much of each stage uses each profile. The steps count
+scales observed small-model updates per table. A different packing or
+accumulation rule can change those clocks.</p>
+<p>Split the larger model’s batches to its estimated memory limit. In each
+period, price the longer of estimated accelerator time and the ideal supply
+time from all accepted and refused proposals. Charge setup, checkpoints,
+synthetic checks and other non-review overhead at their measured stage rates
+per table. Allow for the historical ratio of posted to modeled costs on
+successful jobs. A 10% reserve is an example of a buffer for uncertainty. The Stage A supply ceiling uses all
+61 producer cores and leaves three cores for the learner and supervision.</p>
+<p id="ramp-extreme"></p>
+<p>Small inputs can increase learner wait. The estimate assumes perfect
+overlap in the larger model, so confirm simultaneous production, learning,
+memory and validation on the exact candidate before scaling. Keep the two
+reporting holdouts sealed. Compare curricula on new, matched synthetic inputs
+at the same optimizer settings and seeds. Check each specialist and the
+long-context tail separately.</p></details>
+</section>

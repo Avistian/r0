@@ -285,3 +285,16 @@ def test_resume_previous_keeps_the_last_good_checkpoint_after_the_next_save(
     torch.testing.assert_close(
         control.model.net.state_dict(), again.model.net.state_dict(), rtol=0, atol=0
     )
+
+
+def test_stopped_update_records_both_readings_and_both_limits(risk: Any) -> None:
+    w = risk.Watch()
+    for _ in range(20):
+        w.observe(False, loss=0.25, norm=0.125)
+    for n in (1.7, 0.125, 1.8):
+        w.observe(False, loss=0.25, norm=n)
+    with pytest.raises(risk.Stop, match="repeated regression") as err:
+        w.observe(False, loss=0.25, norm=1.5)
+    assert w.halted
+    assert "loss=0.25 loss_limit=0.5 norm=1.5 norm_limit=0.625" in str(err.value)
+    assert "step=24" in str(err.value)

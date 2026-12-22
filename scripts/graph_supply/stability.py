@@ -57,7 +57,11 @@ class Watch:
         state["count"] += 1
         if sum(state["flags"]) >= 3:
             self.halted = True
-            raise Stop(f"repeated {key} loss or gradient spikes")
+            raise Stop(
+                f"repeated {key} loss or gradient spikes step={state['count']} "
+                f"loss={loss:.9g} loss_limit={2 * max(state['loss'], 1e-8):.9g} "
+                f"norm={norm:.9g} norm_limit={5 * max(state['norm'], 1e-8):.9g}"
+            )
         if not spike:
             for field, value in (("loss", loss), ("norm", norm)):
                 old = state[field]
@@ -84,13 +88,28 @@ class Evidence:
     long_gain: float
 
 
+def performance(*, wait, short_wait, compute_mfu, peak_gib):
+    """Apply the same clock, throughput and peak limits at every stop."""
+    if not (
+        0 <= compute_mfu <= 1
+        and 0 <= wait <= 1
+        and 0 <= short_wait <= 1
+        and 0 < peak_gib < math.inf
+    ):
+        raise ValueError("invalid stage evidence")
+    failures = []
+    if peak_gib > 72:
+        failures.append("peak")
+    if max(wait, short_wait) >= 0.05:
+        failures.append("learner_wait")
+    if compute_mfu < 0.3:
+        failures.append("compute_mfu")
+    return failures
+
+
 def blockers(stage, e):
     if (
         stage not in STAGES
-        or not 0 <= e.compute_mfu <= 1
-        or not 0 <= e.wait <= 1
-        or not 0 <= e.short_wait <= 1
-        or not 0 < e.peak_gib < math.inf
         or not 0 < e.cost < math.inf
         or not 0 <= e.remaining < math.inf
         or not math.isfinite(e.long_gain)
@@ -98,13 +117,12 @@ def blockers(stage, e):
         or type(e.parity) is not bool
     ):
         raise ValueError("invalid stage evidence")
-    failures = []
+    failures = performance(
+        wait=e.wait, short_wait=e.short_wait, compute_mfu=e.compute_mfu, peak_gib=e.peak_gib
+    )
     for reason, ok in (
         ("restart", e.resume_ok),
         ("parity", e.parity),
-        ("peak", e.peak_gib <= 72),
-        ("learner_wait", max(e.wait, e.short_wait) < 0.05),
-        ("compute_mfu", e.compute_mfu >= 0.3),
         ("budget", e.cost <= e.remaining),
     ):
         if not ok:

@@ -252,7 +252,9 @@ def _kernel_rows[F: np.float32 | np.float64](
                         )
                     if paired:
                         cycles = np.stack((cycles, -cycles))
-                    cosine = np.cos(2 * math.pi * np.remainder(cycles, 1))
+                    # For finite cycles, the fractional part is the phase modulo one.
+                    # Reduce each direction separately to preserve negative-phase rounding.
+                    cosine = np.cos(2 * math.pi * (cycles - np.floor(cycles)))
                     values *= cosine
                     if log_product is not None:
                         with np.errstate(divide="ignore"):
