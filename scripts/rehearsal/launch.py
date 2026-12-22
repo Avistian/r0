@@ -29,7 +29,7 @@ PAYLOAD = (
     ":(exclude)scripts/graph_supply/dev_panel.py",
     *(
         "scripts/rehearsal/" + s + ".py"
-        for s in ("__init__", "runtime", "plan", "budget", "content", "worker")
+        for s in ("__init__", "runtime", "plan", "budget", "content", "worker", "progress")
     ),
 )
 

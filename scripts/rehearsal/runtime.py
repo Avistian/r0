@@ -4,6 +4,7 @@ import json
 import shutil
 import time
 from pathlib import Path
+from statistics import fmean
 
 import torch
 from graph_supply import (
@@ -21,6 +22,7 @@ from graph_supply import (
 )
 
 from . import budget, content, plan
+from . import progress as logs
 
 STORAGE = Path("/results")
 WORK = Path("/tmp/rehearse")
@@ -305,6 +307,26 @@ class Session(paired_session.Session):
             )
             if result["peak_gib"] > 72:
                 raise stability.Stop("peak exceeded 72 GiB")
+        elif section == "synthetic":
+            history = self.monitor.marker["synthetic"]
+            baseline = fmean((history[0] if history else result)["scores"].values())
+            step = sum(w.step for w in self.windows.values())
+            print(logs.validation(self.stage, step, result, baseline), flush=True)
+            if not self.packet.get("campaign"):
+                # The historical HTML meter consumes this event as well.
+                note = dict(scores=result["scores"], alerts=result["alerts"])
+                print(
+                    f"stage={self.stage} cursor={self.cursor} section=synthetic "
+                    f"event={json.dumps(note, allow_nan=False)}",
+                    flush=True,
+                )
+        elif section == "review_pending":
+            print(
+                f"stage=validation source=development phase={self.stage} step={result['step']} "
+                f"status=queued location=offline exit={result['complete']} "
+                f"sha256={result['sha256']}",
+                flush=True,
+            )
         else:
             print(
                 f"stage={self.stage} cursor={self.cursor} section={section} "
@@ -329,6 +351,8 @@ class Session(paired_session.Session):
             **result,
             model_s=self.model_s,
             progress_suffix=suffix,
+            progress=logs.current(self.windows, result, self.monitor.marker["synthetic"]),
+            compact_log=bool(self.packet.get("campaign")),
         )
 
     def boundary(self, expected, *, end=False):

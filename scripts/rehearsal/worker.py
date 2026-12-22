@@ -27,7 +27,7 @@ from graph_supply import (
     worker,
 )
 
-from . import budget, content, plan, runtime
+from . import budget, content, plan, progress, runtime
 
 
 def qualify(engine, shape, device, head):
@@ -146,9 +146,10 @@ def accelerator(packet, fd, pipe):
 
 
 class Audit:
-    def __init__(self, out, series):
+    def __init__(self, out, series, profile=plan.PROFILE):
         self.out = out
         self.series = series
+        self.performance = progress.Performance(series, profile)
         self.updates = []
         self.accepted = {}
         self.last = time.monotonic()
@@ -173,6 +174,8 @@ class Audit:
                     self.last = now
         elif section == "update":
             self.updates.append(r)
+            if "progress" in r and (line := self.performance.update(r)):
+                print(line, flush=True)
         elif section == "cold":
             print(
                 f"stage=learner ready={r['ready_tables']} startup_s={r['seconds']:.3f}", flush=True
