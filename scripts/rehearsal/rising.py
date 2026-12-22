@@ -6,6 +6,7 @@ from functools import lru_cache
 
 import numpy as np
 from graph_supply import campaign, curriculum, demand, observation, size_law, variable
+from graph_supply.size_law import tilt as tilt
 
 from .next_run import curriculum as medium
 from .next_run import packing
@@ -53,33 +54,6 @@ def goal(w):
     if not 0 < t < 1:
         raise ValueError("outside moving curriculum")
     return tuple(low + t * (high - low) for low, high in RANGES[w.stage])
-
-
-def tilt(base, target):
-    """Minimum KL adjustment to a one-dimensional discrete law at fixed mean."""
-    p = np.asarray(base, dtype=np.float64)
-    x = np.arange(len(p))
-    indices = x[p > 0]
-    if (
-        not len(indices)
-        or not indices[0] < target < indices[-1]
-        or not np.isfinite(p).all()
-        or np.any(p < 0)
-    ):
-        raise ValueError("unreachable target mean")
-    u = (x - target) / (indices[-1] - indices[0])
-    lo, hi = -64.0, 64.0
-    for _ in range(48):
-        beta = (lo + hi) / 2
-        q = p * np.exp(u * beta)
-        q /= q.sum()
-        if (q * x).sum() < target:
-            lo = beta
-        else:
-            hi = beta
-    if not np.isclose((q * x).sum(), target, rtol=1e-10):
-        raise ValueError("unresolved mean")
-    return q
 
 
 def _groups(slots, n_cdf, f_cdf, rng):
