@@ -6,7 +6,7 @@ import math
 from collections import Counter
 from pathlib import Path
 
-from graph_supply import checkpoint_store, demand, event_journal, on_track
+from graph_supply import campaign, checkpoint_store, demand, event_journal, on_track
 
 from . import content, plan
 
@@ -113,6 +113,7 @@ def trace(path, series):
                     raise ValueError("generator role or shape mismatch")
                 accepted[addr] = dict(
                     address=addr,
+                    attempt=r["attempt"],
                     slot=r["slot"],
                     gid=r["gid"],
                     group=r["group"],
@@ -149,6 +150,27 @@ def once(seen, accepted):
     seen.update(accepted)
 
 
+def verify_addresses(series, first, accepted, grants):
+    """Prove disjoint graph addresses without retaining 50M prior records.
+
+    Each successive window owns its own half-open interval of addresses.
+    No accepted draw can come from an earlier interval, even on overflow.
+    """
+    ledgers = series.ledgers(None, grants, True)
+    for case in series.cases:
+        if case.offset != campaign.window_start(first, case.count):
+            raise ValueError("wrong generator address interval")
+        first += case.count
+    for addr, row in accepted.items():
+        i = series.index(row["gid"])
+        case = series.cases[i]
+        if (
+            campaign.address(case.offset, case.count, row["slot"], row["attempt"], ledgers[i].grant)
+            != addr
+        ):
+            raise ValueError("generator address outside its recorded assignment")
+
+
 def verify(directory, stage_root, *, seen=None):
     packet, receipt = stored(directory)
     stage, cur = packet["stage"], packet["cursor"]
@@ -166,6 +188,8 @@ def verify(directory, stage_root, *, seen=None):
         raise ValueError("unexpected segment table count")
     expected = event_journal.replay(stage_root, state["journal"], cur, series)
     accepted, refused, extra, records, host, detail = trace(directory / "trace.jsonl.gz", series)
+    if recipe.PRODUCTION:
+        verify_addresses(series, packet["first"], accepted, expected.grants)
     metrics = json.loads((directory / "metrics.json").read_bytes())
     flops = 0
     addresses = []

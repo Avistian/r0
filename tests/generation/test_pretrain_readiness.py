@@ -94,3 +94,46 @@ def test_report_counts_applied_tables_and_sources_separately(gates: Any) -> None
     assert gates.totals(stats, dict(item, start=10000, end=20000), 20000)["graphs"] == 14900
     with pytest.raises(ValueError, match="count"):
         gates.totals(stats, item, 30000)
+
+
+@pytest.mark.parametrize(
+    ("field", "bad", "reason"),
+    [
+        ("wait_fraction", 0.05, "learner_wait"),
+        ("short_wait", 0.05, "learner_wait"),
+        ("compute_mfu", 0.29, "compute_mfu"),
+        ("max_allocated_gib", 72.1, "peak"),
+        ("active_mfu", 0.295, "active_mfu"),
+    ],
+)
+def test_last_segment_requires_the_same_measured_performance(
+    gates: Any, field: str, bad: float, reason: str
+) -> None:
+    result = measured()
+    assert not gates.performance(result)
+    (result if field == "short_wait" else result["hardware"])[field] = bad
+    assert reason in gates.performance(result)
+
+
+def test_no_final_credit_without_all_the_anchors_and_frozen_families(gates: Any) -> None:
+    actual = dict(tables=40_000_000, equal=2_366_000, exact=200)
+    gates.require_census(actual, 40_000_000)
+    for k in actual:
+        with pytest.raises(ValueError, match="census"):
+            gates.require_census(dict(actual, **{k: actual[k] - 1}), 40_000_000)
+
+
+def test_final_segment_requires_deferred_review(
+    gates: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    flags: list[bool] = []
+
+    def checked(*args: Any, final: bool) -> dict[str, Any]:
+        flags.append(final)
+        return panel()
+
+    monkeypatch.setattr(gates.deferred, "approved", checked)
+    gates.final_review({}, "d" * 64, {}, resume=True)
+    assert flags == [True]
+    with pytest.raises(gates.stability.Stop, match="restart"):
+        gates.final_review({}, "d" * 64, {}, resume=False)

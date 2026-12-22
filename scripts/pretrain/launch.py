@@ -1,9 +1,8 @@
-"""Prepare one main segment locally. Submission always needs an explicit total and cap."""
+"""Prepare or verify one main segment offline. The guarded lane has no main trainer yet."""
 
 import argparse
 import json
 import tempfile
-from contextlib import suppress
 from decimal import Decimal
 from pathlib import Path
 
@@ -71,7 +70,12 @@ def audit_result(root, record):
     through = packet["first"] + packet["tables"]
     cumulative = readiness.totals(packet["previous_counts"], report, through)
     readiness.display(report, cumulative, packet["campaign"]["total"])
-    on_track._commit(job / "audit.json", dict(**report, cumulative=cumulative))
+    failures = readiness.performance(report)
+    on_track._commit(
+        job / "audit.json", dict(**report, cumulative=cumulative, performance_failures=failures)
+    )
+    if failures:
+        raise stability.Stop("production performance failed on " + ", ".join(failures))
     return report, cumulative
 
 
@@ -152,64 +156,96 @@ def execute(args, work):
     packet, history = prepare_call(args, work)
     if args.cap_usd is not None:
         funding.check(packet, history, args.cap_usd)
+    on_track._commit(work / "packet.json", packet)
     print(
         f"stage=preflight job={packet['job']} revision={packet['revision']} "
         f"maximum_usd={budget.maximum(packet['cores'], packet['timeout'])} "
-        f"status={'SUBMIT' if args.submit else 'DRY_RUN'}",
+        "status=DRY_RUN paid_submission=LOCKED",
         flush=True,
     )
-    if not args.submit:
-        return 0
-    modal = shared.provider()
-    args.root.mkdir(parents=True, exist_ok=True)
-    job = args.root / packet["job"]
-    job.mkdir()
-    try:
-        reservation = funding.reserve(args.ledgers, packet, history, args.cap_usd)
-    except Exception:
-        # Only undo the empty directory created by this invocation.
-        with suppress(OSError):
-            job.rmdir()
-        raise
-    code = shared.dispatch(
-        modal,
-        work,
-        args.root,
-        reservation,
-        app_name="r0-pretrain",
-        volume_name=f"r0-{plan.VERSION}-{args.tables}",
-    )
-    if code:
-        return code
-    audit_result(args.root, reservation)
+    return 0
+
+
+def postflight(args, reservation):
+    """Audit even the final call. Only a restored, reviewed final pair can finish."""
+    packet = reservation["packet"]
+    _, counts = audit_result(args.root, reservation)
+    stage = args.root / packet["stage"]
     if args.dev_tables is not None:
         # The app context has exited and evidence has been verified locally.
         from rehearsal import dev_metrics, offline_review
 
         review = dev_metrics.Reviewer(args.dev_tables, threads=args.threads)
-        offline_review.run(args.root / packet["stage"], review)
+        offline_review.run(stage, review)
+    if counts["tables"] == args.tables:
+        readiness.require_census(counts, args.tables)
+        spec = engine.Campaign(packet["campaign"])
+        digest = checkpoint_store.latest(stage)[1]["sha256"]
+        receipt = deferred.read(stage, digest)
+        state = checkpoint_store._load(stage, previous=False)
+        ok = packet["stage"] == "C" and readiness.restore(stage, spec, "C", spec.COUNTS[-1])
+        readiness.final_review(state, digest, receipt, resume=ok)
+        on_track._commit(
+            args.root / packet["job"] / "completed.json",
+            dict(checkpoint=digest, counts=counts, reserved_usd=reservation["reserved_usd"]),
+        )
+        print(
+            f"stage=complete status=REVIEWED processed_tables={counts['tables']}/{args.tables} "
+            f"sha256={digest}",
+            flush=True,
+        )
     return 0
+
+
+def verify_last(args):
+    """Finish locally after a separate CPU review, without starting a worker."""
+    data = prepare.read(args.schedule / "windows.jsonl", args.tables)
+    selection = engine.descriptor(args.tables, data)
+    calls = list(segments.partition(data))
+    name = request(selection, calls, args.segment, "", "")["job"]
+    row = json.loads((args.root / name / "reservation.json").read_bytes())
+    history = funding.history(args.ledgers, row["packet"])
+    sequence(selection, calls, args.segment + 1, history.rows)
+    if history.rows[-1] != row:
+        raise ValueError("unmatched last reservation")
+    return postflight(args, row)
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--tables", required=True, type=int, choices=plan.TOTALS)
     parser.add_argument("--segment", required=True, type=int)
-    for name in ("schedule", "root", "ledgers", "upstream"):
+    for name in ("schedule", "root", "ledgers"):
         parser.add_argument("--" + name, required=True, type=Path)
+    parser.add_argument("--upstream", type=Path)
     parser.add_argument("--cap-usd", type=Decimal)
     parser.add_argument("--dev-tables", type=Path, help="Local CPU review after the app exits")
     parser.add_argument("--threads", type=int, choices=range(1, 65), default=4)
-    parser.add_argument("--submit", action="store_true")
+    action = parser.add_mutually_exclusive_group()
+    action.add_argument("--submit", action="store_true", help=argparse.SUPPRESS)
+    action.add_argument(
+        "--packet-dir", type=Path, help="Keep the private local packet in a fresh directory"
+    )
+    action.add_argument("--verify", action="store_true", help="Audit the latest call locally")
     args = parser.parse_args(argv)
-    if args.submit and args.cap_usd is None:
-        parser.error("explicit main cap required to submit")
+    if args.submit:
+        parser.error("paid submission locked until the guarded lane supports main pretraining")
     if args.cap_usd is not None and (
         not args.cap_usd.is_finite() or not 0 < args.cap_usd <= funding.LIMIT
     ):
         parser.error("invalid main cap")
-    with tempfile.TemporaryDirectory() as work:
-        return execute(args, Path(work))
+    if args.verify:
+        return verify_last(args)
+    if args.dev_tables is not None:
+        parser.error("--dev-tables belongs to --verify after training has ended")
+    if args.upstream is None:
+        parser.error("--upstream is required to prepare training")
+    if args.packet_dir is None:
+        with tempfile.TemporaryDirectory() as work:
+            return execute(args, Path(work))
+    folder = args.packet_dir
+    folder.mkdir(mode=0o700, parents=True, exist_ok=False)
+    return execute(args, folder)
 
 
 if __name__ == "__main__":

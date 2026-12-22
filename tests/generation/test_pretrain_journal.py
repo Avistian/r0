@@ -65,3 +65,27 @@ def test_resume_never_collects_all_serialized_event_payloads(content: Any, tmp_p
         stream.write(b"!")
     with pytest.raises(ValueError, match="digest mismatch"):
         next(content.committed(tmp_path, marker, 800))
+
+
+def test_generator_addresses_belong_to_their_stage_and_recorded_overflow_pages(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from types import SimpleNamespace
+
+    monkeypatch.setattr(sys, "path", ["scripts", "scripts/mixture366", *sys.path])
+    audit = import_module("rehearsal.audit")
+    bounds = import_module("graph_supply.campaign")
+    first = 36_400_000
+    base = bounds.start(first)
+    case = SimpleNamespace(offset=base, count=200, seed=10, series=lambda: [0])
+    out: list[Any] = []
+    ledger = bounds.Ledger(base, 200, out.append)
+    addr = ledger.grant(3, 1)
+    series = import_module("graph_supply.relay").Series((case,))
+    accepted = {addr: dict(gid=0, slot=3, attempt=16)}
+    audit.verify_addresses(series, first, accepted, out)
+    for wrong in (addr - 1, bounds.start(first - 1), base + 3 * bounds.PAGE_STRIDE):
+        with pytest.raises(ValueError, match="address"):
+            audit.verify_addresses(series, first, {wrong: accepted[addr]}, out)
+    with pytest.raises(ValueError, match="address"):
+        audit.verify_addresses(series, first + 200, accepted, out)

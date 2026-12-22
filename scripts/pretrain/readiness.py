@@ -8,12 +8,11 @@ from graph_supply import (
     deferred,
     forest,
     graph,
-    session_inventory,
     stability,
     stage_checkpoint,
 )
 
-from . import forecast
+from . import forecast, plan
 
 PARITY = {
     "local-parity": "5a61d197643395a0188b1eef5894b4dab904c9b27f5624bd0788425fb9a1f84f",
@@ -38,14 +37,9 @@ def parity():
 
 def restore(stage_root, recipe, stage, expected):
     """Actually deserialize both specialists and optimizer states into fresh CPU instances."""
-    plans, windows = recipe.create(stage, recipe.inventory(stage), torch.device("cpu"))
+    _, windows = recipe.create(stage, recipe.inventory(stage), torch.device("cpu"))
     inv = recipe.stages[stage]
-    for head, config in plans.items():
-        plans[head] = dict(
-            inv.bind(config),
-            validation_panel=deferred.VERSION,
-            allocation=session_inventory.allocation_key(recipe.Layout()),
-        )
+    plans = {head: recipe.bound_plan(stage, head) for head in windows}
     cursor, journal = stage_checkpoint.restore_pair(stage_root, windows, plans, previous=False)
     inv.check_progress(cursor, windows)
     for window in windows.values():
@@ -61,19 +55,49 @@ def _skills(probe):
     )
 
 
+def _hardware(audit):
+    hw = audit["hardware"]
+    return dict(
+        wait=hw["wait_fraction"],
+        short_wait=audit["short_wait"],
+        compute_mfu=hw["compute_mfu"],
+        peak_gib=hw["max_allocated_gib"],
+    )
+
+
+def _active(audit):
+    return [] if 0.30 <= audit["hardware"]["active_mfu"] <= 1 else ["active_mfu"]
+
+
+def performance(audit):
+    return stability.performance(**_hardware(audit)) + _active(audit)
+
+
+def require_census(actual, total):
+    early, _, _ = plan.allocation(total)
+    if (
+        actual["tables"] != total
+        or actual["equal"] != early // 200 * 13
+        or actual["exact"] < plan.EXACT
+    ):
+        raise ValueError("unexpected completed training census")
+
+
+def final_review(state, digest, receipt, *, resume):
+    if not resume:
+        raise stability.Stop("final restart failed")
+    return deferred.approved(state, digest, receipt, final=True)
+
+
 def require(stage, audit, review, *, resume, price, remaining):
     """Use complete prior-stage scores for a transfer and fresh hardware checks on every call."""
-    hw = audit["hardware"]
     probes = review["synthetic"]
     gain = 0.0
     if "final" in review:
         entry = review["history"][0]["entry"]["full_length_relative_loss"]
         gain = entry - review["final"]["result"]["full_length_relative_loss"]
     proof = stability.Evidence(
-        wait=hw["wait_fraction"],
-        short_wait=audit["short_wait"],
-        compute_mfu=hw["compute_mfu"],
-        peak_gib=hw["max_allocated_gib"],
+        **_hardware(audit),
         resume_ok=resume,
         parity=parity(),
         cost=float(price),
@@ -82,9 +106,7 @@ def require(stage, audit, review, *, resume, price, remaining):
         current=_skills(probes[-1]),
         long_gain=gain,
     )
-    failed = stability.blockers(stage, proof)
-    if not 0.30 <= hw["active_mfu"] <= 1:
-        failed.append("active_mfu")
+    failed = stability.blockers(stage, proof) + _active(audit)
     if failed:
         raise stability.Stop("production continuation blocked by " + ", ".join(failed))
     return asdict(proof)

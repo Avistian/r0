@@ -85,6 +85,13 @@ class Campaign:
             version=self.VERSION,
         )
 
+    def bound_plan(self, stage, head):
+        return dict(
+            self.stages[stage].bind(self._plan(stage, head)),
+            validation_panel=deferred.VERSION,
+            allocation=session_inventory.allocation_key(self.layout),
+        )
+
     def check_resume(self, stage, state):
         inv = self.stages[stage]
         cursor = state["cursor"]
@@ -95,13 +102,8 @@ class Campaign:
             raise ValueError("unverified production cursor")
         for key, name in on_track.HEADS.items():
             spec = state["identity"][name]
-            config = inv.bind(self._plan(stage, key))
-            config.update(
-                validation_panel=deferred.VERSION,
-                allocation=session_inventory.allocation_key(self.layout),
-            )
             if (
-                spec["plan"] != config
+                spec["plan"] != self.bound_plan(stage, key)
                 or spec["profile"] != self.PROFILE
                 or spec["head"] is not key
                 or spec["optimizer"] != self.OPTIMIZER

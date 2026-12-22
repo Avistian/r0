@@ -136,7 +136,7 @@ def prepared(launch: Any, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> tu
     history = launch.funding.history(tmp_path, packet)
     args = SimpleNamespace(
         root=tmp_path / "test",
-        submit=True,
+        submit=False,
         tables=40_000_000,
         ledgers=tmp_path,
         cap_usd=Decimal("2"),
@@ -151,48 +151,69 @@ def prepared(launch: Any, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> tu
     return args, packet, history
 
 
-def test_over_budget_stays_local_and_failed_reservation_does_not_claim_output(
-    launch: Any, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, prepared: tuple[Any, Any, Any]
+def test_no_manual_main_submission_even_with_a_valid_cap(
+    launch: Any,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    prepared: tuple[Any, Any, Any],
+    capsys: pytest.CaptureFixture[str],
 ) -> None:
     args, packet, _ = prepared
-    visited: list[bool] = []
-    monkeypatch.setattr(launch.shared, "provider", lambda: visited.append(True))
+
+    def reject(*args: Any, **kwargs: Any) -> None:
+        pytest.fail("guarded path must be unavailable")
+
+    monkeypatch.setattr(launch.shared, "provider", reject)
+    monkeypatch.setattr(launch.funding, "reserve", reject)
+    with pytest.raises(SystemExit):
+        launch.main(
+            [
+                "--root",
+                str(args.root),
+                "--ledgers",
+                str(tmp_path),
+                "--schedule",
+                str(tmp_path),
+                "--segment",
+                "0",
+                "--tables",
+                "40000000",
+                "--upstream",
+                str(tmp_path),
+                "--cap-usd",
+                "1250",
+                "--submit",
+            ]
+        )
+    assert "guarded" in capsys.readouterr().err
+    with pytest.raises(ValueError, match="guarded"):
+        launch.shared.dispatch(
+            None, tmp_path, args.root, dict(packet=packet), volume_name="x", app_name="x"
+        )
     args.cap_usd = Decimal("1.90")
     with pytest.raises(ValueError, match="cap"):
         launch.execute(args, tmp_path)
-    assert not visited
     assert not list(tmp_path.iterdir())
-    args.cap_usd = Decimal("2")
-    path = tmp_path / launch.funding.LEDGER
-    path.write_text("changed after preflight")
-    with pytest.raises(ValueError, match="history"):
-        launch.execute(args, tmp_path)
-    assert not (args.root / packet["job"]).exists()
-    assert path.read_text() == "changed after preflight"
 
 
 @pytest.mark.parametrize("exit_code", [0, 1])
 def test_local_review_follows_successful_shutdown_and_receipt_audit_only(
     launch: Any,
-    tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
     prepared: tuple[Any, Any, Any],
     exit_code: int,
 ) -> None:
-    args, _, _ = prepared
+    args, packet, _ = prepared
     events: list[str] = []
     operator = import_module("rehearsal.offline_review")
 
-    def dispatch(modal: Any, work: Any, root: Any, reservation: Any, **kw: Any) -> int:
-        assert str(args.dev_tables) not in json.dumps([reservation, kw])
-        assert kw["app_name"] == "r0-pretrain"
-        assert modal == "test-provider"
-        events.append("shutdown")
-        return exit_code
-
-    def audit(root: Any, reservation: Any) -> None:
+    def audit(root: Any, reservation: Any) -> Any:
         assert root == args.root
+        assert str(args.dev_tables) not in json.dumps(reservation)
         events.append("audit")
+        if exit_code:
+            raise launch.stability.Stop("previous job failed")
+        return {}, dict(tables=10000)
 
     def review(stage_dir: Path, reviewer: Any) -> None:
         assert stage_dir == args.root / "A"
@@ -202,10 +223,79 @@ def test_local_review_follows_successful_shutdown_and_receipt_audit_only(
     def factory(path: Path, threads: int) -> tuple[Path, int]:
         return path, threads
 
-    monkeypatch.setattr(launch.shared, "provider", lambda: "test-provider")
-    monkeypatch.setattr(launch.shared, "dispatch", dispatch)
     monkeypatch.setattr(launch, "audit_result", audit)
     monkeypatch.setattr(operator.dev_metrics, "Reviewer", factory)
     monkeypatch.setattr(operator, "run", review)
-    assert launch.execute(args, tmp_path) == exit_code
-    assert events == (["shutdown"] if exit_code else ["shutdown", "audit", "local"])
+    if exit_code:
+        with pytest.raises(launch.stability.Stop, match="job failed"):
+            launch.postflight(args, dict(packet=packet))
+    else:
+        assert launch.postflight(args, dict(packet=packet)) == 0
+    assert events == (["audit"] if exit_code else ["audit", "local"])
+
+
+@pytest.mark.parametrize("wait", [0.049, 0.05])
+def test_last_job_must_be_measured_even_without_another_reservation(
+    launch: Any,
+    wait: float,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    end = 40_000_000
+    packet = dict(
+        job="last",
+        stage="C",
+        campaign=dict(total=end),
+        cursor=799_800,
+        first=end - 200,
+        tables=200,
+        previous_counts=dict(
+            tables=end - 200,
+            graphs=30_000_000,
+            extra_draws=7_633_800,
+            equal=2_366_000,
+            exact=200,
+            refusals=5,
+        ),
+    )
+    job = tmp_path / "last"
+    stage = tmp_path / "C"
+    stage.mkdir()
+    job.mkdir()
+    (stage / "latest.json").write_text("test manifest")
+    digest = launch.on_track.file_digest(stage / "latest.json")
+    record = dict(packet=packet)
+    for name, value in {
+        "reservation": record,
+        "result": dict(exit_code=0),
+        "handoff": dict(files={"latest.json": digest}),
+    }.items():
+        (job / f"{name}.json").write_text(json.dumps(value))
+
+    def latest(root: Path) -> Any:
+        return None, dict(cursor=800_000)
+
+    def verify(*args: Any) -> Any:
+        return dict(
+            stage="C",
+            start=799_800,
+            end=800_000,
+            short_wait=0.01,
+            hardware=dict(
+                wait_fraction=wait, compute_mfu=0.33, active_mfu=0.31, max_allocated_gib=68.2
+            ),
+            counts=dict(fits=200, additional=0, equal=0),
+            refusals=0,
+            exact=0,
+        )
+
+    monkeypatch.setattr(launch.checkpoint_store, "latest", latest)
+    monkeypatch.setattr(launch.audit, "verify", verify)
+    if wait == 0.05:
+        with pytest.raises(launch.stability.Stop, match="learner_wait"):
+            launch.audit_result(tmp_path, record)
+    else:
+        _, total = launch.audit_result(tmp_path, record)
+        assert total["tables"] == end
+    saved = json.loads((job / "audit.json").read_bytes())
+    assert saved["performance_failures"] == (["learner_wait"] if wait == 0.05 else [])

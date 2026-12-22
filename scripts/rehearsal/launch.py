@@ -67,6 +67,8 @@ def remote():
         import time
         from pathlib import Path
 
+        if "campaign" in packet or packet.get("arm") == "pretrain":
+            raise ValueError("main training requires the guarded lane")
         if not lease.put("started", True, skip_if_exists=True):
             raise RuntimeError("packet already started, refusing automatic replay")
         start = time.monotonic()
@@ -125,8 +127,7 @@ def remote():
         finally:
             evidence.commit()
         files = {}
-        folders = (job,) if "campaign" in packet else (job, output / packet["stage"])
-        for folder in folders:
+        for folder in (job, output / packet["stage"]):
             if folder.exists():
                 for path in folder.rglob("*"):
                     if path.is_file() and not path.name.endswith(".pending"):
@@ -267,6 +268,8 @@ def launch(args, work):
 
 def dispatch(modal, work, root, reservation, *, volume_name, app_name):
     packet = reservation["packet"]
+    if "campaign" in packet or packet.get("arm") == "pretrain":
+        raise ValueError("main training requires the guarded lane")
     first = not packet["parents"]
     job = packet["job"]
     folder = root / job
