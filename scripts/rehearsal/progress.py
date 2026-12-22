@@ -61,6 +61,15 @@ def host(stage, row):
     )
 
 
+def _details(buckets):
+    for task in ("binary", "multiclass", "regression"):
+        keys = ("r2",) if task == "regression" else ("auc", "accuracy")
+        for key in keys:
+            values = [b[key] for b in buckets if b.get("task") == task and b.get(key) is not None]
+            name = key if key == "r2" else f"{task}_{key}"
+            yield f"{name}={fmean(values):.5f}" if values else f"{name}=na"
+
+
 def validation(stage, step, result, baseline):
     scores = result["scores"]
     buckets = result["buckets"]
@@ -71,6 +80,7 @@ def validation(stage, step, result, baseline):
         f"stage=validation source=synthetic phase={stage} step={step} "
         f"tables={sum(b['count'] for b in buckets)} skill={mean:.5f} "
         f"delta={mean - baseline:+.5f} {tasks} skill_60k={long:.5f} "
+        f"{' '.join(_details(buckets))} "
         f"alert={','.join(result['alerts']) or 'none'} seconds={result['seconds']:.2f}"
     )
 

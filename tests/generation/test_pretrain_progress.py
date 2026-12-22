@@ -155,3 +155,89 @@ def test_heartbeat_can_report_before_first_update_and_after_a_durable_commit(
     with logs.heartbeat(packet) as commit:
         commit(50000)
     assert not capsys.readouterr().out
+
+
+def test_inline_auc_midrank_multiclass_and_r2_use_only_query_predictions(logs: Any) -> None:
+    import torch
+
+    probe = import_module("graph_supply.fixed_probe")
+    truth = torch.tensor([[0, 1, 0, 1]])
+    prob = torch.tensor([[0.25, 0.5, 0.5, 0.9]])
+    logits = torch.stack((1 - prob, prob), dim=-1).log()
+    support = torch.tensor([[1, 0, 1, 1]])
+    measures = probe._metrics(logits, support, truth, 2)
+    assert measures[0, 3].item() == pytest.approx(0.875)
+    assert measures[0, 4].item() == pytest.approx(0.75)
+    tied = probe._metrics(torch.zeros_like(logits), support, truth, 2)
+    assert tied[0, 3].item() == 0.5
+    missing = probe._metrics(logits, support, torch.zeros_like(truth), 2)
+    assert torch.isnan(missing[0, 3])
+    multi = torch.tensor([[1, 2, 0, 3]])
+    scores = probe._metrics(torch.nn.functional.one_hot(multi, 4).float(), multi, multi, 4)
+    assert scores[0, 3].item() == 1
+    assert scores[0, 4].item() == 1
+    regression = probe._metrics(
+        torch.tensor([[[1.0], [1.0], [3.0]]]),
+        torch.tensor([[9.0, 11.0]]),
+        torch.tensor([[1.0, 2.0, 3.0]]),
+        0,
+    )
+    assert regression[0, 3].item() == pytest.approx(0.5)
+
+
+def test_console_reports_inline_skill_auc_accuracy_and_r2_separately(logs: Any) -> None:
+    scores = dict(binary=0.25, multiclass=0.25, regression=0.25)
+    buckets: list[dict[str, Any]] = []
+    for n in (1024, 60000):
+        for task in scores:
+            row: dict[str, Any] = dict(rows=n, task=task, count=2, skill=0.25)
+            if task == "regression":
+                row["r2"] = 0.4 if n == 1024 else 0.6
+            else:
+                row.update(auc=0.72 if task == "binary" else 0.64, accuracy=0.59)
+            buckets.append(row)
+    result = dict(scores=scores, buckets=buckets, alerts=[], seconds=0.05)
+    text = logs.validation("A", 1000, result, baseline=0.05)
+    for k in (
+        "binary_auc=0.72000",
+        "multiclass_auc=0.64000",
+        "r2=0.50000",
+        "binary_accuracy=0.59000",
+        "multiclass_accuracy=0.59000",
+    ):
+        assert k in text
+    assert "source=development" not in text
+
+
+def test_inline_diagnostics_match_independent_metrics_on_all_256_tables(logs: Any) -> None:
+    import numpy as np
+    import torch
+
+    probe = import_module("graph_supply.fixed_probe")
+    reference = import_module("sklearn.metrics")
+    rng = torch.Generator().manual_seed(27219)
+    checked = 0
+    for n, task, _, labels in probe.prepare():
+        count = probe.CLASSES[probe.TASKS.index(task)]
+        width = count or 3
+        support, query = labels.split([probe.context_size(n), n - probe.context_size(n)], dim=1)
+        raw = torch.randint(0, 4, (*query.shape, width), generator=rng).float()
+        output = probe._metrics(raw, support, query, count)
+        assert torch.isfinite(output).all()
+        probabilities = raw.softmax(dim=-1).numpy() if count else raw.mean(dim=-1).numpy()
+        for truth, p, actual in zip(query.numpy(), probabilities, output, strict=True):
+            if count:
+                auc = np.mean(
+                    [
+                        reference.roc_auc_score(truth == i, p[:, i])
+                        for i in range(1 if count == 2 else 0, count)
+                    ]
+                )
+                assert actual[3].item() == pytest.approx(float(auc), abs=1e-6)
+                assert actual[4].item() == pytest.approx(
+                    reference.accuracy_score(truth, p.argmax(1))
+                )
+            else:
+                assert actual[3].item() == pytest.approx(reference.r2_score(truth, p), abs=1e-5)
+            checked += 1
+    assert checked == 256
