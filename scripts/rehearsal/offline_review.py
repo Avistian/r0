@@ -51,7 +51,7 @@ def score(cache, path, request, scope, review, curve, *, archived=None):
     ):
         raise ValueError("unmatched offline review")
     review_rules.validate(record["scores"], scope)
-    curve.add(request, record, detail)
+    curve.add(request, record, detail, cached=exists)
     if not exists:
         on_track._commit(file, record)
     return record
@@ -74,7 +74,8 @@ def run(root, review):
         previous = deferred.read(root, digest)
         deferred.approved(state, digest, previous, final=False)
         for (request, _), item in zip(deferred.scopes(marker), previous["results"], strict=True):
-            curve.add(request, item, None)
+            curve.add(request, item, None, cached=True)
+        curve.finish()
         print(f"stage=offline_review decision={previous['status']} cached=true", flush=True)
         return previous
     results = []
@@ -91,11 +92,13 @@ def run(root, review):
         if scope == "fast":
             fast.append(dict(step=request["step"], fast=item["scores"]))
             decision = review_rules.trajectory(fast)
-            print(
-                f"stage=offline_review step={request['step']} best_step={decision['best_step']} "
-                f"consecutive_increases={decision['increases']} stop={decision['stop']}",
-                flush=True,
-            )
+            if curve.printed or decision["stop"]:
+                print(
+                    f"stage=offline_review step={request['step']} "
+                    f"best_step={decision['best_step']} "
+                    f"consecutive_increases={decision['increases']} stop={decision['stop']}",
+                    flush=True,
+                )
             if decision["stop"]:
                 break
         elif request["step"] == 0:
@@ -103,6 +106,7 @@ def run(root, review):
         else:
             decision = review_rules.boundary(baseline, item["scores"], stage)
 
+    curve.finish()
     receipt = dict(checkpoint=digest, results=results)
     if decision["stop"]:
         failed = dict(**receipt, status="REJECT", decision=decision)

@@ -6,6 +6,18 @@ from statistics import fmean
 from graph_supply import demand, variable_gpu
 
 
+def host(stage, row):
+    def gib(key):
+        size = row[key]
+        return "na" if size is None else f"{size / 2**30:.2f}"
+
+    return (
+        f"stage=host_memory phase={stage} microbatch={row['step']} "
+        f"current_gib={gib('current')} peak_gib={gib('peak')} "
+        f"pss_gib={gib('pss')} limit_gib={gib('limit')}"
+    )
+
+
 def validation(stage, step, result, baseline):
     scores = result["scores"]
     buckets = result["buckets"]
@@ -88,18 +100,21 @@ class Performance:
         work = 100 * self.flops / demand.PEAK
         rate = self.count / elapsed
         item = row["progress"]
+        when = f"phase={self.case.stage} step={item['step']}"
         return (
-            f"stage=performance phase={self.case.stage} step={item['step']}"
+            f"stage=performance {when}"
             f"{row['progress_suffix']} segment_tables={self.count}/{total} "
             f"tables_per_second={rate:.2f} eta_segment_s={(total - self.count) / rate:.0f} "
-            f"shape={row['rows']}x{row['width']} batch={row['count']} "
+            f"last_synthetic_skill={item['skill']:.5f} skill_step={item['skill_step']}\n"
+            f"stage=loss {when} shape={row['rows']}x{row['width']} batch={row['count']} "
             f"head={'class' if row['classification'] else 'reg'} loss={row['loss']:.5f} "
             f"{self.heads[True].render('class', 'ce')} "
             f"{self.heads[False].render('reg', 'pinball')} "
-            f"last_synthetic_skill={item['skill']:.5f} skill_step={item['skill_step']} "
+            f"alert={','.join(alerts) or 'none'}\n"
+            f"stage=utilization {when} "
             f"learner_mfu_pct={work / active:.3f} compute_mfu_pct={work / self.model:.3f} "
             f"segment_mfu_pct={work / elapsed:.3f} wait_pct={100 * self.wait / active:.2f} "
+            f"wait_passed={self.wait / active < 0.05} "
             f"queue_pct={100 * self.queue / active:.2f} input_s={row['input_s']:.3f} "
-            f"stalls_100ms={self.stalls} peak_gib={self.peak:.2f} reserved_gib={self.reserved:.2f} "
-            f"alert={','.join(alerts) or 'none'}"
+            f"stalls_100ms={self.stalls} peak_gib={self.peak:.2f} reserved_gib={self.reserved:.2f}"
         )

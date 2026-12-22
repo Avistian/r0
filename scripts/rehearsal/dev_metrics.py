@@ -31,7 +31,7 @@ def score(tables, snapshot, sha, scope):
     return dict(**receipt, diagnostics=summary)
 
 
-def display(item):
+def display(item, *, cached=False, baseline=None):
     def fields(keys):
         for key in keys:
             if key not in item:
@@ -58,7 +58,19 @@ def display(item):
         "seconds",
     )
     extra = [k for k in item if k not in (*headline, "sha256", "panel")]
-    print("stage=validation source=development " + " ".join(fields(headline)), flush=True)
+    delta = ""
+    if baseline and "skill" in item and "skill" in baseline:
+        delta = (
+            f" skill_delta={item['skill'] - baseline['skill']:+.5f}"
+            f" skill_baseline_step={baseline['step']}"
+        )
+    print(
+        "stage=validation source=development "
+        + " ".join(fields(headline))
+        + delta
+        + f" cached={cached}",
+        flush=True,
+    )
     print("stage=validation_detail " + " ".join(fields([*identity, *extra])), flush=True)
 
 
@@ -70,8 +82,10 @@ class Curve:
         self.checkpoint = checkpoint
         self.stage = stage
         self.rows = {}
+        self.baselines = {}
+        self.printed = False
 
-    def add(self, request, receipt, detail):
+    def add(self, request, receipt, detail, *, cached=False):
         data = receipt["scores"]
         scope = data["scope"]
         sha = request["sha256"]
@@ -113,11 +127,26 @@ class Curve:
             full_length_relative_loss=data.get("full_length_relative_loss"),
             seconds=data["seconds"],
         )
-        self.rows[request["step"], scope] = row
-        display(row)
+        key = request["step"], scope
+        if self.rows.get(key) == row:
+            return
+        self.rows[key] = row
+        baseline = self.baselines.setdefault(scope, row)
+        if not cached:
+            display(row, baseline=baseline)
+            self.printed = True
+            self.save()
+
+    def save(self):
         on_track._commit(
             self.path, dict(checkpoint=self.checkpoint, reviews=list(self.rows.values()))
         )
+
+    def finish(self):
+        if not self.printed and self.rows:
+            latest = next(reversed(self.rows.values()))
+            display(latest, cached=True, baseline=self.baselines[latest["scope"]])
+        self.save()
 
 
 if __name__ == "__main__":

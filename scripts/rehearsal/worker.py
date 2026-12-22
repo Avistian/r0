@@ -135,6 +135,11 @@ def accelerator(packet, fd, pipe):
     device = a100.setup(
         lambda note: notes.append(dict(note, profile=recipe.PROFILE)), optimizer=recipe.OPTIMIZER
     )
+    print(
+        f"stage=training phase={case.stage} status=restoring cursor={packet['cursor']} "
+        f"profile={recipe.PROFILE}",
+        flush=True,
+    )
     prepared = runtime.prepare(packet, device, recipe)
     windows = prepared[3]
     page_type = content.BoundedPages if recipe.BOUNDED else content.Pages
@@ -143,6 +148,11 @@ def accelerator(packet, fd, pipe):
         step_training.flash(),
         config.patch(recompile_limit=32),
     ):
+        if not packet["cursor"]:
+            print(
+                f"stage=validation source=synthetic phase={case.stage} step=0 status=starting",
+                flush=True,
+            )
         session = runtime.Session(packet, prepared, pages, recipe)
         warm(windows, case, device, notes, boundary=not packet["cursor"])
         pipe.send(("ready", notes))
@@ -191,6 +201,8 @@ class Audit:
             self.updates.append(r)
             if "progress" in r and (line := self.performance.update(r)):
                 print(line, flush=True)
+        elif section == "host-memory":
+            print(progress.host(self.performance.case.stage, r), flush=True)
         elif section == "cold":
             print(
                 f"stage=learner ready={r['ready_tables']} startup_s={r['seconds']:.3f}", flush=True
@@ -220,6 +232,9 @@ class Audit:
         measures = runtime.metrics(self.updates, self.series, self.performance.profile)
         if measures["flops"] != stats["flops"]:
             raise ValueError("inconsistent compute counter")
+        if self.performance.profile == "paper":
+            stats["segment_wait_fraction"] = stats.pop("wait_fraction")
+            del stats["wait_passed"]
         return dict(
             **content.count(self.accepted[a] for a in addresses), training=measures, feeder=stats
         )

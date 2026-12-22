@@ -100,6 +100,7 @@ def test_development_report_separates_scope_and_rejects_rebinding(
     curve.add(meta, record, detail)
     curve.add(meta, record, None)
     printed = capsys.readouterr().out
+    assert printed.count("source=development") == 1
     for field in (
         "source=development",
         "phase=C",
@@ -120,5 +121,10 @@ def test_development_report_separates_scope_and_rejects_rebinding(
     assert len(saved["reviews"]) == 1
     assert saved["checkpoint"] == "c" * 64
     assert saved["reviews"][0]["skill"] == 0.4
+    second = dict(step=5000, sha256="d" * 64)
+    curve.add(second, dict(record, sha256=second["sha256"]), dict(detail, skill=0.46))
+    line = capsys.readouterr().out
+    assert "skill_delta=+0.06000" in line
+    assert "skill_baseline_step=0" in line
     with pytest.raises(ValueError, match="different"):
         curve.add(meta, dict(record, scores=dict(scores, loss=0.6)), None)

@@ -51,6 +51,13 @@ def test_trustworthy_running_loss_and_rates(logs: Any) -> None:
     assert meter.update(b) is None
     last = meter.update(c)
     assert last.startswith("stage=performance ")
+    assert [s.split(" ")[0] for s in last.splitlines()] == [
+        "stage=performance",
+        "stage=loss",
+        "stage=utilization",
+    ]
+    assert all("phase=B step=3" in s for s in last.splitlines())
+    assert "wait_passed=False" in last
     assert "class_ce=0.80000" in last
     assert "reg_pinball=0.45000" in last
     assert "class_lr=0.0003" in last
@@ -70,6 +77,28 @@ def test_trustworthy_running_loss_and_rates(logs: Any) -> None:
     assert f"learner_mfu_pct={100 * work / 3.75:.3f}" in last
     assert f"compute_mfu_pct={100 * work / 3:.3f}" in last
     assert f"segment_mfu_pct={100 * summary['mfu']:.3f}" in last
+
+
+def test_slow_save_cannot_hide_a_learner_wait_failure(logs: Any) -> None:
+    runtime = import_module("rehearsal.runtime")
+    series = SimpleNamespace(groups=[0], cases=[SimpleNamespace(calibrated=False)])
+    row = sample(0, 1, 0.2, 102.0)
+    row["train_s"] = 10.0
+    data = runtime.metrics([row], series, "paper")
+    assert data["wait"] == pytest.approx(0.20)
+    assert data["wait_fraction"] == pytest.approx(0.20)
+    assert data["segment_wait_fraction"] == pytest.approx(0.25 / 10.25)
+    assert data["wait_passed"] is False
+
+
+def test_host_report_does_not_invent_missing_cgroup_numbers(logs: Any) -> None:
+    line = logs.host("B", dict(step=7, limit=48 << 30, current=None, peak=16 << 30, pss=4 << 30))
+    assert "phase=B" in line
+    assert "microbatch=7" in line
+    assert "current_gib=na" in line
+    assert "peak_gib=16.00" in line
+    assert "pss_gib=4.00" in line
+    assert "limit_gib=48.00" in line
 
 
 @pytest.mark.parametrize("alert", ["loss_spike", "gradient_spike", "stall", "timer"])

@@ -400,6 +400,13 @@ def metrics(rows, series, profile=plan.PROFILE):
         profile=profile,
     )
     work = raw["flops"] / demand.PEAK
+    if profile == "paper":
+        # Time writing checkpoints must never make the learner wait gate pass.
+        raw.update(
+            segment_wait_fraction=raw["wait_fraction"],
+            wait_fraction=wait / (active + wait),
+            wait_passed=wait / (active + wait) < 0.05,
+        )
     return dict(
         **raw,
         model_s=active,
