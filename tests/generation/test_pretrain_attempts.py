@@ -1,7 +1,6 @@
 """An interrupted attempt costs its full reservation and credits no uncommitted tables."""
 
 import json
-import sys
 from importlib import import_module
 from pathlib import Path
 from typing import Any
@@ -10,8 +9,7 @@ import pytest
 
 
 @pytest.fixture
-def scenario(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Any:
-    monkeypatch.setattr(sys, "path", ["scripts", "scripts/mixture366", *sys.path])
+def scenario(pretrain_scripts: None, tmp_path: Path) -> Any:
     launch = import_module("pretrain.launch")
     selection = dict(total=40_000_000, version=launch.plan.VERSION, digests={})
     pilot = dict(stage="A", first=0, cursor=0, tables=10000, windows=1, timeout=800)

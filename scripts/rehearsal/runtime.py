@@ -364,14 +364,14 @@ class Session(paired_session.Session):
         result = super().add(batch, source=source, **kwargs)
         applied = sum(w.tables for w in self.windows.values())
         suffix = progress(self.stage, self.cursor, applied, self.recipe)
+        current = logs.current(self.windows, result, self.monitor.marker["synthetic"])
         if self.recipe.BOUNDED and result["stepped"]:
-            optimizer = self.windows[batch.classification].trainer.optimizer
-            suffix += f" applied_lr={optimizer.param_groups[0]['lr']}"
+            suffix += f" applied_lr={current['lr']}"
         return dict(
             **result,
             model_s=self.model_s,
             progress_suffix=suffix,
-            progress=logs.current(self.windows, result, self.monitor.marker["synthetic"]),
+            progress=current,
             compact_log=self.recipe.PRODUCTION,
         )
 

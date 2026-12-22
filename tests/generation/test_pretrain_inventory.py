@@ -1,6 +1,5 @@
 """An offline main plan must survive the same replay gate used by training."""
 
-import sys
 from importlib import import_module
 from typing import Any
 
@@ -8,8 +7,7 @@ import pytest
 
 
 @pytest.fixture
-def inventory(monkeypatch: pytest.MonkeyPatch) -> Any:
-    monkeypatch.setattr(sys, "path", ["scripts", "scripts/mixture366", *sys.path])
+def inventory(pretrain_scripts: None) -> Any:
     return import_module("pretrain.inventory")
 
 

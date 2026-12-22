@@ -1,6 +1,5 @@
 """An explicit choice and every window digest must survive the offline handoff."""
 
-import sys
 from importlib import import_module
 from pathlib import Path
 from typing import Any
@@ -9,8 +8,7 @@ import pytest
 
 
 @pytest.fixture
-def prepare(monkeypatch: pytest.MonkeyPatch) -> Any:
-    monkeypatch.setattr(sys, "path", ["scripts", "scripts/mixture366", *sys.path])
+def prepare(pretrain_scripts: None) -> Any:
     return import_module("pretrain.prepare")
 
 

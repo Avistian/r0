@@ -45,6 +45,11 @@ if RISING:
     PRIOR += PREVIOUS_RESERVED + STOPPED_RESERVED
 
 
+def main_packet(packet):
+    """Either marker must exclude a packet from the historical submission path."""
+    return "campaign" in packet or packet.get("arm") == "pretrain"
+
+
 def resources(cores, timeout):
     if (
         type(cores) is not int

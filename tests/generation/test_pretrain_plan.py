@@ -1,6 +1,5 @@
 """The planned stream starts in the production address range, never in the 1M replay."""
 
-import sys
 from dataclasses import replace
 from importlib import import_module
 from itertools import pairwise
@@ -10,8 +9,7 @@ import pytest
 
 
 @pytest.fixture
-def plan(monkeypatch: pytest.MonkeyPatch) -> Any:
-    monkeypatch.setattr(sys, "path", ["scripts", "scripts/mixture366", *sys.path])
+def plan(pretrain_scripts: None) -> Any:
     return import_module("pretrain.plan")
 
 

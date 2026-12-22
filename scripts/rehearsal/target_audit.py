@@ -6,6 +6,7 @@ import math
 
 from graph_supply import demand, on_track
 
+from . import budget
 from .next_run import retain, targets
 
 
@@ -40,7 +41,7 @@ def segment(directory, packet, files, trace):
     records = []
     with (
         gzip.open(directory / "events.jsonl.gz", "rt")
-        if packet.get("arm") == "pretrain"
+        if budget.main_packet(packet)
         else (directory / "events.jsonl").open()
     ) as stream:
         for line in stream:

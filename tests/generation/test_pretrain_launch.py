@@ -1,7 +1,6 @@
 """The default command prepares only a single immutable, locally checked segment."""
 
 import json
-import sys
 from decimal import Decimal
 from importlib import import_module
 from pathlib import Path
@@ -12,8 +11,7 @@ import pytest
 
 
 @pytest.fixture
-def launch(monkeypatch: pytest.MonkeyPatch) -> Any:
-    monkeypatch.setattr(sys, "path", ["scripts", "scripts/mixture366", *sys.path])
+def launch(pretrain_scripts: None) -> Any:
     return import_module("pretrain.launch")
 
 
@@ -51,6 +49,23 @@ def test_gpu_archive_excludes_reviewers_and_operator(launch: Any) -> None:
         file.endswith(("launch.py", "offline_review.py", "dev_metrics.py", "scorecard.py"))
         for file in launch.PAYLOAD
     )
+
+
+@pytest.mark.parametrize(
+    "packet", [{"arm": "pretrain"}, {"campaign": {}}, {"arm": "rising", "campaign": {}}]
+)
+def test_either_main_marker_closes_both_rehearsal_entry_points(
+    launch: Any, tmp_path: Path, packet: dict[str, Any]
+) -> None:
+    with pytest.raises(ValueError, match="guarded"):
+        launch.shared.dispatch(
+            None, tmp_path, tmp_path, {"packet": packet}, volume_name="x", app_name="x"
+        )
+    with pytest.raises(ValueError, match="guarded"):
+        launch.shared.remote()(None, None, packet)
+    with pytest.raises(ValueError, match="campaign"):
+        import_module("rehearsal.worker").recipe_for(packet)
+    assert not list(tmp_path.iterdir())
 
 
 def test_plan_and_reservation_sequence_must_agree(launch: Any) -> None:

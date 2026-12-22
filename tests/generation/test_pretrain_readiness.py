@@ -1,6 +1,5 @@
 """A saved checkpoint must clear numerical, input, speed and budget checks before promotion."""
 
-import sys
 from importlib import import_module
 from typing import Any
 
@@ -8,8 +7,7 @@ import pytest
 
 
 @pytest.fixture
-def gates(monkeypatch: pytest.MonkeyPatch) -> Any:
-    monkeypatch.setattr(sys, "path", ["scripts", "scripts/mixture366", *sys.path])
+def gates(pretrain_scripts: None) -> Any:
     return import_module("pretrain.readiness")
 
 

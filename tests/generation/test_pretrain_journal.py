@@ -2,7 +2,6 @@
 
 import hashlib
 import json
-import sys
 import tracemalloc
 from importlib import import_module
 from pathlib import Path
@@ -12,8 +11,7 @@ import pytest
 
 
 @pytest.fixture
-def content(monkeypatch: pytest.MonkeyPatch) -> Any:
-    monkeypatch.setattr(sys, "path", ["scripts", "scripts/mixture366", *sys.path])
+def content(pretrain_scripts: None) -> Any:
     return import_module("rehearsal.content")
 
 
@@ -68,11 +66,10 @@ def test_resume_never_collects_all_serialized_event_payloads(content: Any, tmp_p
 
 
 def test_generator_addresses_belong_to_their_stage_and_recorded_overflow_pages(
-    monkeypatch: pytest.MonkeyPatch,
+    pretrain_scripts: None,
 ) -> None:
     from types import SimpleNamespace
 
-    monkeypatch.setattr(sys, "path", ["scripts", "scripts/mixture366", *sys.path])
     audit = import_module("rehearsal.audit")
     bounds = import_module("graph_supply.campaign")
     first = 36_400_000

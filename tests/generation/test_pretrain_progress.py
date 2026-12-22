@@ -1,6 +1,5 @@
 """The counters read on the console must match the eventual trace audit."""
 
-import sys
 from importlib import import_module
 from types import SimpleNamespace
 from typing import Any
@@ -9,8 +8,7 @@ import pytest
 
 
 @pytest.fixture
-def logs(monkeypatch: pytest.MonkeyPatch) -> Any:
-    monkeypatch.setattr(sys, "path", ["scripts", "scripts/mixture366", *sys.path])
+def logs(pretrain_scripts: None) -> Any:
     return import_module("rehearsal.progress")
 
 

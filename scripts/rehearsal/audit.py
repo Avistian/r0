@@ -8,7 +8,7 @@ from pathlib import Path
 
 from graph_supply import campaign, checkpoint_store, demand, event_journal, on_track
 
-from . import content, plan
+from . import budget, content, plan
 
 
 def lineage(r):
@@ -75,9 +75,7 @@ def stored(directory):
     if directory.name != packet["job"] or receipt["exit_code"] != 0:
         raise ValueError("incomplete segment")
     journal = (
-        ("events.jsonl.gz", "handoff.json")
-        if packet.get("arm") == "pretrain"
-        else ("events.jsonl",)
+        ("events.jsonl.gz", "handoff.json") if budget.main_packet(packet) else ("events.jsonl",)
     )
     for name in ("metrics.json", "trace.jsonl.gz", *journal):
         if receipt["files"][directory.name + "/" + name] != on_track.file_digest(directory / name):
@@ -178,7 +176,7 @@ def verify(directory, stage_root, *, seen=None):
     if state["cursor"] < cur + packet["tables"]:
         raise ValueError("incomplete segment checkpoint")
     recipe = plan
-    if packet.get("arm") == "pretrain":
+    if budget.main_packet(packet):
         from pretrain.engine import Campaign
 
         recipe = Campaign(packet["campaign"])

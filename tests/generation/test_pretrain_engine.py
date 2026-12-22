@@ -1,7 +1,6 @@
 """Run the same planned batches and specialist clocks on the operator and worker."""
 
 import hashlib
-import sys
 from importlib import import_module
 from typing import Any
 
@@ -10,8 +9,7 @@ import torch
 
 
 @pytest.fixture
-def engine(monkeypatch: pytest.MonkeyPatch) -> Any:
-    monkeypatch.setattr(sys, "path", ["scripts", "scripts/mixture366", *sys.path])
+def engine(pretrain_scripts: None) -> Any:
     return import_module("pretrain.engine")
 
 

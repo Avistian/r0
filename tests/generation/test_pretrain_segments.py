@@ -1,6 +1,5 @@
 """Separate a gross reservation from a point estimate, including the first 10k."""
 
-import sys
 from decimal import Decimal
 from importlib import import_module
 from typing import Any
@@ -9,8 +8,7 @@ import pytest
 
 
 @pytest.fixture
-def segments(monkeypatch: pytest.MonkeyPatch) -> Any:
-    monkeypatch.setattr(sys, "path", ["scripts", "scripts/mixture366", *sys.path])
+def segments(pretrain_scripts: None) -> Any:
     return import_module("pretrain.segments")
 
 

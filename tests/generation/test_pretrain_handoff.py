@@ -12,10 +12,8 @@ import pytest
 
 
 @pytest.fixture
-def live(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Any:
-    monkeypatch.setattr(
-        sys, "path", ["scripts", "scripts/mixture366", str(Path(__file__).parent), *sys.path]
-    )
+def live(pretrain_scripts: None, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Any:
+    monkeypatch.setattr(sys, "path", [str(Path(__file__).parent), *sys.path])
     helpers = import_module("test_graph_validation_gates")
     runner = import_module("graph_supply.paired_session")
     module = import_module("pretrain.handoff")

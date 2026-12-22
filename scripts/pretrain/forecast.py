@@ -14,6 +14,11 @@ PERIODS = "150996ec2b6785001cfedc639298b32aa39e7f15d2d82b85ad50077f34de8527"
 BOUNDARY = "f5e6f0ae3f7f528037996e0e911431c48487a668b59f4f67ae1ca548d75036f9"
 
 
+def stressed_seconds(active, overhead):
+    """Reduce throughput by 15% for both the price scenario and the reservation limit."""
+    return active / 0.85 + overhead
+
+
 @dataclass(frozen=True)
 class Calibration:
     mfu: float
@@ -34,7 +39,7 @@ class Calibration:
             overhead_s=setup,
             supply_s=supply,
             base_usd=(active + setup) * self.usd_per_s,
-            stress_usd=(active / 0.85 + setup) * self.usd_per_s,
+            stress_usd=stressed_seconds(active, setup) * self.usd_per_s,
             at30_usd=(max(supply, model / 0.30) + exact + setup) * self.usd_per_s,
             boundary_usd=exact * self.usd_per_s,
         )

@@ -21,7 +21,7 @@ def _entry(items, start):
     first = rows[0]["first"]
     active = sum(r["active_s"] for r in times)
     overhead = sum(r["overhead_s"] for r in times)
-    timeout = math.ceil(active / 0.85 + overhead + EXTRA)
+    timeout = math.ceil(forecast.stressed_seconds(active, overhead) + EXTRA)
     if first == 0:
         if timeout > PILOT_TIMEOUT or total != plan.PILOT or budget.maximum(64, PILOT_TIMEOUT) >= 2:
             raise ValueError("pilot exceeds first call allowance")
@@ -58,7 +58,7 @@ def partition(records):
             if row["first"] != cursor:
                 raise ValueError("nonconsecutive segment")
             cost = forecast.calibrations()[stage].price(row)
-            seconds = cost["active_s"] / 0.85 + cost["overhead_s"]
+            seconds = forecast.stressed_seconds(cost["active_s"], cost["overhead_s"])
             if items and (duration + seconds + EXTRA > LIMIT or cursor == plan.PILOT):
                 yield _entry(items, start)
                 items = []

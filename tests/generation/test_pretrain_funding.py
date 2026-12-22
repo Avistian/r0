@@ -1,7 +1,6 @@
 """An explicit single-call permit is bound to the committed schedule and gross history."""
 
 import json
-import sys
 from decimal import Decimal
 from importlib import import_module
 from pathlib import Path
@@ -11,8 +10,7 @@ import pytest
 
 
 @pytest.fixture
-def funds(monkeypatch: pytest.MonkeyPatch) -> Any:
-    monkeypatch.setattr(sys, "path", ["scripts", "scripts/mixture366", *sys.path])
+def funds(pretrain_scripts: None, monkeypatch: pytest.MonkeyPatch) -> Any:
     ledger = import_module("pretrain.funding")
     monkeypatch.setattr(ledger, "SEALED", {})
     return ledger

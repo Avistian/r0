@@ -1,7 +1,6 @@
 """Report Skill and ROC from the exact predictions the CPU gate scores."""
 
 import json
-import sys
 from importlib import import_module
 from pathlib import Path
 from types import SimpleNamespace
@@ -11,8 +10,7 @@ import pytest
 
 
 @pytest.fixture
-def cpu(monkeypatch: pytest.MonkeyPatch) -> Any:
-    monkeypatch.setattr(sys, "path", ["scripts", "scripts/mixture366", *sys.path])
+def cpu(pretrain_scripts: None) -> Any:
     return import_module("rehearsal.dev_metrics")
 
 

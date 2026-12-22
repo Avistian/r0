@@ -67,6 +67,7 @@ def remote():
         import time
         from pathlib import Path
 
+        # This second guard must work before importing anything from the archive.
         if "campaign" in packet or packet.get("arm") == "pretrain":
             raise ValueError("main training requires the guarded lane")
         if not lease.put("started", True, skip_if_exists=True):
@@ -257,7 +258,7 @@ def launch(args, work):
 
 def dispatch(modal, work, root, reservation, *, volume_name, app_name):
     packet = reservation["packet"]
-    if "campaign" in packet or packet.get("arm") == "pretrain":
+    if budget.main_packet(packet):
         raise ValueError("main training requires the guarded lane")
     first = not packet["parents"]
     job = packet["job"]
@@ -317,7 +318,7 @@ def dispatch(modal, work, root, reservation, *, volume_name, app_name):
 
 def receive(volume, root, packet, result):
     stage, cur, job = packet["stage"], packet["cursor"], packet["job"]
-    production = "campaign" in packet
+    production = budget.main_packet(packet)
     for name, sha in result["files"].items():
         if Path(name).parts[0] not in ((job,) if production else (stage, job)):
             raise ValueError("evidence outside run")

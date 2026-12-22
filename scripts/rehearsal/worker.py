@@ -102,7 +102,7 @@ def warm(windows, case, device, notes, *, boundary):
 
 
 def recipe_for(p):
-    if "campaign" in p or p.get("arm") == "pretrain":
+    if budget.main_packet(p):
         if p.get("arm") != "pretrain" or "campaign" not in p or budget.RISING:
             raise ValueError("unapproved campaign identity")
         from pretrain.engine import Campaign
@@ -303,7 +303,7 @@ def run_live(packet, series, module, *, profile=plan.PROFILE):
                     proc.kill()
     result = audit.finish(stats)
     (job / "metrics.json").write_text(json.dumps(result, allow_nan=False))
-    if "campaign" in packet:
+    if budget.main_packet(packet):
         stats = result["training"]
         print(
             f"stage=segment_complete phase={case.stage} status=AWAITING_AUDIT "
@@ -332,7 +332,7 @@ def main():
                 with suppress(ConnectionError):
                     pipe.send(("failure", f"{type(exc).__name__} {exc}"[:480]))
                 raise
-    elif "campaign" in packet:
+    elif budget.main_packet(packet):
         run(packet)
     else:
         try:
