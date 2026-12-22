@@ -1,5 +1,6 @@
 """Validate the exact retained regression example, counts and unmodified input receipt."""
 
+import gzip
 import json
 import math
 
@@ -37,7 +38,11 @@ def segment(directory, packet, files, trace):
     """Match the current segment of the cumulative journal to the measured batches."""
     cursor = packet["cursor"]
     records = []
-    with (directory / "events.jsonl").open() as stream:
+    with (
+        gzip.open(directory / "events.jsonl.gz", "rt")
+        if packet.get("arm") == "pretrain"
+        else (directory / "events.jsonl").open()
+    ) as stream:
         for line in stream:
             item = json.loads(line)
             if item["section"] == "update" and item["cursor"] > cursor:

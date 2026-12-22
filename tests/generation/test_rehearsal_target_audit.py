@@ -1,5 +1,6 @@
 """Only counted, verified output from the bounded run can enter a comparison."""
 
+import gzip
 import json
 import sys
 from importlib import import_module
@@ -15,7 +16,8 @@ def check(monkeypatch: pytest.MonkeyPatch) -> Any:
     return import_module("rehearsal.target_audit")
 
 
-def test_reconcile_only_current_segment(check: Any, tmp_path: Path) -> None:
+@pytest.mark.parametrize("compressed", [True, False])
+def test_reconcile_only_current_segment(check: Any, tmp_path: Path, compressed: bool) -> None:
     q = dict(
         version=check.targets.VERSION,
         bound=32,
@@ -32,7 +34,7 @@ def test_reconcile_only_current_segment(check: Any, tmp_path: Path) -> None:
         over_10=0,
         over_1k=0,
     )
-    packet = dict(cursor=100, tables=3, stage="B")
+    packet = dict(cursor=100, tables=3, stage="B", arm="pretrain" if compressed else "rising")
     rows = [
         dict(classification=False, count=2, rows=128, addresses=[3, 4], input_sha256="q"),
         dict(classification=True, count=1, rows=128, addresses=[5], input_sha256="r"),
@@ -44,7 +46,11 @@ def test_reconcile_only_current_segment(check: Any, tmp_path: Path) -> None:
             dict(rows[0], section="update", cursor=102, stage="B", query_stats=fields),
             dict(rows[1], section="update", cursor=103, stage="B", query_stats={}),
         ]
-        (tmp_path / "events.jsonl").write_text("".join(json.dumps(v) + "\n" for v in events))
+        data = "".join(json.dumps(v) + "\n" for v in events)
+        if compressed:
+            (tmp_path / "events.jsonl.gz").write_bytes(gzip.compress(data.encode()))
+        else:
+            (tmp_path / "events.jsonl").write_text(data)
 
     write(q)
     result = check.segment(tmp_path, packet, {}, rows)

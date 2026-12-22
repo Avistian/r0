@@ -74,7 +74,12 @@ def stored(directory):
     packet = json.loads((directory / "reservation.json").read_bytes())["packet"]
     if directory.name != packet["job"] or receipt["exit_code"] != 0:
         raise ValueError("incomplete segment")
-    for name in ("metrics.json", "trace.jsonl.gz", "events.jsonl"):
+    journal = (
+        ("events.jsonl.gz", "handoff.json")
+        if packet.get("arm") == "pretrain"
+        else ("events.jsonl",)
+    )
+    for name in ("metrics.json", "trace.jsonl.gz", *journal):
         if receipt["files"][directory.name + "/" + name] != on_track.file_digest(directory / name):
             raise ValueError("changed segment file")
     return packet, receipt
@@ -150,7 +155,15 @@ def verify(directory, stage_root, *, seen=None):
     state = checkpoint_store._load(stage_root, previous=False)
     if state["cursor"] < cur + packet["tables"]:
         raise ValueError("incomplete segment checkpoint")
-    series = plan.chain(stage, cur, packet["windows"], packet["cores"])
+    recipe = plan
+    if packet.get("arm") == "pretrain":
+        from pretrain.engine import Campaign
+
+        recipe = Campaign(packet["campaign"])
+        recipe.check_resume(stage, state)
+    series = recipe.chain(stage, cur, packet["windows"], packet["cores"])
+    if series.total != packet["tables"]:
+        raise ValueError("unexpected segment table count")
     expected = event_journal.replay(stage_root, state["journal"], cur, series)
     accepted, refused, extra, records, host, detail = trace(directory / "trace.jsonl.gz", series)
     metrics = json.loads((directory / "metrics.json").read_bytes())
@@ -185,7 +198,7 @@ def verify(directory, stage_root, *, seen=None):
             r["classification"],
             len(g.slots),
             c.schedule(g).balanced().options()["schedule"],
-            profile=plan.PROFILE,
+            profile=recipe.PROFILE,
         )
         for a, slot in zip(r["addresses"], g.slots, strict=True):
             info = accepted[a]
@@ -218,10 +231,20 @@ def verify(directory, stage_root, *, seen=None):
     ):
         raise ValueError("wrong generator census")
     checks = {}
-    if packet.get("arm") == "rising":
+    if packet.get("arm") in ("rising", "pretrain"):
         from . import target_audit
 
         checks["targets"] = target_audit.segment(directory, packet, receipt["files"], records)
+    if recipe.PRODUCTION:
+        short = [r for r in records if r["rows"] <= 4096]
+        if not short:
+            raise ValueError("missing short-table input measurement")
+        checks["short_wait"] = sum(r["wait_s"] for r in short) / sum(
+            r["model_s"] + r["wait_s"] for r in short
+        )
+        checks["exact"] = sum(
+            r["count"] for r in records if (r["rows"], r["width"]) == (60000, 512)
+        )
     return dict(
         **checks,
         job=directory.name,
