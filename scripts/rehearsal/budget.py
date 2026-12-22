@@ -78,7 +78,7 @@ def maximum(cores, timeout):
     return wall * rate(cores) + Decimal("0.16")
 
 
-def record(packet, total, utc):
+def record(packet, total, utc, *, prior=None):
     args = packet["cores"], packet["timeout"]
     cost = maximum(*args)
     return dict(
@@ -87,7 +87,7 @@ def record(packet, total, utc):
         resources=resources(*args),
         usd=str(cost),
         reserved_usd=str(total + cost),
-        gross_usd=str(PRIOR + total + cost),
+        gross_usd=str((PRIOR if prior is None else prior) + total + cost),
     )
 
 
@@ -98,13 +98,26 @@ def reserve(ledgers, packet, *, expected_ledger=None):
         and ("kind" in packet or not packet["job"].startswith("rise-"))
     ):
         raise ValueError("reservation belongs to a different arm")
+    return append_locked(
+        ledgers,
+        packet,
+        sealed=SEALED,
+        name=LEDGER,
+        build=record,
+        cap=LIMIT,
+        expected_ledger=expected_ledger,
+    )
+
+
+def append_locked(ledgers, packet, *, sealed, name, build, cap, expected_ledger):
+    """Recheck history under the write lock, then charge one maximum without refunds."""
     with ExitStack() as stack:
-        for name, digest in SEALED.items():
-            f = stack.enter_context((ledgers / (name + "-reservations.jsonl")).open("rb"))
+        for key, digest in sealed.items():
+            f = stack.enter_context((ledgers / (key + "-reservations.jsonl")).open("rb"))
             fcntl.flock(f, fcntl.LOCK_SH)
             if hashlib.file_digest(f, "sha256").hexdigest() != digest:
                 raise ValueError("prior ledger changed")
-        path = ledgers / LEDGER
+        path = ledgers / name
         if path.is_symlink():
             raise ValueError("unexpected ledger link")
         with path.open("a+") as f:
@@ -118,15 +131,15 @@ def reserve(ledgers, packet, *, expected_ledger=None):
             ids = set()
             for line in f:
                 row = json.loads(line)
-                if row != record(row["packet"], total, row["utc"]) or not line.endswith("\n"):
+                if row != build(row["packet"], total, row["utc"]) or not line.endswith("\n"):
                     raise ValueError("inconsistent reservation ledger")
                 total += Decimal(row["usd"])
                 ids.add(row["packet"]["job"])
             if packet["job"] in ids:
                 raise ValueError("duplicate attempt")
-            new = record(packet, total, datetime.now(UTC).isoformat())
-            if Decimal(new["reserved_usd"]) > LIMIT:
-                raise ValueError("rehearsal cap exceeded")
+            new = build(packet, total, datetime.now(UTC).isoformat())
+            if Decimal(new["reserved_usd"]) > cap:
+                raise ValueError("reservation cap exceeded")
             f.write(json.dumps(new, sort_keys=True, allow_nan=False) + "\n")
             f.flush()
             os.fsync(f.fileno())
