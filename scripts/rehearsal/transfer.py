@@ -8,7 +8,7 @@ from pathlib import Path
 
 from graph_supply import checkpoint_store, dev_worker, on_track, review_rules
 
-from . import curve, plan, review
+from . import curve, history, plan, review
 
 EXTRA = {"AC", "CB"}
 
@@ -44,9 +44,7 @@ def compare(rows):
 
 def _exit(root, stage):
     state = checkpoint_store._load(root / stage, previous=False)
-    marker = state["journal"]["validation"]
-    states = {key: v["model"] for key, v in state["heads"].items()}
-    on_track.verify(marker, stage, state["step"], states=states)
+    marker = history.validation(root / stage, state)
     if state["cursor"] != plan.COUNTS["ABC".index(stage)] or not marker.get("final"):
         raise ValueError("unapproved transfer endpoint")
     path = review.snapshot(curve.location(root, stage, state["cursor"]), stage, state)

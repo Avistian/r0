@@ -114,3 +114,45 @@ def test_progress_distinguishes_scheduled_and_applied_rates(live: Any) -> None:
     assert "Last applied learning rate" in page
     assert "1.5e-06" in page
     assert "0.3200" in page
+
+
+def test_exact_console_retransmits_do_not_change_either_clock(live: Any) -> None:
+    m = meter(live)
+    first = message(997602, 997600, 0)
+    second = message(997604, 997602, 1, norm="0.14")
+    saved = (
+        "stage=checkpoint stage_name=C committed=6 processed_tables=997606/1000000 "
+        "progress_pct=99.76 optimizer_tables=997606"
+    )
+    last = message(997606, 997606, 2, norm="0.17")
+    for notice in [first, second, first, second, saved, last]:
+        m.note(notice + "\n")
+    m.note("stage=download verified_cursor=6")
+    page = m.training()
+    for notice in [saved, first, second, last]:
+        assert not m.note(notice)
+    assert m.total == m.saved == m.applied == 997606
+    assert m.shown == [2, 4]
+    assert [len(v) for v in m.sample] == [1, 2]
+    assert m.status == "Checkpoint downloaded"
+    assert m.training() == page
+
+
+def test_retransmission_with_changed_content_still_fails(live: Any) -> None:
+    m = meter(live)
+    first = message(997602, 997600, 0)
+    m.note(first)
+    with pytest.raises(ValueError, match="group"):
+        m.note(first.replace("loss=0.25", "loss=0.51"))
+    with pytest.raises(ValueError, match="clock"):
+        m.note(message(997601, 997600, 0))
+
+
+def test_separate_review_is_pending_after_download(live: Any) -> None:
+    m = meter(live)
+    notice = "stage=download verified_cursor=0 sha256=" + "f" * 64 + " development=offline"
+    assert m.note(notice)
+    assert m.status == "Checkpoint downloaded · separate review pending"
+    assert m.saved == m.applied == 997600
+    with pytest.raises(ValueError, match="different downloaded"):
+        m.note(notice.replace("cursor=0", "cursor=2"))

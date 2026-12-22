@@ -4,7 +4,7 @@ import json
 import math
 from pathlib import Path
 
-from graph_supply import checkpoint_store, fixed_probe, on_track, review_rules
+from graph_supply import checkpoint_store, deferred, fixed_probe, on_track, review_rules
 
 from . import curve, dynamics, plan
 
@@ -82,13 +82,65 @@ def stage_events(folder):
             yield entry
 
 
+def validation(folder, state):
+    marker = state["journal"]["validation"]
+    if marker["stage"] != folder.name:
+        raise ValueError("different stage for validation")
+    if marker["version"] == deferred.VERSION:
+        digest = checkpoint_store.latest(folder)[1]["sha256"]
+        return deferred.approved(state, digest, deferred.read(folder, digest), final=False)
+    on_track.verify(marker, folder.name, state["step"], states=deferred.weights(state))
+    return marker
+
+
+def review_row(stage, tables, step, item):
+    label = item["scope"]
+    record = item["scores"]
+    value = review_rules.validate(record, label)
+    return dict(
+        stage=stage,
+        scope=label,
+        tables=tables,
+        stage_updates=step,
+        context_cap=record["context_cap"],
+        loss=value,
+        at_cap=record["full_length_relative_loss"],
+        under_cap=record.get("short_length_relative_loss"),
+        seconds=record["seconds"],
+        worker_seconds=item["seconds"],
+        **{k: v["relative_loss"] for k, v in record["by_task"].items()},
+    )
+
+
+def offline_rows(folder, state, start):
+    """Match CPU scores to the cursor that produced each frozen pair."""
+    digest = checkpoint_store.latest(folder)[1]["sha256"]
+    receipt = deferred.read(folder, digest)
+    deferred.approved(state, digest, receipt, final=False)
+    marker = state["journal"]["validation"]
+    cursors = {}
+    for event in stage_events(folder):
+        if event["section"] != "review_pending":
+            continue
+        key = (event["step"], event["sha256"], event["weights"])
+        cursor = cursors.setdefault(key, event["cursor"])
+        if cursor != event["cursor"] or event["step"] != event["class_step"] + event["reg_step"]:
+            raise ValueError("unmatched deferred review clock")
+    rows = []
+    for (request, scope), result in zip(deferred.scopes(marker), receipt["results"], strict=True):
+        step = request["step"]
+        cursor = cursors[step, request["sha256"], request["weights"]]
+        item = dict(scope=scope, scores=result["scores"], seconds=0.0)
+        rows.append(review_row(folder.name, start + cursor, step, item))
+    return rows
+
+
 def outline(root, stage, points):
     """Rebuild the joined model, stage, specialist, development and synthetic clocks."""
     folder = root / stage
     state = checkpoint_store._load(folder, previous=False)
-    marker = state["journal"]["validation"]
-    states = {key: v["model"] for key, v in state["heads"].items()}
-    on_track.verify(marker, stage, state["step"], states=states)
+    marker = validation(folder, state)
+    states = deferred.weights(state)
     start = sum(plan.COUNTS[: "ABC".index(stage)])
     updates = []
     checks = []
@@ -130,24 +182,11 @@ def outline(root, stage, points):
                 )
             )
         elif kind == "development":
-            label = item["scope"]
-            record = item["scores"]
-            value = review_rules.validate(record, label)
-            scope.append(
-                dict(
-                    stage=stage,
-                    scope=label,
-                    tables=start + cursor,
-                    stage_updates=cstep + rstep,
-                    context_cap=record["context_cap"],
-                    loss=value,
-                    at_cap=record["full_length_relative_loss"],
-                    under_cap=record.get("short_length_relative_loss"),
-                    seconds=record["seconds"],
-                    worker_seconds=item["seconds"],
-                    **{k: v["relative_loss"] for k, v in record["by_task"].items()},
-                )
-            )
+            scope.append(review_row(stage, start + cursor, cstep + rstep, item))
+    if state["journal"]["validation"]["version"] == deferred.VERSION:
+        if scope:
+            raise ValueError("mixed synchronous and deferred reviews")
+        scope = offline_rows(folder, state, start)
     if cursor != state["cursor"] or cstep + rstep != state["step"] or marker["synthetic"] != synth:
         raise ValueError("inconsistent validation clocks")
     actual_points = [p for p in points if p["stage"] == stage and p["stage_tables"]]

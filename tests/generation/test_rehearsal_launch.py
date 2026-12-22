@@ -71,14 +71,10 @@ def test_mismatched_results_never_replace_local_file(launch: Any, tmp_path: Path
 
 def test_repeated_wait_queries_do_not_submit_another_job(launch: Any) -> None:
     import time
-    from types import SimpleNamespace
     from unittest.mock import Mock
 
     call = Mock()
     call.get.side_effect = [TimeoutError(), TimeoutError(), {"exit_code": 0}]
-    channel = SimpleNamespace(get=Mock(return_value=None))
-    assert launch.wait(call, channel, None, ConnectionError, time.monotonic() + 15) == {
-        "exit_code": 0
-    }
+    assert launch.wait(call, ConnectionError, time.monotonic() + 15) == {"exit_code": 0}
     assert call.get.call_count == 3
     call.spawn.assert_not_called()

@@ -72,8 +72,21 @@ def verify(marker, stage, step, *, final_states=None, states=None):
         and history[-1]["weights"] != fingerprint(states)
     ):
         raise stability.Stop("fast review of different weights")
-    regular = list(range(0, step + 1, fixed_probe.EVERY))
     last = marker.get("final")
+    verify_synthetic(marker, step, bool(last))
+    if last:
+        decision = review_rules.boundary(history[0]["entry"], last["result"], stage)
+        if decision["stop"] or last["step"] != step:
+            raise stability.Stop("failed stage review")
+        if states is not None and last["weights"] != fingerprint(states):
+            raise stability.Stop("full review of different weights")
+    if final_states is not None and (not last or last["weights"] != fingerprint(final_states)):
+        raise stability.Stop("missing full review of these weights")
+
+
+def verify_synthetic(marker, step, last):
+    """Both validation modes share the same frozen panel and clock."""
+    regular = list(range(0, step + 1, fixed_probe.EVERY))
     if last and regular[-1] != step:
         regular.append(step)
     if [r["step"] for r in marker["synthetic"]] != regular:
@@ -88,14 +101,6 @@ def verify(marker, stage, step, *, final_states=None, states=None):
         baseline = marker["synthetic"][0]["scores"]
         if any(v < baseline[k] - fixed_probe.TOLERANCE for k, v in r["scores"].items()):
             raise stability.Stop("failed synthetic validation in history")
-    if last:
-        decision = review_rules.boundary(history[0]["entry"], last["result"], stage)
-        if decision["stop"] or last["step"] != step:
-            raise stability.Stop("failed stage review")
-        if states is not None and last["weights"] != fingerprint(states):
-            raise stability.Stop("full review of different weights")
-    if final_states is not None and (not last or last["weights"] != fingerprint(final_states)):
-        raise stability.Stop("missing full review of these weights")
 
 
 class Monitor:

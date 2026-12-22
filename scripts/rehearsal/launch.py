@@ -1,4 +1,4 @@
-"""Submit a single capped rehearsal segment and supervise its local-only development reviews."""
+"""Submit a single capped rehearsal segment without a development scoring loop."""
 
 import argparse
 import hashlib
@@ -12,12 +12,11 @@ from pathlib import Path
 
 from graph_supply import (
     checkpoint_store,
-    dev_worker,
+    deferred,
     gpu_budget,
     modal_a100,
     modal_cpu,
     on_track,
-    review_rules,
 )
 
 from . import budget, plan, runtime
@@ -100,15 +99,6 @@ def remote():
                             evidence.commit()
                             if item["op"] == "commit":
                                 result = item["cursor"]
-                            elif item["op"] == "review":
-                                key = item["scope"] + "-" + item["sha256"]
-                                lease.put("review", item)
-                                result = None
-                                while result is None and time.monotonic() < limit:
-                                    time.sleep(2)
-                                    result = lease.get(key)
-                                if result is None:
-                                    raise TimeoutError("local review timeout")
                             else:
                                 raise ValueError("unknown request")
                             tmp = work / "reply.tmp"
@@ -169,36 +159,9 @@ def read_back(volume, name, sha, dest):
             time.sleep(2**attempt)
 
 
-def local_review(volume, folder, tables):
-    def score(item):
-        sha, scope = item["sha256"], item["scope"]
-        if not re.fullmatch("[0-9a-f]{64}", sha) or scope not in review_rules.CAPS:
-            raise ValueError("invalid review request")
-        path = folder / (sha + ".pt")
-        read_back(volume, folder.name + "/" + path.name, sha, path)
-        print(f"stage=local_review scope={scope} sha256={sha}", flush=True)
-        result = dev_worker.LocalReviewer(tables, threads=4)(path, sha, scope)
-        if set(result) != {"sha256", "scores"} or result["sha256"] != sha:
-            raise ValueError("mismatched operator result")
-        review_rules.validate(result["scores"], scope)
-        (folder / f"{scope}-{sha}.json").write_text(json.dumps(result, allow_nan=False))
-        print(f"stage=local_review scope={scope} loss={result['scores']['loss']:.7f}", flush=True)
-        return result
-
-    return score
-
-
-def wait(call, channel, review, connection_error, deadline):
-    seen = {}
+def wait(call, connection_error, deadline):
     while time.monotonic() < deadline:
         try:
-            request = channel.get("review")
-            if request:
-                key = request["scope"] + "-" + request["sha256"]
-                if key not in seen:
-                    seen[key] = review(request)
-                if channel.get(key) is None:
-                    channel.put(key, seen[key])
             return call.get(timeout=8)
         except TimeoutError as exc:
             if exc.args:
@@ -209,15 +172,21 @@ def wait(call, channel, review, connection_error, deadline):
     raise TimeoutError("result not observed before local deadline")
 
 
-def baseline(path, stage):
-    result = {}
-    for scope in ("fast", stage):
-        item = json.loads((path / (scope + ".json")).read_bytes())
-        review_rules.validate(item["scores"], scope)
-        if not re.fullmatch("[a-f0-9]{64}", item["weights"]):
-            raise ValueError("invalid baseline identity")
-        result[scope] = dict(weights=item["weights"], scores=item["scores"])
-    return result
+def parents(root, stage, cursor):
+    """Check all decisions locally before spending. Never upload examples or predictions."""
+    previous = "ABC"[: "ABC".index(stage)]
+    before = previous + (stage if cursor else "")
+    deferred.guard(root / stage)
+    if not cursor and (root / stage / "latest.json").exists():
+        raise ValueError("stage already started")
+    hashes = [checkpoint_store.latest(root / s)[1]["sha256"] for s in before]
+    approvals = {
+        s: deferred.read(root / s, digest)
+        for s, digest in zip(before, hashes, strict=True)
+        if s != stage
+    }
+    runtime.predecessors(root, stage, cursor, hashes, approvals=approvals)
+    return hashes, approvals
 
 
 def launch(args, work):
@@ -238,14 +207,7 @@ def launch(args, work):
         raise ValueError("begin with a single pilot below $2")
     if not re.fullmatch(r"[a-z][a-z0-9-]{2,36}", args.job):
         raise ValueError("bad job name")
-    before = "ABC"[: "ABC".index(stage) + int(bool(cur))]
-    parents = [checkpoint_store.latest(args.root / s)[1]["sha256"] for s in before]
-    runtime.predecessors(args.root, stage, cur, parents)
-    cache = (
-        {}
-        if cur
-        else baseline(args.root / ("initial" if stage == "A" else "entry-" + stage), stage)
-    )
+    before, approvals = parents(args.root, stage, cur)
     packet = dict(
         job=args.job,
         revision=revision,
@@ -256,8 +218,8 @@ def launch(args, work):
         tables=series.total,
         cores=args.cores,
         timeout=args.timeout,
-        parents=parents,
-        baseline=cache,
+        parents=before,
+        approvals=approvals,
     )
     if budget.RISING:
         packet.update(arm=budget.ARM, protocol=plan.VERSION, inventory=plan.inventory(stage))
@@ -267,8 +229,7 @@ def launch(args, work):
         _, windows = plan.create("A", plan.inventory("A"), torch.device("cpu"))
         path = work / "initial.pt"
         weights = runtime.write_initial(windows, path)
-        if any(result["weights"] != weights for result in cache.values()):
-            raise ValueError("local initialization differs from reviewed weights")
+        packet["initial_weights"] = weights
         packet["initial"] = on_track.file_digest(path)
     folder = args.root / args.job
     folder.mkdir(exist_ok=False)
@@ -283,7 +244,7 @@ def launch(args, work):
     for key in ("cpu", "memory"):
         options[key] = tuple(options[key])
     volume = modal.Volume.from_name(
-        VOLUME, create_if_missing=not before, environment_name=ENVIRONMENT
+        VOLUME + "-offline-v1", create_if_missing=not before, environment_name=ENVIRONMENT
     )
     app = modal.App("r0-1m-rising" if budget.RISING else "r0-1m-rehearsal", include_source=False)
     image = modal_cpu.image(
@@ -312,8 +273,6 @@ def launch(args, work):
         (folder / "call.json").write_text(json.dumps(dict(id=call.object_id)))
         result = wait(
             call,
-            channel,
-            local_review(volume, folder, args.tables),
             modal.exception.ConnectionError,
             time.monotonic() + args.timeout + 900,
         )
@@ -333,7 +292,8 @@ def launch(args, work):
         if latest["cursor"] != cur + series.total:
             raise ValueError("mismatched final cursor")
         print(
-            f"stage=download verified_cursor={latest['cursor']} sha256={latest['sha256']}",
+            f"stage=download verified_cursor={latest['cursor']} sha256={latest['sha256']} "
+            "development=offline",
             flush=True,
         )
     return result["exit_code"]
@@ -349,7 +309,9 @@ def main():
     parser.add_argument("--job", required=True)
     parser.add_argument("--root", type=Path, required=True)
     parser.add_argument("--ledgers", type=Path, required=True)
-    parser.add_argument("--tables", type=Path, required=True)
+    parser.add_argument(
+        "--tables", type=Path, help="legacy argument, ignored. Score using offline_review."
+    )
     parser.add_argument("--upstream", type=Path, required=True)
     parser.add_argument("--arm", choices=("control", "rising"), default="control")
     parser.add_argument("--submit", action="store_true")

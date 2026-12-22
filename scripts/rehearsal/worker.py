@@ -1,4 +1,4 @@
-"""Live producers, a single BF16 learner and a narrow operator review handoff."""
+"""Live producers, a single BF16 learner and checkpoint publication without development scoring."""
 
 import gzip
 import json

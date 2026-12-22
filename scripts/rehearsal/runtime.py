@@ -9,6 +9,7 @@ import torch
 from graph_supply import (
     a100,
     checkpoint_store,
+    deferred,
     demand,
     on_track,
     paired_session,
@@ -59,22 +60,7 @@ def ask_host(item, deadline):
     return result
 
 
-def reviewer(packet):
-    def review(path, sha, scope):
-        if path.name == "review-000000000.pt":
-            return check_baseline(packet["baseline"][scope], path, sha, scope)
-        print(f"stage=validation requesting={scope} sha256={sha}", flush=True)
-        dst = STORAGE / packet["job"] / (sha + ".pt")
-        if not dst.exists():
-            shutil.copyfile(path, dst)
-        if on_track.file_digest(dst) != sha:
-            raise ValueError("snapshot changed on handoff")
-        return ask_host(dict(op="review", scope=scope, sha256=sha), packet["stop_at"])
-
-    return review
-
-
-def reviewed(root, stage, state):
+def reviewed(root, stage, state, *, approval=None):
     """For this diagnostic, measure speed as an outcome, never as spend approval.
 
     A finished, validated stage with both specialists is still mandatory. The
@@ -86,19 +72,29 @@ def reviewed(root, stage, state):
         state["cursor"],
     ):
         raise ValueError("incorrect parent counts")
+    marker = state["journal"]["validation"]
+    offline = marker["version"] == deferred.VERSION
+    if approval is not None and not offline:
+        raise ValueError("synchronous reviews cannot initialize deferred training")
     for name, spec in state["identity"].items():
         head = state["heads"][name]
         if (
             spec["profile"] != plan.PROFILE
             or spec["optimizer"] != plan.OPTIMIZER
             or spec["plan"]["version"] != plan.VERSION
-            or spec["plan"]["validation_panel"] != on_track.VERSION
+            or spec["plan"]["validation_panel"]
+            != (deferred.VERSION if offline else on_track.VERSION)
             or spec["plan"]["stage"] != stage
             or head["tables"] != head["validated_tables"]
             or not head["reference"]
         ):
             raise ValueError("unapproved rehearsal specialist")
-    marker = state["journal"]["validation"]
+    if offline:
+        sha = checkpoint_store.latest(root)[1]["sha256"]
+        deferred.approved(
+            state, sha, approval if approval is not None else deferred.read(root, sha)
+        )
+        return
     on_track.verify(
         marker,
         stage,
@@ -110,9 +106,15 @@ def reviewed(root, stage, state):
         raise stability.Stop("inconsistent decision on parent checkpoint")
 
 
-def predecessors(storage, stage, cursor, parents):
+def predecessors(storage, stage, cursor, parents, *, approvals=None):
     """Fresh optimizers at boundaries. Restore all clocks within a stage."""
     need = "ABC"[: "ABC".index(stage) + int(bool(cursor))]
+    if approvals is not None and (
+        not isinstance(approvals, dict)
+        or set(approvals) != set(need) - {stage}
+        or not all(isinstance(item, dict) for item in approvals.values())
+    ):
+        raise ValueError("missing or unexpected off-worker approval")
     if len(parents) != len(need):
         raise ValueError("missing parent checkpoint")
     seen = content.Unique()
@@ -122,8 +124,12 @@ def predecessors(storage, stage, cursor, parents):
         if checkpoint_store.latest(root)[1]["sha256"] != sha:
             raise ValueError("stale parent checksum")
         state = checkpoint_store._load(root, previous=False)
+        if approvals is not None:
+            deferred.guard(root)
+            if deferred.pending(state)["complete"] != (s != stage):
+                raise ValueError("unexpected deferred training boundary")
         if s != stage:
-            reviewed(root, s, state)
+            reviewed(root, s, state, approval=None if approvals is None else approvals[s])
         elif state["cursor"] != cursor:
             raise ValueError("stale parent cursor")
         for keys in content.committed(root, state["journal"], state["cursor"]):
@@ -155,7 +161,11 @@ def load_initial(windows, path, sha, weights):
 
 def prepare(packet, device):
     stage, cursor = packet["stage"], packet["cursor"]
-    unique, parent = predecessors(STORAGE, stage, cursor, packet["parents"])
+    if not isinstance(packet["approvals"], dict):
+        raise ValueError("off-worker approval packet required")
+    unique, parent = predecessors(
+        STORAGE, stage, cursor, packet["parents"], approvals=packet["approvals"]
+    )
     rows = plan.inventory(stage)
     plans, windows = plan.create(stage, rows, device)
     folder = WORK / stage
@@ -174,7 +184,7 @@ def prepare(packet, device):
             windows,
             Path("/packet/initial.pt"),
             packet["initial"],
-            packet["baseline"]["A"]["weights"],
+            packet["initial_weights"],
         )
     return folder, rows, plans, windows, unique
 
@@ -268,7 +278,7 @@ class Session(paired_session.Session):
             plans,
             inventory=rows,
             layout=plan.Layout(),
-            reviewer=reviewer(packet),
+            defer_reviews=True,
             resume_run=bool(packet["cursor"]),
         )
         if self.cursor != packet["cursor"]:

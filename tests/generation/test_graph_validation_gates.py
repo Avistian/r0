@@ -371,3 +371,87 @@ def test_synthetic_assessment_preserves_the_training_graph_and_rng(
     assert all(torch.equal(v, x) and v.grad is None for v, x in zip(params, before, strict=True))
     with pytest.raises(ValueError, match="evaluation"):
         p.measure(heads)
+
+
+def test_offline_review_defers_development_until_the_checkpoint_is_closed(
+    short: Any, tmp_path: Path
+) -> None:
+    m = short
+    offline = import_module("rehearsal.offline_review")
+    ck = m.stage_checkpoint
+    calls: list[str] = []
+
+    def evaluate(path: Path, sha: str, scope: str) -> Any:
+        assert all(not head.training for head in m.dev_worker.restore(path, sha).values())
+        calls.append(scope)
+        return dict(sha256=sha, scores=review(m.review_rules, scope, 1.0 / len(calls)))
+
+    first, plans = pair(m)
+    with pytest.raises(ValueError, match="defer"):
+        m.paired_session.Session(tmp_path, first, plans, defer_reviews=True, reviewer=evaluate)
+    session = m.paired_session.Session(tmp_path, first, plans, defer_reviews=True)
+    for i in range(3):
+        advance(session, i)
+    assert [r["step"] for r in session.monitor.marker["synthetic"]] == [0, 2, 4, 6]
+    assert [r["step"] for r in session.monitor.marker["requests"]] == [0, 3, 6]
+    assert not calls
+    assert offline.run(tmp_path, evaluate)["status"] == "PARTIAL"
+    assert calls == ["fast", "A", "fast", "fast"]
+    second, plans = pair(m)
+    session = m.paired_session.Session(tmp_path, second, plans, defer_reviews=True, resume_run=True)
+    for i in range(3, 6):
+        advance(session, i)
+    entry = ck.latest(tmp_path)[1]
+    state = import_module("graph_supply.checkpoint_store")._load(tmp_path, previous=False)
+    assert state["journal"]["validation"]["complete"]
+    assert entry["step"] == 12
+    assert len(list(tmp_path.glob("stage-*.pt"))) == 3
+    assert not any(
+        '"development"' in s for s in (tmp_path / "events.jsonl").read_text().splitlines()
+    )
+    anchor = dict(classification=0.61, regression=0.52)
+    evidence = m.stability.Evidence(
+        0.01, 0.35, 68.0, 0.01, True, 1.0, 2.0, True, anchor, anchor, 0.05
+    )
+    args = dict(source_digest=entry["sha256"], evidence=evidence)
+    next_pair, _ = pair(m, "B")
+    with pytest.raises(m.stability.Stop, match="review"):
+        ck.advance_pair(tmp_path, next_pair, **args)
+    result = offline.run(tmp_path, evaluate)
+    assert calls == ["fast", "A", "fast", "fast", "fast", "fast", "A"]
+    assert result["status"] == "PASS"
+    assert result["checkpoint"] == entry["sha256"]
+    assert ck.latest(tmp_path)[1] == entry
+    assert offline.run(tmp_path, incomplete) == result
+    ck.advance_pair(tmp_path, next_pair, **args)
+    assert next_pair[True].trainer.review_required
+    assert torch.equal(
+        next(second[True].trainer.net.parameters()), next(next_pair[True].trainer.net.parameters())
+    )
+    marker = import_module("graph_supply.deferred")
+    for changed in (
+        dict(checkpoint="0" * 64),
+        dict(results=result["results"][:-1]),
+        dict(results=[*result["results"][:-1], dict(result["results"][-1], sha256="0" * 64)]),
+        dict(status="PARTIAL"),
+        dict(raw=[]),
+    ):
+        with pytest.raises((ValueError, m.stability.Stop), match="review|receipt"):
+            marker.approved(state, entry["sha256"], {**result, **changed})
+
+
+def test_offline_review_keeps_synthetic_alarms_inline(
+    short: Any, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    m = short
+    first, plans = pair(m)
+    run = m.paired_session.Session(tmp_path, first, plans, defer_reviews=True)
+
+    def degraded(heads: Any) -> Any:
+        return confidence(m.fixed_probe, 0.2)
+
+    monkeypatch.setattr(m.fixed_probe, "assess", degraded)
+    with pytest.raises(m.stability.Stop, match="retention"):
+        advance(run, 0)
+    assert run.stopped
+    assert m.stage_checkpoint.latest(tmp_path)[1]["step"] == 0

@@ -6,7 +6,7 @@ import time
 
 import torch
 
-from . import campaign, event_journal, on_track, stability
+from . import campaign, deferred, event_journal, on_track, stability
 from .checkpoint_store import _commit, _digest, _load, _recovery
 from .checkpoint_store import latest as latest
 
@@ -169,7 +169,7 @@ def save_pair(root, windows, plans, *, journal=None):
             raise ValueError("halted specialist")
         states[name] = dict(step=w.step, tables=w.tables, **_snapshot(t, t.watch))
     step, cursor = _pair_progress(identity, states)
-    if plans[True].get("validation_panel") == on_track.VERSION:
+    if plans[True].get("validation_panel") in (on_track.VERSION, deferred.VERSION):
         _verify_reviews(journal, plans, states, step)
     return _commit(
         root,
@@ -180,7 +180,9 @@ def save_pair(root, windows, plans, *, journal=None):
 
 def _verify_reviews(journal, plans, states, step):
     marker = (journal or {}).get("validation", {})
-    on_track.verify(
+    waiting = plans[True]["validation_panel"] == deferred.VERSION
+    verify = deferred.verify if waiting else on_track.verify
+    verify(
         marker,
         plans[True]["stage"],
         step,
@@ -191,7 +193,17 @@ def _verify_reviews(journal, plans, states, step):
         expected = {k: v for k, v in initial.items() if (k != "regression") == key}
         if states[name]["reference"] != expected:
             raise ValueError("different synthetic reference in checkpoint")
-    if not marker.get("final") and all(
+    if waiting:
+        counts = plans[True].get("inventory_heads")
+        done = all(
+            states[name]["tables"] == counts[i]
+            if counts
+            else states[name]["step"] == plans[k]["steps"]
+            for i, (k, name) in enumerate(_HEADS.items())
+        )
+        if marker["complete"] != done:
+            raise stability.Stop("inconsistent deferred stage boundary")
+    elif not marker.get("final") and all(
         states[name]["step"] == plans[k]["steps"] for k, name in _HEADS.items()
     ):
         raise stability.Stop("missing full stage review")
@@ -213,7 +225,7 @@ def restore_pair(root, windows, plans, *, previous, older=False):
         state["cursor"],
     ):
         raise ValueError("paired checkpoint identity mismatch")
-    if plans[True].get("validation_panel") == on_track.VERSION:
+    if plans[True].get("validation_panel") in (on_track.VERSION, deferred.VERSION):
         _verify_reviews(state["journal"], plans, state["heads"], state["step"])
     for k, name in _HEADS.items():
         saved = state["heads"][name]
@@ -291,10 +303,13 @@ def advance_pair(root, windows, *, source_digest, evidence, layout=None, invento
         from .session_inventory import check_completion
 
         check_completion(state, layout, inventory)
-    monitored = source["classification"]["plan"].get("validation_panel") == on_track.VERSION
+    panel = source["classification"]["plan"].get("validation_panel")
+    monitored = panel in (on_track.VERSION, deferred.VERSION)
     if campaign_stage and not monitored:
         raise ValueError("campaign transfer requires a full development review")
-    if monitored:
+    if panel == deferred.VERSION:
+        deferred.approved(state, source_digest, deferred.read(root, source_digest))
+    elif monitored:
         on_track.verify(
             (state.get("journal") or {}).get("validation", {}),
             expected,

@@ -87,6 +87,7 @@ class Meter:
         self.applied_lr = [None, None]
         self.gpu = 0.0
         self.seen = set()
+        self.notices = set()
         self.status = "Waiting for first batch"
 
     def rate(self, k):
@@ -157,6 +158,11 @@ class Meter:
 
     def note(self, msg):
         if msg.startswith("stage=training group=") or msg.startswith("stage=checkpoint "):
+            # The log stream can replay a block after reconnecting. Ignore only
+            # notices already validated in this segment, including their counters.
+            notice = msg.rstrip("\r\n")
+            if notice in self.notices:
+                return False
             vals = dict(s.split("=", 1) for s in msg.split() if "=" in s)
             if "processed_tables" not in vals or "optimizer_tables" not in vals:
                 raise ValueError("use the audited training report for logs without counters")
@@ -175,6 +181,7 @@ class Meter:
                 self.saved = total
             else:
                 self.batch(vals, total, applied)
+            self.notices.add(notice)
             self.total, self.applied = total, applied
             self.status = "Checkpoint saved" if total == self.saved else "Training"
             return total == self.saved
@@ -189,6 +196,8 @@ class Meter:
             if cursor + OFFSETS[self.stage] != self.saved:
                 raise ValueError("different downloaded checkpoint")
             self.status = "Checkpoint downloaded"
+            if "development=offline" in msg.split():
+                self.status += " · separate review pending"
         elif " section=halt " in msg:
             self.status = "Worker stopped"
         else:

@@ -203,8 +203,6 @@ def submit(args, work):
             (folder / "call.json").write_text(json.dumps(dict(id=call.object_id)))
             result = launch.wait(
                 call,
-                lease,
-                None,
                 modal.exception.ConnectionError,
                 time.monotonic() + packet["timeout"] + 450,
             )

@@ -5,6 +5,7 @@ import time
 
 from . import (
     campaign,
+    deferred,
     event_journal,
     input_receipts,
     on_track,
@@ -18,8 +19,8 @@ from . import stage_checkpoint as checkpoint
 class Session:
     """Hold reference scores per head and commit only fully consumed input windows.
 
-    Pass reviewer=LocalReviewer(...) to run the fixed synthetic and local
-    development gates. A versioned synthetic callback supports earlier runs.
+    Pass defer_reviews=True to queue development snapshots and run synthetic
+    checks inline. A local reviewer supports earlier synchronous runs.
     The caller supplies the replay-checked order and distinct stage roots.
     """
 
@@ -32,6 +33,7 @@ class Session:
         *,
         panel=None,
         reviewer=None,
+        defer_reviews=False,
         inventory=None,
         diagnostic=False,
         partial=False,
@@ -42,13 +44,23 @@ class Session:
         clock=time.monotonic,
     ):
         self.monitor = None
-        if layout is not None and reviewer is None:
+        if (
+            type(defer_reviews) is not bool
+            or defer_reviews
+            and any(x is not None for x in (reviewer, validate, panel))
+        ):
+            raise ValueError("deferred reviews cannot have an inline evaluator")
+        monitored = defer_reviews or reviewer is not None
+        monitor_type = deferred.Monitor if defer_reviews else on_track.Monitor
+        if layout is not None and not monitored:
             raise ValueError("campaign allocation requires a development reviewer")
-        if reviewer is not None:
+        if defer_reviews:
+            panel = deferred.VERSION
+        elif reviewer is not None:
             if not callable(reviewer) or validate is not None or panel is not None:
                 raise ValueError("use only the fixed validation protocol with a reviewer")
             panel = on_track.VERSION
-        elif panel == on_track.VERSION or any(
+        elif panel in (on_track.VERSION, deferred.VERSION) or any(
             getattr(w.trainer, "review_required", False) for w in windows.values()
         ):
             raise ValueError("continuing a monitored stage requires a reviewer")
@@ -133,8 +145,8 @@ class Session:
             if not all(w.trainer.reference for w in windows.values()):
                 raise ValueError("missing validation baseline")
             self.events = event_journal.Events(root)
-            if reviewer is not None:
-                self.monitor = on_track.Monitor(
+            if monitored:
+                self.monitor = monitor_type(
                     root,
                     self.stage,
                     reviewer,
@@ -154,8 +166,8 @@ class Session:
                 raise ValueError("fresh stage requires an empty directory")
             self.events = event_journal.Events(root)
             self.cursor = 0
-            if reviewer is not None:
-                self.monitor = on_track.Monitor(root, self.stage, reviewer, self._log)
+            if monitored:
+                self.monitor = monitor_type(root, self.stage, reviewer, self._log)
                 self.monitor.check(windows)
             else:
                 for key in (True, False):
@@ -247,6 +259,8 @@ class Session:
             if not (1 <= n <= stability.STAGES[self.stage][0] and 1 <= f <= 512):
                 raise ValueError("unexpected stage dimensions")
             row = w.add(batch, last=last, table_goal=goal, **options)
+            if row["stepped"] and isinstance(self.monitor, deferred.Monitor):
+                deferred.check_weights(w.trainer.net)
             self.cursor += row["count"]
             self._log(
                 "update", lr=w.trainer.optimizer.param_groups[0]["lr"], **row, **(source or {})
