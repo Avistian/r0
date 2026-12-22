@@ -129,24 +129,28 @@ def remote():
 
 
 def fetch(volume, name, sha, dest):
-    if dest.exists() and on_track.file_digest(dest) == sha:
-        return
     if (
         not re.fullmatch(r"[A-Za-z0-9._/-]+", name)
         or Path(name).is_absolute()
         or ".." in Path(name).parts
+        or name != Path(name).as_posix()
+        or dest.is_symlink()
+        or any(parent.is_symlink() for parent in dest.parents)
     ):
         raise ValueError("unsafe filename")
+    if dest.exists() and on_track.file_digest(dest) == sha:
+        return
     dest.parent.mkdir(parents=True, exist_ok=True)
-    tmp = dest.with_name(dest.name + ".partial")
-    with tmp.open("wb") as stream:
-        for chunk in volume.read_file(name):
-            if stream.tell() + len(chunk) > 4 << 30:
-                raise ValueError("unexpected evidence size")
-            stream.write(chunk)
-    if on_track.file_digest(tmp) != sha:
-        raise ValueError("wrong evidence digest")
-    tmp.replace(dest)
+    with tempfile.TemporaryDirectory(dir=dest.parent) as work:
+        tmp = Path(work) / "download"
+        with tmp.open("xb") as stream:
+            for chunk in volume.read_file(name):
+                if stream.tell() + len(chunk) > 4 << 30:
+                    raise ValueError("unexpected evidence size")
+                stream.write(chunk)
+        if on_track.file_digest(tmp) != sha:
+            raise ValueError("wrong evidence digest")
+        tmp.replace(dest)
 
 
 def read_back(volume, name, sha, dest):
@@ -190,13 +194,18 @@ def parents(root, stage, cursor):
     return hashes, approvals
 
 
-def launch(args, work):
+def provider():
     os.environ["MODAL_IMAGE_BUILDER_VERSION"] = "2025.06"
     import modal
 
     profile = subprocess.check_output(["modal", "profile", "current"], text=True).strip()
     if profile != "pszar92":
         raise ValueError("different Modal profile")
+    return modal
+
+
+def launch(args, work):
+    modal = provider()
     revision, digest = modal_cpu.packet(work, args.upstream.resolve(), payload=PAYLOAD)
     stage, cur = args.stage, args.cursor
     series = plan.chain(stage, cur, args.windows, args.cores)
@@ -235,26 +244,41 @@ def launch(args, work):
     folder = args.root / args.job
     folder.mkdir(exist_ok=False)
     reservation = budget.reserve(args.ledgers, packet)
+    return dispatch(
+        modal,
+        work,
+        args.root,
+        reservation,
+        volume_name=VOLUME + "-offline-v1",
+        app_name="r0-1m-rising" if budget.RISING else "r0-1m-rehearsal",
+    )
+
+
+def dispatch(modal, work, root, reservation, *, volume_name, app_name):
+    packet = reservation["packet"]
+    first = not packet["parents"]
+    job = packet["job"]
+    folder = root / job
     (folder / "reservation.json").write_text(json.dumps(reservation, indent=2))
     print(
-        f"stage=reservation job={args.job} max_usd={reservation['usd']} "
-        f"total_reserved_usd={reservation['reserved_usd']} revision={revision}",
+        f"stage=reservation job={job} max_usd={reservation['usd']} "
+        f"total_reserved_usd={reservation['reserved_usd']} revision={packet['revision']}",
         flush=True,
     )
     options = dict(reservation["resources"])
     for key in ("cpu", "memory"):
         options[key] = tuple(options[key])
     volume = modal.Volume.from_name(
-        VOLUME + "-offline-v1", create_if_missing=not before, environment_name=ENVIRONMENT
+        volume_name, create_if_missing=first, environment_name=ENVIRONMENT
     )
-    app = modal.App("r0-1m-rising" if budget.RISING else "r0-1m-rehearsal", include_source=False)
+    app = modal.App(app_name, include_source=False)
     image = modal_cpu.image(
         modal,
         work,
         torch_spec="torch==2.15.0",
         environment=dict(gpu_budget.environment(compile_graphs=True), R0_REHEARSAL_ARM=budget.ARM),
     )
-    if not before:
+    if first:
         image = image.add_local_file(work / "initial.pt", "/packet/initial.pt")
     runner = app.function(
         name="train",
@@ -275,7 +299,7 @@ def launch(args, work):
         result = wait(
             call,
             modal.exception.ConnectionError,
-            time.monotonic() + args.timeout + 900,
+            time.monotonic() + packet["timeout"] + 900,
         )
     result.update(app=app.app_id, call=call.object_id, actual_usd="NOT_MEASURED")
     (folder / "result.json").write_text(json.dumps(result, allow_nan=False, indent=2))
@@ -284,20 +308,43 @@ def launch(args, work):
         f"app={result['app']} files={len(result['files'])}",
         flush=True,
     )
+    receive(volume, root, packet, result)
+    return result["exit_code"]
+
+
+def receive(volume, root, packet, result):
+    stage, cur, job = packet["stage"], packet["cursor"], packet["job"]
+    production = "campaign" in packet
     for name, sha in result["files"].items():
-        if Path(name).parts[0] not in (stage, args.job):
+        if Path(name).parts[0] not in ((job,) if production else (stage, job)):
             raise ValueError("evidence outside run")
-        read_back(volume, name, sha, args.root / name)
+        if production and Path(name).parts[1:] not in {
+            ("trace.jsonl.gz",),
+            ("events.jsonl.gz",),
+            ("metrics.json",),
+            ("handoff.json",),
+            ("synthetic-tail.npz",),
+            ("tail.json",),
+            ("stopped.json",),
+            ("stopped.pt",),
+        }:
+            raise ValueError("unexpected production evidence")
+        read_back(volume, name, sha, root / name)
     if not result["exit_code"]:
-        latest = checkpoint_store.latest(args.root / stage)[1]
-        if latest["cursor"] != cur + series.total:
+        if production:
+            from functools import partial
+
+            from pretrain import handoff
+
+            handoff.receive(root, packet, partial(read_back, volume))
+        latest = checkpoint_store.latest(root / stage)[1]
+        if latest["cursor"] != cur + packet["tables"]:
             raise ValueError("mismatched final cursor")
         print(
             f"stage=download verified_cursor={latest['cursor']} sha256={latest['sha256']} "
             "development=offline",
             flush=True,
         )
-    return result["exit_code"]
 
 
 def main():
