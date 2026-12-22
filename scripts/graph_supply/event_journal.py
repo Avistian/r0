@@ -38,9 +38,8 @@ def verify(root, marker):
         raise ValueError("stage journal digest mismatch")
 
 
-def _selected(path, length, begin, end):
+def backwards(path, length, begin, end):
     """Follow committed byte prefixes, skipping abandoned branches even at the same cursor."""
-    rows = []
     with (
         path.open("rb") as stream,
         mmap.mmap(stream.fileno(), length, access=mmap.ACCESS_READ) as data,
@@ -61,7 +60,11 @@ def _selected(path, length, begin, end):
                 if cursor <= begin:
                     break
                 if cursor <= end:
-                    rows.append(event)
+                    yield event
+
+
+def _selected(path, length, begin, end):
+    rows = list(backwards(path, length, begin, end))
     rows.reverse()
     return rows
 

@@ -18,9 +18,12 @@ class Unique:
 
     def _insert(self, keys):
         before = len(self.seen)
-        if any(len(k) != 64 for k in keys):
+        try:
+            batch = {bytes.fromhex(k) for k in keys}
+        except (ValueError, TypeError) as exc:
+            raise ValueError("invalid input digest") from exc
+        if any(len(k) != 32 for k in batch) or any(len(k) != 64 for k in keys):
             raise ValueError("invalid input digest")
-        batch = set(keys)
         if len(batch) != len(keys) or not batch.isdisjoint(self.seen):
             raise ValueError(f"duplicate feature matrix after {before} unique tables")
         self.seen.update(batch)
@@ -113,14 +116,14 @@ class BoundedPages(Pages):
 def committed(root, marker, cursor):
     """Read only active branches of the hash-checked journal, including after rollback."""
     event_journal.verify(root, marker)
-    consumed = 0
-    for row in event_journal._selected(root / "events.jsonl", marker["bytes"], 0, cursor):
+    remaining = cursor
+    for row in event_journal.backwards(root / "events.jsonl", marker["bytes"], 0, cursor):
         keys = row["features"]
-        consumed += len(keys)
-        if len(keys) != row["count"] or consumed != row["cursor"]:
+        if not keys or len(keys) != row["count"] or remaining != row["cursor"]:
             raise ValueError("missing content receipts")
+        remaining -= len(keys)
         yield keys
-    if consumed != cursor:
+    if remaining:
         raise ValueError("incomplete unique input census")
 
 
