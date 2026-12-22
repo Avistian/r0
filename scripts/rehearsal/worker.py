@@ -228,6 +228,10 @@ class Audit:
 def run(packet):
     recipe = recipe_for(packet)
     run_live(packet, series_for(packet, recipe), "rehearsal.worker", profile=recipe.PROFILE)
+    if recipe.PRODUCTION:
+        from pretrain import handoff
+
+        handoff.export(runtime.STORAGE, packet)
 
 
 def run_live(packet, series, module, *, profile=plan.PROFILE):
@@ -299,6 +303,8 @@ def main():
                 with suppress(ConnectionError):
                     pipe.send(("failure", f"{type(exc).__name__} {exc}"[:480]))
                 raise
+    elif "campaign" in packet:
+        run(packet)
     else:
         try:
             run(packet)

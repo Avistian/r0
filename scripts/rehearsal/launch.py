@@ -114,7 +114,8 @@ def remote():
         finally:
             evidence.commit()
         files = {}
-        for folder in (job, output / packet["stage"]):
+        folders = (job,) if "campaign" in packet else (job, output / packet["stage"])
+        for folder in folders:
             if folder.exists():
                 for path in folder.rglob("*"):
                     if path.is_file() and not path.name.endswith(".pending"):

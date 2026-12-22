@@ -26,10 +26,10 @@ def snapshot(root, stage, request):
     return path
 
 
-def score(cache, path, request, scope, review, curve):
+def score(cache, path, request, scope, review, curve, *, archived=None):
     sha = request["sha256"]
     file = cache / (sha + "-" + scope + ".json")
-    if file.is_symlink():
+    if file.is_symlink() or archived is not None and not file.is_file():
         raise ValueError("unsafe review receipt")
     exists = file.is_file()
     if not exists:
@@ -43,7 +43,11 @@ def score(cache, path, request, scope, review, curve):
     if (
         set(record) != {"sha256", "scores"}
         or record["sha256"] != sha
-        or on_track.file_digest(path) != sha
+        or (
+            on_track.file_digest(path) != sha
+            if archived is None
+            else review_rules.digest(record) != archived.get(scope)
+        )
     ):
         raise ValueError("unmatched offline review")
     review_rules.validate(record["scores"], scope)
@@ -75,9 +79,14 @@ def run(root, review):
         return previous
     results = []
     fast = []
+    archive = dest.parent / "released.json"
+    if archive.is_symlink():
+        raise ValueError("unsafe snapshot archive")
+    released = json.loads(archive.read_bytes()) if archive.exists() else {}
     for request, scope in deferred.scopes(marker):
-        path = snapshot(root, stage, request)
-        item = score(dest.parent, path, request, scope, review, curve)
+        archived = released.get(request["sha256"])
+        path = None if archived is not None else snapshot(root, stage, request)
+        item = score(dest.parent, path, request, scope, review, curve, archived=archived)
         results.append(item)
         if scope == "fast":
             fast.append(dict(step=request["step"], fast=item["scores"]))

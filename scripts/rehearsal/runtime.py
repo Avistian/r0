@@ -173,8 +173,11 @@ def prepare(packet, device, recipe=plan):
     )
     rows = recipe.inventory(stage)
     plans, windows = recipe.create(stage, rows, device)
-    folder = WORK / stage
-    if cursor:
+    folder = (STORAGE if recipe.PRODUCTION else WORK) / stage
+    if cursor and recipe.PRODUCTION:
+        if parent["journal"]["bytes"] != packet["parent_bytes"]:
+            raise ValueError("unapproved journal prefix")
+    elif cursor:
         shutil.copytree(STORAGE / stage, folder)
     elif (STORAGE / stage / "latest.json").exists():
         raise ValueError("refusing to overwrite an existing stage")
@@ -297,6 +300,7 @@ class Session(paired_session.Session):
             layout=recipe.Layout(),
             defer_reviews=True,
             resume_run=bool(packet["cursor"]),
+            resume_approval=packet["approvals"].get(packet["stage"]) if recipe.PRODUCTION else None,
         )
         if self.cursor != packet["cursor"]:
             raise ValueError("restored a different rehearsal prefix")
@@ -372,7 +376,8 @@ class Session(paired_session.Session):
 
     def boundary(self, expected, *, end=False):
         super().boundary(expected, end=True)
-        publish(self.root, STORAGE / self.stage)
+        if not self.recipe.PRODUCTION:
+            publish(self.root, STORAGE / self.stage)
         if ask_host(dict(op="commit", cursor=self.cursor), self.packet["stop_at"]) != self.cursor:
             raise ValueError("missing committed checkpoint")
         print(

@@ -39,11 +39,16 @@ class Session:
         partial=False,
         layout=None,
         resume_run=False,
+        resume_approval=None,
         previous=False,
         older=False,
         clock=time.monotonic,
     ):
         self.monitor = None
+        if resume_approval is not None and (
+            not defer_reviews or not resume_run or previous or older
+        ):
+            raise ValueError("review approval applies only to the latest deferred checkpoint")
         if (
             type(defer_reviews) is not bool
             or defer_reviews
@@ -153,6 +158,7 @@ class Session:
                     self._log,
                     parent=parent,
                     step=sum(w.step for w in windows.values()),
+                    **({"approval": resume_approval} if resume_approval is not None else {}),
                 )
             self._log(
                 "restored",

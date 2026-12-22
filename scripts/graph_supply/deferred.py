@@ -55,7 +55,7 @@ def verify(marker, stage, step, *, states=None):
 class Monitor(on_track.Monitor):
     """Run only synthetic checks inline. Save the exact step even between checkpoints."""
 
-    def __init__(self, root, stage, reviewer, emit, *, parent=None, step=0):
+    def __init__(self, root, stage, reviewer, emit, *, parent=None, step=0, approval=None):
         guard(root)
         if reviewer is not None or (root / "reviews").is_symlink():
             raise ValueError("deferred mode has no reviewer on the training host")
@@ -77,9 +77,25 @@ class Monitor(on_track.Monitor):
             verify(self.marker, stage, step)
             if self.marker["complete"]:
                 raise stability.Stop("cannot resume a finished stage")
+            expired = {}
+            if approval is not None:
+                from . import checkpoint_store
+
+                if checkpoint_store.latest(root)[1]["sha256"] != approval.get("checkpoint"):
+                    raise ValueError("resume approval belongs to another checkpoint")
+                expired = released(self.marker, approval)
+                on_track.verify(assemble(self.marker, approval["results"]), stage, step)
+            discard = []
             for r in self.marker["requests"]:
-                if on_track.file_digest(on_track._path(self.root, r["step"])) != r["sha256"]:
+                path = on_track._path(self.root, r["step"])
+                if r["sha256"] in expired:
+                    if not path.exists() and not path.is_symlink():
+                        continue
+                    discard.append(path)
+                if on_track.file_digest(path) != r["sha256"]:
                     raise ValueError("altered deferred review snapshot")
+            for path in discard:
+                path.unlink()
 
     def check(self, windows, *, final=False):
         if self.marker["complete"]:
@@ -206,6 +222,20 @@ def retained(marker, verified):
         best_step=review_rules.trajectory(history)["best_step"],
         snapshots=[r for r in marker["requests"] if r["step"] in keep],
     )
+
+
+def released(marker, receipt):
+    """Keep the last three fast snapshots and the best, only after CPU review."""
+    if marker["complete"] or receipt.get("status") != "PARTIAL":
+        raise ValueError("only a reviewed training prefix can release old snapshots")
+    merged = assemble(marker, receipt["results"])
+    keep = {r["sha256"] for r in retained(marker, merged)["snapshots"]}
+    expired = {}
+    for item in receipt["results"]:
+        sha = item["sha256"]
+        if sha not in keep:
+            expired.setdefault(sha, {})[item["scores"]["scope"]] = review_rules.digest(item)
+    return expired
 
 
 def read(root, digest):
