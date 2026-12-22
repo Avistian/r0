@@ -208,6 +208,15 @@ Recovery verifies cached bytes and restores the parked parent when
 interrupted between directory renames. A second delivery of the same
 complete result is idempotent.
 
+Keep the reservation, result, handoff, trace, journal suffix, metrics,
+target receipts and audit for every successful attempt, along with the
+stage directories and their CPU receipts. Intermediate verification
+checks the prior audit digests, counts, performance gates and reviewed
+parents. Final verification replays every successful segment against the
+stage journals on the CPU host. Allow time for this local pass after the
+worker exits. The completion record links to the last audit, which binds
+its reservation and thereby the preceding audit back to table zero.
+
 The synthetic probe uses the same forward pass for every diagnostic.
 Each table contributes one score to its size and task bucket. The four
 size buckets have equal weight within a task. Binary AUC uses the

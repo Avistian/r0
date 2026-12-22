@@ -50,6 +50,13 @@ def main_packet(packet):
     return "campaign" in packet or packet.get("arm") == "pretrain"
 
 
+def require_campaign(packet):
+    """Only matching markers identify a main worker or its returned checkpoint."""
+    if packet.get("arm") != "pretrain" or "campaign" not in packet or RISING:
+        raise ValueError("unapproved campaign identity")
+    return packet["campaign"]
+
+
 def resources(cores, timeout):
     if (
         type(cores) is not int

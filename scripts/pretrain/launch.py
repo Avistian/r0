@@ -11,7 +11,7 @@ from graph_supply import checkpoint_store, deferred, modal_cpu, on_track, stabil
 from rehearsal import audit, budget, runtime
 from rehearsal import launch as shared
 
-from . import engine, funding, handoff, plan, prepare, readiness, segments
+from . import engine, evidence, funding, handoff, plan, prepare, readiness, segments
 from .attempts import request, sequence
 
 PAYLOAD = (
@@ -48,7 +48,15 @@ def audit_result(root, record):
     readiness.display(report, cumulative, packet["campaign"]["total"])
     failures = readiness.performance(report)
     on_track._commit(
-        job / "audit.json", dict(**report, cumulative=cumulative, performance_failures=failures)
+        job / "audit.json",
+        dict(
+            **report,
+            checkpoint=latest["sha256"],
+            reservation_sha256=on_track.file_digest(job / "reservation.json"),
+            result_sha256=on_track.file_digest(job / "result.json"),
+            cumulative=cumulative,
+            performance_failures=failures,
+        ),
     )
     if failures:
         raise stability.Stop("production performance failed on " + ", ".join(failures))
@@ -89,7 +97,7 @@ def prepare_call(args, work):
     if job.exists() or job.is_symlink() or any(p.is_symlink() for p in job.parents):
         raise ValueError("job destination already exists")
     call = calls[i]
-    packet["previous_counts"] = None
+    packet.update(previous_counts=None, previous_audit=None)
     stage, cur = call["stage"], call["cursor"]
     series = spec.chain(stage, cur, call["windows"])
     if series.total != call["tables"] or not readiness.parity():
@@ -116,6 +124,10 @@ def prepare_call(args, work):
         if counts["tables"] != packet["first"]:
             raise ValueError("nonconsecutive training count")
         packet["previous_counts"] = counts
+        packet["previous_audit"] = on_track.file_digest(
+            args.root / last["packet"]["job"] / "audit.json"
+        )
+        evidence.require_prefix(args.root, booked, packet)
         reviewed = deferred.approved(
             parent, packet["parents"][-1], packet["approvals"][previous], final=not cur
         )
@@ -130,7 +142,14 @@ def prepare_call(args, work):
             remaining=allowance,
         )
     if failed is not None:
-        for key in ("parents", "approvals", "parent_bytes", "initial_weights", "previous_counts"):
+        for key in (
+            "parents",
+            "approvals",
+            "parent_bytes",
+            "initial_weights",
+            "previous_counts",
+            "previous_audit",
+        ):
             if packet.get(key) != failed.get(key):
                 raise ValueError("interrupted attempt has a different starting checkpoint")
     return packet, history
@@ -150,9 +169,11 @@ def execute(args, work):
     return 0
 
 
-def postflight(args, reservation):
+def postflight(args, reservation, *, previous=()):
     """Audit even the final call. Only a restored, reviewed final pair can finish."""
     packet = reservation["packet"]
+    final = packet["first"] + packet["tables"] == args.tables
+    evidence.require_prefix(args.root, previous, packet, replay=final)
     _, counts = audit_result(args.root, reservation)
     stage = args.root / packet["stage"]
     if args.dev_tables is not None:
@@ -171,7 +192,13 @@ def postflight(args, reservation):
         readiness.final_review(state, digest, receipt, resume=ok)
         on_track._commit(
             args.root / packet["job"] / "completed.json",
-            dict(checkpoint=digest, counts=counts, reserved_usd=reservation["reserved_usd"]),
+            dict(
+                checkpoint=digest,
+                counts=counts,
+                reserved_usd=reservation["reserved_usd"],
+                segments=len(previous) + 1,
+                audit_sha256=on_track.file_digest(args.root / packet["job"] / "audit.json"),
+            ),
         )
         print(
             f"stage=complete status=REVIEWED processed_tables={counts['tables']}/{args.tables} "
@@ -197,7 +224,7 @@ def verify_last(args):
     if args.evidence_dir is not None:
         result = json.loads((folder / "result.json").read_bytes())
         shared.receive(handoff.Directory(args.evidence_dir), args.root, row["packet"], result)
-    return postflight(args, row)
+    return postflight(args, row, previous=booked[:-1])
 
 
 def main(argv=None):

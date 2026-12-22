@@ -9,6 +9,7 @@ import tempfile
 from pathlib import Path
 
 from graph_supply import checkpoint_store, deferred, on_track
+from rehearsal import budget
 
 # Checkpoint files keep their normal per-file limit. Only the concatenated
 # local journal can grow beyond that limit.
@@ -109,10 +110,10 @@ def _check(stage, packet, files, released):
         name = on_track._path(stage / "reviews", r["step"]).relative_to(stage).as_posix()
         if r["sha256"] not in released and files.get(name) != r["sha256"]:
             raise ValueError("missing or different review snapshot")
-    if "campaign" in packet:
+    if budget.main_packet(packet):
         from .engine import Campaign
 
-        Campaign(packet["campaign"]).check_resume(packet["stage"], state)
+        Campaign(budget.require_campaign(packet)).check_resume(packet["stage"], state)
 
 
 def _installed(folder, job, packet, files):
@@ -169,7 +170,7 @@ def receive(root, packet, download):
         state = checkpoint_store._load(folder, previous=False)
         if state["journal"]["bytes"] != prefix:
             raise ValueError("different journal prefix")
-        if "campaign" in packet:
+        if budget.main_packet(packet):
             receipt = deferred.read(folder, prior["sha256"])
             if receipt != packet["approvals"][stage]:
                 raise ValueError("different approved review prefix")

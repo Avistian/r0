@@ -103,11 +103,9 @@ def warm(windows, case, device, notes, *, boundary):
 
 def recipe_for(p):
     if budget.main_packet(p):
-        if p.get("arm") != "pretrain" or "campaign" not in p or budget.RISING:
-            raise ValueError("unapproved campaign identity")
         from pretrain.engine import Campaign
 
-        return Campaign(p["campaign"])
+        return Campaign(budget.require_campaign(p))
     if (
         p.get("arm", "control") != budget.ARM
         or budget.RISING

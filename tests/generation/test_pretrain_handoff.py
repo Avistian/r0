@@ -175,3 +175,14 @@ def test_integrity_on_second_local_delivery(live: Any, tmp_path: Path) -> None:
     with pytest.raises(ValueError, match="delivered"):
         h.receive(local, packet, read)
     assert (remote / "A" / "reviews" / "review-000000000.pt").stat().st_size > 9
+
+
+@pytest.mark.parametrize("identity", [{"arm": "pretrain"}, {"campaign": {}}])
+def test_unpaired_main_markers_never_allow_legacy_handoff(
+    live: Any, identity: dict[str, Any]
+) -> None:
+    h, _, remote, _ = live
+    packet = dict(stage="A", cursor=0, tables=0, **identity)
+    folder = remote / "A"
+    with pytest.raises(ValueError, match="campaign identity"):
+        h._check(folder, packet, h._files(folder), {})

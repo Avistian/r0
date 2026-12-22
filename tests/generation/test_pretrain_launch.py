@@ -288,7 +288,7 @@ def test_last_job_must_be_measured_even_without_another_reservation(
         (job / f"{name}.json").write_text(json.dumps(value))
 
     def latest(root: Path) -> Any:
-        return None, dict(cursor=800_000)
+        return None, dict(cursor=800_000, sha256="d" * 64)
 
     def verify(*args: Any) -> Any:
         return dict(

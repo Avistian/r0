@@ -49,3 +49,41 @@ training, none of the three plans would fit.
 judgments, with direct submission blocking. Spec had six findings, with
 high severity for final performance checks, interruption recovery and
 failed reservation handling.
+
+## Follow-up at `6337f890`
+
+Both reviewers rechecked their original findings against
+`git diff d9301373...6337f890`. They found the direct booking path
+locked and the recovery changes effective for offline operation. The
+spec reviewer withdrew the objection to releasing old weights after
+checking the retention requirement. The standards reviewer noted two
+remaining implementation details. Handoff still distinguished campaign
+packets in two places, and the progress reader still reached through the
+trainer to the optimizer. Handoff now uses the same paired markers as
+the worker. The single optimizer read stays in place to report the rate
+actually applied to the update, including damping.
+
+Both reviewers found one new high-severity issue. Standalone completion
+verified the last measured segment but inherited its starting counts from
+the packet. Removing the first audit from a four-segment fixture still
+produced a completed record. Moving one graph fit to the additional-draw
+count also passed when the overall sum matched.
+
+The operator now checks a sequence of evidence files. Each successful
+reservation names the preceding audit by SHA-256. Each audit identifies
+its reservation, worker result and checkpoint. The verifier starts at
+zero and reconciles every measured segment, its active performance, its
+saved CPU decision and the next parent. It counts only the successful
+attempt for each segment. The budget still includes every interruption.
+Before writing a completion record the verifier additionally replays all
+previous traces against the committed stage journals, checks both earlier
+stage exits, and audits the last segment in the usual way. The completion
+record contains the segment count and last audit digest.
+
+[Adversarial tests](../../../tests/generation/test_pretrain_history.py)
+exercise the missing first audit, changed return, altered raw trace,
+missing approval, incorrect parents, rebalanced counts, wrong prior
+digest, failed wait gate, and a plausible rehashed performance report.
+The positive case follows the digest chain back to the initial
+reservation. These tests substitute the expensive learner and its
+checkpoint I/O. They do not execute a main training campaign.
