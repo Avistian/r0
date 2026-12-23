@@ -135,3 +135,46 @@ def test_final_segment_requires_deferred_review(
     assert flags == [True]
     with pytest.raises(gates.stability.Stop, match="restart"):
         gates.final_review({}, "d" * 64, {}, resume=False)
+
+
+def test_measured_mfu_exception_never_relaxes_other_gates(gates: Any) -> None:
+    report = measured()
+    report["hardware"].update(compute_mfu=0.081, active_mfu=0.08)
+    proof = gates.require(
+        "B", report, panel(), resume=True, price=1342, remaining=1498, metered=True
+    )
+    assert proof["compute_mfu"] == 0.081
+    with pytest.raises(gates.stability.Stop, match="budget"):
+        gates.require("B", report, panel(), resume=True, price=1501, remaining=1498, metered=True)
+    for field, value, reason in (
+        ("wait_fraction", 0.05, "learner_wait"),
+        ("active_mfu", 0, "active_mfu"),
+        ("compute_mfu", 0, "compute_mfu"),
+        ("max_allocated_gib", 73, "peak"),
+    ):
+        case = dict(report, hardware=dict(report["hardware"], **{field: value}))
+        with pytest.raises(gates.stability.Stop, match=reason):
+            gates.require("A", case, panel(), resume=True, price=230, remaining=800, metered=True)
+    report["short_wait"] = 0.051
+    with pytest.raises(gates.stability.Stop, match="learner_wait"):
+        gates.require("A", report, panel(), resume=True, price=230, remaining=800, metered=True)
+
+
+def test_quote_prices_measured_work_by_stage_and_keeps_full_reservations(gates: Any) -> None:
+    from decimal import Decimal
+
+    quote = import_module("pretrain.metered").quote
+    a = dict(stage="A", active_s=100, overhead_s=10, tables=10000, timeout=800)
+    future = [dict(a, active_s=1000), dict(a, stage="C")]
+    audit: dict[str, Any] = dict(
+        stage="A", seconds=420, hardware=dict(tables=10000, model_s=196, wait_s=4)
+    )
+    price = quote([a, *future], [audit])
+    assert price["factor"] == 2
+    assert price["budget"] >= Decimal("3.60")
+    assert price["seconds"] == 2000 + 10 + 210
+    with pytest.raises(ValueError, match="measurement"):
+        quote([a, *future], [dict(audit, stage="C")])
+    audit["hardware"]["model_s"] = float("nan")
+    with pytest.raises(ValueError, match="measurement"):
+        quote([a, *future], [audit])

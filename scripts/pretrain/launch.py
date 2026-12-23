@@ -11,7 +11,7 @@ from graph_supply import checkpoint_store, deferred, modal_cpu, on_track, stabil
 from rehearsal import audit, budget, runtime
 from rehearsal import launch as shared
 
-from . import engine, evidence, funding, handoff, plan, prepare, readiness, segments
+from . import engine, evidence, funding, handoff, metered, plan, prepare, readiness, segments
 from .attempts import request, sequence
 
 PAYLOAD = (
@@ -46,7 +46,9 @@ def audit_result(root, record):
     through = packet["first"] + packet["tables"]
     cumulative = readiness.totals(packet["previous_counts"], report, through)
     readiness.display(report, cumulative, packet["campaign"]["total"])
-    failures = readiness.performance(report)
+    failures = readiness.performance(report, metered=plan.metered(packet))
+    if plan.metered(packet) and report["hardware"]["active_mfu"] < 0.30:
+        print("stage=audit mfu_target_pct=30 status=SHORTFALL policy=measured_cost", flush=True)
     on_track._commit(
         job / "audit.json",
         dict(
@@ -87,12 +89,16 @@ def prepare_call(args, work):
     i = args.segment
     revision, source = modal_cpu.packet(work, args.upstream.resolve(), payload=PAYLOAD)
     packet = request(selected, calls, i, revision, source)
+    if getattr(args, "campaign45", False):
+        packet["policy"] = plan.METERED
     history = funding.history(args.ledgers, packet)
     booked, failed = sequence(
         selected, calls, i, history.rows, root=args.root, retry_of=getattr(args, "retry_of", None)
     )
     if failed is not None:
         packet = request(selected, calls, i, revision, source, failed=failed)
+        if getattr(args, "campaign45", False):
+            packet["policy"] = plan.METERED
     job = args.root / packet["job"]
     if job.exists() or job.is_symlink() or any(p.is_symlink() for p in job.parents):
         raise ValueError("job destination already exists")
@@ -103,7 +109,7 @@ def prepare_call(args, work):
     if series.total != call["tables"] or not readiness.parity():
         raise ValueError("unverified schedule or generator parity")
     parent = parents(args.root, spec, packet)
-    remaining = segments.maximum(calls[i:])
+    remaining = (metered.reservations if plan.metered(packet) else segments.maximum)(calls[i:])
     allowance = (args.cap_usd if args.cap_usd is not None else funding.LIMIT) - history.total
     print(
         f"stage=preflight phase={stage} segment={i}/{len(calls) - 1} "
@@ -112,6 +118,8 @@ def prepare_call(args, work):
         f"available_usd={allowance:.2f} fits={remaining <= allowance}",
         flush=True,
     )
+    if plan.metered(packet) and remaining > allowance:
+        raise stability.Stop("main reservations exceed remaining budget")
     if not i:
         _, pair = spec.create("A", spec.inventory("A"), torch.device("cpu"))
         path = work / "initial.pt"
@@ -128,6 +136,8 @@ def prepare_call(args, work):
             args.root / last["packet"]["job"] / "audit.json"
         )
         evidence.require_prefix(args.root, booked, packet)
+        if plan.metered(packet):
+            remaining = metered.check(args.root, booked, calls, allowance)
         reviewed = deferred.approved(
             parent, packet["parents"][-1], packet["approvals"][previous], final=not cur
         )
@@ -140,6 +150,7 @@ def prepare_call(args, work):
             resume=ok,
             price=remaining,
             remaining=allowance,
+            metered=plan.metered(packet),
         )
     if failed is not None:
         for key in (

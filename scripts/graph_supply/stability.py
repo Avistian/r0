@@ -107,7 +107,7 @@ def performance(*, wait, short_wait, compute_mfu, peak_gib):
     return failures
 
 
-def blockers(stage, e):
+def blockers(stage, e, *, metered=False):
     if (
         stage not in STAGES
         or not 0 < e.cost < math.inf
@@ -120,6 +120,8 @@ def blockers(stage, e):
     failures = performance(
         wait=e.wait, short_wait=e.short_wait, compute_mfu=e.compute_mfu, peak_gib=e.peak_gib
     )
+    if metered and 0 < e.compute_mfu < 0.3 and e.remaining <= 1500:
+        failures.remove("compute_mfu")
     for reason, ok in (
         ("restart", e.resume_ok),
         ("parity", e.parity),

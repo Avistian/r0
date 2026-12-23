@@ -86,3 +86,27 @@ def test_bad_seal_or_oversized_pilot_cannot_book(
     with pytest.raises(ValueError, match="ledger"):
         funds.reserve(tmp_path, p, current, Decimal("1250"))
     assert not (tmp_path / funds.LEDGER).exists()
+
+
+def test_measured_budget_is_limited_to_one_fixed_45m_campaign(funds: Any, tmp_path: Path) -> None:
+    base = dict(pilot(45_000_000), job="pretrain-45-0000")
+    packet = dict(base, policy="metered-45m-v1")
+    cap = Decimal(1500)
+    with pytest.raises(ValueError, match="cap"):
+        funds.check(base, funds.history(tmp_path, base), cap)
+    with pytest.raises(ValueError, match="campaign"):
+        funds.history(tmp_path, dict(packet, campaign=pilot()["campaign"]))
+    history = funds.history(tmp_path, packet)
+    with pytest.raises(ValueError, match="cap"):
+        funds.check(packet, history, cap + Decimal(".01"))
+    row = funds.reserve(tmp_path, packet, history, cap)
+    with pytest.raises(ValueError, match="campaign"):
+        funds.history(tmp_path, base)
+    new = funds.history(tmp_path, packet)
+    assert new.total == Decimal(row["usd"])
+    assert new.total == Decimal("1.92595845")
+    assert funds.confirm(tmp_path, row)
+    with pytest.raises(FileExistsError):
+        funds.confirm(tmp_path, row)
+    with pytest.raises(ValueError, match="reservation"):
+        funds.confirm(tmp_path, dict(row, packet=dict(packet, tables=12000)))

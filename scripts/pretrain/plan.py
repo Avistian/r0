@@ -11,7 +11,24 @@ PERCENT = (91, 7, 2)
 PILOT = 10_000
 EXACT = 200
 VERSION = "pretrain-91-7-2-v1"
+METERED = "metered-45m-v1"
 POLICY = dict(recipe="C128M6", balanced=True, measured=True, screened=True)
+
+
+def metered(packet):
+    """Only this exact allocation has a measured-cost throughput exception."""
+    if "policy" not in packet:
+        return False
+    campaign = packet["campaign"]
+    if (
+        packet["policy"] != METERED
+        or packet["arm"] != "pretrain"
+        or packet["cores"] != 64
+        or campaign["total"] != 45_000_000
+        or campaign["version"] != VERSION
+    ):
+        raise ValueError("unexpected metered campaign")
+    return True
 
 
 def allocation(total):

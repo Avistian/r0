@@ -182,6 +182,8 @@ def prepare(packet, device, recipe=plan):
     elif (STORAGE / stage / "latest.json").exists():
         raise ValueError("refusing to overwrite an existing stage")
     elif stage != "A" and recipe.PRODUCTION:
+        from pretrain import plan as production_plan
+
         previous = "ABC"["ABC".index(stage) - 1]
         stage_checkpoint.advance_pair(
             STORAGE / previous,
@@ -191,6 +193,7 @@ def prepare(packet, device, recipe=plan):
             layout=recipe.Layout(),
             inventory=recipe.inventory(previous),
             approval=packet["approvals"][previous],
+            metered=production_plan.metered(packet),
         )
     elif stage != "A":
         for key, name in on_track.HEADS.items():

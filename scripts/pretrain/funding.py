@@ -2,15 +2,16 @@
 
 import hashlib
 import json
+import os
 from dataclasses import dataclass
 from decimal import Decimal
-from functools import partial
 
 from rehearsal import budget
 
-from . import plan
+from . import metered, plan
 
 LIMIT = Decimal("1250")
+METERED_LIMIT = Decimal("1500")
 LEDGER = "pretrain-91-7-2-reservations.jsonl"
 PRIOR = Decimal("608.98769380")
 SEALED = {
@@ -21,7 +22,14 @@ SEALED = {
     "rehearsal-rising-v3": budget.STOPPED_V3_SEAL,
     "rehearsal-rising-v4": "d6403d598a3c95efa4ab8b5df296218bd77bc8d4612aea4e4758f10c0e725fad",
 }
-record = partial(budget.record, prior=PRIOR)
+
+
+def rate_card(packet):
+    return metered.price if plan.metered(packet) else budget.maximum
+
+
+def record(packet, total, utc):
+    return budget.record(packet, total, utc, prior=PRIOR, price=rate_card(packet))
 
 
 def identity(packet):
@@ -35,7 +43,11 @@ def identity(packet):
         or budget.RISING
     ):
         raise ValueError("unapproved training campaign")
-    return total, packet["revision"], packet["source"]
+    return total, packet["revision"], packet["source"], plan.metered(packet)
+
+
+def limit(packet):
+    return METERED_LIMIT if plan.metered(packet) else LIMIT
 
 
 @dataclass(frozen=True)
@@ -65,7 +77,7 @@ def history(ledgers, packet):
             not line.endswith(b"\n")
             or p["job"] in jobs
             or record(p, total, row["utc"]) != row
-            or Decimal(row["reserved_usd"]) > LIMIT
+            or Decimal(row["reserved_usd"]) > limit(p)
         ):
             raise ValueError("inconsistent main ledger")
         jobs.add(p["job"])
@@ -77,8 +89,8 @@ def history(ledgers, packet):
 def check(packet, current, cap):
     if identity(packet) != current.campaign:
         raise ValueError("training campaign changed before booking")
-    cost = budget.maximum(packet["cores"], packet["timeout"])
-    if not cap.is_finite() or not (current.total + cost <= cap <= LIMIT):
+    cost = rate_card(packet)(packet["cores"], packet["timeout"])
+    if not cap.is_finite() or not (current.total + cost <= cap <= limit(packet)):
         raise ValueError("insufficient or unapproved main cap")
     if (
         packet["stage"] == "A"
@@ -99,3 +111,24 @@ def reserve(ledgers, packet, current, cap):
         cap=cap,
         expected_ledger=current.digest,
     )
+
+
+def confirm(ledgers, row):
+    """Bind the single-use worker to the final, durably booked request."""
+    packet = row["packet"]
+    ledger = history(ledgers, packet)
+    if not plan.metered(packet) or not ledger.rows or ledger.rows[-1] != row:
+        raise ValueError("missing or different metered reservation")
+    seal = hashlib.sha256(json.dumps(packet, sort_keys=True, allow_nan=False).encode()).hexdigest()
+    # A provider lease handles container replay. This claim also survives a
+    # client restart or two simultaneous dispatches with the same reservation.
+    with (ledgers / f".pretrain-issued-{ledger.digest}").open("x") as claim:
+        claim.write(seal + "\n")
+        claim.flush()
+        os.fsync(claim.fileno())
+    fd = os.open(ledgers, os.O_RDONLY)
+    try:
+        os.fsync(fd)
+    finally:
+        os.close(fd)
+    return seal

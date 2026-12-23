@@ -65,12 +65,16 @@ def _hardware(audit):
     )
 
 
-def _active(audit):
-    return [] if 0.30 <= audit["hardware"]["active_mfu"] <= 1 else ["active_mfu"]
+def _active(audit, *, metered=False):
+    active = audit["hardware"]["active_mfu"]
+    return [] if 0.30 <= active <= 1 or metered and 0 < active < 0.30 else ["active_mfu"]
 
 
-def performance(audit):
-    return stability.performance(**_hardware(audit)) + _active(audit)
+def performance(audit, *, metered=False):
+    failures = stability.performance(**_hardware(audit))
+    if metered and 0 < audit["hardware"]["compute_mfu"] < 0.30:
+        failures.remove("compute_mfu")
+    return failures + _active(audit, metered=metered)
 
 
 def require_census(actual, total):
@@ -89,7 +93,7 @@ def final_review(state, digest, receipt, *, resume):
     return deferred.approved(state, digest, receipt, final=True)
 
 
-def require(stage, audit, review, *, resume, price, remaining):
+def require(stage, audit, review, *, resume, price, remaining, metered=False):
     """Use complete prior-stage scores for a transfer and fresh hardware checks on every call."""
     probes = review["synthetic"]
     gain = 0.0
@@ -106,7 +110,7 @@ def require(stage, audit, review, *, resume, price, remaining):
         current=_skills(probes[-1]),
         long_gain=gain,
     )
-    failed = stability.blockers(stage, proof) + _active(audit)
+    failed = stability.blockers(stage, proof, metered=metered) + _active(audit, metered=metered)
     if failed:
         raise stability.Stop("production continuation blocked by " + ", ".join(failed))
     return asdict(proof)

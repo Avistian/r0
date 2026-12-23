@@ -90,9 +90,9 @@ def maximum(cores, timeout):
     return wall * rate(cores) + Decimal("0.16")
 
 
-def record(packet, total, utc, *, prior=None):
+def record(packet, total, utc, *, prior=None, price=maximum):
     args = packet["cores"], packet["timeout"]
-    cost = maximum(*args)
+    cost = price(*args)
     return dict(
         packet=packet,
         utc=utc,
