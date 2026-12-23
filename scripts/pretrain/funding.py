@@ -122,7 +122,8 @@ def confirm(ledgers, row):
     seal = hashlib.sha256(json.dumps(packet, sort_keys=True, allow_nan=False).encode()).hexdigest()
     # A provider lease handles container replay. This claim also survives a
     # client restart or two simultaneous dispatches with the same reservation.
-    with (ledgers / f".pretrain-issued-{ledger.digest}").open("x") as claim:
+    job = hashlib.sha256(packet["job"].encode()).hexdigest()
+    with (ledgers / f".pretrain-issued-{job}").open("x") as claim:
         claim.write(seal + "\n")
         claim.flush()
         os.fsync(claim.fileno())

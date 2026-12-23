@@ -88,17 +88,20 @@ def prepare_call(args, work):
     calls = list(segments.partition(data))
     i = args.segment
     revision, source = modal_cpu.packet(work, args.upstream.resolve(), payload=PAYLOAD)
-    packet = request(selected, calls, i, revision, source)
-    if getattr(args, "campaign45", False):
-        packet["policy"] = plan.METERED
+
+    def attempt(interrupted=None):
+        packet = request(selected, calls, i, revision, source, failed=interrupted)
+        if getattr(args, "campaign45", False):
+            packet["policy"] = plan.METERED
+        return packet
+
+    packet = attempt()
     history = funding.history(args.ledgers, packet)
     booked, failed = sequence(
         selected, calls, i, history.rows, root=args.root, retry_of=getattr(args, "retry_of", None)
     )
     if failed is not None:
-        packet = request(selected, calls, i, revision, source, failed=failed)
-        if getattr(args, "campaign45", False):
-            packet["policy"] = plan.METERED
+        packet = attempt(failed)
     job = args.root / packet["job"]
     if job.exists() or job.is_symlink() or any(p.is_symlink() for p in job.parents):
         raise ValueError("job destination already exists")
@@ -118,7 +121,7 @@ def prepare_call(args, work):
         f"available_usd={allowance:.2f} fits={remaining <= allowance}",
         flush=True,
     )
-    if plan.metered(packet) and remaining > allowance:
+    if i and plan.metered(packet) and remaining > allowance:
         raise stability.Stop("main reservations exceed remaining budget")
     if not i:
         _, pair = spec.create("A", spec.inventory("A"), torch.device("cpu"))

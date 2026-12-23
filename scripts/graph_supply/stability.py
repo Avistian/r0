@@ -88,7 +88,7 @@ class Evidence:
     long_gain: float
 
 
-def performance(*, wait, short_wait, compute_mfu, peak_gib):
+def performance(*, wait, short_wait, compute_mfu, peak_gib, metered=False):
     """Apply the same clock, throughput and peak limits at every stop."""
     if not (
         0 <= compute_mfu <= 1
@@ -102,7 +102,7 @@ def performance(*, wait, short_wait, compute_mfu, peak_gib):
         failures.append("peak")
     if max(wait, short_wait) >= 0.05:
         failures.append("learner_wait")
-    if compute_mfu < 0.3:
+    if compute_mfu < 0.3 and not (metered and compute_mfu > 0):
         failures.append("compute_mfu")
     return failures
 
@@ -118,10 +118,12 @@ def blockers(stage, e, *, metered=False):
     ):
         raise ValueError("invalid stage evidence")
     failures = performance(
-        wait=e.wait, short_wait=e.short_wait, compute_mfu=e.compute_mfu, peak_gib=e.peak_gib
+        wait=e.wait,
+        short_wait=e.short_wait,
+        compute_mfu=e.compute_mfu,
+        peak_gib=e.peak_gib,
+        metered=metered and e.remaining <= 1500,
     )
-    if metered and 0 < e.compute_mfu < 0.3 and e.remaining <= 1500:
-        failures.remove("compute_mfu")
     for reason, ok in (
         ("restart", e.resume_ok),
         ("parity", e.parity),

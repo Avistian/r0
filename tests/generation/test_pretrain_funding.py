@@ -108,5 +108,8 @@ def test_measured_budget_is_limited_to_one_fixed_45m_campaign(funds: Any, tmp_pa
     assert funds.confirm(tmp_path, row)
     with pytest.raises(FileExistsError):
         funds.confirm(tmp_path, row)
+    (tmp_path / funds.LEDGER).write_text(json.dumps(row, separators=(",", ":")) + "\n")
+    with pytest.raises(FileExistsError):
+        funds.confirm(tmp_path, row)
     with pytest.raises(ValueError, match="reservation"):
         funds.confirm(tmp_path, dict(row, packet=dict(packet, tables=12000)))

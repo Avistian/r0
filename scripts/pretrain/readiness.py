@@ -71,9 +71,7 @@ def _active(audit, *, metered=False):
 
 
 def performance(audit, *, metered=False):
-    failures = stability.performance(**_hardware(audit))
-    if metered and 0 < audit["hardware"]["compute_mfu"] < 0.30:
-        failures.remove("compute_mfu")
+    failures = stability.performance(**_hardware(audit), metered=metered)
     return failures + _active(audit, metered=metered)
 
 

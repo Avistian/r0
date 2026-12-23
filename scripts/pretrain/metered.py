@@ -7,19 +7,21 @@ from decimal import ROUND_UP, Decimal
 from graph_supply import stability
 from rehearsal import budget
 
-# Per-hour account rates checked on 2026-12-23. Keep other ledgers reproducible.
+# Per-hour inputs for this campaign only. See docs/verification/pretrain/runbook.md.
 HOURLY = Decimal("2.69") + 64 * Decimal("0.04730") + budget.RAM * Decimal("0.008")
 
 
 def _cost(seconds):
-    return (HOURLY * seconds / 3600 + Decimal("0.16")).quantize(Decimal("1e-8"), rounding=ROUND_UP)
+    resources = budget.resources(64, 800)
+    wall = seconds + resources["startup_timeout"] + resources["scaledown_window"] + 60
+    return (HOURLY * wall / 3600 + Decimal("0.16")).quantize(Decimal("1e-8"), rounding=ROUND_UP)
 
 
 def price(cores, timeout):
     if cores != 64:
         raise ValueError("unexpected metered CPU allocation")
-    resources = budget.resources(cores, timeout)
-    return _cost(timeout + resources["startup_timeout"] + resources["scaledown_window"] + 60)
+    budget.resources(cores, timeout)
+    return _cost(timeout)
 
 
 def reservations(calls):
@@ -31,11 +33,13 @@ def quote(calls, reports):
 
     The pilot startup, compilation and qualification are per-call work. Never
     multiply them by the table count. Keep the original reservation as a floor
-    for each call and the original calibration for unobserved phases.
+    for each call. For a new stage carry any slowdown from the prior stage
+    onto the new stage's own shape calibration until it is qualified.
     """
     if not reports or len(reports) >= len(calls):
         raise ValueError("missing measurement or no work left")
     stage = calls[len(reports)]["stage"]
+    measured = reports[-1]["stage"]
     observed = expected = 0.0
     latest = 1.0
     overhead = 210.0
@@ -48,22 +52,24 @@ def quote(calls, reports):
             or not 0 < hw["model_s"] <= seconds <= r["seconds"] < math.inf
         ):
             raise ValueError("invalid active time measurement")
-        if call["stage"] == stage:
+        if call["stage"] == measured:
             observed += seconds
             expected += call["active_s"]
             latest = seconds / call["active_s"]
             overhead = max(210.0, r["seconds"] - seconds - call["overhead_s"])
-    ratio = max(latest, observed / expected) if expected else 1.0
+    ratio = max(latest, observed / expected)
+    basis = "same_stage" if measured == stage else "prior_stage_qualification"
+    if measured != stage:
+        ratio = max(1.0, ratio)
     remaining = Decimal(0)
     durations = []
     for c in calls[len(reports) :]:
-        t = c["active_s"] * ratio + c["overhead_s"] + overhead
-        if c["stage"] != stage:
-            t = c["active_s"] + c["overhead_s"] + 210
+        factor = ratio if c["stage"] == stage else max(1.0, ratio)
+        t = c["active_s"] * factor + c["overhead_s"] + overhead
         durations.append(t)
-        modeled = _cost(math.ceil(t) + 242)
+        modeled = _cost(math.ceil(t) + 90)
         remaining += max(modeled, price(64, c["timeout"]))
-    return dict(factor=ratio, budget=remaining, seconds=durations[0])
+    return dict(factor=ratio, basis=basis, budget=remaining, seconds=durations[0])
 
 
 def check(root, booked, calls, allowance):
@@ -72,7 +78,7 @@ def check(root, booked, calls, allowance):
     result = quote(calls, reports)
     deadline = call["timeout"] - 90
     print(
-        f"stage=price observed_time_ratio={result['factor']:.4f} "
+        f"stage=price basis={result['basis']} applied_time_ratio={result['factor']:.4f} "
         f"next_worker_seconds={result['seconds']:.1f} available_seconds={deadline} "
         f"remaining_guard_usd={result['budget']:.2f} remaining_cap_usd={allowance:.2f} "
         f"scheduled_reservations_usd={reservations(calls[len(reports) :]):.2f}",

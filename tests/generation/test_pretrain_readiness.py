@@ -173,6 +173,10 @@ def test_quote_prices_measured_work_by_stage_and_keeps_full_reservations(gates: 
     assert price["factor"] == 2
     assert price["budget"] >= Decimal("3.60")
     assert price["seconds"] == 2000 + 10 + 210
+    crossing = quote([a, dict(a, stage="B")], [audit])
+    assert crossing["basis"] == "prior_stage_qualification"
+    assert crossing["factor"] == 2
+    assert crossing["seconds"] == 420
     with pytest.raises(ValueError, match="measurement"):
         quote([a, *future], [dict(audit, stage="C")])
     audit["hardware"]["model_s"] = float("nan")
