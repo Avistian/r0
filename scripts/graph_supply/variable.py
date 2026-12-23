@@ -6,7 +6,7 @@ from itertools import pairwise
 
 import numpy as np
 
-from . import campaign, plan, reuse, size_law, strata
+from . import campaign, plan, reuse, size_law, strata, uniqueness
 
 VERSION = "graph-supply-variable-4096-v2"
 
@@ -167,6 +167,7 @@ def make(
     observe=False,
     split=False,
     screened=False,
+    claim=None,
 ):
     # A worker may keep a longer assignment when a refusal leaves unused
     # draws at the end of a block. Each distinct fit still emits at most four.
@@ -201,6 +202,7 @@ def make(
                     overflow=overflow,
                 )
                 example, record = produce(job, width=bundle.width)
+                example, record = uniqueness.screen(example, record, claim)
                 emit(dict(attempt=attempt, **record))
                 if example is not None:
                     results.append(example)

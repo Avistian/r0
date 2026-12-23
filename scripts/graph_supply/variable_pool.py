@@ -23,12 +23,15 @@ from . import (
     step_schedule,
     strata,
     support_screen,
+    uniqueness,
     variable,
     variable_worker,
 )
 from .demand import context_size as context_size
 from .transport import Batch as Batch
 from .transport import Pages as Pages
+from .variable_cases import cases as cases
+from .variable_cases import configuration as configuration
 from .variable_worker import Task as Task
 
 # At the resident memory limit, n*b*(4*f+8) is bounded by the
@@ -196,78 +199,6 @@ class BalancedTall(Tall):
         return partial(plan.balanced_role, first)
 
 
-def _schedule(stage, cores):
-    """Keep A under the report bound. Use the actual first two windows of B and C."""
-    from itertools import islice
-
-    from . import curriculum
-
-    if stage == "A":
-        windows = (
-            curriculum.Window(i, "A", 250_000 + i * 10_000, 10_000, 36763 + i) for i in range(2)
-        )
-        workers, pages = cores - 3, 96
-    else:
-        layout = curriculum.Layout((49_057_200, 822_400, 120_400), seed=3670001)
-        windows = islice((w for w in layout.windows() if w.stage == stage), 2)
-        workers, pages = cores - 4, 48
-    return tuple(
-        replace(
-            w.case(recipe=observation.RECIPE, screened=True, measured=True, balanced=True),
-            workers=workers,
-            pages=pages,
-        )
-        for w in windows
-    )
-
-
-def cases(phase):
-    from . import gpu_budget
-
-    if phase in gpu_budget.CHAINS:
-        cores = gpu_budget.resources(phase)["cpu"][1]
-        if phase in gpu_budget.SCHEDULE:
-            return _schedule(phase[-1], cores)
-        if phase == "masked":
-            # Keep each 10k cycle whole within the 64 MiB receipt limit.
-            return tuple(
-                Extended(
-                    cores - 3,
-                    recipe=observation.RECIPE,
-                    pages=96,
-                    seed=36760 + i,
-                    offset=campaign.start(220_000 + i * 10_000),
-                )
-                for i in range(3)
-            )
-        a = Extended(cores - 3, recipe="C128", seed=36750, offset=campaign.start(200_000))
-        return a, replace(a, count=2000, seed=36751, offset=campaign.start(210_000))
-    return (configuration(phase),)
-
-
-def configuration(phase):
-    from .gpu_budget import COMPACT_HOST, LONG, STREAM
-
-    if phase in LONG:
-        return Tall(**LONG[phase])
-
-    if phase in STREAM:
-        cpu, _, recipe, seed, offset = STREAM[phase]
-        if phase in COMPACT_HOST:
-            cls = Extended if recipe == "C1024" else WideFirst
-            if phase == "ramC":
-                cls = Buffered
-            return cls(cpu - 3, recipe=recipe, seed=seed, offset=offset, count=40000)
-        cfg = Rolling(cpu - 3, recipe=recipe, seed=seed, offset=offset)
-        return replace(cfg, count=40000, pages=32) if phase in ("holdC", "holdC2") else cfg
-    if phase == "packed24":
-        return Case(21, calibrated=True, pages=64)
-    return Case(
-        {"variable16": 14, "variable24": 22, "variable32": 30, "shared24": 22}[phase],
-        shared=phase == "shared24",
-    )
-
-
 def supports_pages(case, pages):
     """Unconditional depth limit. Deeper long queues require an exact chain."""
     limit = 96 if isinstance(case, Extended) and case.page_bytes in (PAGE, MEASURED_PAGE) else 64
@@ -305,7 +236,11 @@ class Farm:
         strict_replay=False,
         series=None,
         spares=0,
+        claims=None,
     ):
+        if claims is not None and (make is not variable.make or strict_replay):
+            raise ValueError("distinct admission requires a live generator")
+        self.claims = claims
         check_resources(case, spares, series=series)
         if spares and not isinstance(case, Tall):
             raise ValueError("spare cores are reserved for long-stage distances")
@@ -416,7 +351,15 @@ class Farm:
                 parent, child = ctx.Pipe()
                 p = ctx.Process(
                     target=variable_worker.run,
-                    args=(child, self.series, self.fd, self.make, self.team, i),
+                    args=(
+                        child,
+                        self.series,
+                        self.fd,
+                        self.make,
+                        self.team,
+                        i,
+                        self.claims is not None,
+                    ),
                 )
                 p.start()
                 child.close()
@@ -453,6 +396,12 @@ class Farm:
         except (ConnectionError, EOFError):
             p.join(1)
             event, row = "failure", f"worker exit {p.exitcode}"
+        if event == "feature":
+            slot, digest = row
+            if self.claims is None or candidate or slot not in task.bundle.slots:
+                raise ValueError("unassigned feature claim")
+            pipe.send(self.claims.try_claim(task.gid, slot, digest))
+            return
         if event == "grant":
             slot, page = row
             ledger = self.ledgers[task.segment]
@@ -499,6 +448,10 @@ class Farm:
 
     def _candidate(self, probe, worker, record, example, peak):
         self.peak_kib = max(peak, self.peak_kib)
+        if self.claims is not None:
+            example, record = uniqueness.screen(
+                example, record, partial(self.claims.try_claim, probe.task.gid)
+            )
         search = self.board.accept(probe, worker, record, example)
         if search is None:
             return
@@ -556,16 +509,21 @@ class Farm:
         self.active = gid
         ledger = self.ledgers[self.series.index(gid)]
         slots = self.groups[gid].slots
+        records = [self.records[gid][slot] for slot in slots]
+        if self.claims is not None:
+            self.claims.verify(gid, records)
         return dict(
             gid=gid,
             page=self.pages[gid],
-            records=[self.records[gid][slot] for slot in slots],
+            records=records,
             **(ledger.receipt(slots) if ledger and ledger.pages else {}),
         )
 
     def release(self, gid):
         if self.active != gid:
             raise ValueError("unexpected page acknowledgment")
+        if self.claims is not None:
+            self.claims.release(gid)
         self.active = None
         del self.records[gid]
         self._open(self.pages.pop(gid))
@@ -582,5 +540,6 @@ class Farm:
             or self.queue
             or (self.board and (self.board.open or self.board.active))
             or self.outcomes["accepted"] != self.series.total
+            or (self.claims is not None and (self.claims.pages or self.claims.pending))
         ):
             raise ValueError("incomplete variable inventory")
