@@ -87,11 +87,12 @@ class TabICLv2(nn.Module):
             parameter((config.context_slots, 4 * d), rng) if config.trunk == "induced-icl" else None
         )
 
-    def use_fp32_query_scaling(self) -> None:
+    def use_fp32_query_scaling(self, *, recompute: bool = False) -> None:
         """Keep both QASSMax MLPs in FP32 under mixed precision training."""
         for layer in self.modules():
             if isinstance(layer, QueryScale):
                 layer.fp32 = True
+                layer.recompute = recompute
 
     @torch.no_grad()
     def _initialize_v2(self, rng: torch.Generator) -> None:

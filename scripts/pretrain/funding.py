@@ -13,6 +13,9 @@ from . import metered, plan
 LIMIT = Decimal("1250")
 METERED_LIMIT = Decimal("1500")
 LEDGER = "pretrain-91-7-2-reservations.jsonl"
+# The original metered pilot stopped above 72 GiB with no credited window.
+# Only this exact prefix may fund a new source from the original initialization.
+STOPPED_PILOT = "bdb7eb169003dcddb4e396a5db87e6fcdcc9e67a55f2ece892cf6214300c24b3"
 PRIOR = Decimal("608.98769380")
 SEALED = {
     **budget.SEALED,
@@ -43,7 +46,9 @@ def identity(packet):
         or budget.RISING
     ):
         raise ValueError("unapproved training campaign")
-    return total, packet["revision"], packet["source"], plan.metered(packet)
+    if "restart" in packet and (packet["restart"] != STOPPED_PILOT or not plan.metered(packet)):
+        raise ValueError("unapproved pilot replacement")
+    return total, packet["revision"], packet["source"], plan.metered(packet), packet.get("restart")
 
 
 def limit(packet):
@@ -56,6 +61,7 @@ class History:
     total: Decimal
     rows: tuple
     campaign: tuple
+    stopped_weights: str | None = None
 
 
 def history(ledgers, packet):
@@ -68,10 +74,19 @@ def history(ledgers, packet):
         raw = path.read_bytes() if path.exists() else b""
     rows = []
     jobs = set()
-    for line in raw.splitlines(keepends=True):
+    retired = None
+    lines = raw.splitlines(keepends=True)
+    if "restart" in packet:
+        if not lines or hashlib.sha256(lines[0]).hexdigest() != STOPPED_PILOT:
+            raise ValueError("missing or changed stopped pilot")
+        retired = json.loads(lines[0])["packet"]
+        if retired["campaign"] != packet["campaign"] or retired["source"] == packet["source"]:
+            raise ValueError("invalid pilot replacement")
+    for i, line in enumerate(lines):
         row = json.loads(line)
         p = row["packet"]
-        if identity(p) != key:
+        stopped = i == 0 and retired is not None
+        if not stopped and identity(p) != key:
             raise ValueError("training campaign or source changed")
         if (
             not line.endswith(b"\n")
@@ -82,8 +97,10 @@ def history(ledgers, packet):
             raise ValueError("inconsistent main ledger")
         jobs.add(p["job"])
         total += Decimal(row["usd"])
-        rows.append(row)
-    return History(hashlib.sha256(raw).hexdigest(), total, tuple(rows), key)
+        if not stopped:
+            rows.append(row)
+    weights = None if retired is None else retired["initial_weights"]
+    return History(hashlib.sha256(raw).hexdigest(), total, tuple(rows), key, weights)
 
 
 def check(packet, current, cap):
@@ -92,6 +109,21 @@ def check(packet, current, cap):
     cost = rate_card(packet)(packet["cores"], packet["timeout"])
     if not cap.is_finite() or not (current.total + cost <= cap <= limit(packet)):
         raise ValueError("insufficient or unapproved main cap")
+    if (
+        current.stopped_weights is not None
+        and not current.rows
+        and (
+            packet.get("initial_weights") != current.stopped_weights
+            or packet.get("parents")
+            or packet.get("approvals")
+            or packet.get("previous_counts") is not None
+            or packet.get("retry_of")
+            or packet["job"] != "pretrain-45-0000-q2"
+            or packet["stage"] != "A"
+            or packet["cursor"] != 0
+        )
+    ):
+        raise ValueError("replacement pilot must start from the original weights")
     if (
         packet["stage"] == "A"
         and packet["cursor"] == 0

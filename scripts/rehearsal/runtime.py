@@ -289,6 +289,15 @@ def progress(stage, cursor, applied, recipe=plan):
     )
 
 
+def check_peak(shape, stats):
+    if not 0 < stats["peak_gib"] <= 72:
+        batch, rows, width = shape
+        raise stability.Stop(
+            f"peak exceeded 72 GiB shape={rows}x{width} batch={batch} "
+            f"peak_gib={stats['peak_gib']:.3f} reserved_gib={stats['reserved_gib']:.3f}"
+        )
+
+
 class Session(paired_session.Session):
     def __init__(self, packet, prepared, pages, recipe=plan, *, committed=None):
         folder, rows, plans, windows, _ = prepared
@@ -328,8 +337,7 @@ class Session(paired_session.Session):
                 query_stats=self.query_stats,
                 **a100.memory(),
             )
-            if result["peak_gib"] > 72:
-                raise stability.Stop("peak exceeded 72 GiB")
+            check_peak(self.shape, result)
         elif section == "synthetic":
             history = self.monitor.marker["synthetic"]
             baseline = fmean((history[0] if history else result)["scores"].values())
@@ -359,6 +367,7 @@ class Session(paired_session.Session):
         super()._log(section, **result)
 
     def add(self, batch, *, source, **kwargs):
+        self.shape = tuple(batch.values.shape)
         self.keys, self.query_stats = self.pages.pending.pop(source.gid)
         if len(self.keys) != len(batch.values):
             raise ValueError("missing feature identifiers")

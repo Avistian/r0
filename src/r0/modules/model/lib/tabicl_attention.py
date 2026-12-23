@@ -5,6 +5,7 @@ import math
 import torch
 from torch import nn
 from torch.nn import functional as F
+from torch.utils.checkpoint import checkpoint  # pyright: ignore[reportUnknownVariableType] -- upstream torch stub
 
 from .layers import Linear, parameter
 
@@ -20,6 +21,7 @@ class QueryScale(nn.Module):
         self.base = nn.Sequential(first, nn.GELU(), last)
         self.gate = nn.Sequential(gate_in, nn.GELU(), gate_out)
         self.fp32 = False
+        self.recompute = False
         # Start near ordinary attention while retaining a nonzero length gradient.
         with torch.no_grad():
             last.weight.mul_(0.025)
@@ -28,10 +30,21 @@ class QueryScale(nn.Module):
             gate_out.bias.zero_()
 
     def forward(self, query: torch.Tensor, length: int) -> torch.Tensor:
-        if self.fp32:
-            with torch.autocast(query.device.type, enabled=False):
-                return self._scale(query.float(), length).to(query.dtype)
-        return self._scale(query, length)
+        if not self.fp32:
+            return self._scale(query, length)
+        if self.recompute and self.training and torch.is_grad_enabled():
+            # Include the FP32 cast inside the checkpoint. Only the original
+            # projected query survives forward. Neither MLP uses randomness.
+            value = checkpoint(
+                self._full_precision, query, length, use_reentrant=False, preserve_rng_state=False
+            )
+            assert isinstance(value, torch.Tensor)
+            return value
+        return self._full_precision(query, length)
+
+    def _full_precision(self, query: torch.Tensor, length: int) -> torch.Tensor:
+        with torch.autocast(query.device.type, enabled=False):
+            return self._scale(query.float(), length).to(query.dtype)
 
     def _scale(self, query: torch.Tensor, length: int) -> torch.Tensor:
         if torch.compiler.is_compiling():

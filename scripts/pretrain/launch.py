@@ -90,7 +90,15 @@ def prepare_call(args, work):
     revision, source = modal_cpu.packet(work, args.upstream.resolve(), payload=PAYLOAD)
 
     def attempt(interrupted=None):
-        packet = request(selected, calls, i, revision, source, failed=interrupted)
+        packet = request(
+            selected,
+            calls,
+            i,
+            revision,
+            source,
+            failed=interrupted,
+            restart=getattr(args, "restart", None),
+        )
         if getattr(args, "campaign45", False):
             packet["policy"] = plan.METERED
         return packet
@@ -229,6 +237,8 @@ def verify_last(args):
     selection = engine.descriptor(args.tables, data)
     calls = list(segments.partition(data))
     name = request(selection, calls, args.segment, "", "")["job"]
+    if not args.segment and (args.root / (name + "-q2")).is_dir():
+        name += "-q2"
     row = json.loads((args.root / name / "reservation.json").read_bytes())
     history = funding.history(args.ledgers, row["packet"])
     booked, _ = sequence(selection, calls, args.segment + 1, history.rows, root=args.root)

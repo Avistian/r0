@@ -4,11 +4,13 @@ import json
 from pathlib import Path
 
 
-def request(selection, calls, index, revision, source, *, failed=None):
+def request(selection, calls, index, revision, source, *, failed=None, restart=None):
     if type(index) is not int or not 0 <= index < len(calls):
         raise ValueError("invalid main segment index")
     call = calls[index]
     name = f"pretrain-{selection['total'] // 1_000_000}-{index:04d}"
+    if restart is not None and index == 0:
+        name += "-q2"
     attempt = 1 if failed is None else failed["attempt"] + 1
     return dict(
         arm="pretrain",
@@ -19,6 +21,7 @@ def request(selection, calls, index, revision, source, *, failed=None):
         attempt=attempt,
         retry_of=None if failed is None else failed["job"],
         cores=64,
+        **({"restart": restart} if restart is not None else {}),
         **{k: call[k] for k in ("stage", "cursor", "first", "tables", "windows", "timeout")},
     )
 
@@ -65,7 +68,13 @@ def sequence(selection, calls, index, rows, *, root=None, retry_of=None):
         packet = record["packet"]
         previous = replace(packet["retry_of"])
         expected = request(
-            selection, calls, len(booked), packet["revision"], packet["source"], failed=previous
+            selection,
+            calls,
+            len(booked),
+            packet["revision"],
+            packet["source"],
+            failed=previous,
+            restart=packet.get("restart"),
         )
         if any(packet[k] != v for k, v in expected.items()):
             raise ValueError("different reserved sequence")

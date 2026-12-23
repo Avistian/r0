@@ -128,5 +128,6 @@ class Campaign:
             windows[head] = schedule.create(
                 stage, head, goal, device=device, profile=self.PROFILE, rising=True, inventory=inv
             )
+            windows[head].trainer.net.use_fp32_query_scaling(recompute=True)
             plans[head] = self._plan(stage, head)
         return plans, windows

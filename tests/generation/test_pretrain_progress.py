@@ -239,3 +239,12 @@ def test_inline_diagnostics_match_independent_metrics_on_all_256_tables(logs: An
                 assert actual[3].item() == pytest.approx(reference.r2_score(truth, p), abs=1e-5)
             checked += 1
     assert checked == 256
+
+
+def test_memory_halt_reports_the_real_shape_and_allocation(logs: Any) -> None:
+    runtime = import_module("rehearsal.runtime")
+    with pytest.raises(
+        runtime.stability.Stop, match=r"533x440 batch=13.*peak_gib=75.625.*reserved_gib=77.500"
+    ):
+        runtime.check_peak((13, 533, 440), dict(peak_gib=75.625, reserved_gib=77.5))
+    runtime.check_peak((13, 533, 440), dict(peak_gib=72.0, reserved_gib=76.0))

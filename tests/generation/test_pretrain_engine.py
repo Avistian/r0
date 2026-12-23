@@ -72,6 +72,9 @@ def test_paper_pair_inherits_the_safe_clock(engine: Any, monkeypatch: pytest.Mon
         assert window.ends == inv.endpoints(head)
         assert window.trainer.optimizer.identity == job.OPTIMIZER
         assert window.trainer.net.config.profile == "paper"
+        gates = [m for m in window.trainer.net.modules() if hasattr(m, "fp32")]
+        assert len(gates) == 15
+        assert all(m.fp32 and m.recompute for m in gates)
         assert window.trainer.optimizer.early_regression is (not head)
         assert not window.step_due(12, False)
         assert window.step_due(64, False)
