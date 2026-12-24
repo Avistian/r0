@@ -4,6 +4,7 @@ import gzip
 import json
 import math
 from collections import Counter
+from functools import partial
 from pathlib import Path
 
 from graph_supply import campaign, checkpoint_store, demand, event_journal, on_track
@@ -188,7 +189,9 @@ def verify(directory, stage_root, *, seen=None):
         recipe = Campaign(packet["campaign"])
         recipe.check_resume(stage, state)
         if score_guard.required(packet):
-            verify_attention = score_guard.audit
+            verify_attention = partial(
+                score_guard.audit, columns=score_guard.columns_required(packet)
+            )
     series = recipe.chain(stage, cur, packet["windows"], packet["cores"])
     if series.total != packet["tables"]:
         raise ValueError("unexpected segment table count")

@@ -90,3 +90,40 @@ test leaves future model quality open. Retain the quality stop and all
 previous campaign reservations.
 
 [Tests for accumulation, restoration, support isolation and audit](../../../tests/generation/test_pretrain_attention_guard.py)
+
+## Second stop and the column path at 11.21M
+
+At classifier update 61,315, three of five gradients triggered the alarm.
+The last norm was 49.49 against a limit of 23.06. Loss was 0.3691 against
+a limit of 0.8289. The supervisor kept the last complete save at combined
+update 91,778. It excluded 35,847 subsequent applied tables. The worker's
+original exit code and full reservation remain in the campaign history.
+
+The existing classifier correction monitors the first in-context block.
+A different path, where each cell reads the learned inducing states, reached
+an absolute score of about 356,000 in a CPU reproduction. Large offsets in
+these scores can make the softmax backward pass sensitive to BF16 rounding.
+A CPU approximation rounded Q, K, V, probabilities, output and gradient
+inputs around FP32 matrix products. It cannot reproduce the exact A100 kernel.
+
+For subsequent metered segments, measure each of 24 classifier heads across
+three column broadcasts. Sample up to 32 column groups and 16 support
+rows per group per call. The keys come from up to 128 support-derived
+inducing states. Record the maxima across chunks, recomputations and
+accumulated microbatches. After the optimizer update, scale the query and
+key weights and biases of an affected head by the square root of
+500 divided by its measured maximum. Leave value weights, regression,
+optimizer clocks, alarm thresholds and inference unchanged. The first
+update after restore still runs with the original checkpoint weights.
+
+On two calibration tables, the implemented correction matched an independent
+projection and adjusted 19 heads. On 24 further synthetic classification
+tables in 12 matched batches, the approximate mean gradient norm changed
+from 43.84 to 5.45 and its maximum from 161.54 to 15.49. Mean Skill fell from
+0.62662 to 0.61966. Cross-entropy rose from 0.32360 to 0.32982. A separate
+rounded-forward check on 24 tables produced mean Skill of 0.46176 and
+0.46388. All 192 diagnostic inputs were disjoint from the 11.21M committed
+inputs. Watch actual gradients, minority recall, paired development
+loss and Skill before drawing conclusions about longer-term learning.
+
+[Tests for the column correction, restart and receipts](../../../tests/generation/test_pretrain_column_guard.py)
