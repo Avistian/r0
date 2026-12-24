@@ -48,7 +48,7 @@ def split_enabled(case, make):
     )
 
 
-def generate(pipe, case, task, pages, make, *, claimed=False):
+def generate(pipe, case, task, pages, make, *, claimed=False, focus=None):
     accepted = []
 
     def note(row):
@@ -63,6 +63,8 @@ def generate(pipe, case, task, pages, make, *, claimed=False):
     if claimed:
         params["claim"] = partial(uniqueness.request, pipe)
     if make is variable.make:
+        if focus is not None:
+            params["focus"] = focus
         params["role"] = case.role
         if case.recipe == observation.RECIPE:
             params["observe"] = True
@@ -91,6 +93,7 @@ def records(accepted, samples):
             location=x.location,
             scale=x.scale,
             **({"feature_key": r["feature_key"]} if "feature_key" in r else {}),
+            **({"choice": (r["focus"]["outcome"], r["focus"]["redraws"])} if "focus" in r else {}),
         )
         for r, x in zip(accepted, samples, strict=True)
     ]
@@ -115,7 +118,8 @@ def run(pipe, series, fd, make, team, worker, claimed=False):
                     pipe.send(("candidate", (record, example, peak)))
                     del example
                     continue
-                result = generate(pipe, case, task, pages, make, claimed=claimed)
+                focus = series.focus[task.segment] if hasattr(series, "focus") else None
+                result = generate(pipe, case, task, pages, make, claimed=claimed, focus=focus)
             except Exception as exc:
                 pipe.send(("failure", f"{type(exc).__name__} {exc}"[:480]))
                 return

@@ -16,6 +16,8 @@ from pathlib import Path
 import torch
 from graph_supply import (
     a100,
+    adaptive_audit,
+    adaptive_draws,
     host_memory,
     stability,
     step_schedule,
@@ -121,7 +123,7 @@ def series_for(p, recipe=None):
     series = recipe.chain(p["stage"], p["cursor"], p["windows"], p["cores"])
     if recipe.PRODUCTION and series.total != p.get("tables"):
         raise ValueError("different production segment length")
-    return series
+    return adaptive_draws.attach(p, series)
 
 
 def distinct_admission(packet):
@@ -192,9 +194,12 @@ class Audit:
         self.last = time.monotonic()
         self.start = self.last
         self.refusals = 0
+        self.focus = adaptive_audit.Census(series) if hasattr(series, "focus") else None
 
     def emit(self, r):
         section = r["section"]
+        if self.focus is not None:
+            self.focus.observe(r)
         if r.get("reason") == "duplicate_feature_matrix":
             print(
                 f"stage=supply status=refused reason=duplicate_feature_matrix "
@@ -220,6 +225,8 @@ class Audit:
             self.updates.append(r)
             if "progress" in r and (line := self.performance.update(r)):
                 print(line, flush=True)
+                if self.focus is not None:
+                    print(self.focus.line(), flush=True)
         elif section == "host-memory":
             print(progress.host(self.performance.case.stage, r), flush=True)
         elif section == "cold":
@@ -255,7 +262,10 @@ class Audit:
             stats["segment_wait_fraction"] = stats.pop("wait_fraction")
             del stats["wait_passed"]
         return dict(
-            **content.count(self.accepted[a] for a in addresses), training=measures, feeder=stats
+            **content.count(self.accepted[a] for a in addresses),
+            training=measures,
+            feeder=stats,
+            **({"adaptive": self.focus.finish()} if self.focus is not None else {}),
         )
 
 

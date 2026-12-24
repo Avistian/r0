@@ -176,3 +176,10 @@ hardware clocks, an approved development review, finite optimizer states,
 the graph and table census and the remaining budget. A successful local
 replay checks wiring. A high projected MFU, high peak VRAM or a promising
 single score cannot substitute for these observations.
+
+## Finding learnable weaknesses
+
+The [adaptive sampling lesson](adaptive.md) shows how to identify
+predictable problems that the learner still misses, test the selection
+rule on fresh synthetic tasks, and audit how many selected tables
+actually reached an optimizer step.

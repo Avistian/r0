@@ -81,6 +81,18 @@ def parents(root, recipe, packet):
     return parent
 
 
+def configure(packet, args):
+    """Only the metered operator can supply a segment-specific synthetic policy."""
+    if getattr(args, "campaign45", False):
+        packet["policy"] = plan.METERED
+    spec = getattr(args, "adaptive", None)
+    if spec is not None:
+        from graph_supply import adaptive
+
+        adaptive.require(packet, spec)
+        packet["adaptive"] = spec
+
+
 def prepare_call(args, work):
     data = prepare.read(args.schedule / "windows.jsonl", args.tables)
     selected = engine.descriptor(args.tables, data)
@@ -99,8 +111,7 @@ def prepare_call(args, work):
             failed=interrupted,
             restart=getattr(args, "restart", None),
         )
-        if getattr(args, "campaign45", False):
-            packet["policy"] = plan.METERED
+        configure(packet, args)
         return packet
 
     packet = attempt()

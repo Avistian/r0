@@ -83,7 +83,7 @@ def stored(directory):
     return packet, receipt
 
 
-def trace(path, series):
+def trace(path, series, census=None):
     """Keep accepted rows, all refusal counts and the data path for each microbatch."""
     accepted = {}
     refused = Counter()
@@ -95,6 +95,10 @@ def trace(path, series):
         for line in f:
             r = json.loads(line)
             section = r["section"]
+            if census is not None:
+                census.observe(r)
+            elif "focus" in r or r.get("reason") == "adaptive_redraw":
+                raise ValueError("unapproved adaptive generation")
             if section == "attempt":
                 if r["status"] == "refused":
                     refused[r["reason"]] += 1
@@ -185,7 +189,14 @@ def verify(directory, stage_root, *, seen=None):
     if series.total != packet["tables"]:
         raise ValueError("unexpected segment table count")
     expected = event_journal.replay(stage_root, state["journal"], cur, series)
-    accepted, refused, extra, records, host, detail = trace(directory / "trace.jsonl.gz", series)
+    census = None
+    if "adaptive" in packet:
+        from graph_supply import adaptive_audit, adaptive_draws
+
+        census = adaptive_audit.Census(adaptive_draws.attach(packet, series))
+    accepted, refused, extra, records, host, detail = trace(
+        directory / "trace.jsonl.gz", series, census
+    )
     if recipe.PRODUCTION:
         verify_addresses(series, packet["first"], accepted, expected.grants)
     metrics = json.loads((directory / "metrics.json").read_bytes())
@@ -253,6 +264,12 @@ def verify(directory, stage_root, *, seen=None):
     ):
         raise ValueError("wrong generator census")
     checks = {}
+    if census is not None:
+        checks["adaptive"] = census.finish(expected.selections)
+        if checks["adaptive"] != metrics["adaptive"]:
+            raise ValueError("different adaptive optimizer counts")
+    elif "adaptive" in metrics or getattr(expected, "selections", None):
+        raise ValueError("unexpected adaptive metrics")
     if packet.get("arm") in ("rising", "pretrain"):
         from . import target_audit
 

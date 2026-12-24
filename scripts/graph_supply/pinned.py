@@ -60,6 +60,7 @@ class Prepared:
         self.classes = tuple(r["classes"] for r in cpu.records)
         self.slots = tuple(r["slot"] for r in cpu.records)
         self.addresses = tuple(r["address"] for r in cpu.records)
+        self.choices = [[r["slot"], *r["choice"]] for r in cpu.records if "choice" in r]
         self.grants = [dict(r) for r in message.get("grants", ())]
         self.issued = [dict(r) for r in message.get("issued", ())]
         self.batch = copy.transfer(cpu)
@@ -80,6 +81,15 @@ class Prepared:
         index = series.index(self.gid)
         base = series.ends[index - 1] if index else 0
         case = series.cases[index]
+        extra = {}
+        if hasattr(series, "focus"):
+            chosen = [s for s in self.slots if s in series.focus[index].targets]
+            if chosen != [item[0] for item in self.choices]:
+                raise ValueError("unmatched adaptive input receipt")
+            if chosen:
+                extra["selection"] = [series.focus_sha, self.choices]
+        elif self.choices:
+            raise ValueError("unexpected adaptive input receipt")
         return dict(
             gid=self.gid - base,
             seed=case.seed,
@@ -88,6 +98,7 @@ class Prepared:
             slots=list(self.slots),
             addresses=list(self.addresses),
             grants=self.grants,
+            **extra,
         )
 
 

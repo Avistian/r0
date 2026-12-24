@@ -168,6 +168,7 @@ def make(
     split=False,
     screened=False,
     claim=None,
+    focus=None,
 ):
     # A worker may keep a longer assignment when a refusal leaves unused
     # draws at the end of a block. Each distinct fit still emits at most four.
@@ -190,6 +191,8 @@ def make(
     previous = None
     try:
         for slot in bundle.slots:
+            target = focus is not None and slot in focus.targets
+            redraws = 0
             for attempt in range(LIMIT):
                 job = issue(
                     slot,
@@ -202,11 +205,15 @@ def make(
                     overflow=overflow,
                 )
                 example, record = produce(job, width=bundle.width)
+                if target and example is not None:
+                    example, record = focus.admit(example, record, redraws)
+                    redraws += int(example is None)
                 example, record = uniqueness.screen(example, record, claim)
                 emit(dict(attempt=attempt, **record))
                 if example is not None:
                     results.append(example)
-                    previous = record
+                    # Do not let a selected fit bias an ordinary sister draw.
+                    previous = None if target else record
                     break
                 previous = None
             else:

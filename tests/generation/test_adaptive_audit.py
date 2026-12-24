@@ -1,0 +1,171 @@
+"""Credit scored exposures only after an optimizer step in the same specialist."""
+
+from importlib import import_module
+from types import SimpleNamespace
+from typing import Any
+
+import pytest
+
+pytestmark = pytest.mark.usefixtures("pretrain_scripts")
+
+
+def _case() -> Any:
+    def index(gid: int) -> int:
+        return 0
+
+    adaptive_audit = import_module("graph_supply.adaptive_audit")
+    adaptive_draws = import_module("graph_supply.adaptive_draws")
+
+    models = [dict(trees=[0.1] * 16, threshold=0.05)] * 3
+    return adaptive_audit.Census(
+        SimpleNamespace(
+            focus=(adaptive_draws.Window(models, frozenset((9, 10))),),
+            focus_sha="c" * 64,
+            index=index,
+            groups=[SimpleNamespace(slots=(9,)), SimpleNamespace(slots=(10,))],
+        )
+    )
+
+
+def _receipt(
+    slot: int, *, gain: float = 0.6, status: str = "priority", rejected: int = 0
+) -> dict[str, Any]:
+    refused = status == "redraw"
+    return dict(
+        section="attempt",
+        slot=slot,
+        gid=slot - 9,
+        address=100 * slot + rejected,
+        attempt=rejected,
+        classes=2,
+        group="native",
+        oob="accepted",
+        status="refused" if refused else "accepted",
+        reason="adaptive_redraw" if refused else None,
+        categories=0,
+        width=8,
+        active=8,
+        focus=dict(
+            outcome=status, vector=[gain, 0, 0, 0, 1, 0.3, 0, 3, 7, 2, 0, 0, 0], redraws=rejected
+        ),
+    )
+
+
+def _update(row: dict[str, Any], *, stepped: bool) -> dict[str, Any]:
+    return dict(
+        section="update",
+        gid=row["gid"],
+        slots=[row["slot"]],
+        addresses=[row["address"]],
+        classification=True,
+        stepped=stepped,
+    )
+
+
+def test_optimizer_receipt_and_visible_exhaustion() -> None:
+    tally = _case()
+    one = _receipt(9)
+    tally.observe(one)
+    tally.observe(_update(one, stepped=False))
+    assert tally.applied["priority"] == 0
+    for i in range(2):
+        tally.observe(_receipt(10, gain=0.0, status="redraw", rejected=i))
+    two = _receipt(10, gain=0.0, status="limit", rejected=2)
+    tally.observe(two)
+    tally.observe(_update(two, stepped=True))
+    report = tally.finish()
+    assert report["nominated"] == 2
+    assert report["redraws"] == 2
+    assert report["priority"] == report["limit"] == 1
+    assert report["by_task"]["binary"] == 1
+    assert "priority_applied=1" in tally.line()
+
+
+@pytest.mark.parametrize(
+    "fault",
+    [
+        "wrong_gain",
+        "malformed",
+        "wrong_slot",
+        "wrong_address",
+        "skipped",
+        "overcount",
+        "early_limit",
+        "missing",
+        "ordinary",
+    ],
+)
+def test_refuse_unbacked_priority_counts(fault: str) -> None:
+    tally = _case()
+    row = _receipt(9)
+    update = _update(row, stepped=True)
+    if fault == "wrong_gain":
+        row["focus"]["vector"][0] = 0.0
+    if fault == "malformed":
+        row["focus"]["vector"] = [float("inf")] * 13
+    if fault == "wrong_slot":
+        row["slot"] = 11
+    if fault == "wrong_address":
+        update["addresses"] = [999]
+    if fault == "early_limit":
+        row.update(focus=dict(row["focus"], outcome="limit"))
+    if fault == "missing":
+        del row["focus"]
+    if fault == "ordinary":
+        row.update(status="refused", reason="unpredictable")
+
+    def apply() -> None:
+        tally.observe(row)
+        tally.observe(update)
+        if fault == "overcount":
+            tally.observe(update)
+        two = _receipt(10)
+        tally.observe(two)
+        if fault != "skipped":
+            tally.observe(_update(two, stepped=True))
+        tally.finish()
+
+    with pytest.raises(ValueError, match="adaptive|curriculum"):
+        apply()
+
+
+def test_copy_to_journal_retains_priority_without_propagating_training_labels() -> None:
+    import numpy as np
+    import torch
+
+    pinned = import_module("graph_supply.pinned")
+    transport = import_module("graph_supply.transport")
+    variable_worker = import_module("graph_supply.variable_worker")
+
+    row = _receipt(9)
+    samples = [SimpleNamespace(location=0.0, scale=1.0)]
+    records = variable_worker.records([row], samples)
+    cpu = transport.Batch(
+        np.zeros((1, 128, 8), dtype="f"),
+        np.zeros((1, 96), dtype="int64"),
+        np.zeros((1, 32), dtype="int64"),
+        tuple(records),
+    )
+    source = pinned.Prepared(pinned.Copy(torch.device("cpu")), cpu, dict(gid=0))
+    census = _case()
+    census.series.cases = [SimpleNamespace(seed=42, offset=123)]
+    census.series.focus_sha = "c" * 64
+    event = source.event(census.series)
+    assert event["selection"] == ["c" * 64, [[9, "priority", 0]]]
+    assert "labels" not in event
+    census.observe(row)
+    census.observe(_update(row, stepped=True))
+    assert census.journal == {0: event["selection"]}
+    census.observe(_receipt(10))
+    census.observe(_update(_receipt(10), stepped=True))
+    with pytest.raises(ValueError, match="checkpoint journal"):
+        census.finish({0: event["selection"]})
+
+
+def test_ordinary_receipt_has_no_new_fields() -> None:
+    variable_worker = import_module("graph_supply.variable_worker")
+
+    row = _receipt(9)
+    del row["focus"]
+    clean = variable_worker.records([row], [SimpleNamespace(location=0.0, scale=1.0)])
+    assert set(clean[0]) == {"slot", "classes", "address", "location", "scale"}
