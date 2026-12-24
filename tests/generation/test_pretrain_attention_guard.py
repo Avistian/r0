@@ -1,4 +1,4 @@
-"""An isolated training-only check for the first in-context classifier block."""
+"""An isolated training-only check for the two in-context attention guards."""
 
 from copy import deepcopy
 from importlib import import_module
@@ -36,10 +36,16 @@ def packet(**changes: Any) -> dict[str, Any]:
     )
 
 
-def test_disjoint_from_other_runs_and_regression(guard: Any) -> None:
+def test_rollback_and_later_stages_only(guard: Any) -> None:
     assert not guard.required({})
     assert not guard.required(packet(first=7_570_000))
     assert guard.required(packet())
+    assert guard.required(
+        packet(first=7_570_000, job="pretrain-45-0009-a2", attempt=2, retry_of="pretrain-45-0009")
+    )
+    assert not guard.required(packet(first=7_570_000, job="pretrain-45-0009", attempt=1))
+    assert guard.required(packet(first=40_950_000, stage="B"))
+    assert guard.required(packet(first=44_100_000, stage="C"))
     with pytest.raises(ValueError, match="metered"):
         guard.required(packet(cores=4))
     with pytest.raises(ValueError, match="metered"):
@@ -51,10 +57,14 @@ def test_disjoint_from_other_runs_and_regression(guard: Any) -> None:
     )
     other = deepcopy(window)
     other.trainer.classification = False
+    other.trainer.net.icl = [block() for _ in range(12)]
     guard.install(packet(), {True: window, False: other})
     assert isinstance(window.score_guard, guard.HeadGuard)
     assert window.score_guard.block is window.trainer.net.icl[0]
-    assert not hasattr(other, "score_guard")
+    assert isinstance(other.score_guard, guard.RegressionGuard)
+    assert [g.block for g in other.score_guard.meters] == [
+        other.trainer.net.icl[i] for i in (0, 1, 2, 9)
+    ]
     with pytest.raises(ValueError, match="invalid classifier"):
         guard.install(packet(), {True: window, False: other})
     with pytest.raises(ValueError, match="invalid classifier"):
@@ -158,7 +168,8 @@ def test_audit_cannot_omit_invent_or_change_measurement(guard: Any) -> None:
     with pytest.raises(ValueError, match="attention"):
         guard.verify(dict(row, stepped=False), data, 2)
     guard.verify(dict(classification=True, stepped=False), None, 1)
-    guard.verify(dict(classification=False, stepped=True), None, 0)
+    with pytest.raises(ValueError, match="attention"):
+        guard.verify(dict(classification=False, stepped=True), None, 1)
 
 
 def test_active_worker_includes_score_guard() -> None:
@@ -183,7 +194,12 @@ def test_packed_update_receipt_accumulation_and_restart(guard: Any) -> None:
     def fresh() -> Any:
         win = schedule.create("A", True, 128, device="cpu", profile="medium", rising=True)
         win.trainer.net.use_fp32_query_scaling(recompute=True)
-        other = SimpleNamespace(trainer=SimpleNamespace(classification=False))
+        other = SimpleNamespace(
+            trainer=SimpleNamespace(
+                classification=False,
+                net=SimpleNamespace(context_memory=None, icl=[block() for _ in range(12)]),
+            )
+        )
         guard.install(packet(), {True: win, False: other})
         return win
 
@@ -229,18 +245,77 @@ def test_packed_update_receipt_accumulation_and_restart(guard: Any) -> None:
 def test_receipts_cover_every_classifier_update_across_interleaving(guard: Any) -> None:
     first = dict(version=guard.VERSION, batches=2, maximum=[120.0] + [4.5] * 7, clipped=1)
     last = dict(version=guard.VERSION, batches=1, maximum=[5.0] * 8, clipped=0)
+    reg = dict(version=guard.VERSION, batches=2, maximum=[501.0] + [410.0] * 31, clipped=1)
     rows = [
+        dict(classification=False, gid=7, stepped=False),
         dict(classification=True, gid=0, stepped=False),
-        dict(classification=False, gid=3, stepped=True),
+        dict(classification=False, gid=3, stepped=True, qk_guard=reg),
         dict(classification=True, gid=1, stepped=True, qk_guard=first),
         dict(classification=True, gid=2, stepped=True, qk_guard=last),
     ]
-    by_group = {1: first, 2: last}
+    by_group = {1: first, 2: last, 3: reg}
     assert guard.audit(rows, by_group) == dict(
-        version=guard.VERSION, steps=2, affected=1, heads=1, peak=120.0
+        version=guard.VERSION,
+        steps=3,
+        affected=2,
+        heads=2,
+        peak=501.0,
+        classification=2,
+        regression=1,
     )
     for invalid in ({1: first}, {1: last, 2: first}, {**by_group, 3: None}):
         with pytest.raises(ValueError, match="attention"):
             guard.audit(rows, invalid)
     with pytest.raises(ValueError, match="attention"):
         guard.audit([*rows, dict(rows[0], gid=4)], by_group)
+
+
+def test_regression_checks_all_layers_before_any_rescaling(guard: Any) -> None:
+    blocks = [block() for _ in range(12)]
+    policy = guard.RegressionGuard(blocks)
+    x = torch.randn(4, 17, 32, generator=torch.Generator().manual_seed(497))
+    for b in blocks:
+        b(x, context=13, packed=True)
+    values = [torch.full((8,), 490.0) for _ in policy.meters]
+    values[1][2] = 2000.0
+    values[3][0] = 501.0
+    for m, v in zip(policy.meters, values, strict=True):
+        assert m.batches == 1
+        m.maximum = v.clone()
+    policy.meters[-1].maximum[5] = float("nan")
+    before = [deepcopy(b.state_dict()) for b in blocks]
+    with pytest.raises(ValueError, match="attention"):
+        policy.apply()
+    for b, old in zip(blocks, before, strict=True):
+        assert all(torch.equal(value, old[k]) for k, value in b.state_dict().items())
+    policy.meters[-1].maximum = values[-1]
+    result = policy.apply()
+    assert result["maximum"] == [float(v) for v in torch.cat(values)]
+    assert result["clipped"] == 2
+    for i, b in enumerate(blocks):
+        for name, value in b.state_dict().items():
+            old = before[i][name]
+            if i in (1, 9) and name.startswith(("q.", "k.")):
+                expected = old.clone().view(8, -1)
+                if i == 1:
+                    expected[2].mul_(0.5)
+                else:
+                    expected[0].mul_((500 / 501) ** 0.5)
+                torch.testing.assert_close(value, expected.view_as(value))
+            else:
+                assert torch.equal(old, value)
+    with pytest.raises(ValueError, match="attention"):
+        policy.apply()
+
+
+def test_regression_requires_every_layer_and_same_microbatch_count(guard: Any) -> None:
+    blocks = [block() for _ in range(12)]
+    policy = guard.RegressionGuard(blocks)
+    for m in policy.meters:
+        m.batches = 1
+        m.maximum = torch.full((8,), 890.0)
+    policy.meters[1].batches = 2
+    with pytest.raises(ValueError, match="attention"):
+        policy.apply()
+    with pytest.raises(ValueError, match="attention"):
+        guard.RegressionGuard(blocks[:9])

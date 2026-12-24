@@ -82,7 +82,8 @@ class Window(learner.Window):
             row["qk_guard"] = receipt
             if self.step % 250 == 0 or not getattr(self, "_reported_guard", False):
                 print(
-                    f"stage=attention class_step={self.step}"
+                    f"stage=attention head={'class' if self.trainer.classification else 'reg'}"
+                    f" specialist_step={self.step}"
                     f" sampled_max={max(receipt['maximum']):.4g}"
                     f" heads_clipped={receipt['clipped']} grad_norm={row['grad_norm']:.5g}",
                     flush=True,

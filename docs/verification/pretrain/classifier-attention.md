@@ -1,4 +1,4 @@
-# Classifier attention during long pretraining
+# Attention stability during long pretraining
 
 ## Numerical problem
 
@@ -30,8 +30,9 @@ each need separate measurements.
 
 The [training guard](../../../scripts/pretrain/score_guard.py) adapts the per-head
 weight rescaling described in [Kimi K2](https://arxiv.org/abs/2507.20534).
-Starting at the designated metered handoff, the trainer observes only the
-classifier's first in-context block. It samples up to 32 evenly spaced support
+The replay from 7.57M and later segments monitor classifier block 0 and
+regression blocks 0, 1, 2 and 9, counting from zero. The trainer samples up to
+32 evenly spaced support
 positions per table and reconstructs their query and key projections in FP32.
 The learned length scale still uses the full context length. It collects the
 largest absolute score per head over all accumulated microbatches.
@@ -39,16 +40,17 @@ largest absolute score per head over all accumulated microbatches.
 Once the normal optimizer has completed its update, multiply the affected
 query and key projection weights and biases by the square root of
 `min(1, 100 / maximum)`, treating a zero maximum as a factor of one.
-Values, other heads, optimizer history, regression and the learning-rate
+Use 100 for classification and replace it with 500 for regression.
+Values, other heads, optimizer history and the learning-rate
 clock are unchanged by this correction. The probe reads no query rows or
 held-out targets. The 32 by 32 sample keeps memory bounded at long contexts.
 Sampling, nonlinear query scaling and the intervening optimizer step mean
-that 100 is a trigger. Individual scores can still exceed it.
+the thresholds trigger a correction. Individual scores can still exceed them.
 
 The correction finishes before validation or checkpointing. The next step
 rebuilds the packed projections from the corrected model. The replay audit
-checks every classifier step against both the worker trace and the stored
-journal, including accumulated batch counts, all eight maxima and the count
+checks every optimizer step against both the worker trace and the stored
+journal, including accumulated batch counts, eight maxima per block and the count
 of corrected heads. There is no guard state to restore between complete
 updates. Warmup and the inference architecture stay unchanged.
 
@@ -59,6 +61,27 @@ sample across 12 batches, with two, four or eight classes. Applying the
 correction once to a frozen copy reduced median gradient norm from 106.506
 to 1.580. The largest norm went from 356.905 to 4.513. Mean Skill went from
 0.52563 to 0.52579 and cross-entropy from 0.44853 to 0.44868.
+
+## Regression and the rollback
+
+In a separate matched 1,024-row synthetic diagnostic, the largest sampled
+regression score increased from 400 at 6.49M to 2,218 at 7.57M and 10,332
+at 8.17M. The increase affected four blocks. In the 8.17M measurement the
+largest value in the other seven blocks with support receivers was 45.
+The final block in the compact schedule has query receivers only and is
+excluded. These observations identify a risk, without establishing which
+part of the regression decline it caused.
+
+We retained the verified model and optimizer pair from 7.57M. On four
+new regression calibration tables, a threshold of 500 reduced the measured
+peak from 2,170 to 498. A separate set of 24 regression problems across
+four shapes measured mean Skill 0.76425 before and 0.76395 after correction,
+with mean gradient norm 0.203 and 0.176. A BF16 sensitivity check on four
+of those tables gave Skill 0.70203 and 0.70608. Only in-context attention
+used BF16 in this CPU check. No real-data score entered the correction.
+The 7.57M parent preceded sustained clipping. Discard all later updates
+of the original attempt, including the 8.29M save. Charge that attempt
+in full, then replay the same schedule with both optimizer clocks restored.
 
 Recheck the fraction of gradients above 10, sampled scores, corrected heads,
 finite weights, input wait and memory during the live run. Compare the next
