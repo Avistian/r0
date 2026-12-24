@@ -65,6 +65,7 @@ def describe(example, row):
 
 
 VERSION = "synthetic-support-gap-45m-v1"
+ALLOCATION = "synthetic-priority-ten-v1"
 DIMENSIONS = 13
 TREES = 16
 DEPTH = 3
@@ -138,6 +139,24 @@ def require(packet, spec):
     fields = {"version", "models", "stage", "first", "tables", "through", "checkpoint", "evidence"}
     if type(spec) is dict and "pressure" in spec:
         fields.add("pressure")
+    if type(spec) is dict and "allocation" in spec:
+        fields.add("allocation")
+        budget = spec["allocation"]
+        if (
+            type(budget) is not dict
+            or budget.keys() != {"version", "per_200", "first", "evidence", "extra"}
+            or budget["version"] != ALLOCATION
+            or type(budget["per_200"]) is not int
+            or budget["per_200"] != 20
+            or type(budget["first"]) is not int
+            or budget["first"] < 10_810_000
+            or budget["first"] != packet["first"]
+            or budget["extra"] not in ("rare-first", "ordinary")
+            or type(budget["evidence"]) is not str
+            or len(budget["evidence"]) != 64
+            or set(budget["evidence"]) - set("0123456789abcdef")
+        ):
+            raise ValueError("invalid nomination allocation")
     if (
         not plan.metered(packet)
         or type(spec) is not dict

@@ -14,6 +14,48 @@ def eligible(stage, rows, width):
     return lo <= rows <= hi and 4 <= width <= 64
 
 
+def expand(packet, base, evidence, *, extra="rare-first"):
+    """Seal the approved increase separately from the original fitted model."""
+    adaptive.require(packet, base)
+    if "allocation" in base:
+        raise ValueError("nomination allocation already assigned")
+    spec = {k: v for k, v in base.items() if k != "sha256"}
+    spec["allocation"] = dict(
+        version=adaptive.ALLOCATION,
+        first=packet["first"],
+        per_200=20,
+        evidence=evidence,
+        extra=extra,
+    )
+    spec["sha256"] = adaptive._digest(spec)
+    adaptive.require(packet, spec)
+    return spec
+
+
+def supplement(case, groups, current, *, extra="rare-first"):
+    """Extend the existing set on fixed slots. Do not inspect labels or outcomes."""
+    if extra not in ("rare-first", "ordinary"):
+        raise ValueError("unknown nomination target")
+    favored, other = [], []
+    rng = np.random.default_rng([45071, case.seed, 10])
+    for group in groups:
+        if not eligible(case.stage, group.rows, group.width):
+            continue
+        for slot in group.slots:
+            if slot in current:
+                continue
+            role = case.role(slot)
+            if role[0] != "equal":
+                rare = extra == "rare-first" and role == ("typed", 2, "rare")
+                (favored if rare else other).append(slot)
+    rng.shuffle(favored)
+    rng.shuffle(other)
+    budget = 20 * (case.count // 200) - len(current)
+    if budget < 0:
+        raise ValueError("nomination budget exceeded")
+    return frozenset((favored + other)[:budget])
+
+
 def slots(series):
     """Offer up to 15 positions per 200 to find about 10 qualifying tables.
 
@@ -43,6 +85,7 @@ class Window:
     models: list
     targets: frozenset[int]
     directed: frozenset[int] | None = None
+    extra: frozenset[int] | None = None
 
     def admit(self, example, row, redraws):
         if row["group"] == "equal" or row["status"] != "accepted" or row["oob"] != "accepted":
@@ -85,5 +128,18 @@ def attach(packet, series):
             series.focus = tuple(windows)
         else:
             series.focus = tuple(Window(models, chosen) for chosen in slots(series))
+        if "allocation" in spec:
+            first = 0
+            expanded = []
+            for case, end, window in zip(series.cases, series.ends, series.focus, strict=True):
+                extra = supplement(
+                    case,
+                    series.groups[first:end],
+                    window.targets,
+                    extra=spec["allocation"]["extra"],
+                )
+                expanded.append(Window(models, window.targets | extra, window.directed, extra))
+                first = end
+            series.focus = tuple(expanded)
         series.focus_sha = spec["sha256"]
     return series

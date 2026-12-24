@@ -10,6 +10,25 @@ class Census:
     def __init__(self, series):
         self.series = series
         self.nominated = sum(len(w.targets) for w in series.focus)
+        self.budget = None
+        if any(w.extra is not None for w in series.focus):
+            allowance = count = rare = 0
+            for case, w in zip(series.cases, series.focus, strict=True):
+                maximum = 20 * (case.count // 200)
+                if (
+                    w.extra is None
+                    or not w.extra <= w.targets
+                    or not w.extra.isdisjoint(w.directed or ())
+                    or len(w.targets) > maximum
+                    or any(case.role(i)[0] == "equal" for i in w.extra)
+                ):
+                    raise ValueError("invalid extended nominations")
+                allowance += maximum
+                count += len(w.extra)
+                rare += sum(case.role(i) == ("typed", 2, "rare") for i in w.extra)
+            self.budget = dict(
+                allowance=allowance, nominated=count, rare=rare, unused=allowance - self.nominated
+            )
         self.directed = None
         if any(w.directed is not None for w in series.focus):
             if any(w.directed is None or not w.directed <= w.targets for w in series.focus):
@@ -87,6 +106,8 @@ class Census:
                 _, outcome, classes = evidence
                 recorded.append([slot, outcome, self.redraws[(gid, slot)]])
                 pending[outcome] += 1
+                if window.extra is not None and slot in window.extra:
+                    pending["extra_" + outcome] += 1
                 if window.directed is not None and slot in window.directed:
                     pending["loss_" + outcome] += 1
                 if outcome == "priority":
@@ -103,6 +124,13 @@ class Census:
             extra = (
                 f" loss_nominated={self.directed} loss_priority={self.applied['loss_priority']}"
                 f" loss_limit={self.applied['loss_limit']}"
+            )
+        if self.budget is not None:
+            extra += (
+                f" nomination_cap={self.budget['allowance']} unused_slots={self.budget['unused']}"
+                f" extra_nominated={self.budget['nominated']} extra_rare={self.budget['rare']}"
+                f" extra_priority={self.applied['extra_priority']}"
+                f" extra_limit={self.applied['extra_limit']}"
             )
         return (
             f"stage=adaptive nominated={self.nominated} "
@@ -134,4 +162,10 @@ class Census:
             if priority + limit != self.directed:
                 raise ValueError("incomplete loss-directed receipt")
             result["pressure"] = dict(nominated=self.directed, priority=priority, limit=limit)
+        if self.budget is not None:
+            priority = self.applied["extra_priority"]
+            limit = self.applied["extra_limit"]
+            if priority + limit != self.budget["nominated"]:
+                raise ValueError("incomplete extended nomination receipt")
+            result["allocation"] = dict(**self.budget, priority=priority, limit=limit)
         return result

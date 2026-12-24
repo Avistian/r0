@@ -197,3 +197,38 @@ def test_wrong_table_loss_count_is_detected_before_credit() -> None:
     audit.observe(r)
     with pytest.raises(ValueError, match="table loss"):
         audit.observe(dict(_update(r, stepped=True), table_loss=[0.1, 0.3], loss=0.2))
+
+
+def _rare(slot: int) -> tuple[str, int, str]:
+    return "typed", 2, "rare"
+
+
+def test_extra_slots_only_count_after_the_step() -> None:
+    base = _case()
+    w = base.series.focus[0]
+    base.series.focus = (type(w)(w.models, w.targets, None, frozenset({9})),)
+    base.series.cases = (SimpleNamespace(count=200, role=_rare),)
+    audit = type(base)(base.series)
+    a, b = _receipt(9), _receipt(10)
+    audit.observe(a)
+    audit.observe(_update(a, stepped=False))
+    assert "extra_priority=0 " in audit.line()
+    assert "unused_slots=18 " in audit.line()
+    audit.observe(b)
+    audit.observe(_update(b, stepped=True))
+    assert "extra_priority=1 " in audit.line()
+    result = audit.finish()
+    assert result["allocation"] == dict(
+        allowance=20, nominated=1, rare=1, priority=1, limit=0, unused=18
+    )
+    assert result["nominated"] == result["priority"] == 2
+
+
+def test_new_slots_must_be_disjoint_from_directed_draws() -> None:
+    base = _case()
+    w = base.series.focus[0]
+    one = frozenset({9})
+    base.series.focus = (type(w)(w.models, w.targets, one, one),)
+    base.series.cases = (SimpleNamespace(count=200, role=_rare),)
+    with pytest.raises(ValueError, match="extended"):
+        type(base)(base.series)
