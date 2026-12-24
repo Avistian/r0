@@ -180,11 +180,15 @@ def verify(directory, stage_root, *, seen=None):
     if state["cursor"] < cur + packet["tables"]:
         raise ValueError("incomplete segment checkpoint")
     recipe = plan
+    verify_attention = None
     if budget.main_packet(packet):
+        from pretrain import score_guard
         from pretrain.engine import Campaign
 
         recipe = Campaign(packet["campaign"])
         recipe.check_resume(stage, state)
+        if score_guard.required(packet):
+            verify_attention = score_guard.audit
     series = recipe.chain(stage, cur, packet["windows"], packet["cores"])
     if series.total != packet["tables"]:
         raise ValueError("unexpected segment table count")
@@ -268,6 +272,10 @@ def verify(directory, stage_root, *, seen=None):
     ):
         raise ValueError("wrong generator census")
     checks = {}
+    if verify_attention is not None:
+        checks["attention"] = verify_attention(records, expected.qk_guards)
+    elif getattr(expected, "qk_guards", None) or any("qk_guard" in r for r in records):
+        raise ValueError("unexpected attention receipt")
     if census is not None:
         checks["adaptive"] = census.finish(expected.selections)
         if checks["adaptive"] != metrics["adaptive"]:

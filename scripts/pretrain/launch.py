@@ -22,7 +22,7 @@ PAYLOAD = (
     ),
     *(
         f"scripts/pretrain/{name}.py"
-        for name in ("__init__", "plan", "locks", "engine", "inventory", "handoff")
+        for name in ("__init__", "plan", "locks", "engine", "inventory", "handoff", "score_guard")
     ),
 )
 

@@ -169,6 +169,10 @@ def accelerator(packet, fd, pipe, committed, history_pipe=None):
             )
         session = runtime.Session(packet, prepared, pages, recipe, committed=committed)
         warm(windows, case, device, notes, boundary=not packet["cursor"])
+        if recipe.PRODUCTION:
+            from pretrain import score_guard
+
+            score_guard.install(packet, windows)
         pipe.send(("ready", notes))
         if recipe.BOUNDED:
             session.prepare_batch = pages.prepare

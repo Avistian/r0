@@ -75,7 +75,20 @@ class Window(learner.Window):
         expected = self.trainer.optimizer.steps
         if table_goal != expected or self.tables + self.pending + len(batch.values) > expected:
             raise ValueError("inconsistent specialist clock")
-        return super().add(batch, last=last, table_goal=expected, **options)
+        row = super().add(batch, last=last, table_goal=expected, **options)
+        guard = getattr(self, "score_guard", None)
+        if guard is not None and row["stepped"]:
+            receipt = guard.apply()
+            row["qk_guard"] = receipt
+            if self.step % 250 == 0 or not getattr(self, "_reported_guard", False):
+                print(
+                    f"stage=attention class_step={self.step}"
+                    f" sampled_max={max(receipt['maximum']):.4g}"
+                    f" heads_clipped={receipt['clipped']} grad_norm={row['grad_norm']:.5g}",
+                    flush=True,
+                )
+                self._reported_guard = True
+        return row
 
 
 class InventoryWindow(Window):
