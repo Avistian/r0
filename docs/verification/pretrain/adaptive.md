@@ -146,9 +146,10 @@ development panel across checkpoints. Keep both out of the selection rule.
 The optional 10% policy keeps every earlier nomination and its role. In a
 40,000-table window with full eligibility, 2,400 slots follow the original
 rule and 600 follow the loss rule when that extension qualifies. The new
-policy searches up to 1,000 more slots from the same window. It first
-looks for existing small graph problems that request a rare binary class.
-It can also use a uniform extension if only that rule qualifies. Both
+policy searches up to 1,000 more slots from the same window. The targeted
+rule reserves at most 400 of those for existing small graph problems
+that request a rare binary class. The rest come from other eligible
+graph slots. A separate uniform extension can qualify independently. Both
 use a separate random stream. No shape, family, class count, requested
 balance, learner update or Equal-weight slot changes.
 
@@ -164,6 +165,7 @@ effect on the model.
 If a window has too few eligible rare slots, draw from the remaining
 eligible small graph slots and report the realized rare count. If the
 window runs out of eligible slots, leave that part of the allowance
-unused. This matters when very large tables become common. Record
+unused. Keep the rare limit even in a window with few other slots.
+This matters when very large tables become common. Record
 the allocation, evidence digest and first training index in the policy
 so that older checkpoints replay with their original search rules.

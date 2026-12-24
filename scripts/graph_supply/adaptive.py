@@ -151,7 +151,7 @@ def require(packet, spec):
             or type(budget["first"]) is not int
             or budget["first"] < 10_810_000
             or budget["first"] != packet["first"]
-            or budget["extra"] not in ("rare-first", "ordinary")
+            or budget["extra"] not in ("rare-capped", "ordinary")
             or type(budget["evidence"]) is not str
             or len(budget["evidence"]) != 64
             or set(budget["evidence"]) - set("0123456789abcdef")

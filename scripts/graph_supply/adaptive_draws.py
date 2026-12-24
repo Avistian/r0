@@ -14,7 +14,7 @@ def eligible(stage, rows, width):
     return lo <= rows <= hi and 4 <= width <= 64
 
 
-def expand(packet, base, evidence, *, extra="rare-first"):
+def expand(packet, base, evidence, *, extra="rare-capped"):
     """Seal the approved increase separately from the original fitted model."""
     adaptive.require(packet, base)
     if "allocation" in base:
@@ -32,9 +32,9 @@ def expand(packet, base, evidence, *, extra="rare-first"):
     return spec
 
 
-def supplement(case, groups, current, *, extra="rare-first"):
+def supplement(case, groups, current, *, extra="rare-capped"):
     """Extend the existing set on fixed slots. Do not inspect labels or outcomes."""
-    if extra not in ("rare-first", "ordinary"):
+    if extra not in ("rare-capped", "ordinary"):
         raise ValueError("unknown nomination target")
     favored, other = [], []
     rng = np.random.default_rng([45071, case.seed, 10])
@@ -46,14 +46,16 @@ def supplement(case, groups, current, *, extra="rare-first"):
                 continue
             role = case.role(slot)
             if role[0] != "equal":
-                rare = extra == "rare-first" and role == ("typed", 2, "rare")
+                rare = extra == "rare-capped" and role == ("typed", 2, "rare")
                 (favored if rare else other).append(slot)
     rng.shuffle(favored)
     rng.shuffle(other)
     budget = 20 * (case.count // 200) - len(current)
     if budget < 0:
         raise ValueError("nomination budget exceeded")
-    return frozenset((favored + other)[:budget])
+    # Rare binary draws often take several attempts to pass the balance check.
+    # Bound their extra share to protect the producer queue at fixed CPU count.
+    return frozenset((favored[: 2 * budget // 5] + other)[:budget])
 
 
 def slots(series):

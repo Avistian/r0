@@ -55,7 +55,14 @@ def test_increment_preserves_every_original_nomination_and_role(directed: bool) 
     assert window.directed == prior.directed
     assert window.targets - prior.targets == window.extra
     assert len(window.extra) == 1000
-    assert all(seq.cases[0].role(i) == ("typed", 2, "rare") for i in window.extra)
+    assert policy["allocation"]["extra"] == "rare-capped"
+    assert sum(seq.cases[0].role(i) == ("typed", 2, "rare") for i in window.extra) == 400
+    uniform = draws.expand(packet, original, "d" * 64, extra="ordinary")
+    other = draws.attach(dict(packet, adaptive=uniform), seq).focus[0]
+    assert len(other.extra) == 1000
+    assert other.extra != window.extra
+    assert sum(seq.cases[0].role(i) == ("typed", 2, "rare") for i in other.extra) < 400
+    assert other.targets - other.extra == prior.targets
     assert all(seq.cases[0].role(i)[0] != "equal" for i in window.targets)
     assert tuple(seq.groups) == before
     for g in before:
@@ -85,6 +92,7 @@ def test_resealed_unapproved_rate_or_evidence_is_refused() -> None:
         ("evidence", "unverified"),
         ("version", "unrecognized"),
         ("extra", True),
+        ("extra", "rare-first"),
     ):
         bad = deepcopy(p)
         bad["allocation"][field] = altered
@@ -110,5 +118,9 @@ def test_late_shortage_never_pulls_equal_or_oversized_tables() -> None:
         SimpleNamespace(rows=60000, width=512, slots=tuple(range(19, 200))),
     ]
     extra = draws.supplement(case, groups, frozenset(range(15)))
-    assert extra == frozenset({15, 16, 17})
+    assert extra <= frozenset({15, 16, 17})
+    assert len(extra) == 2
     assert draws.supplement(case, groups, frozenset(range(18))) == frozenset()
+    assert draws.supplement(case, groups, frozenset(range(15)), extra="ordinary") == frozenset(
+        {15, 16, 17}
+    )
