@@ -42,6 +42,7 @@ def slots(series):
 class Window:
     models: list
     targets: frozenset[int]
+    directed: frozenset[int] | None = None
 
     def admit(self, example, row, redraws):
         if row["group"] == "equal" or row["status"] != "accepted" or row["oob"] != "accepted":
@@ -72,6 +73,17 @@ def attach(packet, series):
             or series.cases[0].stage != packet["stage"]
         ):
             raise ValueError("wrong curriculum segment")
-        series.focus = tuple(Window(models, chosen) for chosen in slots(series))
+        if "pressure" in spec:
+            from .pressure import nominate
+
+            first = 0
+            windows = []
+            for case, end in zip(series.cases, series.ends, strict=True):
+                choices = nominate(case, series.groups[first:end], spec["pressure"])
+                windows.append(Window(models, *choices))
+                first = end
+            series.focus = tuple(windows)
+        else:
+            series.focus = tuple(Window(models, chosen) for chosen in slots(series))
         series.focus_sha = spec["sha256"]
     return series

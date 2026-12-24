@@ -91,6 +91,7 @@ class Replay:
         self.order = []
         self.digests = {}
         self.selections = {}
+        self.table_losses = {}
         pieces = [[] for _ in self.sources]
         for r in events:
             if r["section"] == "grant":
@@ -110,6 +111,8 @@ class Replay:
             self.digests[gid] = r["input_sha256"]
             if "selection" in r:
                 self.selections[gid] = r["selection"]
+            if "table_loss" in r:
+                self.table_losses[gid] = r["table_loss"]
             base = series.ends[index - 1] if index else 0
             pieces[index].append(dict(r, gid=gid - base))
         self.windows = tuple(

@@ -45,10 +45,10 @@ solved by the learner above 0.90 stays level or decreases.
 ## Spend a bounded share of each window
 
 For a 40,000-table window, nominate at most 3,000 eligible graph slots
-before observing candidates. Leave Equal-weight slots unchanged. Stage A
-uses 160–640 rows for nominations. Later stages use 400–1,024 rows.
+before observing candidates. Leave Equal-weight slots unchanged. The
+original rule uses 160–640 rows in A and 400–1,024 rows in later stages.
 Eligible widths run from 4 to 64 features. These ranges bound CPU work.
-All larger shape commitments remain in the original schedule.
+The optional loss rule below lets some nominations reach other shapes.
 
 For each nominated slot, examine at most the first 384 labeled support rows.
 Use the first two-thirds for a small forest and score on the last third.
@@ -77,3 +77,66 @@ control from the same starting weights.
 [Qualification](../../../scripts/pretrain/curriculum_gate.py) ·
 [Live choices](../../../scripts/graph_supply/adaptive_draws.py) ·
 [Optimizer counts](../../../scripts/graph_supply/adaptive_audit.py)
+
+## Refresh the search at a sub-run boundary
+
+Use the latest approved snapshot available during the preceding sub-run.
+Preparation runs on CPU while the GPU trains. Each job gets a separate
+decision that identifies its first table, stage, number of tables, model
+checkpoint and evidence. A decision more than 1,080,000 tables behind the
+new starting point expires. A checkpoint in flight cannot qualify a draw.
+
+The extension uses two signals.
+
+1. For each of the last sub-run's windows, compare the mean loss in a
+   row and feature bucket with the mean across that specialist. Keep
+   classification cross-entropy and regression pinball loss separate.
+   Weight batch means by the number of tables. Clip relative deviations
+   to ±50%, deduct one standard error across windows, then shrink small
+   samples toward zero. A bucket needs at least six windows, twelve
+   batches and 300 tables. Half the score on either axis can keep a
+   recurring problem visible even when the joint estimate is noisy.
+2. On CPU, compare fresh synthetic problems with the same shape, task
+   and number of classes across the four graph sources and Equal-weight.
+   Divide each measured loss by the sum of that loss and a support-based
+   reference loss. Compare each graph source with its three peers. A
+   positive excess needs at least eight complete comparisons and a forest
+   Skill above 0.1 in at least one quarter of them. A high loss on
+   unpredictable problems alone cannot win the search.
+
+For example, the policy proposed for the 8.65M boundary had 27 windows.
+Out of 1,080,000 slots, 64,800 stayed in the original nomination pool and
+16,200 went to the loss rule. Of those, 5,401 were outside the usual
+shape limits. All 70,200 Equal-weight slots retained their original draws.
+These figures describe the schedule before testing candidate tables.
+
+For each eligible graph slot, combine the joint shape weight, its
+task-specific source weight and their interaction. Use a weighted draw
+without replacement. Divide by the square root of the product of the
+bucket population and an estimated cost. For a table with *n* rows and
+*f* features the estimate is the largest of 1, *n*/640 and *nf*/24,576.
+Cap the total cost at twice the number of available loss nominations.
+Use at most one fifth of a batch, rounded up. This bounds extra work
+without changing the original dimensions. The same support-only forest,
+two-redraw limit and duplicate checks still apply to every nomination.
+
+Measure actual traffic separately. One minibatch can contain binary
+problems, multiclass problems and several generators. Its average loss
+cannot identify which source struggled. The learner records detached
+per-table losses beside the original scalar in a single readback. The
+training loss, gradient and optimizer clocks are unchanged. Join each
+value to its slot in the committed journal and verify it against the
+independent worker trace. Keep ordinary, selected and search-limit
+examples separate. Use only ordinary examples for the matched historical
+source estimate to avoid rewarding last round's targeting.
+
+Repeat the ordinary paired test and measure the proposed expansion on
+a disjoint sample drawn from the actual directed slots. Check the combined
+result at the planned four-to-one ratio. A positive gap means the forest
+found more problems the frozen learner missed. It does not show that the
+next learner will improve. Track the same held-out synthetic set and real
+development panel across checkpoints. Keep both out of the selection rule.
+
+[Shape and task estimates](../../../scripts/pretrain/loss_priority.py) ·
+[Search budget](../../../scripts/graph_supply/pressure.py) ·
+[Per-table audit](../../../scripts/pretrain/observations.py)

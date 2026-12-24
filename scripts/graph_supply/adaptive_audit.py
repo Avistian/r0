@@ -1,5 +1,6 @@
 """Count optimizer-applied choices, distinguishing ordinary admissions at the search limit."""
 
+import math
 from collections import Counter
 
 from . import adaptive_draws
@@ -9,6 +10,11 @@ class Census:
     def __init__(self, series):
         self.series = series
         self.nominated = sum(len(w.targets) for w in series.focus)
+        self.directed = None
+        if any(w.directed is not None for w in series.focus):
+            if any(w.directed is None or not w.directed <= w.targets for w in series.focus):
+                raise ValueError("unapproved loss nomination")
+            self.directed = sum(len(w.directed) for w in series.focus)
         self.redraws = Counter()
         self.duplicates = 0
         self.accepted = {}
@@ -58,11 +64,19 @@ class Census:
 
     def _update(self, row):
         gid = row["gid"]
-        targets = self.series.focus[self.series.index(gid)].targets
+        window = self.series.focus[self.series.index(gid)]
+        if self.directed is not None:
+            values = row.get("table_loss")
+            if (
+                type(values) is not list
+                or len(values) != len(row["slots"])
+                or any(type(v) is not float or not 0 <= v < math.inf for v in values)
+            ):
+                raise ValueError("incomplete table losses")
         pending = self.pending[row["classification"]]
         recorded = []
         for slot, address in zip(row["slots"], row["addresses"], strict=True):
-            if slot in targets:
+            if slot in window.targets:
                 evidence = self.accepted.pop((gid, slot), None)
                 if (
                     not evidence
@@ -73,6 +87,8 @@ class Census:
                 _, outcome, classes = evidence
                 recorded.append([slot, outcome, self.redraws[(gid, slot)]])
                 pending[outcome] += 1
+                if window.directed is not None and slot in window.directed:
+                    pending["loss_" + outcome] += 1
                 if outcome == "priority":
                     pending[{0: "regression", 2: "binary"}.get(classes, "multiclass")] += 1
         if recorded:
@@ -82,11 +98,17 @@ class Census:
             pending.clear()
 
     def line(self):
+        extra = ""
+        if self.directed is not None:
+            extra = (
+                f" loss_nominated={self.directed} loss_priority={self.applied['loss_priority']}"
+                f" loss_limit={self.applied['loss_limit']}"
+            )
         return (
             f"stage=adaptive nominated={self.nominated} "
             f"priority_applied={self.applied['priority']} "
             f"limit_applied={self.applied['limit']} "
-            f"redraws={self.redraws.total()} duplicate_refusals={self.duplicates}"
+            f"redraws={self.redraws.total()} duplicate_refusals={self.duplicates}{extra}"
         )
 
     def finish(self, selections=None):
@@ -98,7 +120,7 @@ class Census:
             or self.applied["priority"] + self.applied["limit"] != self.nominated
         ):
             raise ValueError("incomplete adaptive optimizer coverage")
-        return dict(
+        result = dict(
             nominated=self.nominated,
             priority=self.applied["priority"],
             limit=self.applied["limit"],
@@ -106,3 +128,10 @@ class Census:
             redraws=self.redraws.total(),
             duplicates=self.duplicates,
         )
+        if self.directed is not None:
+            priority = self.applied["loss_priority"]
+            limit = self.applied["loss_limit"]
+            if priority + limit != self.directed:
+                raise ValueError("incomplete loss-directed receipt")
+            result["pressure"] = dict(nominated=self.directed, priority=priority, limit=limit)
+        return result

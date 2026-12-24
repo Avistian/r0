@@ -169,3 +169,31 @@ def test_ordinary_receipt_has_no_new_fields() -> None:
     del row["focus"]
     clean = variable_worker.records([row], [SimpleNamespace(location=0.0, scale=1.0)])
     assert set(clean[0]) == {"slot", "classes", "address", "location", "scale"}
+
+
+def test_loss_nominations_require_complete_applied_receipts() -> None:
+    audit = _case()
+    window = audit.series.focus[0]
+    audit.series.focus = (type(window)(window.models, window.targets, frozenset({9})),)
+    measured = type(audit)(audit.series)
+    first, second = _receipt(9), _receipt(10)
+    measured.observe(first)
+    measured.observe(dict(_update(first, stepped=False), table_loss=[0.6], loss=0.6))
+    assert "loss_priority=0 " in measured.line()
+    measured.observe(second)
+    measured.observe(dict(_update(second, stepped=True), table_loss=[0.2], loss=0.2))
+    assert "loss_priority=1 " in measured.line()
+    result = measured.finish()
+    assert result["priority"] == 2
+    assert result["pressure"] == dict(nominated=1, priority=1, limit=0)
+
+
+def test_wrong_table_loss_count_is_detected_before_credit() -> None:
+    prior = _case()
+    w = prior.series.focus[0]
+    prior.series.focus = (type(w)(w.models, w.targets, frozenset({9})),)
+    audit = type(prior)(prior.series)
+    r = _receipt(9)
+    audit.observe(r)
+    with pytest.raises(ValueError, match="table loss"):
+        audit.observe(dict(_update(r, stepped=True), table_loss=[0.1, 0.3], loss=0.2))

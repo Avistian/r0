@@ -136,6 +136,8 @@ def require(packet, spec):
     from pretrain import plan
 
     fields = {"version", "models", "stage", "first", "tables", "through", "checkpoint", "evidence"}
+    if type(spec) is dict and "pressure" in spec:
+        fields.add("pressure")
     if (
         not plan.metered(packet)
         or type(spec) is not dict
@@ -159,6 +161,10 @@ def require(packet, spec):
         or spec["sha256"] != _digest({k: spec[k] for k in fields})
     ):
         raise ValueError("invalid synthetic curriculum policy")
+    if "pressure" in fields:
+        from . import pressure
+
+        pressure.validate(spec)
     return spec["models"]
 
 

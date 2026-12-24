@@ -373,6 +373,8 @@ class Session(paired_session.Session):
             raise ValueError("missing feature identifiers")
         torch.cuda.reset_peak_memory_stats()
         self.started = time.monotonic()
+        if "pressure" in self.packet.get("adaptive", {}):
+            kwargs["report_tables"] = True
         result = super().add(batch, source=source, **kwargs)
         applied = sum(w.tables for w in self.windows.values())
         suffix = progress(self.stage, self.cursor, applied, self.recipe)

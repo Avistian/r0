@@ -211,6 +211,10 @@ def verify(directory, stage_root, *, seen=None):
         gid = r["gid"]
         g = series.groups[gid]
         c = series.cases[series.index(gid)]
+        if "pressure" in packet.get("adaptive", {}) and (
+            gid not in expected.table_losses or r.get("table_loss") != expected.table_losses[gid]
+        ):
+            raise ValueError("different per-table loss receipts")
         if (
             gid != expected.order[i]
             or r["input_sha256"] != expected.expected(gid)
