@@ -1,6 +1,7 @@
 """Confirm fast warnings against the exact three matched CPU panels for one campaign."""
 
 import sys
+from collections.abc import Callable
 from copy import deepcopy
 from importlib import import_module
 from pathlib import Path
@@ -56,13 +57,14 @@ def test_warning_confirmation(modules: Any, stage: str, losses: list[float], sto
 def test_wrong_or_missing_full_panel_blocks(modules: Any) -> None:
     rules, _ = modules
     history, proof = series(modules, [0.5, 0.4, 0.3])
-    for change in (
+    changes: list[Callable[[dict[str, Any]], Any]] = [
         lambda p: p["10000"].pop(),
         lambda p: p["10000"].reverse(),
         lambda p: p.update({"15000": p.pop("10000")}),
         lambda p: p["10000"][1]["scores"].update(datasets=9),
         lambda p: p["10000"][1].update(sha256="9" * 64),
-    ):
+    ]
+    for change in changes:
         altered = deepcopy(proof)
         change(altered)
         with pytest.raises(ValueError, match="panel|snapshot"):
