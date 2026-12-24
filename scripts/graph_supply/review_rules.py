@@ -95,10 +95,45 @@ def validate(result, scope):
     return loss
 
 
-def trajectory(reviews):
+def can_confirm(state):
+    """Only the fixed 45M inventory has permission to adjudicate fast warnings."""
+    inventory = {
+        "A": "19c5c8b38996072c38a952cf78cf7d4bf9c93ab94efbd1cd3dc262e252041474",
+        "B": "ebf4bf05995dbf79c0af79cb2e1316cfccc6a8256fc6005a5c2f110ada25b848",
+        "C": "22d80e4aaed6ff0e5148298d5c3bed794f3ba223ab5c720d2b96837cad3cfdc3",
+    }
+    stage = state["journal"]["validation"]["stage"]
+    return set(state["identity"]) == {"classification", "regression"} and all(
+        p.get("version") == "pretrain-91-7-2-v1"
+        and p.get("stage") == stage
+        and p.get("allocation") == [3729001, 40950000, 3150000, 900000]
+        and p.get("inventory_sha256") == inventory[stage]
+        for p in (entry["plan"] for entry in state["identity"].values())
+    )
+
+
+def _confirmed(window, stage, receipts, known):
+    if stage not in ("A", "B", "C") or not isinstance(receipts, list) or len(receipts) != 3:
+        raise ValueError("need three matched full development panels")
+    losses = []
+    for record, item in zip(window, receipts, strict=True):
+        sha = record["sha256"]
+        if (
+            set(item) != {"sha256", "scores"}
+            or item["sha256"] != sha
+            or known.setdefault(sha, item) != item
+        ):
+            raise ValueError("different full-panel snapshot or score")
+        losses.append(validate(item["scores"], stage))
+    return losses[0] < losses[1] < losses[2]
+
+
+def trajectory(reviews, *, stage=None, confirmations=None):
     """Decision after every scheduled observation. A tie resets the rising-loss count."""
     streak = 0
     best = previous = None
+    pending = {} if confirmations is None else confirmations.copy()
+    known = {}
     for i, record in enumerate(reviews):
         step = record["step"]
         if type(step) is not int or step != i * EVERY:
@@ -107,12 +142,17 @@ def trajectory(reviews):
         if best is None or loss < best[0]:
             best = (loss, step)
         streak = streak + 1 if previous is not None and loss > previous else 0
-        if streak >= 2 and i + 1 < len(reviews):
+        stop = streak >= 2
+        if stop and str(step) in pending:
+            stop = _confirmed(reviews[i - 2 : i + 1], stage, pending.pop(str(step)), known)
+        if stop and i + 1 < len(reviews):
             raise ValueError("finished updates after a development stop")
         previous = loss
     if not best:
         raise ValueError("no development baseline")
-    return dict(best_step=best[1], best_loss=best[0], increases=streak, stop=streak >= 2)
+    if pending:
+        raise ValueError("full-panel confirmation without a matching fast warning")
+    return dict(best_step=best[1], best_loss=best[0], increases=streak, stop=stop)
 
 
 def boundary(entry, final, stage):

@@ -58,6 +58,9 @@ def review_history(packet, receipt, step, *, complete):
     due = 2 + step // review_rules.EVERY + int(complete)
     if len(results) != due or results[: len(prior)] != prior:
         raise ValueError("incomplete or changed development review history")
+    previous = packet["approvals"].get(stage, {}).get("confirmations", {})
+    if any(receipt.get("confirmations", {}).get(k) != v for k, v in previous.items()):
+        raise ValueError("changed earlier full-panel confirmation")
 
 
 def _approval(folder, checkpoint, *, transfer, replay):

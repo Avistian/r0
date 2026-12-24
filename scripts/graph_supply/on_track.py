@@ -58,12 +58,15 @@ def retained(history):
     return {r["step"] for r in history[-3:]} | {review_rules.trajectory(history)["best_step"]}
 
 
-def verify(marker, stage, step, *, final_states=None, states=None):
+def verify(marker, stage, step, *, final_states=None, states=None, confirmations=None):
     """Check all due clocks before resuming or copying either specialist."""
     if marker.get("version") != VERSION or marker["stage"] != stage:
         raise ValueError("wrong validation identity")
     history = marker["history"]
-    if len(history) != 1 + step // review_rules.EVERY or review_rules.trajectory(history)["stop"]:
+    if (
+        len(history) != 1 + step // review_rules.EVERY
+        or review_rules.trajectory(history, stage=stage, confirmations=confirmations)["stop"]
+    ):
         raise stability.Stop("incomplete or failed development checks")
     review_rules.validate(history[0]["entry"], stage)
     if (
