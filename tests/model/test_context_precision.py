@@ -31,7 +31,7 @@ def _inputs() -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
     return tensor(17, 0), tensor(13, 30), tensor(13, -19)
 
 
-def test_centered_kernel_rounds_the_residuals_and_reconstructs_before_cast() -> None:
+def test_native_output_and_centered_gradient_share_operands() -> None:
     attention = import_module("r0.modules.model.lib.tabicl_attention")
     q, k, v = _inputs()
     got = attention.centered_attention(q, k, v)
@@ -42,7 +42,9 @@ def test_centered_kernel_rounds_the_residuals_and_reconstructs_before_cast() -> 
     )
     expected = (ref.float() + offset).bfloat16()
     assert got.dtype == torch.bfloat16
-    assert torch.equal(got, expected)
+    original = F.scaled_dot_product_attention(q, k, v)
+    assert not torch.equal(original, expected)
+    assert torch.equal(got, original)
     chain = torch.randn(got.shape, generator=torch.Generator().manual_seed(589)).bfloat16()
     observed = torch.autograd.grad(got, (q, k, v), chain)
     reference = torch.autograd.grad(expected, (q, k, v), chain)
@@ -86,7 +88,7 @@ def test_support_centering_is_local_to_the_regression_context() -> None:
 
 
 @pytest.mark.parametrize("compact", [False, True])
-def test_one_native_call_per_layer_only_in_bf16_training(compact: bool) -> None:
+def test_unchanged_predictions_during_bf16_training(compact: bool) -> None:
     net = _net()
     rng = torch.Generator().manual_seed(627)
     x = torch.randn(2, 41, 5, generator=rng)
@@ -120,9 +122,34 @@ def test_one_native_call_per_layer_only_in_bf16_training(compact: bool) -> None:
         assert not visits
         with torch.autocast("cpu", dtype=torch.bfloat16):
             centered = forward()
+        assert torch.equal(raw, centered)
         assert visits == [(41, 28)] * (len(net.icl) - 1) + [(13 if compact else 41, 28)]
         gradients = torch.autograd.grad(centered.square().mean(), tuple(net.icl.parameters()))
         assert all(torch.isfinite(g).all() for g in gradients)
+
+
+def test_only_the_centered_attention_graph_is_retained() -> None:
+    attention = import_module("r0.modules.model.lib.tabicl_attention")
+    q, k, v = _inputs()
+    native = F.scaled_dot_product_attention
+    visits: list[bool] = []
+
+    def observe(query: torch.Tensor, key: torch.Tensor, value: torch.Tensor) -> torch.Tensor:
+        visits.append(torch.is_grad_enabled())
+        assert query is q
+        if len(visits) == 1:
+            assert key is k
+            assert value is v
+        else:
+            assert key is not k
+            assert value is not v
+        return native(query, key, value)
+
+    with patch.object(F, "scaled_dot_product_attention", observe):
+        y = attention.centered_attention(q, k, v)
+        y.float().sum().backward()
+    assert visits == [False, True]
+    assert all(t.grad is not None for t in (q, k, v))
 
 
 def test_no_extra_fp32_grid_saved_for_backward() -> None:

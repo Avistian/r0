@@ -104,16 +104,23 @@ def _residual(source: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
 
 
 def centered_attention(q: torch.Tensor, k: torch.Tensor, v: torch.Tensor) -> torch.Tensor:
-    """Reduce cancellation in the BF16 attention backward pass.
+    """Keep the original output while centering the BF16 backward pass.
 
-    A common key offset cancels in each softmax. The weights sum to one,
-    so we can restore the mean value after the native attention call.
-    The means use only support rows, separately for every table and head.
+    Subtracting the same key from each support row shifts a query's logits
+    by one constant. Subtracting a common value shifts the output by that
+    value. In exact arithmetic both paths compute the same function and
+    derivative. BF16 rounding of centered operands can change subsequent
+    activations, so retain the ordinary result on the forward path.
     """
+    with torch.no_grad():
+        native = F.scaled_dot_product_attention(q, k, v)
     keys, _ = _residual(k)
     values, offset = _residual(v)
     result = F.scaled_dot_product_attention(q, keys, values)
-    return (result.float() + offset).to(result.dtype)
+    stable = (result.float() + offset).to(result.dtype)
+    # Subtract before adding to avoid rounding the native activation.
+    # Only the centered call retains tensors for backward.
+    return native + (stable - stable.detach())
 
 
 class Block(nn.Module):

@@ -24,6 +24,21 @@ COLUMN_VERSION = "classifier-column-qk-v1"
 COLUMNS = 3
 COLUMN_GROUPS = 32
 COLUMN_ROWS = 16
+CENTER_FIRST = 12_330_000
+CENTER_VERSION = "support-derivative-bf16-v1"
+
+
+def center_required(packet):
+    """Keep earlier packet replays byte-compatible with their original journals."""
+    if not plan.metered(packet):
+        return False
+    return packet["first"] >= CENTER_FIRST or (
+        packet["first"] == 12_290_000
+        and packet.get("stage") == "A"
+        and packet.get("job") == "pretrain-45-0014-a2"
+        and packet.get("retry_of") == "pretrain-45-0014"
+        and packet.get("attempt") == 2
+    )
 
 
 def columns_required(packet):
@@ -73,7 +88,7 @@ def _verify_columns(data, batches):
         raise ValueError("unverified column attention update")
 
 
-def verify(row, recorded, batches, *, columns=None):
+def verify(row, recorded, batches, *, columns=None, centered=None):
     """Match the live receipt to the training journal and accumulation boundaries."""
     data = row.get("qk_guard")
     if not row["stepped"]:
@@ -87,10 +102,15 @@ def verify(row, recorded, batches, *, columns=None):
         columns = isinstance(data, dict) and "columns" in data
     if columns and row["classification"]:
         expected.add("columns")
+    if centered is None:
+        centered = isinstance(data, dict) and "precision" in data
+    if centered and not row["classification"]:
+        expected.add("precision")
     if (
         not isinstance(data, dict)
         or data != recorded
         or set(data) != expected
+        or ("precision" in data and data["precision"] != CENTER_VERSION)
         or data["version"] != VERSION
         or type(data["batches"]) is not int
         or data["batches"] != batches
@@ -150,6 +170,35 @@ class RegressionGuard:
 
     def apply(self):
         return _apply(self.meters, classification=False)
+
+
+class CenteredRegressionGuard(RegressionGuard):
+    """Require one BF16 query projection in every centered block per microbatch."""
+
+    def __init__(self, net):
+        super().__init__(net.icl)
+        net.use_centered_support()
+        self.visits = [0] * len(net.icl)
+        for i, block in enumerate(net.icl):
+            block.scale.register_forward_hook(self.check(i, block))
+
+    def check(self, i, block):
+        def count(scale, args, query):
+            # The QK meter also inspects the scale in FP32, under no_grad.
+            if not torch.is_grad_enabled():
+                return
+            if not (block.training and block.center_support and query.dtype == torch.bfloat16):
+                raise ValueError("unexpected regression attention precision")
+            self.visits[i] += 1
+
+        return count
+
+    def apply(self):
+        if any(n != self.meters[0].batches for n in self.visits):
+            raise ValueError("incomplete regression attention precision observations")
+        result = super().apply()
+        self.visits = [0] * len(self.visits)
+        return dict(result, precision=CENTER_VERSION)
 
 
 class ColumnMeter:
@@ -293,7 +342,15 @@ def install(packet, windows):
             or len(window.trainer.net.icl) < 2
         ):
             raise ValueError("invalid classifier or regression model for attention control")
-    windows[False].score_guard = RegressionGuard(windows[False].trainer.net.icl)
+    regression = windows[False].trainer.net
+    if center_required(packet):
+        windows[False].score_guard = CenteredRegressionGuard(regression)
+        print(
+            f"stage=precision head=reg policy={CENTER_VERSION} layers={len(regression.icl)}",
+            flush=True,
+        )
+    else:
+        windows[False].score_guard = RegressionGuard(regression.icl)
     net = windows[True].trainer.net
     windows[True].score_guard = (
         ClassifierGuard(net) if columns_required(packet) else HeadGuard(net.icl[0])
@@ -305,7 +362,7 @@ def install(packet, windows):
     )
 
 
-def audit(records, by_group, *, columns=False):
+def audit(records, by_group, *, columns=False, centered=False):
     """Check all applied updates against their own accumulation window and journal."""
     applied = set()
     batches = {True: 0, False: 0}
@@ -318,7 +375,7 @@ def audit(records, by_group, *, columns=False):
         gid = row["gid"]
         key = row["classification"]
         batches[key] += 1
-        verify(row, by_group.get(gid), batches[key], columns=columns)
+        verify(row, by_group.get(gid), batches[key], columns=columns, centered=centered)
         if row["stepped"]:
             if gid in applied:
                 raise ValueError("duplicate attention receipt")
@@ -345,6 +402,8 @@ def audit(records, by_group, *, columns=False):
         classification=steps[True],
         regression=steps[False],
     )
+    if centered:
+        result["precision"] = dict(version=CENTER_VERSION, regression=steps[False])
     if columns:
         result["columns"] = dict(
             version=COLUMN_VERSION,

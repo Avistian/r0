@@ -190,7 +190,9 @@ def verify(directory, stage_root, *, seen=None):
         recipe.check_resume(stage, state)
         if score_guard.required(packet):
             verify_attention = partial(
-                score_guard.audit, columns=score_guard.columns_required(packet)
+                score_guard.audit,
+                columns=score_guard.columns_required(packet),
+                centered=score_guard.center_required(packet),
             )
     series = recipe.chain(stage, cur, packet["windows"], packet["cores"])
     if series.total != packet["tables"]:
