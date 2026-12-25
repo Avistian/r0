@@ -161,3 +161,112 @@ def test_dense_em_respects_exact_distances_even_when_the_exponent_rounds_to_four
         )
         expected = torch.cdist(x, centers, p)
         assert torch.equal(kernels._em_distances(em, x), expected)
+
+
+def test_meta_category_uses_one_seed_and_one_weighted_draw(fast: Any) -> None:
+    """Compare a stream of variable sizes against the full, array-valued distribution."""
+    import numpy as np
+
+    seed = 0x7F81_9843
+    expected_rng = torch.Generator().manual_seed(seed)
+    actual_rng = torch.Generator().manual_seed(seed)
+    expected = np.random.RandomState(seed)  # noqa: NPY002 - the pinned worker's legacy stream
+    actual = np.random.RandomState(seed)  # noqa: NPY002
+    sampler = SimpleNamespace(
+        config=SimpleNamespace(meta_sampling_mode="meta", use_corrected_cat_meta_sampling=False),
+        globals={},
+    )
+
+    def unexpected(*args: object) -> None:
+        raise AssertionError("expected the fresh-weight path")
+
+    choose = fast.meta_choice(unexpected, actual, actual_rng)
+    for n in (1, 2, 2, 3, 5, 8, 15, 16, 23, 31, 32, 63, 64) * 5:
+        name = f"n{n}"
+        rng = np.random.default_rng(int(expected.randint(2**31 - 1)))
+        params: list[float] = []
+        for lo, hi, boundary in ((0.1 / np.log(n + 1), 6, True), (0.0001, 10, False)):
+            prob = rng.random()
+            mass = np.exp(np.log(0.1) + rng.random() * (np.log(1e4) - np.log(0.1)))
+            x = rng.beta(prob * mass, (1 - prob) * mass, size=1)
+            if boundary:
+                x = np.clip(x * 1.2 - 0.1, 0.0, 1.0)
+            params.append(float(np.exp(np.log(lo) + x * (np.log(hi) - np.log(lo)))[0]))
+        decay, sigma = params
+        logits = torch.randn(1, n, generator=expected_rng) * sigma
+        logits -= torch.arange(1, n + 1, dtype=torch.float32).log() * decay
+        p = logits[:, torch.randperm(n, generator=expected_rng)].softmax(1)
+        p = p / torch.dist(p, torch.zeros_like(p)) * float(n**0.5)
+        p = p.squeeze(0) / p.sum()
+        index = expected.choice(np.arange(n), p=p.numpy())
+        got = choose(sampler, name, n)
+        assert type(got) is type(index)
+        assert got == index
+        torch.testing.assert_close(sampler.globals[name + "__meta_weights"], p, rtol=0, atol=0)
+    assert torch.equal(actual_rng.get_state(), expected_rng.get_state())
+    assert actual.rand() == expected.rand()
+
+
+@pytest.mark.parametrize(
+    ("mode", "configured", "corrected", "n"),
+    [
+        ("global", "meta", False, 2),
+        ("local", "meta", False, 3),
+        ("meta", "local", False, 4),
+        ("meta", "meta", True, 2),
+        ("meta", "meta", False, 65),
+        ("meta", "meta", False, 0),
+    ],
+)
+def test_nonstandard_category_modes_keep_the_original_sampler(
+    fast: Any, mode: str, configured: str, corrected: bool, n: int
+) -> None:
+    sampler = SimpleNamespace(
+        config=SimpleNamespace(
+            meta_sampling_mode=configured, use_corrected_cat_meta_sampling=corrected
+        ),
+        globals={},
+    )
+    record: list[tuple[object, ...]] = []
+
+    def original(*args: object) -> int:
+        record.append(args)
+        return 42
+
+    choose = fast.meta_choice(original, None, None)
+    assert choose(sampler, "token", n, mode) == 42
+    assert record == [(sampler, "token", n, mode)]
+    assert not sampler.globals
+
+
+def test_preexisting_meta_key_never_advances_the_stream(fast: Any) -> None:
+    sampler = SimpleNamespace(
+        config=SimpleNamespace(meta_sampling_mode="meta", use_corrected_cat_meta_sampling=False),
+        globals={"existing": 1},
+    )
+
+    def original(*args: object) -> int:
+        return 0
+
+    assert fast.meta_choice(original, None, None)(sampler, "existing", 2) == 0
+    assert sampler.globals == {"existing": 1}
+
+
+def test_category_quantile_boundary_skips_zero_probability(
+    fast: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def probabilities(n: int, seed: int, generator: object) -> torch.Tensor:
+        assert (n, seed) == (4, 17)
+        return torch.tensor([0.25, 0.0, 0.5, 0.25])
+
+    def seed(limit: int) -> int:
+        assert limit == 2**31 - 1
+        return 17
+
+    sampler = SimpleNamespace(
+        config=SimpleNamespace(meta_sampling_mode="meta", use_corrected_cat_meta_sampling=False),
+        globals={},
+    )
+    monkeypatch.setattr(fast, "_fresh_probabilities", probabilities)
+    legacy = SimpleNamespace(randint=seed, rand=lambda: 0.25)
+    assert fast.meta_choice(None, legacy, None)(sampler, "v", 4) == 2
