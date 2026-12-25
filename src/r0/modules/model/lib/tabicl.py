@@ -94,6 +94,15 @@ class TabICLv2(nn.Module):
                 layer.fp32 = True
                 layer.recompute = recompute
 
+    def use_centered_support(self) -> None:
+        """Enable support centering during BF16 training of the regression specialist."""
+        if self.config.task != "regression" or self.context_memory is not None:
+            raise ValueError("support centering requires dense regression attention")
+        for block in self.icl:
+            if not isinstance(block, Block):
+                raise ValueError("expected an attention block")
+            block.center_support = True
+
     @torch.no_grad()
     def _initialize_v2(self, rng: torch.Generator) -> None:
         """Use standard linear and attention scales with nonzero residual projections."""

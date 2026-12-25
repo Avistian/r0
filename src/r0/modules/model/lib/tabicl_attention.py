@@ -96,6 +96,26 @@ def _grid_norm(layer: nn.Module, x: torch.Tensor) -> torch.Tensor:
         )
 
 
+def _residual(source: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
+    # Share this cast so the two gradient paths combine in FP32.
+    full = source.float()
+    mean = full.mean(-2, keepdim=True)
+    return (full - mean).to(source.dtype), mean
+
+
+def centered_attention(q: torch.Tensor, k: torch.Tensor, v: torch.Tensor) -> torch.Tensor:
+    """Reduce cancellation in the BF16 attention backward pass.
+
+    A common key offset cancels in each softmax. The weights sum to one,
+    so we can restore the mean value after the native attention call.
+    The means use only support rows, separately for every table and head.
+    """
+    keys, _ = _residual(k)
+    values, offset = _residual(v)
+    result = F.scaled_dot_product_attention(q, keys, values)
+    return (result.float() + offset).to(result.dtype)
+
+
 class Block(nn.Module):
     """Pre-norm transformer with independent receivers and a restricted key/value source."""
 
@@ -113,6 +133,7 @@ class Block(nn.Module):
         super().__init__()
         self.heads = heads
         self.rotary = rotary
+        self.center_support = False
         self.v2_layout = v2_layout
         self.norm = nn.LayerNorm(width, bias=bias)
         self.q = Linear(width, width, rng)
@@ -179,7 +200,15 @@ class Block(nn.Module):
             if source is None or q.size(0) != 1:
                 raise ValueError("expected one common set of inducing queries")
             q = q.expand(k.size(0), -1, -1, -1)
-        value = F.scaled_dot_product_attention(q, k, v)
+        if (
+            self.center_support
+            and self.training
+            and torch.is_grad_enabled()
+            and q.dtype == torch.bfloat16
+        ):
+            value = centered_attention(q, k, v)
+        else:
+            value = F.scaled_dot_product_attention(q, k, v)
         x = x + self.out(value.transpose(-3, -2).flatten(-2))
         if bf16_grid:
             z = _grid_norm(self.ff[0], x)
