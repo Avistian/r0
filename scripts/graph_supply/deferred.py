@@ -84,7 +84,12 @@ class Monitor(on_track.Monitor):
                 if checkpoint_store.latest(root)[1]["sha256"] != approval.get("checkpoint"):
                     raise ValueError("resume approval belongs to another checkpoint")
                 expired = released(self.marker, approval)
-                on_track.verify(assemble(self.marker, approval["results"]), stage, step)
+                on_track.verify(
+                    assemble(self.marker, approval["results"]),
+                    stage,
+                    step,
+                    confirmations=approval.get("confirmations"),
+                )
             discard = []
             for r in self.marker["requests"]:
                 path = on_track._path(self.root, r["step"])
@@ -184,19 +189,28 @@ def approved(state, digest, receipt, *, final=True):
     expected = "PASS" if marker["complete"] else "PARTIAL"
     if (
         not isinstance(receipt, dict)
-        or set(receipt) != {"status", "checkpoint", "results"}
+        or set(receipt) - {"confirmations"} != {"status", "checkpoint", "results"}
         or receipt["checkpoint"] != digest
         or receipt["status"] != expected
         or (final and not marker["complete"])
     ):
         raise stability.Stop("missing or failed off-worker review receipt")
     merged = assemble(marker, receipt["results"])
+    if "confirmations" in receipt:
+        if not (
+            review_rules.can_confirm(state)
+            and isinstance(receipt["confirmations"], dict)
+            and receipt["confirmations"]
+        ):
+            raise ValueError("unapproved full-panel confirmations")
+        merged["confirmations"] = receipt["confirmations"]
     states = weights(state)
     on_track.verify(
         merged,
         marker["stage"],
         state["step"],
         states=states,
+        confirmations=receipt.get("confirmations"),
         final_states=states if marker["complete"] else None,
     )
     return merged
@@ -217,9 +231,12 @@ def guard(root):
 
 def retained(marker, verified):
     history = verified["history"]
-    keep = on_track.retained(history) | {marker["requests"][-1]["step"]}
+    best = review_rules.trajectory(
+        history, stage=marker["stage"], confirmations=verified.get("confirmations")
+    )["best_step"]
+    keep = {r["step"] for r in history[-3:]} | {best, marker["requests"][-1]["step"]}
     return dict(
-        best_step=review_rules.trajectory(history)["best_step"],
+        best_step=best,
         snapshots=[r for r in marker["requests"] if r["step"] in keep],
     )
 
@@ -229,9 +246,11 @@ def released(marker, receipt):
     if marker["complete"] or receipt.get("status") != "PARTIAL":
         raise ValueError("only a reviewed training prefix can release old snapshots")
     merged = assemble(marker, receipt["results"])
+    merged["confirmations"] = receipt.get("confirmations")
     keep = {r["sha256"] for r in retained(marker, merged)["snapshots"]}
     expired = {}
-    for item in receipt["results"]:
+    extra = [r for window in receipt.get("confirmations", {}).values() for r in window]
+    for item in receipt["results"] + extra:
         sha = item["sha256"]
         if sha not in keep:
             expired.setdefault(sha, {})[item["scores"]["scope"]] = review_rules.digest(item)
@@ -254,7 +273,10 @@ def read(root, digest):
     if index["version"] != VERSION:
         raise ValueError("unexpected retained review protocol")
     merged = assemble(dict(**index, synthetic=[]), item["results"])
-    for record in item["results"]:
+    merged["confirmations"] = item.get("confirmations")
+    expected = retained(index, merged)
+    extra = [r for window in item.get("confirmations", {}).values() for r in window]
+    for record in item["results"] + extra:
         sha, scope = record["sha256"], record["scores"]["scope"]
         cached = path.parent / (sha + "-" + scope + ".json")
         if (
@@ -264,7 +286,6 @@ def read(root, digest):
             or json.loads(cached.read_text()) != record
         ):
             raise ValueError("different saved scope review")
-    expected = retained(index, merged)
     keep = path.with_suffix(".retained.json")
     if keep.is_symlink() or not keep.is_file() or json.loads(keep.read_text()) != expected:
         raise ValueError("different retained review index")

@@ -47,16 +47,34 @@ def borrowed(batch):
     return Tensors(*(torch.from_numpy(a) for a in (batch.values, batch.support, labels)))
 
 
-def loss(raw, labels):
+def loss(raw, labels, *, table_values=None):
     if raw.shape[:2] != labels.shape or raw.ndim != 3:
         raise ValueError("one loss target per query required")
     if labels.dtype == torch.int64 and raw.size(-1) == 10:
+        if table_values is not None:
+            parts = F.cross_entropy(raw.detach().flatten(0, 1), labels.flatten(), reduction="none")
+            table_values.append(parts.view_as(labels).mean(1, dtype=torch.float32))
         return F.cross_entropy(raw.flatten(0, 1), labels.flatten())
     if labels.dtype != torch.float32 or raw.size(-1) != 999:
         raise ValueError("wrong v2 prediction head")
     levels = torch.linspace(0, 1, 1001, device=raw.device, dtype=raw.dtype)[1:-1]
     error = labels.unsqueeze(-1) - raw
-    return torch.maximum(error * levels, error * (levels - 1)).mean()
+    terms = torch.maximum(error * levels, error * (levels - 1))
+    if table_values is not None:
+        table_values.append(terms.detach().mean((1, 2), dtype=torch.float32))
+    return terms.mean()
+
+
+def read_loss(objective, table_values, count):
+    """Share the existing scalar readback. Never copy query predictions to the host."""
+    if table_values is None:
+        return float(objective.detach()), {}
+    if len(table_values) != 1 or table_values[0].shape != (count,):
+        raise ValueError("incomplete table losses")
+    value, *losses = torch.cat((objective.detach().view(1), table_values[0])).tolist()
+    if not all(0 <= v < math.inf for v in losses):
+        raise ValueError("invalid table loss")
+    return value, {"table_loss": losses}
 
 
 def rates(updates, *, rows, features, elapsed, wait, profile="paper", pooled=False, schedule=None):
@@ -139,7 +157,9 @@ class Training:
         else:
             raise ValueError("unknown probe optimizer")
 
-    def objective(self, batch, *, row_tokens=16384, column_tile=None, schedule=None):
+    def objective(
+        self, batch, *, row_tokens=16384, column_tile=None, schedule=None, table_values=None
+    ):
         from mixture367.tabicl_recompute import recompute
 
         if self.classification is not None and batch.classification != self.classification:
@@ -158,7 +178,7 @@ class Training:
             raw = self.net.forward_prepared_tables(
                 batch.values, batch.support, row_tokens=row_tokens, schedule=schedule
             )
-        return loss(raw, batch.labels)
+        return loss(raw, batch.labels, table_values=table_values)
 
     def update(self, batch, *, step, **options):
         optimizer = self.optimizer
@@ -208,7 +228,7 @@ class Window:
     def step_due(self, count, last):
         return last or self.pending + count >= self.target
 
-    def add(self, batch, *, last, table_goal=None, **options):
+    def add(self, batch, *, last, table_goal=None, report_tables=False, **options):
         count = len(batch.values)
         due = self.step_due(count, last)
         net = self.trainer.net
@@ -217,11 +237,15 @@ class Window:
             if table_goal is None:
                 opt.prepare(self.step + 1)
             opt.zero_grad(set_to_none=True)
+        observations = None
+        if report_tables:
+            observations = []
+            options["table_values"] = observations
         objective = self.trainer.objective(batch, **options)
         (objective * count).backward()
         self.pending += count
         self.trainer.pending = self.pending
-        value = float(objective.detach())
+        value, measured = read_loss(objective, observations, count)
         if not math.isfinite(value):
             raise ValueError("nonfinite training loss")
         self.total_loss += value * count
@@ -255,6 +279,7 @@ class Window:
             count=count,
             classification=batch.classification,
             loss=value,
+            **measured,
             grad_norm=norm,
             window=window,
             stepped=norm is not None,

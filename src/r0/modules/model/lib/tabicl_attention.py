@@ -5,6 +5,7 @@ import math
 import torch
 from torch import nn
 from torch.nn import functional as F
+from torch.utils.checkpoint import checkpoint  # pyright: ignore[reportUnknownVariableType] -- upstream torch stub
 
 from .layers import Linear, parameter
 
@@ -20,6 +21,7 @@ class QueryScale(nn.Module):
         self.base = nn.Sequential(first, nn.GELU(), last)
         self.gate = nn.Sequential(gate_in, nn.GELU(), gate_out)
         self.fp32 = False
+        self.recompute = False
         # Start near ordinary attention while retaining a nonzero length gradient.
         with torch.no_grad():
             last.weight.mul_(0.025)
@@ -28,10 +30,21 @@ class QueryScale(nn.Module):
             gate_out.bias.zero_()
 
     def forward(self, query: torch.Tensor, length: int) -> torch.Tensor:
-        if self.fp32:
-            with torch.autocast(query.device.type, enabled=False):
-                return self._scale(query.float(), length).to(query.dtype)
-        return self._scale(query, length)
+        if not self.fp32:
+            return self._scale(query, length)
+        if self.recompute and self.training and torch.is_grad_enabled():
+            # Include the FP32 cast inside the checkpoint. Only the original
+            # projected query survives forward. Neither MLP uses randomness.
+            value = checkpoint(
+                self._full_precision, query, length, use_reentrant=False, preserve_rng_state=False
+            )
+            assert isinstance(value, torch.Tensor)
+            return value
+        return self._full_precision(query, length)
+
+    def _full_precision(self, query: torch.Tensor, length: int) -> torch.Tensor:
+        with torch.autocast(query.device.type, enabled=False):
+            return self._scale(query.float(), length).to(query.dtype)
 
     def _scale(self, query: torch.Tensor, length: int) -> torch.Tensor:
         if torch.compiler.is_compiling():
@@ -83,6 +96,33 @@ def _grid_norm(layer: nn.Module, x: torch.Tensor) -> torch.Tensor:
         )
 
 
+def _residual(source: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
+    # Share this cast so the two gradient paths combine in FP32.
+    full = source.float()
+    mean = full.mean(-2, keepdim=True)
+    return (full - mean).to(source.dtype), mean
+
+
+def centered_attention(q: torch.Tensor, k: torch.Tensor, v: torch.Tensor) -> torch.Tensor:
+    """Keep the original output while centering the BF16 backward pass.
+
+    Subtracting the same key from each support row shifts a query's logits
+    by one constant. Subtracting a common value shifts the output by that
+    value. In exact arithmetic both paths compute the same function and
+    derivative. BF16 rounding of centered operands can change subsequent
+    activations, so retain the ordinary result on the forward path.
+    """
+    with torch.no_grad():
+        native = F.scaled_dot_product_attention(q, k, v)
+    keys, _ = _residual(k)
+    values, offset = _residual(v)
+    result = F.scaled_dot_product_attention(q, keys, values)
+    stable = (result.float() + offset).to(result.dtype)
+    # Subtract before adding to avoid rounding the native activation.
+    # Only the centered call retains tensors for backward.
+    return native + (stable - stable.detach())
+
+
 class Block(nn.Module):
     """Pre-norm transformer with independent receivers and a restricted key/value source."""
 
@@ -100,6 +140,7 @@ class Block(nn.Module):
         super().__init__()
         self.heads = heads
         self.rotary = rotary
+        self.center_support = False
         self.v2_layout = v2_layout
         self.norm = nn.LayerNorm(width, bias=bias)
         self.q = Linear(width, width, rng)
@@ -166,7 +207,15 @@ class Block(nn.Module):
             if source is None or q.size(0) != 1:
                 raise ValueError("expected one common set of inducing queries")
             q = q.expand(k.size(0), -1, -1, -1)
-        value = F.scaled_dot_product_attention(q, k, v)
+        if (
+            self.center_support
+            and self.training
+            and torch.is_grad_enabled()
+            and q.dtype == torch.bfloat16
+        ):
+            value = centered_attention(q, k, v)
+        else:
+            value = F.scaled_dot_product_attention(q, k, v)
         x = x + self.out(value.transpose(-3, -2).flatten(-2))
         if bf16_grid:
             z = _grid_norm(self.ff[0], x)

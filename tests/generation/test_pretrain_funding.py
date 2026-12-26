@@ -86,3 +86,66 @@ def test_bad_seal_or_oversized_pilot_cannot_book(
     with pytest.raises(ValueError, match="ledger"):
         funds.reserve(tmp_path, p, current, Decimal("1250"))
     assert not (tmp_path / funds.LEDGER).exists()
+
+
+def test_measured_budget_is_limited_to_one_fixed_45m_campaign(funds: Any, tmp_path: Path) -> None:
+    base = dict(pilot(45_000_000), job="pretrain-45-0000")
+    packet = dict(base, policy="metered-45m-v1")
+    cap = Decimal(1500)
+    with pytest.raises(ValueError, match="cap"):
+        funds.check(base, funds.history(tmp_path, base), cap)
+    with pytest.raises(ValueError, match="campaign"):
+        funds.history(tmp_path, dict(packet, campaign=pilot()["campaign"]))
+    history = funds.history(tmp_path, packet)
+    with pytest.raises(ValueError, match="cap"):
+        funds.check(packet, history, cap + Decimal(".01"))
+    row = funds.reserve(tmp_path, packet, history, cap)
+    with pytest.raises(ValueError, match="campaign"):
+        funds.history(tmp_path, base)
+    new = funds.history(tmp_path, packet)
+    assert new.total == Decimal(row["usd"])
+    assert new.total == Decimal("1.92595845")
+    assert funds.confirm(tmp_path, row)
+    with pytest.raises(FileExistsError):
+        funds.confirm(tmp_path, row)
+    (tmp_path / funds.LEDGER).write_text(json.dumps(row, separators=(",", ":")) + "\n")
+    with pytest.raises(FileExistsError):
+        funds.confirm(tmp_path, row)
+    with pytest.raises(ValueError, match="reservation"):
+        funds.confirm(tmp_path, dict(row, packet=dict(packet, tables=12000)))
+
+
+def test_retired_pilot_never_refunds_or_resumes_stopped_state(
+    funds: Any, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    first = dict(
+        pilot(45_000_000), job="pretrain-45-0000", policy="metered-45m-v1", initial_weights="4" * 64
+    )
+    cap = Decimal(1500)
+    row = funds.reserve(tmp_path, first, funds.history(tmp_path, first), cap)
+    before = funds.history(tmp_path, first)
+    replacement = dict(
+        first, job="pretrain-45-0000-q2", revision="7" * 40, source="5" * 64, restart=before.digest
+    )
+    with pytest.raises(ValueError, match="pilot"):
+        funds.history(tmp_path, replacement)
+    monkeypatch.setattr(funds, "STOPPED_PILOT", before.digest)
+    active = funds.history(tmp_path, replacement)
+    assert active.total == Decimal(row["usd"])
+    assert active.rows == ()
+    with pytest.raises(ValueError, match="pilot"):
+        funds.check(dict(replacement, initial_weights="7" * 64), active, cap)
+    with pytest.raises(ValueError, match="pilot"):
+        funds.check(dict(replacement, parents=["4" * 64]), active, cap)
+    with pytest.raises(ValueError, match="cap"):
+        funds.check(replacement, active, Decimal(2))
+    second = funds.reserve(tmp_path, replacement, active, cap)
+    after = funds.history(tmp_path, replacement)
+    assert after.total == 2 * Decimal(row["usd"])
+    assert after.rows == (second,)
+    with pytest.raises(ValueError, match="source"):
+        funds.history(tmp_path, dict(replacement, revision="8" * 40))
+    with pytest.raises(ValueError, match="campaign"):
+        funds.history(tmp_path, first)
+    with pytest.raises(ValueError, match="pilot"):
+        funds.history(tmp_path, dict(replacement, restart="0" * 64))

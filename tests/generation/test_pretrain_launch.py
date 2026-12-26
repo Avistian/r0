@@ -314,3 +314,21 @@ def test_last_job_must_be_measured_even_without_another_reservation(
         assert total["tables"] == end
     saved = json.loads((job / "audit.json").read_bytes())
     assert saved["performance_failures"] == (["learner_wait"] if wait == 0.05 else [])
+
+
+def test_metered_transport_scopes_manifest_and_validates_before_lease(launch: Any) -> None:
+    packet = dict(
+        arm="pretrain",
+        campaign=dict(total=45_000_000, version=launch.plan.VERSION),
+        policy="metered-45m-v1",
+        job="pretrain-45-0000",
+        cores=64,
+        stage="A",
+    )
+    assert launch.shared.return_folders(packet) == ("pretrain-45-0000",)
+    assert launch.shared.return_folders(dict(job="probe", stage="C")) == ("probe", "C")
+    worker = launch.shared.remote(seal="0" * 64)
+    with pytest.raises(ValueError, match="guarded"):
+        worker(None, None, packet)
+    with pytest.raises(ValueError, match="guarded"):
+        worker(None, None, dict(job="probe", stage="C"))

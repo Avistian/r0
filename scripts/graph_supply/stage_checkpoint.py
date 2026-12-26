@@ -257,7 +257,15 @@ def replay_inputs(root, series, *, inventory, previous=False, older=False):
 
 
 def advance_pair(
-    root, windows, *, source_digest, evidence, layout=None, inventory=None, approval=None
+    root,
+    windows,
+    *,
+    source_digest,
+    evidence,
+    layout=None,
+    inventory=None,
+    approval=None,
+    metered=False,
 ):
     """Advance the complete pair together. New optimizers and watches keep their initial state."""
     _check_heads(windows)
@@ -323,7 +331,13 @@ def advance_pair(
             state["step"],
             final_states={key: entry["model"] for key, entry in heads.items()},
         )
-    reasons = stability.blockers(stage, evidence)
+    if metered and (
+        not campaign_stage
+        or panel != deferred.VERSION
+        or layout.counts != (40_950_000, 3_150_000, 900_000)
+    ):
+        raise ValueError("invalid measured-cost transfer")
+    reasons = stability.blockers(stage, evidence, metered=metered)
     if reasons:
         raise stability.Stop(", ".join(reasons))
     for k, name in _HEADS.items():

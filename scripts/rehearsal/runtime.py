@@ -182,6 +182,8 @@ def prepare(packet, device, recipe=plan):
     elif (STORAGE / stage / "latest.json").exists():
         raise ValueError("refusing to overwrite an existing stage")
     elif stage != "A" and recipe.PRODUCTION:
+        from pretrain import plan as production_plan
+
         previous = "ABC"["ABC".index(stage) - 1]
         stage_checkpoint.advance_pair(
             STORAGE / previous,
@@ -191,6 +193,7 @@ def prepare(packet, device, recipe=plan):
             layout=recipe.Layout(),
             inventory=recipe.inventory(previous),
             approval=packet["approvals"][previous],
+            metered=production_plan.metered(packet),
         )
     elif stage != "A":
         for key, name in on_track.HEADS.items():
@@ -286,6 +289,15 @@ def progress(stage, cursor, applied, recipe=plan):
     )
 
 
+def check_peak(shape, stats):
+    if not 0 < stats["peak_gib"] <= 72:
+        batch, rows, width = shape
+        raise stability.Stop(
+            f"peak exceeded 72 GiB shape={rows}x{width} batch={batch} "
+            f"peak_gib={stats['peak_gib']:.3f} reserved_gib={stats['reserved_gib']:.3f}"
+        )
+
+
 class Session(paired_session.Session):
     def __init__(self, packet, prepared, pages, recipe=plan, *, committed=None):
         folder, rows, plans, windows, _ = prepared
@@ -325,8 +337,7 @@ class Session(paired_session.Session):
                 query_stats=self.query_stats,
                 **a100.memory(),
             )
-            if result["peak_gib"] > 72:
-                raise stability.Stop("peak exceeded 72 GiB")
+            check_peak(self.shape, result)
         elif section == "synthetic":
             history = self.monitor.marker["synthetic"]
             baseline = fmean((history[0] if history else result)["scores"].values())
@@ -356,11 +367,14 @@ class Session(paired_session.Session):
         super()._log(section, **result)
 
     def add(self, batch, *, source, **kwargs):
+        self.shape = tuple(batch.values.shape)
         self.keys, self.query_stats = self.pages.pending.pop(source.gid)
         if len(self.keys) != len(batch.values):
             raise ValueError("missing feature identifiers")
         torch.cuda.reset_peak_memory_stats()
         self.started = time.monotonic()
+        if "pressure" in self.packet.get("adaptive", {}):
+            kwargs["report_tables"] = True
         result = super().add(batch, source=source, **kwargs)
         applied = sum(w.tables for w in self.windows.values())
         suffix = progress(self.stage, self.cursor, applied, self.recipe)

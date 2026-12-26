@@ -57,6 +57,24 @@ def score(cache, path, request, scope, review, curve, *, archived=None):
     return record
 
 
+def decide(root, state, fast, confirmations, review, released, curve):
+    """Recheck the three exact warning snapshots. Missing scores block handoff."""
+    stage = curve.stage
+    decision = review_rules.trajectory(fast, stage=stage, confirmations=confirmations)
+    if not decision["stop"] or not review_rules.can_confirm(state):
+        return decision
+    step = fast[-1]["step"]
+    print(f"stage=offline_review step={step} warning=fast_loss confirming=48", flush=True)
+    full = []
+    for record in fast[-3:]:
+        request = {k: record[k] for k in ("step", "weights", "sha256")}
+        archived = released.get(request["sha256"])
+        path = None if archived is not None else snapshot(root, stage, request)
+        full.append(score(root / "offline", path, request, stage, review, curve, archived=archived))
+    confirmations[str(step)] = full
+    return review_rules.trajectory(fast, stage=stage, confirmations=confirmations)
+
+
 def run(root, review):
     """Reuse completed split scores on the same weights. Never edit a trainer checkpoint."""
     deferred.guard(root)
@@ -80,6 +98,7 @@ def run(root, review):
         return previous
     results = []
     fast = []
+    confirmations = {}
     archive = dest.parent / "released.json"
     if archive.is_symlink():
         raise ValueError("unsafe snapshot archive")
@@ -90,8 +109,8 @@ def run(root, review):
         item = score(dest.parent, path, request, scope, review, curve, archived=archived)
         results.append(item)
         if scope == "fast":
-            fast.append(dict(step=request["step"], fast=item["scores"]))
-            decision = review_rules.trajectory(fast)
+            fast.append(dict(**request, fast=item["scores"]))
+            decision = decide(root, state, fast, confirmations, review, released, curve)
             if curve.printed or decision["stop"]:
                 print(
                     f"stage=offline_review step={request['step']} "
@@ -108,6 +127,8 @@ def run(root, review):
 
     curve.finish()
     receipt = dict(checkpoint=digest, results=results)
+    if confirmations:
+        receipt["confirmations"] = confirmations
     if decision["stop"]:
         failed = dict(**receipt, status="REJECT", decision=decision)
         on_track._commit(dest.parent / "rejected.json", failed)

@@ -28,7 +28,7 @@ class Unique:
             raise ValueError(f"duplicate feature matrix after {before} unique tables")
         self.seen.update(batch)
 
-    def admit(self, features):
+    def admit(self, features, *, claims=None):
         if features.ndim != 3 or features.dtype != np.float32 or not features.flags.c_contiguous:
             raise ValueError("invalid prepared table layout")
         # Work on a private copy. +0 and -0 represent the same value.
@@ -40,6 +40,8 @@ class Unique:
             h = base.copy()
             h.update(memoryview(x).cast("B"))
             keys.append(h.hexdigest())
+        if claims is not None and claims != keys:
+            raise ValueError("producer claim differs from the learner features")
         self._insert(keys)
         return keys
 
@@ -87,11 +89,12 @@ class Pages(transport.Pages):
 class BoundedPages(Pages):
     """Fingerprint the original page. Apply the label bound only to the learner copy."""
 
-    def __init__(self, case, fd, *, series, unique):
+    def __init__(self, case, fd, *, series, unique, claimed=False):
         from .next_run import retain
 
         super().__init__(case, fd, series=series, unique=unique)
         self.worst = retain.Worst()
+        self.claimed = claimed
         self.staging = None
 
     def read(self, group, job):
@@ -108,7 +111,8 @@ class BoundedPages(Pages):
             raise ValueError("different staging page")
         data, stats = targets.prepare(batch)
         self.worst.observe(batch, stats)
-        self.pending[self.staging[0]] = self.unique.admit(batch.values), stats
+        claims = [r["feature_key"] for r in batch.records] if self.claimed else None
+        self.pending[self.staging[0]] = self.unique.admit(batch.values, claims=claims), stats
         self.staging = None
         return data
 

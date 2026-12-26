@@ -276,3 +276,57 @@ gate receipts go back. A rejected review remains a stop across restarts.
 
 All main GPU and live-training results are **NOT_RUN**. The first call
 does not authorize any future call. No experiment here opens D16 or #25.
+
+## 6. Account-specific cost check for the 45M exception
+
+The baseline above records the shared launch policy. The 45M campaign has
+a separate, owner-approved local exception. It grants no standing permission
+to launch other jobs. Both shared submission commands stay locked. The local
+operator has one process lock and enables one named segment at a time.
+The cap is $1,500 across all its attempts. Reserve the entire worker limit
+before contacting the provider. Keep a separate allowance for storage and
+transfers. A reservation is consumed even if the worker is interrupted.
+Never issue the same attempt twice, even if a ledger was reformatted.
+
+The hourly inputs for the metered reservation come from the account rate
+card on 2026-12-23. Recheck these fields on the authorized account before
+each booking. A later rate change requires another calculation.
+
+```bash
+modal billing rates --json | python -c '
+import json,sys
+rates=json.load(sys.stdin)
+for key in ("gpu_hour_cost_a100_80gb","cpu_hour_cost","mem_gib_hour_cost",
+            "egress_gib_cost","volume_storage_gib_month_cost"):
+    print(key, rates[key])'
+```
+
+The A100 costs $2.69 per hour. Adding 64 cores at $0.04730 each and
+48 GiB at $0.008 each gives $6.1012 per hour. Egress is $0.04 per GiB
+and volume storage is $0.09 per GiB-month before allowances. To reproduce
+the compute reservations after step 1 with the same environment, run
+
+```bash
+python - "$work/plan-45000000/windows.jsonl" <<'PY'
+from pathlib import Path
+import sys
+from pretrain import metered, prepare, segments
+calls=list(segments.partition(prepare.read(Path(sys.argv[1]), 45_000_000)))
+print(metered.price(64, calls[0]["timeout"]), metered.reservations(calls))
+PY
+```
+
+The first call is independently capped below $2. At every continuation,
+report both measured MFUs and any shortfall. Sub-30% throughput can qualify
+only with a positive measurement, a priced remaining schedule within budget,
+both waits below 5%, peak allocation at most 72 GiB, and all checkpoint,
+quality and parity checks. The first call of B or C is a qualification
+using the slower of the historical calibration and that calibration adjusted
+for observed slowdown in the preceding stage. Replace this extrapolation with
+the new phase's measurements as soon as it returns.
+
+After an interruption keep the original volume untouched. For a fresh attempt,
+use a new empty volume with only the exact approved stage files and journals
+restored from the last local handoff. Verify all restored digests before
+spending. Do not copy the local offline folder. A failed pilot or a quality
+stop requires investigation and cannot advance the cursor.

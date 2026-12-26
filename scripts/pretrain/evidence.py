@@ -6,7 +6,7 @@ from itertools import pairwise
 from graph_supply import checkpoint_store, deferred, on_track, review_rules, stability
 from rehearsal import audit
 
-from . import readiness
+from . import plan, readiness
 
 
 def _read(path):
@@ -42,7 +42,9 @@ def _returned(job, row, successor):
         or report["hardware"]["tables"] != packet["tables"]
     ):
         raise ValueError("different earlier training return")
-    if report.pop("performance_failures") or readiness.performance(report):
+    if report.pop("performance_failures") or readiness.performance(
+        report, metered=plan.metered(packet)
+    ):
         raise stability.Stop("prior segment failed performance checks")
     return report
 
@@ -56,6 +58,9 @@ def review_history(packet, receipt, step, *, complete):
     due = 2 + step // review_rules.EVERY + int(complete)
     if len(results) != due or results[: len(prior)] != prior:
         raise ValueError("incomplete or changed development review history")
+    previous = packet["approvals"].get(stage, {}).get("confirmations", {})
+    if any(receipt.get("confirmations", {}).get(k) != v for k, v in previous.items()):
+        raise ValueError("changed earlier full-panel confirmation")
 
 
 def _approval(folder, checkpoint, *, transfer, replay):

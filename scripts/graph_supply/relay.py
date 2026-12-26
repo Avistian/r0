@@ -90,6 +90,9 @@ class Replay:
         self.grants = []
         self.order = []
         self.digests = {}
+        self.selections = {}
+        self.table_losses = {}
+        self.qk_guards = {}
         pieces = [[] for _ in self.sources]
         for r in events:
             if r["section"] == "grant":
@@ -107,6 +110,12 @@ class Replay:
                 raise ValueError("update crossed a window boundary")
             self.order.append(gid)
             self.digests[gid] = r["input_sha256"]
+            if "selection" in r:
+                self.selections[gid] = r["selection"]
+            if "table_loss" in r:
+                self.table_losses[gid] = r["table_loss"]
+            if "qk_guard" in r:
+                self.qk_guards[gid] = r["qk_guard"]
             base = series.ends[index - 1] if index else 0
             pieces[index].append(dict(r, gid=gid - base))
         self.windows = tuple(

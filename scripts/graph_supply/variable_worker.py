@@ -5,7 +5,7 @@ import signal
 from dataclasses import dataclass, replace
 from functools import partial
 
-from . import campaign, distances, observation, speculative, variable
+from . import campaign, distances, observation, speculative, uniqueness, variable
 from .measure import _memory
 from .transport import Pages
 
@@ -48,7 +48,7 @@ def split_enabled(case, make):
     )
 
 
-def generate(pipe, case, task, pages, make):
+def generate(pipe, case, task, pages, make, *, claimed=False, focus=None):
     accepted = []
 
     def note(row):
@@ -60,7 +60,11 @@ def generate(pipe, case, task, pages, make):
             accepted.append(row)
 
     params = dict(count=case.count, offset=case.offset, emit=note)
+    if claimed:
+        params["claim"] = partial(uniqueness.request, pipe)
     if make is variable.make:
+        if focus is not None:
+            params["focus"] = focus
         params["role"] = case.role
         if case.recipe == observation.RECIPE:
             params["observe"] = True
@@ -88,12 +92,14 @@ def records(accepted, samples):
             address=r["address"],
             location=x.location,
             scale=x.scale,
+            **({"feature_key": r["feature_key"]} if "feature_key" in r else {}),
+            **({"choice": (r["focus"]["outcome"], r["focus"]["redraws"])} if "focus" in r else {}),
         )
         for r, x in zip(accepted, samples, strict=True)
     ]
 
 
-def run(pipe, series, fd, make, team, worker):
+def run(pipe, series, fd, make, team, worker, claimed=False):
     sources = series.cases
     case = sources[0]
     signal.signal(signal.SIGALRM, signal.SIG_DFL)
@@ -112,7 +118,8 @@ def run(pipe, series, fd, make, team, worker):
                     pipe.send(("candidate", (record, example, peak)))
                     del example
                     continue
-                result = generate(pipe, case, task, pages, make)
+                focus = series.focus[task.segment] if hasattr(series, "focus") else None
+                result = generate(pipe, case, task, pages, make, claimed=claimed, focus=focus)
             except Exception as exc:
                 pipe.send(("failure", f"{type(exc).__name__} {exc}"[:480]))
                 return

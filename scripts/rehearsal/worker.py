@@ -7,7 +7,7 @@ import shutil
 import subprocess
 import sys
 import time
-from contextlib import suppress
+from contextlib import ExitStack, nullcontext, suppress
 from dataclasses import replace
 from multiprocessing import Pipe
 from multiprocessing.connection import Connection
@@ -16,11 +16,14 @@ from pathlib import Path
 import torch
 from graph_supply import (
     a100,
+    adaptive_audit,
+    adaptive_draws,
     host_memory,
     stability,
     step_schedule,
     step_sweep,
     step_training,
+    uniqueness,
     variable,
     variable_gpu,
     variable_pool,
@@ -120,10 +123,18 @@ def series_for(p, recipe=None):
     series = recipe.chain(p["stage"], p["cursor"], p["windows"], p["cores"])
     if recipe.PRODUCTION and series.total != p.get("tables"):
         raise ValueError("different production segment length")
-    return series
+    return adaptive_draws.attach(p, series)
 
 
-def accelerator(packet, fd, pipe, committed):
+def distinct_admission(packet):
+    if not budget.main_packet(packet):
+        return False
+    from pretrain import plan as main
+
+    return main.metered(packet)
+
+
+def accelerator(packet, fd, pipe, committed, history_pipe=None):
     from torch._dynamo import config
 
     recipe = recipe_for(packet)
@@ -141,8 +152,13 @@ def accelerator(packet, fd, pipe, committed):
     prepared = runtime.prepare(packet, device, recipe)
     windows = prepared[3]
     page_type = content.BoundedPages if recipe.BOUNDED else content.Pages
+    guard = distinct_admission(packet)
+    if guard != (history_pipe is not None) or (guard and not recipe.BOUNDED):
+        raise ValueError("missing or unexpected feature-history channel")
+    options = dict(claimed=True) if guard else {}
     with (
-        page_type(case, fd, series=series, unique=prepared[-1]) as pages,
+        page_type(case, fd, series=series, unique=prepared[-1], **options) as pages,
+        uniqueness.history(history_pipe, prepared[-1]) if guard else nullcontext(),
         step_training.flash(),
         config.patch(recompile_limit=32),
     ):
@@ -153,6 +169,10 @@ def accelerator(packet, fd, pipe, committed):
             )
         session = runtime.Session(packet, prepared, pages, recipe, committed=committed)
         warm(windows, case, device, notes, boundary=not packet["cursor"])
+        if recipe.PRODUCTION:
+            from pretrain import score_guard
+
+            score_guard.install(packet, windows)
         pipe.send(("ready", notes))
         if recipe.BOUNDED:
             session.prepare_batch = pages.prepare
@@ -178,9 +198,19 @@ class Audit:
         self.last = time.monotonic()
         self.start = self.last
         self.refusals = 0
+        self.focus = adaptive_audit.Census(series) if hasattr(series, "focus") else None
 
     def emit(self, r):
         section = r["section"]
+        if self.focus is not None:
+            self.focus.observe(r)
+        if r.get("reason") == "duplicate_feature_matrix":
+            print(
+                f"stage=supply status=refused reason=duplicate_feature_matrix "
+                f"section={section} gid={r['gid']} slot={r['slot']} address={r['address']} "
+                f"attempt={r['attempt']} feature_key={r['feature_key']}",
+                flush=True,
+            )
         if section in ("attempt", "extra-attempt", "pending-attempt"):
             if section == "attempt":
                 if r["status"] == "accepted":
@@ -199,6 +229,8 @@ class Audit:
             self.updates.append(r)
             if "progress" in r and (line := self.performance.update(r)):
                 print(line, flush=True)
+                if self.focus is not None:
+                    print(self.focus.line(), flush=True)
         elif section == "host-memory":
             print(progress.host(self.performance.case.stage, r), flush=True)
         elif section == "cold":
@@ -234,7 +266,10 @@ class Audit:
             stats["segment_wait_fraction"] = stats.pop("wait_fraction")
             del stats["wait_passed"]
         return dict(
-            **content.count(self.accepted[a] for a in addresses), training=measures, feeder=stats
+            **content.count(self.accepted[a] for a in addresses),
+            training=measures,
+            feeder=stats,
+            **({"adaptive": self.focus.finish()} if self.focus is not None else {}),
         )
 
 
@@ -267,6 +302,7 @@ def run_live(packet, series, module, *, profile=plan.PROFILE):
         threadpool_limits(limits=1),
         gzip.open(job / "trace.jsonl.gz", "xt", compresslevel=1) as log,
         variable_pool.backing(case, series=series) as f,
+        ExitStack() as channels,
     ):
         audit = Audit(log, series, profile)
         audit.emit(dict(section="host", **worker.host()))
@@ -280,9 +316,24 @@ def run_live(packet, series, module, *, profile=plan.PROFILE):
             str(f.fileno()),
             str(child.fileno()),
         ]
-        with parent, child, subprocess.Popen(cmd, pass_fds=(f.fileno(), child.fileno())) as proc:
+        fds = [f.fileno(), child.fileno()]
+        guard = distinct_admission(packet)
+        if guard:
+            query, reply = (channels.enter_context(c) for c in Pipe())
+            fds.append(reply.fileno())
+            cmd.append(str(reply.fileno()))
+        with parent, child, subprocess.Popen(cmd, pass_fds=tuple(fds)) as proc:
             child.close()
             try:
+                claims = None
+                if guard:
+                    reply.close()
+                    claims = uniqueness.Claims(query, packet["stop_at"], packet["first"])
+                    print(
+                        f"stage=supply unique_history={packet['first']} "
+                        "duplicate_policy=refuse_redraw",
+                        flush=True,
+                    )
                 stats = variable_gpu.serve(
                     case,
                     f.fileno(),
@@ -293,6 +344,7 @@ def run_live(packet, series, module, *, profile=plan.PROFILE):
                     wait_for_device=True,
                     monitor=audit.monitor(proc.pid),
                     profile=profile,
+                    claims=claims,
                 )
                 if proc.wait(timeout=45):
                     raise RuntimeError("abnormal learner exit")
@@ -322,10 +374,13 @@ def main():
     torch.set_num_interop_threads(1)
     packet = json.loads(Path(sys.argv[1]).read_bytes())
     if len(sys.argv) > 2:
-        with Connection(int(sys.argv[3])) as pipe:
+        with Connection(int(sys.argv[3])) as pipe, ExitStack() as channels:
             try:
+                query = None
+                if len(sys.argv) == 5:
+                    query = channels.enter_context(Connection(int(sys.argv[4])))
                 with progress.heartbeat(packet) as committed:
-                    accelerator(packet, int(sys.argv[2]), pipe, committed)
+                    accelerator(packet, int(sys.argv[2]), pipe, committed, query)
             except Exception as exc:
                 with suppress(ConnectionError):
                     pipe.send(("failure", f"{type(exc).__name__} {exc}"[:480]))

@@ -54,7 +54,14 @@ if budget.RISING:
     )
 
 
-def remote():
+def return_folders(packet):
+    """Production handoffs bind the checkpoint files separately."""
+    if budget.main_packet(packet):
+        return (packet["job"],)
+    return packet["job"], packet["stage"]
+
+
+def remote(*, seal=None):
     """Only standard library imports until the pinned training archive is verified."""
 
     def worker(lease, evidence, packet):
@@ -68,7 +75,20 @@ def remote():
         from pathlib import Path
 
         # This second guard must work before importing anything from the archive.
-        if "campaign" in packet or packet.get("arm") == "pretrain":
+        main = "campaign" in packet or packet.get("arm") == "pretrain"
+        if (
+            main != (seal is not None)
+            or main
+            and (
+                packet.get("arm") != "pretrain"
+                or packet.get("policy") != "metered-45m-v1"
+                or packet.get("campaign", {}).get("total") != 45_000_000
+                or hashlib.sha256(
+                    json.dumps(packet, sort_keys=True, allow_nan=False).encode()
+                ).hexdigest()
+                != seal
+            )
+        ):
             raise ValueError("main training requires the guarded lane")
         if not lease.put("started", True, skip_if_exists=True):
             raise RuntimeError("packet already started, refusing automatic replay")
@@ -117,7 +137,7 @@ def remote():
         finally:
             evidence.commit()
         files = {}
-        for folder in (job, output / packet["stage"]):
+        for folder in (job,) if main else (job, output / packet["stage"]):
             if folder.exists():
                 for path in folder.rglob("*"):
                     if path.is_file() and not path.name.endswith(".pending"):
@@ -256,9 +276,14 @@ def launch(args, work):
     )
 
 
-def dispatch(modal, work, root, reservation, *, volume_name, app_name):
+def dispatch(modal, work, root, reservation, *, volume_name, app_name, metered_ledger=None):
     packet = reservation["packet"]
-    if budget.main_packet(packet):
+    seal = None
+    if metered_ledger is not None:
+        from pretrain import funding
+
+        seal = funding.confirm(metered_ledger, reservation)
+    elif budget.main_packet(packet):
         raise ValueError("main training requires the guarded lane")
     first = not packet["parents"]
     job = packet["job"]
@@ -291,7 +316,7 @@ def dispatch(modal, work, root, reservation, *, volume_name, app_name):
         serialized=True,
         include_source=False,
         **options,
-    )(remote())
+    )(remote(seal=seal))
     with (
         modal.enable_output(),
         app.run(environment_name=ENVIRONMENT),
@@ -317,10 +342,10 @@ def dispatch(modal, work, root, reservation, *, volume_name, app_name):
 
 
 def receive(volume, root, packet, result):
-    stage, cur, job = packet["stage"], packet["cursor"], packet["job"]
+    stage, cur = packet["stage"], packet["cursor"]
     production = budget.main_packet(packet)
     for name, sha in result["files"].items():
-        if Path(name).parts[0] not in ((job,) if production else (stage, job)):
+        if Path(name).parts[0] not in return_folders(packet):
             raise ValueError("evidence outside run")
         if production and Path(name).parts[1:] not in {
             ("trace.jsonl.gz",),

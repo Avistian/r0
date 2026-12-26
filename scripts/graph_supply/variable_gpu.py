@@ -106,6 +106,7 @@ def serve(
     replay=None,
     series=None,
     profile="paper",
+    claims=None,
 ):
     """Preserve the complete inventory and log the realized microbatch order."""
     cold = time.monotonic()
@@ -119,7 +120,14 @@ def serve(
         raise ValueError("incompatible input replay")
     grants = () if replay is None else replay.grants
     with Farm(
-        case, fd, emit, make=make, replay=grants, strict_replay=replay is not None, series=series
+        case,
+        fd,
+        emit,
+        make=make,
+        replay=grants,
+        strict_replay=replay is not None,
+        series=series,
+        claims=claims,
     ) as farm:
         total = len(farm.groups)
         _prefill(farm, pipe, deadline, wait_for_device=wait_for_device)
